@@ -56,6 +56,25 @@ export function logicHelp(puzzle: Puzzle): LogicHelp {
     : { wrongOption: puzzle.options.map(({ right }) => right).lastIndexOf(false) };
 }
 
+/** Help from a clever hero. It never repeats what logic says. */
+export type CleverHelp = { readonly wrongOption: number } | { readonly firstDigits: string };
+
+/** Up to `count` pieces of help. A puzzle with few wrong options has fewer. */
+export function cleverHelp(puzzle: Puzzle, count: number): readonly CleverHelp[] {
+  if (puzzle.kind === 'number') {
+    const digits = digitsOf(puzzle.answer);
+    // The last digit is left to logic, and to the player.
+    const most = Math.min(count, digits.length - 1);
+    return Array.from({ length: most }, (_, index) => ({
+      firstDigits: digits.slice(0, index + 1),
+    }));
+  }
+  return puzzle.options
+    .flatMap(({ right }, wrongOption) => (right ? [] : [{ wrongOption }]))
+    .slice(0, -1)
+    .slice(0, count);
+}
+
 /** "10:15", "10.15" and "1015" mean the same, and a phone's number keyboard has no colon. */
 function digitsOf(text: string): string {
   return text.replace(/\D/g, '');

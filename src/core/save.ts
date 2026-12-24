@@ -5,6 +5,7 @@ import { FACINGS, type PlayerPlace } from './movement';
 import { parsePostcards, type FoundPostcards } from './postcards';
 import { parseQuest, type QuestState } from './quest';
 import { parseSkills, type SkillId } from './skills';
+import { parseStats, type Stats } from './stats';
 import { parseToy, type ToyId } from './toys';
 
 /** Everything worth keeping between two visits. */
@@ -24,6 +25,8 @@ export interface SaveGame {
   readonly gear?: Gear;
   /** Missing until the first task or game of chess. */
   readonly chess?: ChessProgress;
+  /** How the points are shared out. Missing in saves from before the statistics. */
+  readonly stats?: Stats;
 }
 
 export type SaveProblem = 'not-a-save' | 'newer-version';
@@ -62,6 +65,7 @@ export function parseSave(text: string): ParsedSave {
   const skills = parseSkills(data.skills);
   const gear = parseGear(data.gear);
   const chess = parseChess(data.chess);
+  const stats = parseStats(data.stats);
   return {
     ok: true,
     save: {
@@ -73,6 +77,7 @@ export function parseSave(text: string): ParsedSave {
       ...(skills && { skills }),
       ...(gear && { gear }),
       ...(chess && { chess }),
+      ...(stats && { stats }),
     },
   };
 }

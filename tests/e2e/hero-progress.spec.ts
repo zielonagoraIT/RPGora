@@ -30,7 +30,9 @@ test('a player of an older version finds the earned level and chooses skills', a
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
   await continueWith(page, FINISHED);
-  await page.getByRole('button', { name: 'Plecak, umiejętność do wybrania' }).click();
+  await page
+    .getByRole('button', { name: 'Plecak, umiejętność do wybrania, punkty do rozdania' })
+    .click();
   const window = page.getByRole('dialog');
   await expect(window.getByRole('heading', { name: 'Poziom 4' })).toBeVisible();
   await expect(window).toContainText('Punkty: 200. Następny poziom od 300.');
@@ -42,13 +44,52 @@ test('a player of an older version finds the earned level and chooses skills', a
   await expect(window.getByRole('button', { name: 'Bezpieczna sieć' })).toHaveCount(0);
   await expect(window).toContainText('na następnym poziomie');
   await window.getByRole('button', { name: 'Wróć do gry' }).click();
-  await expect(page.getByRole('button', { name: 'Plecak', exact: true })).toBeVisible();
+  // The skills are chosen, but the points for the statistics still wait.
+  const backpack = page.getByRole('button', { name: 'Plecak, punkty do rozdania' });
+  await expect(backpack).toBeVisible();
 
   await page.reload();
   await page.getByRole('button', { name: 'Graj dalej' }).click();
-  await page.getByRole('button', { name: 'Plecak', exact: true }).click();
+  await backpack.click();
   await expect(window.getByText('Masz ją')).toHaveCount(3);
   expect(problems).toEqual([]);
+});
+
+test('a save from before the statistics gets its overdue points once', async ({ page }) => {
+  await continueWith(page, FINISHED, { stats: undefined });
+  const window = page.getByRole('dialog', { name: 'Statystyki' });
+  await expect(window).toContainText('Nowość w grze!');
+  await expect(window.getByRole('status')).toHaveText('Punkty do rozdania: 6');
+  for (let points = 0; points < 4; points += 1) {
+    await window.getByRole('button', { name: 'Siła: dodaj punkt' }).click();
+  }
+  await expect(window.getByRole('group', { name: 'Siła' })).toContainText('5 z 5');
+  await window.getByRole('button', { name: 'Gotowe' }).click();
+  await expect(window).toHaveCount(0);
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Graj dalej' }).click();
+  await page.getByRole('button', { name: /^Plecak/ }).click();
+  await expect(window).toHaveCount(0);
+
+  // Points can be shared out again for free, and the window behind shows it at once.
+  await page.getByRole('button', { name: 'Rozdaj punkty: 2' }).click();
+  await window.getByRole('button', { name: 'Zacznij od nowa' }).click();
+  await window.getByRole('button', { name: 'Rozdaj za mnie' }).click();
+  await window.getByRole('button', { name: 'Gotowe' }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Siła' })).toContainText('3 z 5');
+  await expect(page.getByRole('button', { name: 'Zmień statystyki' })).toBeFocused();
+});
+
+test('intelligence helps with a puzzle', async ({ page }) => {
+  await continueWith(page, ['meet', 'witnesses'], {
+    stats: { strength: 1, endurance: 1, energy: 1, intelligence: 3 },
+  });
+  await page.getByRole('button', { name: 'Otwórz telefon' }).click();
+  const help = page.getByRole('button', { name: 'Inteligencja' });
+  await help.click();
+  await expect(page.getByLabel('Dzień dobry!')).toBeDisabled();
+  await expect(help).toBeDisabled();
 });
 
 test('solving a puzzle brings a new level', async ({ page }) => {

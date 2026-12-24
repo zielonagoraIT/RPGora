@@ -23,11 +23,13 @@ export const texts = {
 } as const;
 
 export const creatorTexts = {
-  heading: 'Twój bohater',
+  headings: ['Jak wygląda Twój bohater?', 'Jak ma na imię?', 'Co umie najlepiej?'],
+  step: (step: number, all: number) => `${String(step)} z ${String(all)}`,
   name: 'Imię bohatera',
   nameHint: 'Wymyśl je. Nie wpisuj swojego nazwiska.',
   turn: 'Obróć',
   surprise: 'Losuj wygląd',
+  next: 'Dalej',
   done: 'Gotowe',
   back: 'Wróć',
 } as const;
@@ -120,6 +122,9 @@ export const puzzleTexts = {
   logic: 'Logika',
   logicOption: 'Logika: jedna z odpowiedzi na pewno odpada.',
   logicDigit: (digit: string) => `Logika: sprawdź wynik. Ostatnia cyfra to ${digit}.`,
+  clever: 'Inteligencja',
+  cleverOption: 'Inteligencja: tę odpowiedź też można odrzucić.',
+  cleverDigits: (digits: string) => `Inteligencja: wynik zaczyna się od ${digits}.`,
   leave: 'Wrócę później',
   solved: 'Dobrze!',
   wrong: 'Jeszcze nie. Spróbuj inaczej albo weź podpowiedź.',

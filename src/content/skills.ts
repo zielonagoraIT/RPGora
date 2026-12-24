@@ -27,7 +27,8 @@ export const skillTexts: Record<SkillId, SkillTexts> = {
 
 export const heroTexts = {
   open: 'Plecak',
-  waiting: 'Plecak, umiejętność do wybrania',
+  skillWaiting: 'umiejętność do wybrania',
+  pointsWaiting: 'punkty do rozdania',
   level: (level: number) => `Poziom ${String(level)}`,
   points: (points: number, next: number | undefined) =>
     next === undefined
@@ -41,7 +42,11 @@ export const heroTexts = {
   learned: 'Masz ją',
   close: 'Wróć do gry',
   newLevel: (level: number) => `Poziom ${String(level)}!`,
-  skillWaits: 'Nowa umiejętność czeka pod przyciskiem „Plecak”.',
+  waits: {
+    skill: 'Nowa umiejętność czeka pod przyciskiem „Plecak”.',
+    point: 'Punkt statystyk czeka pod przyciskiem „Plecak”.',
+    both: 'Umiejętność i punkt statystyk czekają pod przyciskiem „Plecak”.',
+  },
 } as const;
 
 /** Shown in turn when a message gives up, to a hero who knows safety on the internet. */

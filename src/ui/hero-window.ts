@@ -1,16 +1,19 @@
 import { heroTexts, skillTexts } from '../content/skills';
+import { statsTexts, statTexts } from '../content/stats';
 import type { Hero } from '../core/hero';
 import type { HeroLevel } from '../core/progress';
 import { SKILL_IDS, type SkillId } from '../core/skills';
+import { HIGHEST_STAT, STAT_IDS, type Stats } from '../core/stats';
 import { openDialog } from './dialog';
 import { button, element } from './dom';
 import { gearSection, type GearChoices, type GearState } from './gear-section';
 import { createHeroPortrait } from './hero-portrait';
+import { statBoxes } from './stat-picker';
 
 export interface HeroButton {
   readonly element: HTMLButtonElement;
-  /** Shows that a skill is waiting to be chosen. */
-  call(waiting: boolean): void;
+  /** Shows how many skills and points are waiting for the player. */
+  call(waiting: { readonly skills: number; readonly points: number }): void;
 }
 
 export function createHeroButton(onOpen: () => void): HeroButton {
@@ -18,9 +21,14 @@ export function createHeroButton(onOpen: () => void): HeroButton {
   open.hidden = true;
   return {
     element: open,
-    call(waiting) {
-      open.classList.toggle('calling', waiting);
-      open.setAttribute('aria-label', waiting ? heroTexts.waiting : heroTexts.open);
+    call({ skills, points }) {
+      open.classList.toggle('calling', skills > 0 || points > 0);
+      const label = [
+        heroTexts.open,
+        ...(skills > 0 ? [heroTexts.skillWaiting] : []),
+        ...(points > 0 ? [heroTexts.pointsWaiting] : []),
+      ];
+      open.setAttribute('aria-label', label.join(', '));
     },
   };
 }
@@ -31,12 +39,19 @@ export interface HeroState extends GearState {
   readonly skills: readonly SkillId[];
   /** How many skills the player may choose now. */
   readonly toChoose: number;
+  readonly stats: Stats;
+  /** Points waiting to be shared out. */
+  readonly statPoints: number;
+  /** An opponent follows the hero, so it is too late to prepare. */
+  readonly fighting: boolean;
 }
 
 export interface HeroWindowOptions extends GearChoices {
   /** Asked again after every choice. */
   readonly state: () => HeroState;
   readonly onLearn: (skill: SkillId) => void;
+  /** Opens the window with the statistics and calls back when it is closed. */
+  readonly onStats: (closed: () => void) => void;
   readonly onClosed: () => void;
 }
 
@@ -74,7 +89,13 @@ export function showHeroWindow(root: HTMLElement, options: HeroWindowOptions): v
     });
     // A skill waiting to be chosen comes first, and otherwise the backpack does.
     const sections = state.toChoose > 0 ? [...skills, ...gear] : [...gear, ...skills];
-    content.replaceChildren(...levelSection(state), ...sections);
+    const stats = statsSection(state, () => {
+      options.onStats(() => {
+        draw();
+        content.querySelector<HTMLElement>('.stats-button')?.focus({ preventScroll: true });
+      });
+    });
+    content.replaceChildren(...levelSection(state), ...stats, ...sections);
   };
   draw();
   dialog.append(content, element('div', { className: 'actions' }, close));
@@ -99,6 +120,34 @@ function levelSection({ hero, gear, level: { level, points, next } }: HeroState)
     bar,
     element('p', { text: heroTexts.points(points, next) }),
     element('p', { className: 'hint', text: heroTexts.pointsHint }),
+  ];
+}
+
+function statsSection(
+  { stats, statPoints, fighting }: HeroState,
+  onOpen: () => void,
+): HTMLElement[] {
+  const waiting = statPoints > 0;
+  const open = button(
+    waiting ? statsTexts.give(statPoints) : statsTexts.change,
+    onOpen,
+    waiting ? 'stats-button primary' : 'stats-button',
+  );
+  open.disabled = fighting;
+  const summary = STAT_IDS.map((id) =>
+    element(
+      'li',
+      {},
+      element('span', { text: statTexts[id].name }),
+      statBoxes(stats[id]),
+      element('span', { text: statsTexts.value(stats[id], HIGHEST_STAT) }),
+    ),
+  );
+  return [
+    element('h3', { text: statsTexts.heading }),
+    element('ul', { className: 'stat-summary' }, ...summary),
+    element('div', { className: 'actions' }, open),
+    ...(fighting ? [element('p', { className: 'hint', text: statsTexts.notInFight })] : []),
   ];
 }
 

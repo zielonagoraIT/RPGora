@@ -13,63 +13,170 @@ import {
 } from '../core/hero';
 import { swatches } from '../core/hero-sprite';
 import type { Facing } from '../core/movement';
+import { plainStats, type Stats } from '../core/stats';
 import { button, element, notice, showPanel } from './dom';
 import { createHeroPortrait } from './hero-portrait';
+import { createStatPicker } from './stat-picker';
 
 export interface HeroCreatorOptions {
-  readonly onDone: (hero: Hero) => void;
+  readonly onDone: (hero: Hero, stats: Stats) => void;
   readonly onBack: () => void;
 }
 
 const TURN_ORDER: readonly Facing[] = ['down', 'left', 'up', 'right'];
+const STEPS = creatorTexts.headings.length;
 
-/** Lets the player choose the hero's look and name. */
+interface Draft {
+  look: HeroLook;
+  /** As typed, so it may still be wrong. */
+  name: string;
+  stats: Stats;
+}
+
+/** Three screens: the look, the name and the statistics. Going back keeps every choice. */
 export function showHeroCreator(root: HTMLElement, { onDone, onBack }: HeroCreatorOptions): void {
-  const form = element('form', { className: 'panel creator' });
-  const portrait = createHeroPortrait();
-  const { field, input, problem } = nameField();
-  let turns = 0;
+  // Starting from a random look shows at once how much can be changed.
+  const draft: Draft = { look: randomLook(Math.random), name: '', stats: plainStats };
+  const showLook = (): void => {
+    showLookStep(root, draft, showName, onBack);
+  };
+  const showName = (): void => {
+    showNameStep(root, draft, showStats, showLook);
+  };
+  const showStats = (): void => {
+    showStatsStep(
+      root,
+      draft,
+      () => {
+        onDone({ name: tidyName(draft.name), look: draft.look }, draft.stats);
+      },
+      showName,
+    );
+  };
+  showLook();
+}
 
-  // The form itself holds the choices, so there is no second copy to keep in step.
-  const chosenLook = (): HeroLook => toLook(Object.fromEntries(new FormData(form)));
+interface StepOptions {
+  /** Counted from 1. */
+  readonly step: number;
+  readonly content: readonly HTMLElement[];
+  readonly onNext: () => void;
+  readonly onBack: () => void;
+}
+
+function stepForm({ step, content, onNext, onBack }: StepOptions) {
+  const form = element('form', { className: 'panel creator' });
+  form.noValidate = true;
+  const heading = element('h2', { text: creatorTexts.headings[step - 1] ?? '' });
+  // Takes the focus on screens without a field, so a screen reader says where the player is.
+  heading.tabIndex = -1;
+  const next = step < STEPS ? creatorTexts.next : creatorTexts.done;
+  form.append(
+    element(
+      'div',
+      { className: 'step' },
+      element('p', { className: 'hint', text: creatorTexts.step(step, STEPS) }),
+      heading,
+    ),
+    ...content,
+    element(
+      'div',
+      { className: 'actions' },
+      element('button', { className: 'primary', text: next }),
+      button(creatorTexts.back, onBack),
+    ),
+  );
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    onNext();
+  });
+  return { form, heading };
+}
+
+function showLookStep(root: HTMLElement, draft: Draft, onNext: () => void, onBack: () => void) {
+  const portrait = createHeroPortrait();
+  let turns = 0;
   const refresh = (): void => {
-    portrait.show(chosenLook(), TURN_ORDER[turns % TURN_ORDER.length]);
+    portrait.show(draft.look, TURN_ORDER[turns % TURN_ORDER.length]);
   };
   const turn = button(creatorTexts.turn, () => {
     turns += 1;
     refresh();
   });
   const surprise = button(creatorTexts.surprise, () => {
-    selectLook(form, randomLook(Math.random));
+    draft.look = randomLook(Math.random);
+    selectLook(form, draft.look);
     refresh();
   });
-  const done = element('button', { className: 'primary', text: creatorTexts.done });
-
-  form.noValidate = true;
-  form.append(
-    element('h2', { text: creatorTexts.heading }),
-    element('div', { className: 'preview' }, portrait.canvas, turn, surprise),
-    element('div', { className: 'choices' }, field, ...lookParts.map(lookPartField)),
-    element('div', { className: 'actions' }, done, button(creatorTexts.back, onBack)),
-  );
-  form.addEventListener('change', refresh);
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const name = tidyName(input.value);
-    const found = findNameProblem(name);
-    if (!found) {
-      onDone({ name, look: chosenLook() });
-      return;
-    }
-    problem.textContent = nameProblems[found];
-    input.setAttribute('aria-invalid', 'true');
-    input.focus();
+  const { form, heading } = stepForm({
+    step: 1,
+    content: [
+      element('div', { className: 'preview' }, portrait.canvas, turn, surprise),
+      element('div', { className: 'choices' }, ...lookParts.map(lookPartField)),
+    ],
+    onNext,
+    onBack,
   });
-
-  // Starting from a random look shows at once how much can be changed.
-  selectLook(form, randomLook(Math.random));
+  form.addEventListener('change', () => {
+    draft.look = toLook(Object.fromEntries(new FormData(form)));
+    refresh();
+  });
+  selectLook(form, draft.look);
   refresh();
+  showPanel(root, form, heading);
+}
+
+function showNameStep(root: HTMLElement, draft: Draft, onNext: () => void, onBack: () => void) {
+  const { field, input, problem } = nameField();
+  input.value = draft.name;
+  input.addEventListener('input', () => {
+    draft.name = input.value;
+  });
+  const { form } = stepForm({
+    step: 2,
+    content: [heroPreview(draft.look), field],
+    onNext: () => {
+      const found = findNameProblem(tidyName(input.value));
+      if (!found) {
+        onNext();
+        return;
+      }
+      problem.textContent = nameProblems[found];
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+    },
+    onBack,
+  });
   showPanel(root, form, input);
+}
+
+function showStatsStep(root: HTMLElement, draft: Draft, onNext: () => void, onBack: () => void) {
+  const picker = createStatPicker({
+    stats: draft.stats,
+    level: 1,
+    onChange: (stats) => {
+      draft.stats = stats;
+    },
+  });
+  const { form, heading } = stepForm({
+    step: 3,
+    content: [heroPreview(draft.look, tidyName(draft.name)), picker],
+    onNext,
+    onBack,
+  });
+  showPanel(root, form, heading);
+}
+
+/** The hero chosen on the earlier screens. */
+function heroPreview(look: HeroLook, name?: string): HTMLElement {
+  const portrait = createHeroPortrait();
+  portrait.show(look);
+  return element(
+    'div',
+    { className: name ? 'preview small' : 'preview' },
+    portrait.canvas,
+    ...(name ? [element('b', { text: name })] : []),
+  );
 }
 
 function nameField() {

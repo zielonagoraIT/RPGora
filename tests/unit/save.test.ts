@@ -118,6 +118,16 @@ describe('parseSave with damaged or foreign text', () => {
     expect(parseSave(altered({ chess: 7 }))).toEqual({ ok: true, save });
   });
 
+  it('remembers how the points are shared out, and mends damaged statistics', () => {
+    const stats = { strength: 3, endurance: 1, energy: 2, intelligence: 1 };
+    expect(parseSave(altered({ stats }))).toMatchObject({ save: { stats } });
+    const strange = { strength: 99, endurance: -4, energy: 2.5, luck: 5 };
+    expect(parseSave(altered({ stats: strange }))).toMatchObject({
+      save: { stats: { strength: 5, endurance: 1, energy: 1, intelligence: 1 } },
+    });
+    expect(parseSave(altered({ stats: 'all' }))).toEqual({ ok: true, save });
+  });
+
   it.each([
     ['is not an object', 'rynek'],
     ['is between tiles', { x: 1.5, y: 2, facing: 'up' }],

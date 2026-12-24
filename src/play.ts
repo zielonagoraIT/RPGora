@@ -35,6 +35,7 @@ import {
 import { MASKS } from './core/impostor';
 import type { PlayerPlace } from './core/movement';
 import type { SaveGame } from './core/save';
+import { puzzleHelpFrom } from './core/stats';
 import type { Game } from './game/create-game';
 import { startChess } from './play-chess';
 import { startPostcards } from './play-postcards';
@@ -65,6 +66,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   let position: Position | undefined;
   let menuOpen = false;
   let openWindows = 0;
+  let fighting = false;
 
   const menu = showGameMenu(ui, {
     hero: save.hero,
@@ -104,6 +106,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     say: (text) => {
       fight.say(text);
     },
+    fighting: () => fighting,
     onToys: (pockets, inHand) => {
       fight.arm(pockets, inHand);
       game.chooseToy(inHand);
@@ -235,6 +238,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     let next: (() => void) | undefined;
     showPuzzle(ui, puzzles[id][level], {
       logic: progress.has('logic'),
+      clever: puzzleHelpFrom(progress.stats()),
       onSolved: () => {
         setQuest(solve(clockQuest, quest(), id));
         // Solving one thing leads straight to the next: the message, or what is behind the door.
@@ -272,6 +276,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 
   const fightListeners = {
     onFightChanged: (report) => {
+      fighting = report.fighting;
       fight.show(report);
     },
     onFightEvent: (event) => {
@@ -296,6 +301,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         keep({ place });
         guide();
         cards.collectAt(place);
+        progress.introduceStats();
         // Lets browser tests see where the player stands; the canvas itself says nothing.
         gameElement.dataset.player = `${String(place.x)},${String(place.y)}`;
       },
@@ -352,6 +358,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       let right = false;
       const window = showPuzzle(ui, puzzle, {
         logic: progress.has('logic'),
+        clever: puzzleHelpFrom(progress.stats()),
         onSolved: () => {
           right = true;
         },
