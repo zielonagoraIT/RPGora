@@ -527,7 +527,7 @@ function hitOpponents(
       const hit = power + (strongAgainst.includes(opponent.kind) ? STRONG_HIT : 0);
       const tired: Opponent = {
         ...opponent,
-          life: opponent.life - hit * easy,
+        life: opponent.life - hit * easy,
         rest: Math.max(opponent.rest, dizzy),
       };
       if (tired.life > 0) {
