@@ -11,7 +11,13 @@ import { cityOpponents } from '../content/combat';
 import { cityFood } from '../content/food';
 import { createFight } from '../core/combat';
 import type { HatId } from '../core/gear';
-import { energeticPace, runningPace, steadyPace, type PlayerPlace } from '../core/movement';
+import {
+  energeticPace,
+  quicker,
+  runningPace,
+  steadyPace,
+  type PlayerPlace,
+} from '../core/movement';
 import { TILE_SIZE } from '../core/viewport';
 import { followOnMap } from './camera';
 import { FightLayer, type FightOptions } from './fight-layer';
@@ -90,13 +96,7 @@ export class CityScene extends Phaser.Scene {
     const { start, look, hat, toy, powers, onPlayerMoved, onFightChanged, onFightEvent } =
       this.options;
     const place = { ...chooseStart(this.map, start), facing: start?.facing ?? 'down' };
-    this.hero = new WalkingHero(this, this.map, {
-      look,
-      hat,
-      place,
-      pace: (stepsInARow) => this.pace(stepsInARow),
-    });
-    followOnMap(this, this.map, this.hero.sprite);
+    // Before the hero, whose pace depends on it.
     this.fight = new FightLayer(this, this.map, createFight(cityOpponents, toy, powers, cityFood), {
       onFightChanged: (report) => {
         this.fighting = report.fighting;
@@ -109,6 +109,13 @@ export class CityScene extends Phaser.Scene {
         onFightEvent?.(event);
       },
     });
+    this.hero = new WalkingHero(this, this.map, {
+      look,
+      hat,
+      place,
+      pace: (stepsInARow) => this.pace(stepsInARow),
+    });
+    followOnMap(this, this.map, this.hero.sprite);
     onPlayerMoved?.(place);
   }
 
@@ -119,9 +126,9 @@ export class CityScene extends Phaser.Scene {
   }
 
   private pace(stepsInARow: number): number {
-    if (this.energetic) return energeticPace(stepsInARow);
     // Opponents could never catch a running hero.
-    return (this.fighting ? steadyPace : runningPace)(stepsInARow);
+    const calm = this.fighting ? steadyPace : runningPace;
+    return quicker(this.energetic ? energeticPace : calm, this.fight.haste)(stepsInARow);
   }
 
   /** Puts the hero somewhere else at once, for example at the end of a shortcut. */

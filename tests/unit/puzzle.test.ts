@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { isRightAnswer, logicHelp, type Puzzle } from '../../src/core/puzzle';
+import { puzzles } from '../../src/content/clock-quest';
+import { impostorPuzzles } from '../../src/content/impostor-puzzles';
+import { cleverHelp, isRightAnswer, logicHelp, type Puzzle } from '../../src/core/puzzle';
 
 const text = { title: '', question: '', hints: [], explanation: [] };
 const [good, bad] = [
@@ -39,5 +41,26 @@ describe('logicHelp', () => {
     expect(logicHelp({ ...text, kind: 'number', label: '', answer: '10:15' })).toEqual({
       lastDigit: '5',
     });
+  });
+});
+
+describe('cleverHelp', () => {
+  it('rules out wrong options, and leaves the last one to logic', () => {
+    const puzzle: Puzzle = { ...text, kind: 'one', options: [bad, good, bad, bad] };
+    expect(cleverHelp(puzzle, 0)).toEqual([]);
+    expect(cleverHelp(puzzle, 1)).toEqual([{ wrongOption: 0 }]);
+    expect(cleverHelp(puzzle, 9)).toEqual([{ wrongOption: 0 }, { wrongOption: 2 }]);
+    expect(logicHelp(puzzle)).toEqual({ wrongOption: 3 });
+  });
+
+  it('gives the first digits of a number, but never all of them', () => {
+    const puzzle: Puzzle = { ...text, kind: 'number', label: '', answer: '10:15' };
+    expect(cleverHelp(puzzle, 2)).toEqual([{ firstDigits: '1' }, { firstDigits: '10' }]);
+    expect(cleverHelp(puzzle, 9)).toHaveLength(3);
+  });
+
+  it('has something to say in every puzzle of the game', () => {
+    const all = [...Object.values(puzzles), ...impostorPuzzles].flatMap(Object.values<Puzzle>);
+    expect(all.filter((puzzle) => cleverHelp(puzzle, 1).length === 0)).toEqual([]);
   });
 });

@@ -3,6 +3,7 @@ import {
   createPantry,
   dropGrapes,
   eat,
+  LURE_TIME,
   restPantry,
   type FoodEvent,
   type FoodPost,
@@ -99,6 +100,12 @@ export interface HeroPowers {
   readonly restPerPoint: number;
   /** Time after a bump during which nothing can bump the hero again. */
   readonly safeTime: number;
+  /** The part by which steps are quicker and pauses between throws shorter. */
+  readonly haste: number;
+  /** The part of their usual sight from which opponents notice the hero. */
+  readonly noticedFrom: number;
+  /** How long grapes on the ground keep rats busy. */
+  readonly lureTime: number;
 }
 
 export const plainPowers: HeroPowers = {
@@ -107,6 +114,9 @@ export const plainPowers: HeroPowers = {
   hiddenFrom: [],
   restPerPoint: 2500,
   safeTime: 1300,
+  haste: 0,
+  noticedFrom: 1,
+  lureTime: LURE_TIME,
 };
 
 export interface Fight {
@@ -252,7 +262,7 @@ export function chooseToy(fight: Fight, toy: ToyId): Fight {
 
 /** Grapes on the ground keep rats busy for a while. Does nothing without grapes in the bag. */
 export function layLure(fight: Fight, hero: Position): Fight {
-  return { ...fight, pantry: dropGrapes(fight.pantry, hero) };
+  return { ...fight, pantry: dropGrapes(fight.pantry, hero, fight.powers.lureTime) };
 }
 
 /**
@@ -279,7 +289,7 @@ export function throwToy(
   return {
     ...fight,
     shots: [...fight.shots, shoot(toy, hero, aim, range)],
-    throwIn: { ...fight.throwIn, [toy]: empty ? load.time : pause },
+    throwIn: { ...fight.throwIn, [toy]: (empty ? load.time : pause) * (1 - fight.powers.haste) },
     thrown: { ...fight.thrown, [toy]: empty ? 0 : thrown },
   };
 }
@@ -376,7 +386,7 @@ function moveOpponent(
   others: readonly Position[],
   map: WalkMap,
   hero: Position,
-  { hiddenFrom }: HeroPowers,
+  { hiddenFrom, noticedFrom }: HeroPowers,
   lure: Lure | undefined,
   delta: number,
 ): Opponent {
@@ -391,7 +401,8 @@ function moveOpponent(
   }
 
   // Somebody who already follows the hero is not fooled any more.
-  const sight = hiddenFrom.includes(kind) && !opponent.alert ? rules.sight / 2 : rules.sight;
+  const unseen = opponent.alert ? 1 : noticedFrom * (hiddenFrom.includes(kind) ? 0.5 : 1);
+  const sight = rules.sight * unseen;
   const bait =
     rules.likesGrapes && lure && exactDistance(from, lure) <= SMELL && hasClearWay(map, from, lure)
       ? lure

@@ -24,6 +24,12 @@ export const runningPace: Pace = (stepsInARow) =>
 /** After sweets the hero runs from the first step, also in a fight. */
 export const energeticPace: Pace = () => RUN_DURATION_MS;
 
+/** `haste` is the part by which the hero is quicker, for example 0.2. */
+export const quicker =
+  (pace: Pace, haste: number): Pace =>
+  (stepsInARow) =>
+    pace(stepsInARow) / (1 + haste);
+
 const OFFSETS: Readonly<Record<Facing, Position>> = {
   down: { x: 0, y: 1 },
   up: { x: 0, y: -1 },

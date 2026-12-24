@@ -55,7 +55,7 @@ export function startProgress(options: ProgressOptions): Progress {
   const has = (skill: SkillId): boolean => skills().includes(skill);
   const owned = (): readonly ItemId[] => ownedItems(save());
   const gear = (): Gear => gearInUse(save().gear, owned());
-  const powers = (): HeroPowers => powersOf(skills(), gear());
+  const powers = (): HeroPowers => powersOf(skills(), gear(), stats());
   const toyInHand = (): ToyId => {
     const { toy } = save();
     const { pockets } = gear();

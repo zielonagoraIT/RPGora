@@ -29,8 +29,8 @@ const eaten: Record<FoodKind, string> = {
   apple: 'Chrup! Jabłko przywraca siły.',
   carrot: 'Chrup! Marchewka przywraca siły.',
   grapes: 'Winogrona schowane. Szczury je uwielbiają! Połóż je, gdy podejdą.',
-  candy: 'Cukierek daje energię na 10 sekund, ale zabiera jedno serce.',
-  doughnut: 'Pączek daje energię na 10 sekund, ale zabiera jedno serce.',
+  candy: 'Cukierek daje przypływ energii na 10 sekund, ale zabiera jedno serce.',
+  doughnut: 'Pączek daje przypływ energii na 10 sekund, ale zabiera jedno serce.',
 };
 
 const refused: Record<Exclude<FoodEvent['result'], 'taken'>, string> = {
@@ -46,5 +46,5 @@ export const foodTexts = {
   grapes: (count: number) => `Połóż winogrona dla szczurów, masz: ${String(count)}`,
   grapesKey: 'G',
   lured: 'Winogrona leżą. Szczury mają teraz co innego na głowie!',
-  energy: 'Energia',
+  energy: 'Przypływ energii',
 } as const;
