@@ -1,4 +1,4 @@
-import type Phaser from 'phaser';
+import Phaser from 'phaser';
 import type { Position } from '../core/city-map';
 import { TILE_SIZE } from '../core/viewport';
 
@@ -13,6 +13,11 @@ export class TargetMarkers {
   attach(scene: Phaser.Scene): void {
     this.scene = scene;
     this.arrows = [];
+    // The arrows disappear with the city when the hero goes elsewhere.
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scene = undefined;
+      this.arrows = [];
+    });
     drawTexture(scene);
     this.draw();
   }

@@ -9,6 +9,8 @@ import {
   residents,
 } from '../../src/content/clock-quest';
 import { cityOpponents } from '../../src/content/combat';
+import { impostorPuzzles } from '../../src/content/impostor-puzzles';
+import { MASKS } from '../../src/core/impostor';
 import { decodeCity, isWalkable, withObstacles, type CityFile } from '../../src/core/city-map';
 import type { Position } from '../../src/core/city-map';
 import { neighbour, type Facing } from '../../src/core/movement';
@@ -85,7 +87,7 @@ describe('the texts of the clock quest', () => {
 });
 
 describe.each(LEVELS)('the %s puzzles', (level) => {
-  const all = Object.values(puzzles).map((versions) => versions[level]);
+  const all = [...Object.values(puzzles), ...impostorPuzzles].map((versions) => versions[level]);
 
   it('have hints and an explanation', () => {
     for (const { title, hints, explanation } of all) {
@@ -103,6 +105,10 @@ describe.each(LEVELS)('the %s puzzles', (level) => {
       expect(right, puzzle.title).toBeLessThan(puzzle.options.length);
     }
   });
+});
+
+it('has a puzzle for every mask of Podszywacz', () => {
+  expect(impostorPuzzles).toHaveLength(MASKS);
 });
 
 describe('the clock arithmetic', () => {

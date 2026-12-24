@@ -13,6 +13,10 @@ export interface PuzzleOptions {
   readonly onClosed: () => void;
 }
 
+export interface PuzzleWindow {
+  close(): void;
+}
+
 interface AnswerField {
   readonly elements: readonly HTMLElement[];
   /** Nothing when the player has not answered yet. */
@@ -20,7 +24,11 @@ interface AnswerField {
 }
 
 /** Asks a puzzle until it is solved or the player leaves. A wrong answer costs nothing. */
-export function showPuzzle(root: HTMLElement, puzzle: Puzzle, options: PuzzleOptions): void {
+export function showPuzzle(
+  root: HTMLElement,
+  puzzle: Puzzle,
+  options: PuzzleOptions,
+): PuzzleWindow {
   const { onSolved, onWrong, otherLevel, onClosed } = options;
   const dialog = openDialog(root, onClosed);
   const field = puzzle.kind === 'number' ? numberField(puzzle.label) : optionsField(puzzle);
@@ -80,6 +88,11 @@ export function showPuzzle(root: HTMLElement, puzzle: Puzzle, options: PuzzleOpt
     message.textContent = '';
   });
   dialog.append(form);
+  return {
+    close() {
+      dialog.close();
+    },
+  };
 }
 
 function showExplanation(dialog: HTMLDialogElement, puzzle: Puzzle): void {

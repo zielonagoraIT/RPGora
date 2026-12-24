@@ -1,4 +1,4 @@
-import { isWalkable, type CityMap, type Position } from './city-map';
+import { isWalkable, type WalkMap, type Position } from './city-map';
 
 export const FACINGS = ['down', 'up', 'left', 'right'] as const;
 export type Facing = (typeof FACINGS)[number];
@@ -35,7 +35,7 @@ export function directionsTowards(dx: number, dy: number): Facing[] {
  * Takes the first wanted direction that is free. When all are blocked the player stays
  * and turns towards the first one, so the key press still has a visible effect.
  */
-export function step(map: CityMap, from: PlayerPlace, wanted: readonly Facing[]): PlayerPlace {
+export function step(map: WalkMap, from: PlayerPlace, wanted: readonly Facing[]): PlayerPlace {
   const [first] = wanted;
   if (!first) return from;
   const free = wanted.find((facing) => isWalkable(map, neighbour(from, facing)));

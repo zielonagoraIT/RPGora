@@ -28,15 +28,20 @@ export interface CityFile {
   readonly props: readonly Prop[];
 }
 
-export interface CityMap {
+/** What someone needs to know to walk around: enough for a city or for a single room. */
+export interface WalkMap {
   readonly left: number;
   readonly top: number;
+  /** By row, 0 where one can stand. */
+  readonly blocked: readonly (readonly number[])[];
+}
+
+export interface CityMap extends WalkMap {
   readonly width: number;
   readonly height: number;
   readonly start: Position;
   /** Tile numbers by row, with -1 where a layer is empty. */
   readonly layers: Readonly<Record<'ground' | 'buildings' | 'edges', number[][]>>;
-  readonly blocked: readonly (readonly number[])[];
   readonly props: readonly Prop[];
 }
 
@@ -86,7 +91,7 @@ export function decodeCity(file: CityFile): CityMap {
 }
 
 /** False for walls, trees and everything outside the map, including fractional positions. */
-export function isWalkable(map: CityMap, { x, y }: Position): boolean {
+export function isWalkable(map: WalkMap, { x, y }: Position): boolean {
   return map.blocked[y - map.top]?.[x - map.left] === 0;
 }
 
