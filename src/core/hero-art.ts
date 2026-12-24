@@ -1,4 +1,5 @@
-import type { Facing, HairStyle } from './hero';
+import type { HairStyle } from './hero';
+import type { Facing } from './movement';
 
 /*
  * The hero drawn as text, one letter per pixel, so a change of art shows up in review.

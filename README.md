@@ -6,22 +6,24 @@ RPGóra is a tile-based browser RPG for children aged 8 to 14, set on the real m
 
 ## Status
 
-The foundations are in place: the game opens to a title screen on computers and phones. There is no gameplay yet. Next comes a walkable market square and promenade.
+You can walk through 400 by 540 metres of the old town, from the market square along the promenade to the museum, with a keyboard, a mouse or a finger. You create your own hero, and the game remembers you and your place in the city. There are no quests yet; the first one comes next.
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22.13 or newer.
+You need [Node.js](https://nodejs.org) 22.18 or newer.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-| Command            | What it does                                                  |
-| ------------------ | ------------------------------------------------------------- |
-| `npm run check`    | Formatting, lint, types and unit tests; runs before each push |
-| `npm run test:e2e` | Builds the game and tests it in a real browser                |
-| `npm run build`    | Writes the static site to `dist/`                             |
+| Command              | What it does                                                  |
+| -------------------- | ------------------------------------------------------------- |
+| `npm run check`      | Formatting, lint, types and unit tests; runs before each push |
+| `npm run test:e2e`   | Builds the game and tests it in a real browser                |
+| `npm run build`      | Writes the static site to `dist/`                             |
+| `npm run city:build` | Rebuilds the map and artwork from `data/osm` and `art`        |
+| `npm run city:fetch` | Downloads fresh map data from OpenStreetMap                   |
 
 The first browser test run needs Chromium: `npx playwright install --with-deps chromium`.
 
@@ -30,10 +32,11 @@ The first browser test run needs Chromium: `npx playwright install --with-deps c
 The game is written by [Claude Code](https://claude.com/claude-code), an AI coding tool, directed by a person who does not write code. That person decides what the game is, sets the rules and tests the result. The repository is public so that anyone can judge the outcome: read the code, the tests and the reasons behind each choice.
 
 - [Architecture](docs/architecture.md): the layers and how the rules between them are enforced
+- [The city map](docs/city-map.md): how OpenStreetMap becomes tiles, and how to add a district
 - [Decisions](docs/adr): what was chosen, why, and what it costs
 - [Contributing](CONTRIBUTING.md): how a change gets in
 - [Changelog](CHANGELOG.md)
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). Map data and artwork will carry their own licences, listed in [ASSETS.md](ASSETS.md).
+The code is under the [MIT licence](LICENSE). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) is under the ODbL. Every asset is listed in [ASSETS.md](ASSETS.md).

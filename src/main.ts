@@ -4,11 +4,14 @@ import { downloadSave, readSaveFile } from './storage/save-file';
 import { createSaveStore } from './storage/save-store';
 import { showGameMenu } from './ui/game-menu';
 import { showHeroCreator } from './ui/hero-creator';
+import { showMapSource } from './ui/map-source';
 import { showReplaceWarning } from './ui/replace-warning';
 import './ui/style.css';
 import { showTitleScreen } from './ui/title-screen';
 
 const ui = requireElement('ui');
+const gameElement = requireElement('game');
+const game = createGame(gameElement);
 const saves = createSaveStore(() => window.localStorage);
 
 function requireElement(id: string): HTMLElement {
@@ -64,14 +67,29 @@ function confirmReplacing(saved: SaveGame | undefined, proceed: () => void): voi
 }
 
 function play(save: SaveGame): void {
+  let current = save;
   const menu = showGameMenu(ui, {
     hero: save.hero,
     onBackup: () => {
-      downloadSave(save, new Date());
+      downloadSave(current, new Date());
     },
   });
-  menu.showSaved(saves.store(save));
+  const keep = (next: SaveGame): void => {
+    current = next;
+    menu.showSaved(saves.store(next));
+  };
+  // Saved before the city has loaded, so a slow connection cannot cost the player a new hero.
+  keep(save);
+  game.startWalk({
+    look: save.hero.look,
+    ...(save.place && { start: save.place }),
+    onPlayerMoved: (place) => {
+      keep({ ...current, place });
+      // Lets browser tests see where the player stands; the canvas itself says nothing.
+      gameElement.dataset.player = `${String(place.x)},${String(place.y)}`;
+    },
+  });
 }
 
 openTitle();
-createGame(requireElement('game'));
+showMapSource(document.body);

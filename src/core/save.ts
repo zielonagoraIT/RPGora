@@ -1,17 +1,11 @@
-import { FACINGS, findNameProblem, tidyName, toLook, type Facing, type Hero } from './hero';
-
-/** Where the hero stands, in whole tiles. Coordinates can be negative. */
-export interface Place {
-  readonly x: number;
-  readonly y: number;
-  readonly facing: Facing;
-}
+import { findNameProblem, tidyName, toLook, type Hero } from './hero';
+import { FACINGS, type PlayerPlace } from './movement';
 
 /** Everything worth keeping between two visits. */
 export interface SaveGame {
   readonly hero: Hero;
   /** Missing until the hero has entered the city. */
-  readonly place?: Place;
+  readonly place?: PlayerPlace;
 }
 
 export type SaveProblem = 'not-a-save' | 'newer-version';
@@ -67,7 +61,7 @@ function parseHero(value: unknown): Hero | undefined {
   return { name, look: toLook(isObject(value.look) ? value.look : {}) };
 }
 
-function parsePlace(value: unknown): Place | undefined {
+function parsePlace(value: unknown): PlayerPlace | undefined {
   if (!isObject(value)) return undefined;
   const { x, y } = value;
   const facing = FACINGS.find((known) => known === value.facing);

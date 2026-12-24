@@ -13,6 +13,9 @@ export const texts = {
   openFile: 'Wczytaj z pliku',
   saveUnreadable:
     'Nie udało się odczytać zapisanej gry. Jeśli masz kopię w pliku, możesz ją wczytać.',
+  status: 'Na razie możesz pospacerować po Starym Rynku i deptaku.',
+  controls: 'Klawiatura: strzałki lub WASD. Telefon: przytrzymaj palec tam, dokąd chcesz iść.',
+  mapSource: 'Mapa: © autorzy OpenStreetMap',
 } as const;
 
 export const creatorTexts = {

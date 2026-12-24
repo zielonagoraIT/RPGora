@@ -7,12 +7,12 @@ import {
   randomLook,
   tidyName,
   toLook,
-  type Facing,
   type Hero,
   type HeroLook,
   type LookPart,
 } from '../core/hero';
 import { swatches } from '../core/hero-sprite';
+import type { Facing } from '../core/movement';
 import { button, element, notice, showPanel } from './dom';
 import { createHeroPortrait } from './hero-portrait';
 

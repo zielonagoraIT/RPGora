@@ -1,8 +1,10 @@
-import type { Facing, HeroLook } from './hero';
+import type { HeroLook } from './hero';
 import { bodyArt, hairArt, type Drawing } from './hero-art';
+import type { Facing } from './movement';
+import { TILE_SIZE } from './viewport';
 
 /** Width and height of one frame in pixels, the same as one map tile. */
-export const HERO_FRAME_SIZE = 16;
+export const HERO_FRAME_SIZE = TILE_SIZE;
 
 /** Standing still, then the left and the right step. */
 export const HERO_STEPS = [0, 1, 2] as const;

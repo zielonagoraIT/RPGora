@@ -1,5 +1,6 @@
-import type { Facing, HeroLook } from '../core/hero';
+import type { HeroLook } from '../core/hero';
 import { drawHero, HERO_FRAME_SIZE } from '../core/hero-sprite';
+import type { Facing } from '../core/movement';
 import { element } from './dom';
 
 export interface HeroPortrait {

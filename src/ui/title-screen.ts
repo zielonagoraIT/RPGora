@@ -29,6 +29,8 @@ export function showTitleScreen(root: HTMLElement, options: TitleScreenOptions):
   if (savedHero) {
     panel.append(savedHeroLine(savedHero));
     actions.append(button(texts.continueGame, onContinue, 'primary'));
+  } else {
+    panel.append(element('p', { text: texts.status }), element('p', { text: texts.controls }));
   }
   actions.append(
     button(texts.newGame, onNewGame, savedHero ? '' : 'primary'),

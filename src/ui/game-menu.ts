@@ -1,4 +1,4 @@
-import { menuTexts } from '../content/pl';
+import { menuTexts, texts } from '../content/pl';
 import type { Hero } from '../core/hero';
 import { button, element, notice, showPanel } from './dom';
 import { createHeroPortrait } from './hero-portrait';
@@ -38,6 +38,7 @@ export function showGameMenu(root: HTMLElement, { hero, onBackup }: GameMenuOpti
       portrait.canvas,
       element('span', { text: hero.name }),
     ),
+    element('p', { text: texts.controls }),
     status,
     element('p', { className: 'hint', text: menuTexts.backupHint }),
     element('div', { className: 'actions' }, close, button(menuTexts.backup, onBackup)),

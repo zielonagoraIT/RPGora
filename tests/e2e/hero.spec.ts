@@ -1,11 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-
-async function createHero(page: Page, name: string): Promise<void> {
-  await page.getByLabel('Imię bohatera').fill(name);
-  await page.getByRole('button', { name: 'Gotowe' }).click();
-  await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible();
-}
+import { createHero, enterCity, playerPosition } from './city';
 
 /** The hero as drawn on the page, for comparing one look with another. */
 function portrait(page: Page): Promise<string> {
@@ -101,6 +96,23 @@ test.describe('saved game', () => {
     await page.getByRole('button', { name: 'Graj dalej' }).click();
     await page.getByRole('button', { name: 'Menu' }).click();
     await expect(page.getByRole('heading', { name: 'Łucja' })).toBeVisible();
+  });
+
+  test('puts the hero back on the same tile', async ({ page }) => {
+    await enterCity(page);
+    await page.keyboard.down('ArrowLeft');
+    await expect.poll(async () => (await playerPosition(page)).x).toBeLessThan(0);
+    await page.keyboard.up('ArrowLeft');
+    // The step already begun ends within a sixth of a second.
+    await page.waitForTimeout(400);
+    const before = await playerPosition(page);
+
+    await page.reload();
+    await page.getByRole('button', { name: 'Graj dalej' }).click();
+    await expect(page.locator('#game')).toHaveAttribute(
+      'data-player',
+      `${String(before.x)},${String(before.y)}`,
+    );
   });
 
   test('is not replaced without a warning', async ({ page }) => {

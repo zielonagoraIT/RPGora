@@ -9,6 +9,14 @@ body {
   overflow: hidden;
 }
 
+#game {
+  /* Holding a finger walks; without this the browser would scroll, zoom or select instead. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 #game,
 #ui {
   position: fixed;
@@ -218,7 +226,7 @@ input:focus-visible + span {
 
 .play > .notice {
   position: fixed;
-  inset: auto 1rem 1rem;
+  inset: auto 1rem 2.5rem;
   margin: 0;
   padding: 0.75rem 1rem;
   background: #1d2433;
@@ -258,4 +266,14 @@ input:focus-visible + span {
   .panel p {
     margin: 0.5rem 0;
   }
+}
+
+.map-source {
+  position: fixed;
+  right: env(safe-area-inset-right, 0);
+  bottom: env(safe-area-inset-bottom, 0);
+  padding: 0.25rem 0.5rem;
+  color: #f4ecd8;
+  background: #1d2433cc;
+  font-size: 0.75rem;
 }

@@ -1,0 +1,43 @@
+import type { Prop } from '../../src/core/city-map.ts';
+import type { Roof, Wall } from './tileset.ts';
+
+export interface Look {
+  readonly wall: Wall;
+  readonly roof: Roof;
+  /** Set for public buildings: no shops on the ground floor. */
+  readonly windows?: 'plain' | 'tall';
+  /** Visible floors, when OpenStreetMap does not know them or they are unusually high. */
+  readonly levels?: number;
+}
+
+/**
+ * Buildings people know by sight, by their OpenStreetMap id. Colours follow photographs listed
+ * in docs/landmarks.md. Everything else gets an ordinary look in dress.ts.
+ */
+export const LANDMARK_LOOKS: Readonly<Record<number, Look>> = {
+  // Town hall
+  251224507: { wall: 'cream', roof: 'orange', windows: 'plain', levels: 3 },
+  // Baths Tower, popularly the Hunger Tower. The sprite covers it.
+  541760702: { wall: 'brick', roof: 'brown', windows: 'plain' },
+  // Church of Our Lady of Częstochowa: white walls with dark timber framing
+  251224505: { wall: 'timber', roof: 'orange', windows: 'tall', levels: 4 },
+  // Cathedral of St Hedwig
+  251224502: { wall: 'brick', roof: 'orange', windows: 'tall', levels: 4 },
+  // Lubuski Theatre
+  383304563: { wall: 'white', roof: 'red', windows: 'tall', levels: 5 },
+  // Philharmonic
+  223672157: { wall: 'white', roof: 'orange', windows: 'tall', levels: 4 },
+};
+
+/** Parts that rise above the roofs, in metres from the anchor. `y` is where the part stands. */
+export const LANDMARK_PROPS: readonly Prop[] = [
+  { kind: 'town-hall-tower', x: 5, y: -8 },
+  { kind: 'baths-tower', x: 72, y: 73 },
+  { kind: 'church-tower', x: -39, y: -106 },
+  { kind: 'cathedral-tower', x: 128, y: -78 },
+  { kind: 'theatre-portico', x: 112, y: -208 },
+  { kind: 'gable', x: -104, y: -157 },
+  { kind: 'gable', x: -98, y: -157 },
+  { kind: 'gable', x: -92, y: -160 },
+  { kind: 'bacchus', x: 90, y: -176 },
+];

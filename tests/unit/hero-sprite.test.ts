@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { defaultLook, FACINGS, lookOptions, type LookPart } from '../../src/core/hero';
+import { defaultLook, lookOptions, type LookPart } from '../../src/core/hero';
 import { bodyArt, hairArt } from '../../src/core/hero-art';
 import { drawHero, HERO_FRAME_SIZE, HERO_STEPS, swatches } from '../../src/core/hero-sprite';
+import { FACINGS } from '../../src/core/movement';
 
 /** One text row per pixel row, with '.' for transparent and '#' for painted. */
 function silhouette(pixels: Uint8ClampedArray): string[] {

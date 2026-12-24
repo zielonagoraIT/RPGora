@@ -1,6 +1,3 @@
-export const FACINGS = ['down', 'up', 'left', 'right'] as const;
-export type Facing = (typeof FACINGS)[number];
-
 /** Every choice the player has. The ids are stored in saves, so never rename or remove one. */
 export const lookOptions = {
   skin: ['porcelain', 'peach', 'honey', 'bronze', 'cocoa'],

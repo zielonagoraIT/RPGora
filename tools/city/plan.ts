@@ -1,0 +1,211 @@
+import type { Position } from '../../src/core/city-map.ts';
+import { project, REGION, type OsmElement } from './osm.ts';
+import { fillPolygon, strokeLine, type Visit } from './raster.ts';
+
+export type Terrain =
+  'yard' | 'slabs' | 'sett' | 'asphalt' | 'steps' | 'grass' | 'flowers' | 'water';
+
+export interface Building {
+  readonly id: number;
+  readonly levels: number;
+  readonly minX: number;
+  readonly minY: number;
+  readonly maxX: number;
+  readonly maxY: number;
+}
+
+export interface Spot extends Position {
+  readonly kind: 'tree' | 'bench' | 'lamp' | 'bin' | 'cafe' | 'figure' | 'fountain';
+}
+
+/** What stands where, before anything is said about how it looks. Indexed from the region corner. */
+export interface CityPlan {
+  readonly terrain: Terrain[][];
+  /** The OpenStreetMap id of the building on each tile, or 0. */
+  readonly buildingAt: number[][];
+  readonly buildings: ReadonlyMap<number, Building>;
+  readonly spots: readonly Spot[];
+}
+
+/** Metres, for streets drawn in OpenStreetMap as a line without a width. */
+const STREET_WIDTHS: Readonly<Record<string, number>> = {
+  pedestrian: 6,
+  living_street: 5,
+  residential: 6,
+  service: 4,
+  tertiary: 8,
+  footway: 2,
+  path: 2,
+  steps: 3,
+  cycleway: 2,
+};
+/** Later entries are drawn over earlier ones. */
+const STREET_ORDER = Object.keys({
+  footway: 0,
+  path: 0,
+  cycleway: 0,
+  service: 0,
+  residential: 0,
+  tertiary: 0,
+  living_street: 0,
+  pedestrian: 0,
+  steps: 0,
+});
+const GREENERY = new Set(['grass', 'park', 'garden', 'scrub', 'wood', 'village_green', 'meadow']);
+const SETT = new Set(['sett', 'cobblestone', 'unhewn_cobblestone']);
+const SMALLEST_BUILDING = 6;
+/** Metres between a café and its tables. */
+const CAFE_REACH = 16;
+
+function spotKind(tags: OsmElement['tags']): Spot['kind'] | undefined {
+  if (tags.natural === 'tree') return 'tree';
+  if (tags.highway === 'street_lamp') return 'lamp';
+  if (tags.artwork_type === 'statue' && tags.name?.startsWith('Bachusik')) return 'figure';
+  switch (tags.amenity) {
+    case 'bench':
+      return 'bench';
+    case 'waste_basket':
+      return 'bin';
+    case 'cafe':
+    case 'restaurant':
+    case 'ice_cream':
+      return 'cafe';
+    case 'fountain':
+      return 'fountain';
+    default:
+      return undefined;
+  }
+}
+
+function streetTerrain(tags: OsmElement['tags']): Terrain {
+  if (tags.highway === 'steps') return 'steps';
+  if (tags.surface && SETT.has(tags.surface)) return 'sett';
+  if (tags.surface === 'asphalt') return 'asphalt';
+  if (tags.surface === 'paving_stones') return 'slabs';
+  return ['residential', 'tertiary', 'service'].includes(tags.highway ?? '') ? 'asphalt' : 'slabs';
+}
+
+/** The closest tile that passes the test, or nothing when it is too far away. */
+function nearest(x: number, y: number, test: (x: number, y: number) => boolean) {
+  let best: Position | undefined;
+  let bestDistance = CAFE_REACH ** 2 + 1;
+  for (let dy = -CAFE_REACH; dy <= CAFE_REACH; dy += 1) {
+    for (let dx = -CAFE_REACH; dx <= CAFE_REACH; dx += 1) {
+      const distance = dx * dx + dy * dy;
+      if (distance < bestDistance && test(x + dx, y + dy)) {
+        best = { x: x + dx, y: y + dy };
+        bestDistance = distance;
+      }
+    }
+  }
+  return best;
+}
+
+export function planCity(elements: readonly OsmElement[]): CityPlan {
+  const { left, top, width, height } = REGION;
+  const terrain = Array.from({ length: height }, () => new Array<Terrain>(width).fill('yard'));
+  const buildingAt = Array.from({ length: height }, () => new Array<number>(width).fill(0));
+  const inside = (visit: Visit): Visit => {
+    return (x, y) => {
+      if (x >= left && y >= top && x < left + width && y < top + height) visit(x - left, y - top);
+    };
+  };
+  const paint = (kind: Terrain): Visit =>
+    inside((x, y) => {
+      const row = terrain[y];
+      if (row) row[x] = kind;
+    });
+
+  const shapes = elements
+    .filter(({ type }) => type !== 'node')
+    // Underground car parks and other things a walker cannot see.
+    .filter(({ tags }) => tags.location !== 'underground' && !tags.layer?.startsWith('-'))
+    .map(({ id, tags, lines }) => ({ id, tags, rings: lines.map((line) => line.map(project)) }));
+  const isArea = ({ tags, rings }: (typeof shapes)[number]) =>
+    tags.area === 'yes' || rings.length > 1;
+
+  for (const shape of shapes) {
+    const { tags, rings } = shape;
+    if ([tags.landuse, tags.leisure, tags.natural].some((tag) => tag && GREENERY.has(tag))) {
+      fillPolygon(rings, paint('grass'));
+    }
+  }
+  for (const shape of shapes) {
+    if (shape.tags.highway && isArea(shape)) {
+      fillPolygon(shape.rings, paint(streetTerrain(shape.tags)));
+    }
+  }
+  for (const kind of STREET_ORDER) {
+    for (const shape of shapes) {
+      if (shape.tags.highway !== kind || isArea(shape) || shape.tags.tunnel) continue;
+      const lineWidth = Number(shape.tags.width) || (STREET_WIDTHS[kind] ?? 3);
+      for (const line of shape.rings) strokeLine(line, lineWidth, paint(streetTerrain(shape.tags)));
+    }
+  }
+  for (const { tags, rings } of shapes) {
+    if (tags.landuse === 'flowerbed') fillPolygon(rings, paint('flowers'));
+    if (tags.natural === 'water' || tags.amenity === 'fountain') fillPolygon(rings, paint('water'));
+  }
+
+  const buildings = new Map<number, Building>();
+  for (const { id, tags, rings } of shapes) {
+    // A roof on posts covers a bus stop or a stall, and one can walk under it.
+    if (!tags.building || tags.building === 'roof') continue;
+    const tiles: [number, number][] = [];
+    fillPolygon(
+      rings,
+      inside((x, y) => tiles.push([x, y])),
+    );
+    if (tiles.length < SMALLEST_BUILDING) continue;
+    for (const [x, y] of tiles) {
+      const row = buildingAt[y];
+      if (row) row[x] = id;
+    }
+    const xs = tiles.map(([x]) => x);
+    const ys = tiles.map(([, y]) => y);
+    buildings.set(id, {
+      id,
+      // Without data: sheds and garages have one floor, tenement houses here mostly three.
+      levels: Math.round(Number(tags['building:levels'])) || (tiles.length < 60 ? 1 : 3),
+      minX: Math.min(...xs),
+      minY: Math.min(...ys),
+      maxX: Math.max(...xs),
+      maxY: Math.max(...ys),
+    });
+  }
+  // Passages through buildings: the ground floor is open, so the walker gets a gap in the wall.
+  for (const { tags, rings } of shapes) {
+    if (!tags.highway || !tags.tunnel) continue;
+    for (const line of rings) {
+      strokeLine(
+        line,
+        3,
+        inside((x, y) => {
+          const row = buildingAt[y];
+          if (row) row[x] = 0;
+        }),
+      );
+    }
+  }
+
+  const isOpen = (x: number, y: number) => buildingAt[y]?.[x] === 0;
+  const spots: Spot[] = [];
+  for (const { type, tags, lines } of elements) {
+    const point = lines[0]?.[0];
+    const kind = spotKind(tags);
+    if (type !== 'node' || !point || !kind) continue;
+    const { x, y } = project(point);
+    inside((column, row) => {
+      if (kind === 'cafe') {
+        // A café is marked inside its building. Its tables stand on the nearest open slabs.
+        const table = nearest(column, row, (tx, ty) => {
+          return [-1, 0, 1].every((d) => terrain[ty]?.[tx + d] === 'slabs' && isOpen(tx + d, ty));
+        });
+        if (table) spots.push({ kind, ...table });
+      } else if (isOpen(column, row)) {
+        spots.push({ kind, x: column, y: row });
+      }
+    })(Math.floor(x), Math.floor(y));
+  }
+  return { terrain, buildingAt, buildings, spots };
+}
