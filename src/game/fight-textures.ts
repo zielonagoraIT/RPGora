@@ -1,6 +1,8 @@
 import type Phaser from 'phaser';
 import type { Opponent, OpponentKind, Shot } from '../core/combat';
 import { paintDrawing, type Drawing } from '../core/drawing';
+import { foodArt } from '../core/food-art';
+import { FOOD_KINDS, type FoodKind } from '../core/food';
 import {
   balloon,
   boomerang,
@@ -16,6 +18,7 @@ import {
 
 /** What flies, by the kind of shot. */
 export const shotTexture = (kind: Shot['kind']): string => `shot-${kind}`;
+export const foodTexture = (kind: FoodKind): string => `food-${kind}`;
 export const PAPER_PLANE = 'fight-paper-plane';
 
 /** The texture of one of the two frames of an opponent. */
@@ -47,6 +50,7 @@ export function createFightTextures(scene: Phaser.Scene): void {
       });
     });
   }
+  for (const kind of FOOD_KINDS) addDrawing(scene, foodTexture(kind), foodArt[kind]);
   const shots: Record<Shot['kind'], Drawing> = {
     bubbles: bubble,
     boomerang,

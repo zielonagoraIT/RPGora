@@ -7,6 +7,11 @@ export interface Position {
   readonly y: number;
 }
 
+/** In tiles, also between fractional positions. */
+export function exactDistance(a: Position, b: Position): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
 /** Something standing on the map, drawn in front of or behind the player depending on its y. */
 export interface Prop {
   readonly kind: string;

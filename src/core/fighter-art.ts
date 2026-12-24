@@ -14,6 +14,8 @@ export const fighterColours: Readonly<Record<string, string>> = {
   W: '#cfcad6', // white, shaded
   g: '#8d93a6', // feathers
   G: '#6d7288', // feathers, shaded
+  h: '#a5825f', // rat fur
+  H: '#836246', // rat fur, shaded
   n: '#5fa58c', // shiny neck
   r: '#d8504d', // red
   R: '#a83c40', // red, shaded
@@ -113,6 +115,45 @@ const spam: FighterFrames = [
     '.oooooooooooo...',
     '....oo...oo.....',
     '...ooo..ooo.....',
+    '................',
+  ],
+];
+
+const rat: FighterFrames = [
+  [
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '....oo..........',
+    '...osSo.ooooo...',
+    '...oshoohhhhho..',
+    '..ohhhhhhhhhHHo.',
+    '.ohwohhhhhhhhHo.',
+    'rhhhhhhhhhhhHHos',
+    '.owhHhhhhHHHHoSs',
+    '..ooooHHHoooooS.',
+    '....osooosoooS..',
+    '....os...os.SS..',
+    '................',
+  ],
+  [
+    '................',
+    '................',
+    '................',
+    '................',
+    '....oo..........',
+    '...osSo..oooo...',
+    '...oshooohhhHo..',
+    '..ohhhhhhhhhHHo.',
+    '.ohwohhhhhhhhHo.',
+    'rhhhhhhhhhhhHHo.',
+    '.owhHhhhhHHHHoS.',
+    '..ooooHHHoooooSs',
+    '...osoo..oosoo.s',
+    '..os........os..',
+    '................',
     '................',
   ],
 ];
@@ -346,5 +387,6 @@ export const letter: Drawing = ['ooooooo', 'oWwwwWo', 'owWWWwo', 'owwrwwo', 'ooo
 export const fighterArt: Record<OpponentKind, readonly FighterFrames[]> = {
   pigeon: [pigeon],
   spam: [spam],
+  rat: [rat],
   impostor: masks,
 };

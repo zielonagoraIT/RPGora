@@ -2,16 +2,16 @@
 
 Everything here that is not code, with its source and licence. The licence in `LICENSE` covers only the code. Our own drawings and texts are under CC BY-NC 4.0, with the full terms in `LICENSE-CONTENT.txt`.
 
-| Files                                                                     | Source                                                                     | Licence                                                    |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `public/favicon.svg`                                                      | Drawn for this project                                                     | CC BY-NC 4.0                                               |
-| `art/kenney/rpg-urban-pack.png`                                           | [RPG Urban Pack](https://opengameart.org/content/rpg-urban-pack) by Kenney | CC0 1.0                                                    |
-| `public/city/tiles.png`, `public/city/sprites.png`                        | Drawn in code by `tools/city`, partly from the Kenney pack                 | CC BY-NC 4.0, the Kenney parts CC0 1.0                     |
-| `public/city/postcards/*.png`                                             | Drawn in code by `tools/city/postcards.ts`                                 | CC BY-NC 4.0                                               |
-| `src/core/hero-art.ts`                                                    | Adapted from the Kenney pack                                               | CC0 1.0                                                    |
-| `src/core/fighter-art.ts`, `src/core/room-art.ts`, `src/core/gear-art.ts` | Drawn for this project                                                     | CC BY-NC 4.0                                               |
-| `src/content`, `docs`                                                     | Written for this project                                                   | CC BY-NC 4.0                                               |
-| `data/osm/old-town.json`, `public/city/map.json`                          | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)    | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Files                                                                                             | Source                                                                     | Licence                                                    |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `public/favicon.svg`                                                                              | Drawn for this project                                                     | CC BY-NC 4.0                                               |
+| `art/kenney/rpg-urban-pack.png`                                                                   | [RPG Urban Pack](https://opengameart.org/content/rpg-urban-pack) by Kenney | CC0 1.0                                                    |
+| `public/city/tiles.png`, `public/city/sprites.png`                                                | Drawn in code by `tools/city`, partly from the Kenney pack                 | CC BY-NC 4.0, the Kenney parts CC0 1.0                     |
+| `public/city/postcards/*.png`                                                                     | Drawn in code by `tools/city/postcards.ts`                                 | CC BY-NC 4.0                                               |
+| `src/core/hero-art.ts`                                                                            | Adapted from the Kenney pack                                               | CC0 1.0                                                    |
+| `src/core/fighter-art.ts`, `src/core/room-art.ts`, `src/core/gear-art.ts`, `src/core/food-art.ts` | Drawn for this project                                                     | CC BY-NC 4.0                                               |
+| `src/content`, `docs`                                                                             | Written for this project                                                   | CC BY-NC 4.0                                               |
+| `data/osm/old-town.json`, `public/city/map.json`                                                  | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)    | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 
 ## Rules for new entries
 

@@ -12,6 +12,16 @@ export const cityOpponents: readonly OpponentPost[] = [
   { kind: 'spam', x: 44, y: 48 },
   { kind: 'pigeon', x: 60, y: 59 },
   { kind: 'spam', x: -10, y: 71 },
+  // Rats go in packs, away from the usual ways
+  { kind: 'rat', x: -20, y: 38 },
+  { kind: 'rat', x: -22, y: 39 },
+  { kind: 'rat', x: -20, y: 41 },
+  { kind: 'rat', x: 81, y: 60 },
+  { kind: 'rat', x: 82, y: 62 },
+  { kind: 'rat', x: 80, y: 63 },
+  { kind: 'rat', x: -28, y: -30 },
+  { kind: 'rat', x: -30, y: -31 },
+  { kind: 'rat', x: -28, y: -33 },
   // North, along the promenade
   { kind: 'pigeon', x: -17, y: -4 },
   { kind: 'pigeon', x: 20, y: -14 },
@@ -67,6 +77,7 @@ export const fightTexts = {
   tired: 'Brak sił! Krótki odpoczynek przy ratuszu i można próbować dalej.',
   gaveUp: {
     pigeon: 'Gołąb obraził się i odleciał.',
+    rat: 'Pisk! Szczur uciekł w stronę piwnic.',
     spam: 'Natrętna wiadomość zmieniła się w papierowy samolocik.',
     impostor: 'Maska spadła!',
   } satisfies Record<OpponentKind, string>,

@@ -12,6 +12,7 @@ import {
   type QuestPlace,
 } from './content/clock-quest';
 import { fightTexts } from './content/combat';
+import { foodMessage, foodTexts } from './content/food';
 import { impostorPuzzles, impostorTale } from './content/impostor-puzzles';
 import { askHistory, historyAt } from './content/history';
 import { gearTexts } from './content/items';
@@ -82,6 +83,10 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     onChoose: (toy) => {
       game.chooseToy(toy);
       keep({ toy });
+    },
+    onLure: () => {
+      game.layLure();
+      fight.say(foodTexts.lured);
     },
   });
   const overlay = showQuestOverlay(ui, { onPhone: openPhone, onUse: useNearbyPlace });
@@ -268,6 +273,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         fight.say(tip ? `${text} ${tip}` : text);
       };
       if (event.type === 'opponent-gave-up') say(fightTexts.gaveUp[event.opponent.kind]);
+      if (event.type === 'food') say(foodMessage(event));
       if (event.type === 'hero-tired') say(fightTexts.tired);
     },
   } satisfies FightOptions;

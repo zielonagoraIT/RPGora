@@ -4,7 +4,7 @@ import { CityScene, type WalkOptions } from './city-scene';
 import type { HeroPowers } from '../core/combat';
 import type { HatId } from '../core/gear';
 import type { ToyId } from '../core/toys';
-import { CHOOSE_EVENT, POWERS_EVENT, THROW_EVENT } from './fight-layer';
+import { CHOOSE_EVENT, LURE_EVENT, POWERS_EVENT, THROW_EVENT } from './fight-layer';
 import type { Facing } from '../core/movement';
 import { isGamePaused, rememberPause } from './pause';
 import { TitleScene } from './title-scene';
@@ -25,6 +25,8 @@ export interface Game {
   /** The same as pressing Space. */
   readonly throwToy: () => void;
   readonly chooseToy: (toy: ToyId) => void;
+  /** Puts grapes from the bag on the ground. */
+  readonly layLure: () => void;
   /** For a hero who has learned something during the walk. */
   readonly setPowers: (powers: HeroPowers) => void;
   readonly markPostcards: (places: readonly Position[]) => void;
@@ -93,6 +95,9 @@ export function createGame(parent: HTMLElement): Game {
     },
     chooseToy: (toy) => {
       game.events.emit(CHOOSE_EVENT, toy);
+    },
+    layLure: () => {
+      game.events.emit(LURE_EVENT);
     },
     setPowers: (powers) => {
       game.events.emit(POWERS_EVENT, powers);
