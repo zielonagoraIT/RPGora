@@ -10,14 +10,18 @@ import {
 import { openDialog } from './dialog';
 import { button, element, notice } from './dom';
 
-export interface PuzzleOptions {
-  /** Called at the right answer, before the player reads the explanation. */
-  readonly onSolved: () => void;
-  readonly onWrong?: () => void;
+/** Extra help, on top of the hints that everyone gets. */
+export interface PuzzleHelp {
   /** Adds the button for a hero who knows logic. */
   readonly logic?: boolean;
   /** Pieces of help from the hero's intelligence. */
   readonly clever?: number;
+}
+
+export interface PuzzleOptions extends PuzzleHelp {
+  /** Called at the right answer, before the player reads the explanation. */
+  readonly onSolved: () => void;
+  readonly onWrong?: () => void;
   /** Offers the other version of the puzzle. */
   readonly otherLevel?: { readonly level: Level; readonly onSwitch: () => void };
   /** Called last, however the window was closed. */

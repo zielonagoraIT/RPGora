@@ -16,11 +16,13 @@ import { fightTexts } from './content/combat';
 import { foodMessage, foodTexts } from './content/food';
 import { impostorPuzzles, impostorTale } from './content/impostor-puzzles';
 import { askHistory, historyAt } from './content/history';
+import { findTexts } from './content/finds';
 import { gearTexts } from './content/items';
 import { questTexts } from './content/pl';
 import { marketSquare } from './content/shortcuts';
 import { towerTexts } from './content/tower';
 import type { Position } from './core/city-map';
+import { countFight, countStep, noRecords, type Score } from './core/records';
 import { arrowTowards, distance, nearest, placeInReach } from './core/places';
 import { LEVELS, type Level } from './core/puzzle';
 import {
@@ -32,12 +34,13 @@ import {
   visit,
   type QuestState,
 } from './core/quest';
+import type { FightEvent } from './core/combat';
 import { MASKS } from './core/impostor';
 import type { PlayerPlace } from './core/movement';
 import type { SaveGame } from './core/save';
-import { puzzleHelpFrom } from './core/stats';
 import type { Game } from './game/create-game';
 import { startChess } from './play-chess';
+import { startFinds } from './play-finds';
 import { startPostcards } from './play-postcards';
 import { startProgress } from './play-progress';
 import type { FightOptions } from './game/fight-layer';
@@ -51,6 +54,9 @@ import { showJoystick } from './ui/joystick';
 import { showPuzzle } from './ui/puzzle-panel';
 import { showQuestOverlay, type Guidance } from './ui/quest-overlay';
 import { createShortcutButton, showShortcuts } from './ui/shortcuts';
+
+/** Shorter ones come too often to be news. */
+const STREAK_WORTH_TELLING = 3;
 
 export interface PlayOptions {
   readonly save: SaveGame;
@@ -75,6 +81,9 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     },
     onAlbum: () => {
       cards.openAlbum(position);
+    },
+    onCollections: () => {
+      finds.openCollections(position);
     },
     onToggle: (open) => {
       menuOpen = open;
@@ -151,13 +160,13 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     if (!position || menuOpen) return undefined;
     return (
       placeInReach(targetPlaces(quest()), position) ??
-      placeInReach([...questPlaces, ...chessResidents], position)
+      placeInReach([...questPlaces, ...chessResidents, ...finds.closedChests()], position)
     );
   }
 
   function useNearbyPlace(): void {
     const place = nearbyPlace();
-    if (place && !chess.talk(place.id)) talk(place);
+    if (place && !chess.talk(place.id) && !finds.openChest(place.id)) talk(place);
   }
 
   /** The city stands still while a window is open. `then` may open the next one. */
@@ -238,8 +247,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     const other: Level = level === 'easy' ? 'hard' : 'easy';
     let next: (() => void) | undefined;
     showPuzzle(ui, puzzles[id][level], {
-      logic: progress.has('logic'),
-      clever: puzzleHelpFrom(progress.stats()),
+      ...progress.puzzleHelp(),
       onSolved: () => {
         setQuest(solve(clockQuest, quest(), id));
         // Solving one thing leads straight to the next: the message, or what is behind the door.
@@ -273,6 +281,35 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   });
   menu.showPostcards(cards.count());
 
+  const finds = startFinds({
+    ui,
+    game,
+    save: () => current,
+    keep: (changes) => {
+      keep(changes);
+      menu.showCollections(finds.count());
+    },
+    pause: closed,
+    announce: progress.announce,
+    puzzleHelp: progress.puzzleHelp,
+    onLevel: (level) => {
+      setQuest({ ...quest(), level });
+    },
+  });
+  menu.showCollections(finds.count());
+
+  let streak = 0;
+  /** Counts what happened in a fight, and returns the news when it beats the best streak. */
+  function countRecords(event: FightEvent): string | undefined {
+    const before: Score = { records: current.records ?? noRecords, streak };
+    const after = countFight(before, event);
+    streak = after.streak;
+    if (after.records === before.records) return undefined;
+    keep({ records: after.records });
+    const beaten = after.records.bestStreak > before.records.bestStreak;
+    return beaten && streak >= STREAK_WORTH_TELLING ? findTexts.newStreak(streak) : undefined;
+  }
+
   const chess = startChess({ ui, save: () => current, keep, pause: closed });
 
   const fightListeners = {
@@ -282,8 +319,9 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     },
     onFightEvent: (event) => {
       const tip = progress.tipFor(event);
+      const record = countRecords(event);
       const say = (text: string): void => {
-        fight.say(tip ? `${text} ${tip}` : text);
+        fight.say([text, record, tip].filter(Boolean).join(' '));
       };
       if (event.type === 'opponent-gave-up') say(fightTexts.gaveUp[event.opponent.kind]);
       if (event.type === 'food') say(foodMessage(event));
@@ -298,11 +336,13 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       people: [...residents, ...chessResidents],
       ...(start && { start }),
       onPlayerMoved: (place) => {
+        const records = countStep(current.records ?? noRecords, position, place);
         position = place;
-        keep({ place });
+        keep({ place, records });
         guide();
         cards.collectAt(place);
         progress.introduceStats();
+        finds.collectAt(place);
         // Lets browser tests see where the player stands; the canvas itself says nothing.
         gameElement.dataset.player = `${String(place.x)},${String(place.y)}`;
       },
@@ -358,8 +398,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     return new Promise((resolve) => {
       let right = false;
       const window = showPuzzle(ui, puzzle, {
-        logic: progress.has('logic'),
-        clever: puzzleHelpFrom(progress.stats()),
+        ...progress.puzzleHelp(),
         onSolved: () => {
           right = true;
         },

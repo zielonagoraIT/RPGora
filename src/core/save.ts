@@ -1,9 +1,10 @@
 import { parseChess, type ChessProgress } from './chess-progress';
+import { parseFound, type Found } from './finds';
 import { parseGear, type Gear } from './gear';
 import { findNameProblem, tidyName, toLook, type Hero } from './hero';
 import { FACINGS, type PlayerPlace } from './movement';
-import { parsePostcards, type FoundPostcards } from './postcards';
 import { parseQuest, type QuestState } from './quest';
+import { parseRecords, type Records } from './records';
 import { parseSkills, type SkillId } from './skills';
 import { parseStats, type Stats } from './stats';
 import { parseToy, type ToyId } from './toys';
@@ -16,7 +17,13 @@ export interface SaveGame {
   /** Missing in saves from before the first quest. */
   readonly quest?: QuestState;
   /** Missing in saves from before the postcards. */
-  readonly postcards?: FoundPostcards;
+  readonly postcards?: Found;
+  /** Little figures. Missing until the first one is found. */
+  readonly figures?: Found;
+  /** Opened chests. Missing until the first one is opened. */
+  readonly chests?: Found;
+  /** Missing in saves from before the records. */
+  readonly records?: Records;
   /** The toy in the hero's hand. Missing until the player changes it. */
   readonly toy?: ToyId;
   /** In the order of choosing. Missing until the first one is chosen. */
@@ -60,7 +67,10 @@ export function parseSave(text: string): ParsedSave {
   if (!hero) return failure('not-a-save');
   const place = parsePlace(data.place);
   const quest = parseQuest(data.quest);
-  const postcards = parsePostcards(data.postcards);
+  const postcards = parseFound(data.postcards);
+  const figures = parseFound(data.figures);
+  const chests = parseFound(data.chests);
+  const records = parseRecords(data.records);
   const toy = parseToy(data.toy);
   const skills = parseSkills(data.skills);
   const gear = parseGear(data.gear);
@@ -73,6 +83,9 @@ export function parseSave(text: string): ParsedSave {
       ...(place && { place }),
       ...(quest && { quest }),
       ...(postcards && { postcards }),
+      ...(figures && { figures }),
+      ...(chests && { chests }),
+      ...(records && { records }),
       ...(toy && { toy }),
       ...(skills && { skills }),
       ...(gear && { gear }),

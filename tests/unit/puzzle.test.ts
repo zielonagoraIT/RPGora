@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { puzzles } from '../../src/content/clock-quest';
+import { chests } from '../../src/content/finds';
 import { impostorPuzzles } from '../../src/content/impostor-puzzles';
 import { cleverHelp, isRightAnswer, logicHelp, type Puzzle } from '../../src/core/puzzle';
 
@@ -60,7 +61,11 @@ describe('cleverHelp', () => {
   });
 
   it('has something to say in every puzzle of the game', () => {
-    const all = [...Object.values(puzzles), ...impostorPuzzles].flatMap(Object.values<Puzzle>);
+    const all = [
+      ...Object.values(puzzles),
+      ...impostorPuzzles,
+      ...chests.map((chest) => chest.puzzles),
+    ].flatMap(Object.values<Puzzle>);
     expect(all.filter((puzzle) => cleverHelp(puzzle, 1).length === 0)).toEqual([]);
   });
 });

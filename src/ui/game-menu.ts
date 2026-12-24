@@ -7,6 +7,7 @@ export interface GameMenuOptions {
   readonly hero: Hero;
   readonly onBackup: () => void;
   readonly onAlbum: () => void;
+  readonly onCollections: () => void;
   /** Called when the panel opens or closes, so the city can wait. */
   readonly onToggle: (open: boolean) => void;
 }
@@ -16,12 +17,14 @@ export interface GameMenu {
   showSaved(saved: boolean): void;
   /** Sets the text on the button that opens the album. */
   showPostcards(count: string): void;
+  /** Sets the text on the button that opens the collections. */
+  showCollections(count: string): void;
 }
 
 /** The menu button shown during play, and the panel behind it. */
 export function showGameMenu(
   root: HTMLElement,
-  { hero, onBackup, onAlbum, onToggle }: GameMenuOptions,
+  { hero, onBackup, onAlbum, onCollections, onToggle }: GameMenuOptions,
 ): GameMenu {
   const warning = notice();
   const status = element('p', { text: menuTexts.autosave });
@@ -36,6 +39,7 @@ export function showGameMenu(
     'primary',
   );
   const album = button('', onAlbum);
+  const collections = button('', onCollections);
   const portrait = createHeroPortrait();
   portrait.show(hero.look);
 
@@ -48,7 +52,7 @@ export function showGameMenu(
       portrait.canvas,
       element('span', { text: hero.name }),
     ),
-    element('div', { className: 'actions' }, album),
+    element('div', { className: 'actions' }, album, collections),
     element('p', { text: texts.controls }),
     element('p', { text: texts.fighting }),
     status,
@@ -72,6 +76,9 @@ export function showGameMenu(
   return {
     showPostcards(count) {
       album.textContent = count;
+    },
+    showCollections(count) {
+      collections.textContent = count;
     },
     showSaved(saved) {
       status.hidden = !saved;

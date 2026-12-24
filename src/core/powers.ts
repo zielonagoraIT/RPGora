@@ -1,4 +1,4 @@
-import { plainPowers, type HeroPowers } from './combat';
+import { plainPowers, type HeroPowers, type OpponentKind } from './combat';
 import type { Gear } from './gear';
 import type { SkillId } from './skills';
 import { plainStats, type Stats } from './stats';
@@ -9,11 +9,13 @@ const PER_POINT = { life: 10, haste: 0.05, unseen: 0.05, lureTime: 1000 } as con
 /** What the hero's skills, things and statistics change in a fight. */
 export function powersOf(
   skills: readonly SkillId[],
-  { hat, trinket }: Omit<Gear, 'pockets'> = {},
+  { hat, trinket, amulet }: Omit<Gear, 'pockets'> = {},
   stats: Stats = plainStats,
 ): HeroPowers {
   const { life, restPerPoint, safeTime, lureTime } = plainPowers;
   const [quicker, cleverer] = [stats.energy - 1, stats.intelligence - 1];
+  const wreath = hat === 'vine-wreath' ? 1 / 2 : 1;
+  const amber = amulet === 'amber' ? 2 / 3 : 1;
   return {
     life:
       life +
@@ -21,12 +23,15 @@ export function powersOf(
       (skills.includes('first-aid') ? 20 : 0) +
       (hat === 'helmet' ? 20 : 0),
     strength: stats.strength,
-    strongAgainst: skills.includes('net-safety') ? ['spam'] : [],
-    hiddenFrom: hat === 'postman-cap' ? ['spam'] : [],
-    restPerPoint: hat === 'vine-wreath' ? restPerPoint / 2 : restPerPoint,
+    strongAgainst: kinds([skills.includes('net-safety'), 'spam'], [amulet === 'feather', 'pigeon']),
+    hiddenFrom: kinds([hat === 'postman-cap', 'spam'], [amulet === 'cat-eye', 'rat']),
+    restPerPoint: restPerPoint * wreath * amber,
     safeTime: trinket === 'reflector' ? safeTime * 1.7 : safeTime,
     haste: quicker * PER_POINT.haste,
     noticedFrom: 1 - cleverer * PER_POINT.unseen,
     lureTime: lureTime + cleverer * PER_POINT.lureTime,
   };
 }
+
+const kinds = (...choices: readonly (readonly [boolean, OpponentKind])[]): OpponentKind[] =>
+  choices.flatMap(([chosen, kind]) => (chosen ? [kind] : []));

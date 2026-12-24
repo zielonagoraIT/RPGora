@@ -18,7 +18,7 @@ export const texts = {
   controls:
     'Klawiatura: strzałki lub WASD. Telefon: joystick w rogu albo tam, gdzie położysz palec.',
   fighting:
-    'Zaczepia Cię gołąb albo wiadomość? Rzucaj zabawkami: spacja albo okrągły przycisk. Zabawkę zmienisz klawiszami 1, 2, 3 albo małymi przyciskami.',
+    'Zaczepia Cię gołąb albo wiadomość? Rzucaj zabawkami: spacja albo okrągły przycisk. Zabawkę zmienisz klawiszami z cyframi albo małymi przyciskami.',
   mapSource: 'Mapa: © autorzy OpenStreetMap',
 } as const;
 

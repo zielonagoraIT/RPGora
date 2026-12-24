@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { clockQuest } from '../../src/content/clock-quest';
-import { howToGet, itemTexts, ownedItems } from '../../src/content/items';
+import { chests, figures } from '../../src/content/finds';
+import { howToGet, itemTexts, ownedItems, pocketCount } from '../../src/content/items';
 import { postcards } from '../../src/content/postcards';
 import { plainPowers } from '../../src/core/combat';
 import {
   gearInUse,
+  MORE_POCKETS,
+  parseGear,
   POCKETS,
   swapToy,
+  toggleAmulet,
   toggleHat,
   toggleTrinket,
   type Gear,
@@ -27,7 +31,13 @@ describe('owned things', () => {
   });
 
   it('can all be won in the city of today, also by those who did it long ago', () => {
-    const owned = ownedItems({ hero, quest: quest(steps), postcards: cards });
+    const owned = ownedItems({
+      hero,
+      quest: quest(steps),
+      postcards: cards,
+      figures: figures.map(({ id }) => id),
+      chests: chests.map(({ id }) => id),
+    });
     expect([...owned].sort()).toEqual([...all].sort());
   });
 
@@ -36,6 +46,14 @@ describe('owned things', () => {
     expect(ownedItems({ hero, postcards: cards.slice(0, 2) })).not.toContain('helmet');
     expect(ownedItems({ hero, postcards: cards.slice(0, 3) })).toContain('helmet');
     expect(ownedItems({ hero, postcards: ['a', 'b', 'c'] })).not.toContain('compass');
+  });
+
+  it('come from chests and from the whole set of figures', () => {
+    expect(ownedItems({ hero, chests: ['chest-west'] })).toContain('cat-eye');
+    expect(ownedItems({ hero, chests: ['chest-market'] })).toHaveLength(3);
+    const set = figures.map(({ id }) => id);
+    expect(ownedItems({ hero, figures: set.slice(1) })).not.toContain('amber');
+    expect(ownedItems({ hero, figures: set })).toContain('amber');
   });
 
   it('say how to get them unless the hero starts with them', () => {
@@ -58,9 +76,26 @@ describe('gear in use', () => {
   });
 
   it('never has more toys than pockets', () => {
-    expect(gearInUse({ pockets: ['bubbles', 'darts', 'disc', 'giant'] }, all).pockets).toHaveLength(
-      POCKETS,
-    );
+    const edited: Gear = { pockets: ['bubbles', 'darts', 'disc', 'giant'] };
+    expect(gearInUse(edited, all).pockets).toHaveLength(POCKETS);
+  });
+
+  it('has a fourth pocket after four figures', () => {
+    const set = figures.map(({ id }) => id);
+    expect(pocketCount({ hero, figures: ['a', 'b', 'c', 'd'] })).toBe(POCKETS);
+    expect(pocketCount({ hero, figures: set.slice(0, 3) })).toBe(POCKETS);
+    expect(pocketCount({ hero, figures: set.slice(0, 4) })).toBe(MORE_POCKETS);
+    expect(gearInUse(undefined, all, MORE_POCKETS).pockets).toHaveLength(MORE_POCKETS);
+    expect(gearInUse(undefined, start, MORE_POCKETS).pockets).toHaveLength(3);
+  });
+
+  it('hangs an amulet, takes it off and keeps it in the save', () => {
+    const gear = toggleAmulet({ pockets: ['darts'], hat: 'helmet' }, 'feather');
+    expect(gear).toEqual({ pockets: ['darts'], hat: 'helmet', amulet: 'feather' });
+    expect(parseGear(gear)).toEqual(gear);
+    expect(gearInUse(gear, all).amulet).toBe('feather');
+    expect(gearInUse(gear, start).amulet).toBeUndefined();
+    expect(toggleAmulet(gear, 'feather')).toEqual({ pockets: ['darts'], hat: 'helmet' });
   });
 
   it('swaps a toy in its place', () => {
@@ -88,6 +123,19 @@ describe('powers', () => {
       life: 140,
       strongAgainst: ['spam'],
     });
+  });
+
+  it('come from amulets, together with the rest', () => {
+    expect(powersOf([], { amulet: 'cat-eye', hat: 'postman-cap' }).hiddenFrom).toEqual([
+      'spam',
+      'rat',
+    ]);
+    expect(powersOf(['net-safety'], { amulet: 'feather' }).strongAgainst).toEqual([
+      'spam',
+      'pigeon',
+    ]);
+    const wreath = powersOf([], { hat: 'vine-wreath' }).restPerPoint;
+    expect(powersOf([], { hat: 'vine-wreath', amulet: 'amber' }).restPerPoint).toBeLessThan(wreath);
   });
 
   it('come from every hat and from the reflector', () => {
