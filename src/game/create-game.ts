@@ -30,6 +30,8 @@ export function createGame(parent: HTMLElement): Game {
     pixelArt: true,
     backgroundColor: '#1d2433',
     scale: { mode: Phaser.Scale.RESIZE },
+    // The mouse and two fingers: one leads the hero, the other throws bubbles.
+    input: { activePointers: 2 },
     scene: [TitleScene, city, TowerScene],
   });
   const enter = (place: (typeof PLACES)[number], options: WalkOptions | TowerOptions): void => {

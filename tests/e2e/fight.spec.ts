@@ -64,3 +64,22 @@ test.describe('make-believe combat', () => {
     await expect(strength).not.toHaveAttribute('aria-label', before ?? '');
   });
 });
+
+test('one finger leads the hero while another holds the bubble button', async ({ page }) => {
+  test.skip(!test.info().project.use.hasTouch, 'Needs a touch screen');
+  await meet(page, 'spam');
+  const box = await page.getByRole('button', { name: 'Bańka!' }).boundingBox();
+  const size = page.viewportSize();
+  if (!box || !size) throw new Error('The button is not on the screen');
+  const from = await playerPosition(page);
+  const finger = await page.context().newCDPSession(page);
+  const thumb = { x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 };
+  const leading = { x: size.width * 0.95, y: size.height / 2, id: 2 };
+  await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [thumb] });
+  await finger.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [thumb, leading],
+  });
+  await expect.poll(async () => (await playerPosition(page)).x).toBeGreaterThan(from.x + 2);
+  await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+});

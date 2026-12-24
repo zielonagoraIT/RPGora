@@ -41,9 +41,12 @@ export class WalkInput {
   /** Directions to try, best first, given where the player is drawn in the world. */
   wanted(player: { readonly x: number; readonly y: number }, tileSize: number): Facing[] {
     if (this.held.length > 0) return this.held;
-    const pointer = this.scene.input.activePointer;
-    // Phaser also reports presses outside the canvas, and pressing a button must not walk.
-    if (!pointer.isDown || pointer.downElement !== this.scene.game.canvas) return [];
+    // Phaser also reports presses outside the canvas, and pressing a button must not walk. On a
+    // phone one finger can hold a button while another one leads the hero.
+    const pointer = this.scene.input.manager.pointers.find(
+      ({ isDown, downElement }) => isDown && downElement === this.scene.game.canvas,
+    );
+    if (!pointer) return [];
     const target = pointer.positionToCamera(this.scene.cameras.main) as Phaser.Math.Vector2;
     return directionsTowards(
       (target.x - player.x) / tileSize,
