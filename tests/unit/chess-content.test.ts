@@ -68,14 +68,14 @@ describe('the chess tasks', () => {
 describe('chess progress', () => {
   it('gives points once for each task and each resident beaten', () => {
     const hero = { name: 'Łucja', look: defaultLook };
-    const chess = { ...noChess, solved: ['rook', 'rook', 'unknown'], won: ['kuba', 'irena'] };
+    const chess = { ...noChess, solved: ['rook', 'rook', 'unknown'], won: ['tymek', 'irena'] };
     expect(heroLevel({ hero, chess }).points).toBe(65);
   });
 
   it('keeps one unfinished game with each resident', () => {
-    const kept = keepGame(keepGame(noChess, 'kuba', ['e2e4']), 'irena', ['d2d4']);
-    expect(kept.games).toEqual({ kuba: ['e2e4'], irena: ['d2d4'] });
-    expect(keepGame(kept, 'kuba', []).games).toEqual({ irena: ['d2d4'] });
+    const kept = keepGame(keepGame(noChess, 'tymek', ['e2e4']), 'irena', ['d2d4']);
+    expect(kept.games).toEqual({ tymek: ['e2e4'], irena: ['d2d4'] });
+    expect(keepGame(kept, 'tymek', []).games).toEqual({ irena: ['d2d4'] });
     expect(addOnce(addOnce([], 'rook'), 'rook')).toEqual(['rook']);
   });
 });
