@@ -1,4 +1,4 @@
-# 0003: GitHub Actions deploys the game
+# 0004: GitHub Actions deploys the game
 
 Status: accepted, 2026-12-24
 
