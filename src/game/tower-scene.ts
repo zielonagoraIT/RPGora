@@ -71,11 +71,12 @@ export class TowerScene extends Phaser.Scene {
       },
     });
     // Closing the menu resumes the game, but a puzzle on the screen still has to be answered.
-    this.events.on(Phaser.Scenes.Events.RESUME, () => {
+    const keepWaiting = (): void => {
       if (this.asking) this.scene.pause();
-    });
+    };
+    this.events.on(Phaser.Scenes.Events.RESUME, keepWaiting);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.events.off(Phaser.Scenes.Events.RESUME);
+      this.events.off(Phaser.Scenes.Events.RESUME, keepWaiting);
     });
     this.cameras.main.fadeIn(500);
   }
