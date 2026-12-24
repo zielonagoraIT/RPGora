@@ -6,7 +6,7 @@ import { TOY_IDS, type ToyId } from './toys';
  */
 
 /** Stored in saves, so never rename or remove one. */
-export const HAT_IDS = ['postman-cap', 'vine-wreath', 'helmet'] as const;
+export const HAT_IDS = ['postman-cap', 'vine-wreath', 'helmet', 'paper-crown'] as const;
 export const TRINKET_IDS = ['compass', 'reflector'] as const;
 export const AMULET_IDS = ['cat-eye', 'feather', 'amber'] as const;
 export type HatId = (typeof HAT_IDS)[number];

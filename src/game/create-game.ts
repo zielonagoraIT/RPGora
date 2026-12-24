@@ -9,14 +9,14 @@ import type { Facing } from '../core/movement';
 import type { GroundThing } from './ground-markers';
 import { isGamePaused, rememberPause } from './pause';
 import { TitleScene } from './title-scene';
-import { TowerScene, type TowerOptions } from './tower-scene';
+import { RoomScene, type RoomOptions } from './room-scene';
 import { rememberSteering } from './walk-input';
 
 export interface Game {
-  /** Puts the player in the city, from the title screen or from the tower. */
+  /** Puts the player in the city, from the title screen or from a room. */
   readonly startWalk: (options: WalkOptions) => void;
-  /** Puts the player in front of Podszywacz. */
-  readonly startTower: (options: TowerOptions) => void;
+  /** Puts the player in a room with a fight, such as the tower. */
+  readonly enterRoom: (options: RoomOptions) => void;
   /** Points at places in the city, now and whenever the hero returns to it. */
   readonly markTargets: (targets: readonly Position[]) => void;
   /** Stops the scene and everyone in it while the player reads something. */
@@ -39,7 +39,7 @@ export interface Game {
 }
 
 /** Scenes in which the hero walks. Only one of them is on at a time. */
-const PLACES = ['city', 'tower'] as const;
+const PLACES = ['city', 'room'] as const;
 
 export function createGame(parent: HTMLElement): Game {
   const city = new CityScene();
@@ -50,9 +50,9 @@ export function createGame(parent: HTMLElement): Game {
     scale: { mode: Phaser.Scale.RESIZE },
     // Phaser would otherwise play the first 120 frames in slow motion on a slow computer.
     fps: { panicMax: 0 },
-    scene: [TitleScene, city, TowerScene],
+    scene: [TitleScene, city, RoomScene],
   });
-  const enter = (place: (typeof PLACES)[number], options: WalkOptions | TowerOptions): void => {
+  const enter = (place: (typeof PLACES)[number], options: WalkOptions | RoomOptions): void => {
     for (const other of ['title', ...PLACES]) game.scene.stop(other);
     game.scene.start(place, options);
     // A scene that is still loading cannot be paused, so an early request waits for it.
@@ -67,8 +67,8 @@ export function createGame(parent: HTMLElement): Game {
     startWalk: (options) => {
       enter('city', options);
     },
-    startTower: (options) => {
-      enter('tower', options);
+    enterRoom: (options) => {
+      enter('room', options);
     },
     markTargets: (targets) => {
       city.markTargets(targets);

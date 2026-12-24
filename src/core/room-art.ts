@@ -15,6 +15,7 @@ export const roomColours: Readonly<Record<string, string>> = {
   t: '#a8743f', // wood
   T: '#7f5430',
   m: '#9aa3b5', // iron
+  w: '#d9d2b4', // daylight
 };
 
 const brick: Drawing = [
@@ -93,6 +94,26 @@ const door: Drawing = [
   'kkkkkkkkkkkkkkkk',
 ];
 
+/** Steps up to the street, lighter towards the open hatch. */
+const stairs: Drawing = [
+  'KKooooooooooooKK',
+  'KoaaaaaaaaaaaaoK',
+  'KoAAAAAAAAAAAAoK',
+  'KoddddddddddddoK',
+  'KoaaaaaaaaaaaaoK',
+  'KoAAAAAAAAAAAAoK',
+  'KoddddddddddddoK',
+  'KowaaaaaaaaaawoK',
+  'KowAAAAAAAAAAwoK',
+  'KoddddddddddddoK',
+  'KowwaaaaaaaawwoK',
+  'KowwwAAAAAAwwwoK',
+  'KoddddddddddddoK',
+  'KowwwwwwwwwwwwoK',
+  'KowwwwwwwwwwwwoK',
+  'KKooooooooooooKK',
+];
+
 export const barrel: Drawing = [
   '................',
   '....oooooooo....',
@@ -118,5 +139,6 @@ export const roomArt: Record<Exclude<RoomTile, 'nothing'>, Drawing> = {
   'wall-top': wallTop,
   'wall-face': brick,
   door,
+  stairs,
   barrel: floor,
 };

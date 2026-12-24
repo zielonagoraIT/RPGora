@@ -1,26 +1,22 @@
-import {
-  clockQuest,
-  dialogueAt,
-  goals,
-  IMPOSTOR,
-  levelTexts,
-  PHONE,
-  puzzles,
-  questPlaces,
-  residents,
-  type PuzzleId,
-  type QuestPlace,
-} from './content/clock-quest';
+import { levelTexts, PHONE, type QuestPlace } from './content/clock-quest';
 import { chessResidents } from './content/chess';
 import { fightTexts } from './content/combat';
 import { foodMessage, foodTexts } from './content/food';
-import { impostorPuzzles, impostorTale } from './content/impostor-puzzles';
 import { askHistory, historyAt } from './content/history';
 import { findTexts } from './content/finds';
 import { gearTexts } from './content/items';
 import { questTexts } from './content/pl';
 import { marketSquare } from './content/shortcuts';
-import { towerTexts } from './content/tower';
+import {
+  dialogueAt,
+  goalOf,
+  puzzles,
+  questPlaces,
+  residents,
+  story,
+  targetPlaces,
+  type PuzzleId,
+} from './content/story';
 import type { Position } from './core/city-map';
 import { countFight, countStep, noRecords, type Score } from './core/records';
 import { arrowTowards, distance, nearest, placeInReach } from './core/places';
@@ -35,7 +31,6 @@ import {
   type QuestState,
 } from './core/quest';
 import type { FightEvent } from './core/combat';
-import { MASKS } from './core/impostor';
 import type { PlayerPlace } from './core/movement';
 import type { SaveGame } from './core/save';
 import type { Game } from './game/create-game';
@@ -43,6 +38,7 @@ import { startChess } from './play-chess';
 import { startFinds } from './play-finds';
 import { startPostcards } from './play-postcards';
 import { startProgress } from './play-progress';
+import { isRoom, startRooms } from './play-rooms';
 import type { FightOptions } from './game/fight-layer';
 import { downloadSave } from './storage/save-file';
 import type { SaveStore } from './storage/save-store';
@@ -185,8 +181,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   function talk(place: QuestPlace): void {
     const { hero } = current;
     const choosesLevel =
-      currentStep(clockQuest, quest())?.id === 'meet' &&
-      targets(clockQuest, quest()).includes(place.id);
+      currentStep(story, quest())?.id === 'meet' && targets(story, quest()).includes(place.id);
     const history = progress.has('history') && historyAt(place.id, quest().level ?? 'easy');
     let read = false;
     showDialogue(ui, dialogueAt(place, quest(), hero.name), {
@@ -205,12 +200,12 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       aside: history ? { question: askHistory, lines: history } : undefined,
       onRead: () => {
         read = true;
-        setQuest(visit(clockQuest, quest(), place.id));
+        setQuest(visit(story, quest(), place.id));
       },
       onClosed: closed(() => {
-        const puzzle = puzzleAt(clockQuest, quest(), place.id);
+        const puzzle = puzzleAt(story, quest(), place.id);
         if (!read || !puzzle) return;
-        if (puzzle === IMPOSTOR) enterTower();
+        if (isRoom(puzzle)) rooms.enter(puzzle);
         else ask(puzzle, place);
       }),
     });
@@ -238,8 +233,8 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   }
 
   function openPhone(): void {
-    const puzzle = puzzleAt(clockQuest, quest(), PHONE);
-    if (puzzle && puzzle !== IMPOSTOR && !menuOpen) ask(puzzle);
+    const puzzle = puzzleAt(story, quest(), PHONE);
+    if (puzzle && !isRoom(puzzle) && !menuOpen) ask(puzzle);
   }
 
   function ask(id: PuzzleId, place?: QuestPlace): void {
@@ -249,11 +244,11 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     showPuzzle(ui, puzzles[id][level], {
       ...progress.puzzleHelp(),
       onSolved: () => {
-        setQuest(solve(clockQuest, quest(), id));
+        setQuest(solve(story, quest(), id));
         // Solving one thing leads straight to the next: the message, or what is behind the door.
         next = () => {
-          if (puzzleAt(clockQuest, quest(), PHONE)) openPhone();
-          else if (place && puzzleAt(clockQuest, quest(), place.id)) talk(place);
+          if (puzzleAt(story, quest(), PHONE)) openPhone();
+          else if (place && puzzleAt(story, quest(), place.id)) talk(place);
         };
       },
       otherLevel: {
@@ -353,81 +348,42 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     });
   }
 
-  function enterTower(): void {
-    const masksOff = quest().progress ?? 0;
-    // The game was closed between the last mask and the end of the fight.
-    if (masksOff >= MASKS) {
-      finishFight();
-      return;
-    }
-    position = undefined;
-    guide();
-    delete gameElement.dataset.player;
-    game.startTower({
+  const rooms = startRooms({
+    ui,
+    game,
+    quest,
+    setQuest,
+    puzzleHelp: progress.puzzleHelp,
+    outfit: () => ({
       look: save.hero.look,
-      masksOff,
-      askPuzzle: askImpostor,
-      onMaskOff: (progress) => {
-        setQuest({ ...quest(), progress });
-        fight.say(progress < MASKS ? towerTexts.right : towerTexts.won);
-      },
-      onWon: () => {
-        finishFight();
-        enterCity(current.place);
-      },
-      onLost: () => {
-        fight.say(towerTexts.lost);
-        enterCity(current.place);
-      },
       toy: progress.toyInHand(),
       hat: progress.gear().hat,
       powers: progress.powers(),
-      onFightChanged: fightListeners.onFightChanged,
-    });
-  }
-
-  function finishFight(): void {
-    setQuest(solve(clockQuest, quest(), IMPOSTOR));
-    showDialogue(ui, impostorTale, { onClosed: closed() });
-  }
-
-  /** One try for a mask. A wrong answer sends the hero back to the fight. */
-  function askImpostor(mask: number): Promise<boolean> {
-    const puzzle = impostorPuzzles[mask]?.[quest().level ?? 'easy'];
-    if (!puzzle) throw new Error(`Mask ${String(mask)} has no puzzle`);
-    return new Promise((resolve) => {
-      let right = false;
-      const window = showPuzzle(ui, puzzle, {
-        ...progress.puzzleHelp(),
-        onSolved: () => {
-          right = true;
-        },
-        onWrong: () => {
-          window.close();
-        },
-        onClosed: closed(() => {
-          if (!right) fight.say(towerTexts.wrong);
-          resolve(right);
-        }),
-      });
-    });
-  }
+    }),
+    fightListeners,
+    pause: closed,
+    say: (text) => {
+      fight.say(text);
+    },
+    onEntered: () => {
+      position = undefined;
+      guide();
+      delete gameElement.dataset.player;
+    },
+    onLeft: () => {
+      enterCity(current.place);
+    },
+  });
 
   // Saved before the city has loaded, so a slow connection cannot cost the player a new hero.
   setQuest(quest());
   enterCity(save.place);
 }
 
-function targetPlaces(quest: QuestState): readonly QuestPlace[] {
-  const wanted = targets(clockQuest, quest);
-  return questPlaces.filter(({ id }) => wanted.includes(id));
-}
-
 function guidance(quest: QuestState, position: Position | undefined): Guidance {
-  const step = currentStep(clockQuest, quest);
   const place = position && nearest(targetPlaces(quest), position);
   return {
-    goal: goals[step?.id ?? 'finished'],
+    goal: goalOf(quest),
     direction:
       position && place
         ? questTexts.direction(
@@ -436,6 +392,6 @@ function guidance(quest: QuestState, position: Position | undefined): Guidance {
             distance(position, place),
           )
         : undefined,
-    showPhone: targets(clockQuest, quest).includes(PHONE),
+    showPhone: targets(story, quest).includes(PHONE),
   };
 }

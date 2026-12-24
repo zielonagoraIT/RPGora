@@ -41,7 +41,9 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 
 `src/core/combat.ts` holds all rules of a fight as data and pure functions: `advanceFight` takes the fight, the map, the hero's position and the time that passed, and returns the next state with a list of events. `src/game/fight-layer.ts` draws that state on any map, and `src/ui/fight-panel.ts` shows the hero's life and the button for phones. Where opponents wait and what the messages say is in `src/content/combat.ts`.
 
-The fight with Podszywacz in the tower uses the same rules. `src/core/impostor.ts` adds the three masks, `src/core/room.ts` reads a room drawn as text, and `src/game/tower-scene.ts` puts them together. The tower knows nothing about the quest: `startTower` takes a function that asks a puzzle and callbacks for a lost mask, a win and a defeat.
+Fights inside buildings use the same rules. A `RoomPlan` in `src/content` holds a room drawn as text, its guards, its boss and its food, and `src/game/room-scene.ts` plays any of them: `towerPlan` with Podszywacz and `cellarPlan` with the ghosts and the Rat King. `src/core/boss.ts` adds the masks, which come off with puzzles, and `src/core/room.ts` reads the drawing. The scene knows nothing about quests: `enterRoom` takes a function that asks a puzzle and callbacks for a lost mask, a win, a defeat and a way out by the stairs. `src/play-rooms.ts` connects it with the quest.
+
+A kind of opponent is a row of numbers in `opponentKinds`. Optional rules make it special: `likesGrapes`, `greedy` (hits count double while it eats), `callsHelp` and `masks`.
 
 The hero throws toys. `src/core/toys.ts` holds the numbers that make each one play differently, and `src/content/combat.ts` holds their names. To add a toy, add its id and numbers there, a drawing in `src/core/fighter-art.ts`, its texts, and the way to win it in `src/content/items.ts`. The scenes know only which toy is in the hero's hand. The panel shows the three toys in the hero's pockets. The save keeps the last choice.
 
@@ -61,9 +63,11 @@ A quest is a list of steps in `src/content`: places to visit in any order, then 
 
 `src/core/puzzle.ts` knows three kinds of puzzle: pick one, mark all that apply, and type a number. Every puzzle has an easy version (ages 8 to 10) and a hard one (11 to 14). `src/ui/puzzle-panel.ts` can show any of them. A wrong answer costs nothing, and hints are free.
 
-The fight in the tower counts as one puzzle with three parts. `progress` in the save holds how many masks are off, and `src/content/impostor-puzzles.ts` has a puzzle for each.
+All quests form one list in `src/content/story.ts`, so the save needs one state and a new quest opens when the previous one ends. To add a quest, write its steps, places, goals and dialogues in a file of its own and join them there.
 
-To change what residents say, edit `src/content/clock-quest.ts`. Claims about the real city need an entry in [Historical facts](facts.md).
+The fight in the tower counts as one puzzle with three parts. `progress` in the save holds how many masks are off, and `src/content/impostor-puzzles.ts` has a puzzle for each. The cellar works the same way, with one step for the ghosts and one for the Rat King, so ghosts once driven out stay out. Ghosts have `needsStrength`: toys of a weaker hero fly through them, and a message tells how to share the points out again.
+
+To change what residents say, edit `src/content/clock-quest.ts` or `src/content/cellar-quest.ts`. Claims about the real city need an entry in [Historical facts](facts.md).
 
 ## Levels and skills
 
@@ -136,6 +140,6 @@ The city is a file of tiles built ahead of time from OpenStreetMap by `tools/cit
 | Unit    | Vitest     | `src/core` and the save store with a coverage threshold, and the city builder |
 | Browser | Playwright | The production build at desktop and phone sizes, in Chromium                  |
 
-`tests/e2e/whole-quest.spec.ts` plays the first quest from the title screen to the end with the keyboard, including the walk between places and the fight. It takes over a minute, so it runs only at desktop size. Shorter tests cover the same steps on a phone. On GitHub it has a machine of its own, next to the one for the other browser tests.
+`tests/e2e/whole-quest.spec.ts` plays the first quest from the title screen to the end with the keyboard, including the walk between places and the fight. `tests/e2e/cellar.spec.ts` does the same with the second quest. They take minutes, so they run only at desktop size. Shorter tests cover the same steps on a phone. On GitHub they have a machine of their own, next to the one for the other browser tests.
 
 Safari and Firefox are not covered automatically yet.

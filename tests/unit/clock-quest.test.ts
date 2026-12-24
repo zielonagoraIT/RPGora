@@ -10,7 +10,7 @@ import {
 } from '../../src/content/clock-quest';
 import { cityOpponents } from '../../src/content/combat';
 import { impostorPuzzles } from '../../src/content/impostor-puzzles';
-import { MASKS } from '../../src/core/impostor';
+import { masksOf } from '../../src/core/combat';
 import { decodeCity, isWalkable, withObstacles, type CityFile } from '../../src/core/city-map';
 import type { Position } from '../../src/core/city-map';
 import { neighbour, type Facing } from '../../src/core/movement';
@@ -108,7 +108,7 @@ describe.each(LEVELS)('the %s puzzles', (level) => {
 });
 
 it('has a puzzle for every mask of Podszywacz', () => {
-  expect(impostorPuzzles).toHaveLength(MASKS);
+  expect(impostorPuzzles).toHaveLength(masksOf('impostor'));
 });
 
 describe('the clock arithmetic', () => {

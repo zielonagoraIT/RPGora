@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { residents } from '../../src/content/clock-quest';
+import { residents } from '../../src/content/story';
 import { chessResidents } from '../../src/content/chess';
 import { postcardTexts } from '../../src/content/postcards';
 import { decodeCity, isWalkable, type CityFile, type Position } from '../../src/core/city-map';

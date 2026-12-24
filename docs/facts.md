@@ -30,14 +30,22 @@ The pages about 8080 were read as search extracts, because they refuse automated
 | There are over 60 little Bacchuses, the first ones from 2010                    | [eBilet], [Lubuskie Bacchus]                     | Confirmed, 2010 by one source |
 | Only fragments of the town walls and the tower are left                         | [NID]                                            | Unconfirmed, one source       |
 | A cold compress helps a bruise                                                  | [Police first aid]                               | Confirmed                     |
+| 112 is the emergency number                                                     | [MSWiA]                                          | Confirmed                     |
+| The cellars under the town hall held a tavern in the 17th century               | [Architectus], [Tanie loty]                      | Confirmed, wine by the second |
+| Many historic wine cellars survive; over a dozen open in spring                 | [Lubuskie cellars], [Lubuskie list]              | Confirmed by the organiser    |
+| Most of them are closed on other days                                           | [Lubuskie cellars], [Lubuskie list]              | Confirmed by the organiser    |
+| Underground the temperature hardly changes through the year                     | [Wikipedia wine cellar]                          | Unconfirmed, one source       |
 | Four riders do four laps in a speedway heat                                     | [Speedway rules], [Wikipedia speedway]           | Confirmed                     |
 | A basketball ring is 3.05 m above the floor                                     | [Decathlon], [GKToday]                           | Confirmed                     |
 | A marathon is 42.195 km long                                                    | [Olympics marathon], [Wikipedia marathon]        | Confirmed                     |
 | An Olympic swimming pool is 50 m long                                           | [Wikipedia pool]                                 | Unconfirmed, one source       |
 | Six volleyball players are on the court and rotate after winning the serve back | [KFUPM volleyball], [Wikipedia volleyball]       | Confirmed                     |
 | A table tennis game goes to 11 points, with a lead of two after 10:10           | [Olympics table tennis], [Table Tennis Victoria] | Confirmed                     |
-| 112 is the emergency number                                                     | [MSWiA]                                          | Confirmed                     |
 
+[Tanie loty]: https://www.tanie-loty.com.pl/zwiedzanie-zielonej-gory.html
+[Lubuskie cellars]: https://lubuskie.pl/wiadomosci/18479/poznaj-przeszlosc-winiarskich-piwnic.pdf
+[Lubuskie list]: https://lubuskie.pl/wiadomosci/22220/szykuje-sie-wielka-winiarska-majowka-czyli-iv-lubuski-festiwal-o.pdf
+[Wikipedia wine cellar]: https://en.wikipedia.org/wiki/Wine_cellar
 [Speedway rules]: https://blog.etoto.pl/zuzel-zasady-punktacja-i-liczba-okrazen/
 [Wikipedia speedway]: https://en.wikipedia.org/wiki/Motorcycle_speedway
 [Decathlon]: https://www.decathlon.co.uk/p/size-5-bt500-touch/_/R-p-333438
@@ -85,4 +93,4 @@ The sentence that people without a view of the clock listened to the bell is our
 
 ## Invented
 
-The residents, the chess tables on the market square, the stopped clock, the year 1852 that it shows at the end, Podszywacz, the inside of the tower, the missing little Bacchus, the figures to collect, the chests, the athletes on the cards and the lock in the tower door are fiction. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.
+The residents, the chess tables on the market square, the stopped clock, the year 1852 that it shows at the end, Podszywacz, the inside of the tower, the missing little Bacchus, the figures to collect, the chests, the athletes on the cards and the lock in the tower door are fiction. So are Pan Wit, his cellar, its hatch on the square, the ghosts and the Rat King: the hatch does not mark any real cellar. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.

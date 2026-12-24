@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { clockQuest, questPlaces } from '../../src/content/clock-quest';
+import { clockQuest } from '../../src/content/clock-quest';
 import { historyAt } from '../../src/content/history';
 import { postcards } from '../../src/content/postcards';
-import { heroLevel } from '../../src/content/progress';
+import { heroLevel, stepPoints } from '../../src/content/progress';
+import { questPlaces, story } from '../../src/content/story';
 import { defaultLook } from '../../src/core/hero';
 import { levelAt, sumPoints } from '../../src/core/progress';
 import type { SaveGame } from '../../src/core/save';
@@ -43,6 +44,13 @@ describe('the level of a saved hero', () => {
 
   it('counts what players of older versions have already done', () => {
     expect(heroLevel(saved(steps, [])).level).toBe(4);
+  });
+
+  it('grows by the same amount with each of the two quests', () => {
+    const worth = (from: number, to: number) =>
+      story.slice(from, to).reduce((sum, { id }) => sum + stepPoints[id], 0);
+    expect(worth(0, steps.length)).toBe(200);
+    expect(worth(steps.length, story.length)).toBe(200);
   });
 
   it('counts figures and opened chests', () => {

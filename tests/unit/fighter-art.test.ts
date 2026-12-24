@@ -16,7 +16,7 @@ import {
 } from '../../src/core/fighter-art';
 import { HAT_IDS } from '../../src/core/gear';
 import { gearColours, hatArt, hatIcon, trinketIcons } from '../../src/core/gear-art';
-import { MASKS } from '../../src/core/impostor';
+import { masksOf, type OpponentKind } from '../../src/core/combat';
 
 const drawings: Drawing[] = [
   ...Object.values(fighterArt).flat(2),
@@ -25,8 +25,10 @@ const drawings: Drawing[] = [
 ];
 
 describe('fighter drawings', () => {
-  it('include every mask', () => {
-    expect(fighterArt.impostor).toHaveLength(MASKS);
+  it('include every mask of every boss', () => {
+    for (const kind of Object.keys(fighterArt) as OpponentKind[]) {
+      expect(fighterArt[kind], kind).toHaveLength(Math.max(1, masksOf(kind)));
+    }
   });
 
   it('have straight edges and use only known colours', () => {

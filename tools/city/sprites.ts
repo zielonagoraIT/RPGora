@@ -277,6 +277,18 @@ function chessTable(): Pixels {
   return table.outline(OUTLINE);
 }
 
+/** Two slanting wooden doors in a low brick frame, one of them ajar. */
+function cellarHatch(): Pixels {
+  const wood = hex('#a8743f');
+  const board = new Pixels(32, 24);
+  board.rect(1, 3, 30, 20, hex('#9c5540')).rect(1, 3, 30, 2, hex('#b56a50'));
+  for (const y of [8, 13, 18]) board.rect(1, y, 30, 1, hex('#83452f'));
+  board.rect(4, 6, 24, 15, DARK).rect(4, 6, 11, 15, wood).rect(20, 6, 8, 15, shade(wood, 0.8));
+  for (const x of [7, 11, 23]) board.rect(x, 6, 1, 15, shade(wood, 0.65));
+  for (const y of [9, 17]) board.rect(4, y, 11, 1, SLATE).rect(20, y, 8, 1, SLATE);
+  return board.rect(13, 13, 1, 2, GOLD).outline(OUTLINE);
+}
+
 function fountain(): Pixels {
   const board = new Pixels(20, 28);
   const spray = hex('#d8f0fa');
@@ -311,6 +323,7 @@ export function drawSprites(sheet: Pixels): SpriteSheet {
     fountain: fountain(),
     plaque: plaque(),
     'chess-table': chessTable(),
+    'cellar-hatch': cellarHatch(),
     bench: take(3, 14),
     bin: take(9, 10),
   };

@@ -96,6 +96,32 @@ export const hatArt: Record<HatId, Record<DrawnFacing, Drawing>> = {
       '......o.........',
     ],
   },
+  'paper-crown': {
+    down: [
+      '................',
+      '..y....yy....y..',
+      '..yy..yyyy..yy..',
+      '..yyyyyyyyyyyy..',
+      '..yYrYYbYYrYYy..',
+      '..yyyyyyyyyyyy..',
+    ],
+    up: [
+      '................',
+      '..y....yy....y..',
+      '..yy..yyyy..yy..',
+      '..yyyyyyyyyyyy..',
+      '..yYYYYYYYYYYy..',
+      '..yyyyyyyyyyyy..',
+    ],
+    left: [
+      '................',
+      '..y...y...y.....',
+      '..yy.yyy.yyy....',
+      '..yyyyyyyyyy....',
+      '..yYrYYbYYrY....',
+      '..yyyyyyyyyy....',
+    ],
+  },
 };
 
 const compass: Drawing = [

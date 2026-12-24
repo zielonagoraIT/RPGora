@@ -1,8 +1,10 @@
+import type { RoomPlan } from '../core/room';
+
 /**
  * The ground floor of the tower. The inside is imagined; only the round plan suits an old tower.
  * `#` wall, `.` floor, `b` barrel to hide behind, `D` door.
  */
-export const towerRoom = [
+const rows = [
   '     #######     ',
   '   ###########   ',
   '  ####.....####  ',
@@ -18,8 +20,13 @@ export const towerRoom = [
   '   #####D#####   ',
 ];
 
-/** Where Podszywacz waits. */
-export const impostorPost = { x: 8, y: 4 };
+export const towerPlan: RoomPlan = {
+  rows,
+  guards: [],
+  boss: { kind: 'impostor', x: 8, y: 4 },
+  unmasked: 'chameleon',
+  food: [],
+};
 
 export const towerTexts = {
   puzzle: 'Podszywacz łapie oddech i rzuca zagadkę!',

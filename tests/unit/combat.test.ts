@@ -7,6 +7,7 @@ import {
   hasClearWay,
   plainPowers,
   isFighting,
+  layLure,
   opponentKinds,
   opponentPosition,
   restartFight,
@@ -15,9 +16,12 @@ import {
   type FightEvent,
   type HeroPowers,
 } from '../../src/core/combat';
-import { toys } from '../../src/core/toys';
+import { clockQuest } from '../../src/content/clock-quest';
+import { heroLevel } from '../../src/content/progress';
+import { defaultLook } from '../../src/core/hero';
+import { TOY_IDS, toys, type ToyId } from '../../src/core/toys';
 import { powersOf } from '../../src/core/powers';
-import { plainStats, type Stats } from '../../src/core/stats';
+import { plainStats, statsInUse, type Stats } from '../../src/core/stats';
 import { drawMap, openMap } from './open-map';
 
 const field = openMap(40, 20);
@@ -261,6 +265,94 @@ describe('the powers of a hero', () => {
     const quick = changePowers(tired, { ...plainPowers, restPerPoint: 50 });
     expect(play(quick, hero, 2600).fight.heroLife).toBe(72);
     expect(play(tired, hero, 2600).fight.heroLife).toBe(40);
+  });
+});
+
+describe('ghosts', () => {
+  const { needsStrength, life } = opponentKinds.ghost;
+  const against = (strength: number, toy: ToyId = 'bubbles') => {
+    const powers = { ...plainPowers, strength, life: 9000 };
+    const start = createFight([{ kind: 'ghost', x: 5, y: 5 }], toy, powers);
+    return play(start, { x: 8, y: 5 }, 8000, { throwing: true, untilWon: true });
+  };
+
+  it('let every toy of a weaker hero through', () => {
+    for (const toy of TOY_IDS) {
+      const { fight, events } = against(needsStrength - 1, toy);
+      expect(only(fight).life).toBe(life);
+      expect(events).toContainEqual({ type: 'toy-passed', needsStrength });
+      expect(events.some(({ type }) => type === 'opponent-hit')).toBe(false);
+    }
+  });
+
+  it('float away from a hero who is strong enough', () => {
+    const { events } = against(needsStrength);
+    expect(events.at(-1)?.type).toBe('opponent-gave-up');
+    expect(events.some(({ type }) => type === 'toy-passed')).toBe(false);
+  });
+
+  it('do not stop a toy on its way to somebody else', () => {
+    const start = createFight(
+      [
+        { kind: 'ghost', x: 7, y: 5 },
+        { kind: 'pigeon', x: 5, y: 5 },
+      ],
+      'bubbles',
+    );
+    const { events } = play(start, { x: 9, y: 5 }, 700, { throwing: true });
+    expect(events).toContainEqual({ type: 'opponent-hit', id: 1 });
+  });
+
+  it('can be beaten by whoever comes from the first quest', () => {
+    const { level } = heroLevel({
+      hero: { name: 'Ola', look: defaultLook },
+      quest: { done: clockQuest.map(({ id }) => id), visited: [] },
+    });
+    const wanted = { ...plainStats, strength: needsStrength };
+    expect(statsInUse(wanted, level)).toEqual(wanted);
+  });
+});
+
+describe('the Rat King', () => {
+  const king = () => createFight([{ kind: 'rat-king', x: 5, y: 5 }], 'bubbles');
+  const { callsHelp } = opponentKinds['rat-king'];
+
+  it('whistles for rats, but never has more than the limit around', () => {
+    const calm = { ...plainPowers, safeTime: 1_000_000 };
+    const { fight, events } = play(changePowers(king(), calm), { x: 12, y: 5 }, 60_000);
+    const rats = fight.opponents.filter(({ kind }) => kind === 'rat');
+    expect(rats).toHaveLength(callsHelp.limit);
+    expect(events.filter(({ type }) => type === 'help-called')).toHaveLength(callsHelp.limit);
+    expect(new Set(fight.opponents.map(({ id }) => id)).size).toBe(callsHelp.limit + 1);
+  });
+
+  it('never calls a rat onto the very tile of the hero', () => {
+    const lane = drawMap(['......']);
+    const patient = { ...plainPowers, safeTime: 1_000_000 };
+    const cornered = createFight([{ kind: 'rat-king', x: 1, y: 0 }], 'bubbles', patient);
+    const { fight } = play(cornered, { x: 0, y: 0 }, callsHelp.pause + 100, { map: lane });
+    const rat = fight.opponents.find(({ kind }) => kind === 'rat');
+    expect(rat?.home).toEqual({ x: 2, y: 0 });
+  });
+
+  it('calls nobody before seeing the hero', () => {
+    const wall = drawMap(['.....#.....', '.....#.....', '.....#.....']);
+    const hidden = createFight([{ kind: 'rat-king', x: 1, y: 1 }]);
+    const { events } = play(hidden, { x: 9, y: 1 }, 20_000, { map: wall });
+    expect(events).toEqual([]);
+  });
+
+  it('is an easy target while eating grapes', () => {
+    const throwsNeeded = (grapes: number): number => {
+      const start = king();
+      const begun = layLure({ ...start, pantry: { ...start.pantry, grapes } }, { x: 6, y: 5 });
+      // Time to reach the grapes, but not to finish them.
+      const { fight } = play(begun, { x: 10, y: 5 }, 400);
+      const { events } = play(fight, { x: 10, y: 5 }, 6000, { throwing: true });
+      const until = events.findIndex(({ type }) => type === 'opponent-gave-up');
+      return events.slice(0, until + 1).filter(({ type }) => type.startsWith('opponent')).length;
+    };
+    expect(throwsNeeded(1)).toBeLessThan(throwsNeeded(0));
   });
 });
 

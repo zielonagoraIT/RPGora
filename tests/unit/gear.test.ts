@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockQuest } from '../../src/content/clock-quest';
+import { story } from '../../src/content/story';
 import { chests, figures } from '../../src/content/finds';
 import { howToGet, itemTexts, ownedItems, pocketCount } from '../../src/content/items';
 import { postcards } from '../../src/content/postcards';
@@ -21,7 +21,7 @@ import { powersOf } from '../../src/core/powers';
 
 const hero = { name: 'Łucja', look: defaultLook };
 const all = Object.keys(itemTexts) as ItemId[];
-const steps = clockQuest.map(({ id }) => id);
+const steps = story.map(({ id }) => id);
 const cards = postcards.map(({ id }) => id);
 const quest = (done: string[]) => ({ done, visited: [] });
 

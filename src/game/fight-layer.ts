@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { isBoss } from '../core/boss';
 import type { WalkMap, Position } from '../core/city-map';
 import {
   advanceFight,
@@ -120,9 +121,17 @@ export class FightLayer {
     for (const event of events) this.listeners.onFightEvent?.(event);
   }
 
-  /** Lets a scene with its own rules, such as the tower, change the fight. */
+  /** True when nobody is left to fight. */
+  get isOver(): boolean {
+    return this.fight.opponents.length === 0;
+  }
+
+  /** Lets a scene with its own rules, such as a room with a boss, change the fight. */
   change(next: (fight: Fight) => Fight): void {
+    const before = this.fight.opponents;
     this.fight = next(this.fight);
+    const staying = new Set(this.fight.opponents.map(({ id }) => id));
+    for (const opponent of before) if (!staying.has(opponent.id)) this.leave(opponent);
     this.draw();
     this.tell();
   }
@@ -172,16 +181,17 @@ export class FightLayer {
       });
     } else if (event.type === 'opponent-gave-up') {
       this.leave(event.opponent);
-    } else if (event.type !== 'food') {
+    } else if (event.type === 'hero-bumped' || event.type === 'hero-tired') {
       this.scene.cameras.main.shake(120, 0.004);
     }
   }
 
-  /** Nobody vanishes: a pigeon flies off, a rat runs away and spam becomes a paper plane. */
-  private leave({ id, kind }: Opponent): void {
+  /** Nobody vanishes: a pigeon flies off, a ghost floats away, a rat runs and spam becomes a paper plane. */
+  private leave(opponent: Opponent): void {
+    const { id, kind } = opponent;
     const sprite = this.sprites.get(id);
-    // The impostor only pauses, and the tower decides what comes next.
-    if (!sprite || kind === 'impostor') return;
+    // A boss only pauses, and the room decides what comes next.
+    if (!sprite || isBoss(opponent)) return;
     this.sprites.delete(id);
     if (kind === 'spam') sprite.setTexture(PAPER_PLANE);
     this.scene.tweens.killTweensOf(sprite);

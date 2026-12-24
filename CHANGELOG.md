@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- The second quest, "Duchy w piwnicy", a few steps from the market square: a winemaker whose grapes disappear at night, ghosts who only feel toys thrown with strength 4, and the Rat King, who cannot resist grapes and whistles for help. It has three puzzles on two levels and a paper crown to win.
 - Four statistics: strength, endurance, energy and intelligence. The player shares out three points at the start and one for every level, and can change them for free. Players of older versions get the points for the levels they already have.
 - Eight little figures of Bacchus to find near the usual ways, and six cards with invented athletes, each with a true fact about their sport.
 - Five chests opened with a puzzle on two levels. A chest says what is inside before it is opened, and it never changes.
@@ -39,8 +40,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 ### Changed
 
 - Hero creation has three screens: the look, the name and the statistics.
-- Hearts are now a life bar, with 100 life points in the rules. The harder level also shows the numbers.
 - The city and the tower are twice as large on a phone. In the tower the view follows the hero when the room does not fit.
+- Hearts are now a life bar, with 100 life points in the rules. The harder level also shows the numbers.
 - The licence no longer allows commercial use: PolyForm Noncommercial 1.0.0 for the code and CC BY-NC 4.0 for our own drawings, story and texts. Earlier versions stay under the MIT licence.
 - The hero speeds up from six to ten tiles a second after three steps in a row, except in a fight.
 - A lost fight in the tower ends in front of its door instead of by the town hall.

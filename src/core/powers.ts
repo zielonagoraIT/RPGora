@@ -23,7 +23,10 @@ export function powersOf(
       (skills.includes('first-aid') ? 20 : 0) +
       (hat === 'helmet' ? 20 : 0),
     strength: stats.strength,
-    strongAgainst: kinds([skills.includes('net-safety'), 'spam'], [amulet === 'feather', 'pigeon']),
+    strongAgainst: kinds(
+      [skills.includes('net-safety'), 'spam'],
+      [amulet === 'feather' || hat === 'paper-crown', 'pigeon'],
+    ),
     hiddenFrom: kinds([hat === 'postman-cap', 'spam'], [amulet === 'cat-eye', 'rat']),
     restPerPoint: restPerPoint * wreath * amber,
     safeTime: trinket === 'reflector' ? safeTime * 1.7 : safeTime,

@@ -82,5 +82,7 @@ export const fightTexts = {
     rat: 'Pisk! Szczur uciekł w stronę piwnic.',
     spam: 'Natrętna wiadomość zmieniła się w papierowy samolocik.',
     impostor: 'Maska spadła!',
+    ghost: 'Duch zachichotał i odpłynął jak mgła.',
+    'rat-king': 'Król Szczurów łapie oddech!',
   } satisfies Record<OpponentKind, string>,
 } as const;
