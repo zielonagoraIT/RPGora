@@ -39,6 +39,8 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 
 `src/core/combat.ts` holds all rules of a fight as data and pure functions: `advanceFight` takes the fight, the map, the hero's position and the time that passed, and returns the next state with a list of events. `src/game/fight-layer.ts` draws that state on any map, and `src/ui/fight-panel.ts` shows the hero's strength and the button for phones. Where opponents wait and what the messages say is in `src/content/combat.ts`.
 
+The fight with Podszywacz in the tower uses the same rules. `src/core/impostor.ts` adds the three masks, `src/core/room.ts` reads a room drawn as text, and `src/game/tower-scene.ts` puts them together. The tower knows nothing about the quest: `startTower` takes a function that asks a puzzle and callbacks for a lost mask, a win and a defeat.
+
 Combat is make-believe: opponents give up and leave, and a hero without strength rests at the start with nothing lost. Fights are not saved.
 
 ## Saves

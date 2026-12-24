@@ -1,16 +1,23 @@
 import Phaser from 'phaser';
 import { CityScene, type WalkOptions } from './city-scene';
 import { THROW_EVENT } from './fight-layer';
+import { isGamePaused, rememberPause } from './pause';
 import { TitleScene } from './title-scene';
+import { TowerScene, type TowerOptions } from './tower-scene';
 
 export interface Game {
-  /** Leaves the title screen and puts the player in the city. */
+  /** Puts the player in the city, from the title screen or from the tower. */
   readonly startWalk: (options: WalkOptions) => void;
-  /** Stops the city and everyone in it while the player reads something. */
+  /** Puts the player in front of Podszywacz. */
+  readonly startTower: (options: TowerOptions) => void;
+  /** Stops the scene and everyone in it while the player reads something. */
   readonly setPaused: (paused: boolean) => void;
   /** The same as pressing Space. */
   readonly throwBubble: () => void;
 }
+
+/** Scenes in which the hero walks. Only one of them is on at a time. */
+const PLACES = ['city', 'tower'] as const;
 
 export function createGame(parent: HTMLElement): Game {
   const game = new Phaser.Game({
@@ -18,24 +25,30 @@ export function createGame(parent: HTMLElement): Game {
     pixelArt: true,
     backgroundColor: '#1d2433',
     scale: { mode: Phaser.Scale.RESIZE },
-    scene: [TitleScene, CityScene],
+    scene: [TitleScene, CityScene, TowerScene],
   });
-  let paused = false;
-  const applyPause = (): void => {
-    const city = game.scene.getScene('city').scene;
-    if (paused) city.pause();
-    else if (city.isPaused()) city.resume();
+  const enter = (place: (typeof PLACES)[number], options: WalkOptions | TowerOptions): void => {
+    for (const other of ['title', ...PLACES]) game.scene.stop(other);
+    game.scene.start(place, options);
+    // A scene that is still loading cannot be paused, so an early request waits for it.
+    const scene = game.scene.getScene(place);
+    scene.events.once(Phaser.Scenes.Events.CREATE, () => {
+      if (isGamePaused(game)) scene.scene.pause();
+    });
   };
   return {
     startWalk: (options) => {
-      game.scene.stop('title');
-      game.scene.start('city', options);
-      // A scene that is still loading cannot be paused, so an early request waits for it.
-      game.scene.getScene('city').events.once(Phaser.Scenes.Events.CREATE, applyPause);
+      enter('city', options);
     },
-    setPaused: (wanted) => {
-      paused = wanted;
-      if (game.scene.isActive('city') || game.scene.isPaused('city')) applyPause();
+    startTower: (options) => {
+      enter('tower', options);
+    },
+    setPaused: (paused) => {
+      rememberPause(game, paused);
+      for (const place of PLACES) {
+        if (paused && game.scene.isActive(place)) game.scene.pause(place);
+        if (!paused && game.scene.isPaused(place)) game.scene.resume(place);
+      }
     },
     throwBubble: () => {
       game.events.emit(THROW_EVENT);
