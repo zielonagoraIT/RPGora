@@ -34,10 +34,10 @@ export interface ChessResident extends Resident {
 
 export const chessResidents: readonly ChessResident[] = [
   {
-    id: 'kuba',
-    name: 'Kuba, młody szachista',
-    shortName: 'Kuba',
-    action: 'Porozmawiaj z Kubą',
+    id: 'tymek',
+    name: 'Tymek, młody szachista',
+    shortName: 'Tymek',
+    action: 'Porozmawiaj z Tymkiem',
     // The table drawn by tools/city stands one tile south of each of them.
     x: -4,
     y: 31,
@@ -49,7 +49,7 @@ export const chessResidents: readonly ChessResident[] = [
       trousers: 'denim',
     },
     level: 'easy',
-    thinks: 'Kuba myśli…',
+    thinks: 'Tymek myśli…',
     greeting: (heroName) => [
       `Cześć, ${heroName}! Zagrasz ze mną w szachy? Grałem sam ze sobą i ciągle przegrywam.`,
       'Nie znasz zasad? Nic nie szkodzi! Zacznij od krótkich zadań. Każde pokazuje jedną figurę.',
@@ -135,8 +135,8 @@ export const chessResidents: readonly ChessResident[] = [
     thinks: 'Pani Irena myśli…',
     greeting: (heroName) => [
       `Dzień dobry, ${heroName}. Właśnie rozstawiam figury. Zagramy?`,
-      'Uprzedzam: Kuba czasem zostawia figury bez obrony, a ja nie. Przed każdym ruchem sprawdź, co mogę Ci zbić.',
-      'Moje zadania są trudniejsze. Jeśli dopiero zaczynasz, najpierw odwiedź Kubę przy stoliku obok.',
+      'Uprzedzam: Tymek czasem zostawia figury bez obrony, a ja nie. Przed każdym ruchem sprawdź, co mogę Ci zbić.',
+      'Moje zadania są trudniejsze. Jeśli dopiero zaczynasz, najpierw odwiedź Tymka przy stoliku obok.',
     ],
     welcomeBack: 'Figury czekają. Na co masz ochotę?',
     beaten: 'Mat! Gratuluję. Dawno nikt mnie tak nie zaskoczył.',
