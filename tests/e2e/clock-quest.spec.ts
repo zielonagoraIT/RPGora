@@ -94,14 +94,13 @@ test.describe('the clock quest', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByText('Zamek klika.')).toBeVisible();
     await page.getByRole('button', { name: 'Dalej' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Dalej' }).click();
-    await expect(page.getByText('Ciąg dalszy nastąpi! Kolejna część')).toBeVisible();
-    await page.getByRole('button', { name: 'Zamknij' }).click();
-    await expect(task).toContainText('Drzwi wieży są otwarte.');
+    await expect(page.getByText('W środku ktoś chichocze')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(task).toContainText('zdejmij maski');
 
     await page.reload();
     await page.getByRole('button', { name: 'Graj dalej' }).click();
-    await expect(task).toContainText('Drzwi wieży są otwarte.');
+    await expect(task).toContainText('zdejmij maski');
     expect(problems).toEqual([]);
   });
 

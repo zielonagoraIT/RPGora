@@ -149,7 +149,7 @@ const clerk = masked([
 ]);
 
 /** The masks in the order in which they come off. */
-export const maskFrames: readonly FighterFrames[] = [
+const masks: readonly FighterFrames[] = [
   clerk,
   // The tower guard in a helmet with a red plume.
   masked([
@@ -238,8 +238,9 @@ export const bubble: Drawing = [
 
 export const letter: Drawing = ['ooooooo', 'oWwwwWo', 'owWWWwo', 'owwrwwo', 'ooooooo'];
 
-export const fighterArt: Record<OpponentKind, FighterFrames> = {
-  pigeon,
-  spam,
-  impostor: clerk,
+/** For each kind, how it looks with every number of masks taken off. */
+export const fighterArt: Record<OpponentKind, readonly FighterFrames[]> = {
+  pigeon: [pigeon],
+  spam: [spam],
+  impostor: masks,
 };

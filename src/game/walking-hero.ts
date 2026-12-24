@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import type { CityMap, Position } from '../core/city-map';
+import type { WalkMap, Position } from '../core/city-map';
 import type { HeroLook } from '../core/hero';
 import { step, STEP_DURATION_MS, type PlayerPlace } from '../core/movement';
 import { TILE_SIZE } from '../core/viewport';
@@ -10,11 +10,11 @@ import { WalkInput } from './walk-input';
 /** The hero on any map, steered by the player: the city, or the inside of a building. */
 export class WalkingHero {
   readonly sprite: Phaser.GameObjects.Sprite;
-  private readonly map: CityMap;
+  private readonly map: WalkMap;
   private readonly input: WalkInput;
   private walker: Walker;
 
-  constructor(scene: Phaser.Scene, map: CityMap, look: HeroLook, place: PlayerPlace) {
+  constructor(scene: Phaser.Scene, map: WalkMap, look: HeroLook, place: PlayerPlace) {
     this.map = map;
     this.sprite = createPlayer(scene, look);
     this.input = new WalkInput(scene);
