@@ -56,8 +56,9 @@ async function fightUntil(page: Page, goal: string): Promise<void> {
       await expect(page.locator('dialog')).toHaveCount(0);
       await page.keyboard.down('Space');
     } else if (await back.isVisible()) {
-      // A lost fight costs nothing: go down again.
       await page.keyboard.up('Space');
+      // The fight may have been won since the goal was read. Only a lost one is played again.
+      if ((await task(page).textContent())?.includes(goal)) return;
       await talk(page, cellarDoor.action);
       await page.keyboard.down('Space');
     } else {
