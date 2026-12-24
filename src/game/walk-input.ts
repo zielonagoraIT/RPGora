@@ -42,7 +42,8 @@ export class WalkInput {
   wanted(player: { readonly x: number; readonly y: number }, tileSize: number): Facing[] {
     if (this.held.length > 0) return this.held;
     const pointer = this.scene.input.activePointer;
-    if (!pointer.isDown) return [];
+    // Phaser also reports presses outside the canvas, and pressing a button must not walk.
+    if (!pointer.isDown || pointer.downElement !== this.scene.game.canvas) return [];
     const target = pointer.positionToCamera(this.scene.cameras.main) as Phaser.Math.Vector2;
     return directionsTowards(
       (target.x - player.x) / tileSize,
