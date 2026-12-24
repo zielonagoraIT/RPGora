@@ -31,6 +31,7 @@ import { MASKS } from './core/impostor';
 import type { PlayerPlace } from './core/movement';
 import type { SaveGame } from './core/save';
 import type { Game } from './game/create-game';
+import { startPostcards } from './play-postcards';
 import type { FightListeners } from './game/fight-layer';
 import { downloadSave } from './storage/save-file';
 import type { SaveStore } from './storage/save-store';
@@ -58,6 +59,9 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     hero: save.hero,
     onBackup: () => {
       downloadSave(current, new Date());
+    },
+    onAlbum: () => {
+      cards.openAlbum(position);
     },
     onToggle: (open) => {
       menuOpen = open;
@@ -169,6 +173,18 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     });
   }
 
+  const cards = startPostcards({
+    ui,
+    game,
+    found: save.postcards ?? [],
+    onFound: (postcards) => {
+      keep({ postcards });
+      menu.showPostcards(cards.count());
+    },
+    pause: () => closed(),
+  });
+  menu.showPostcards(cards.count());
+
   const fightListeners = {
     onFightChanged: (report) => {
       fight.show(report);
@@ -189,6 +205,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         position = place;
         keep({ place });
         guide();
+        cards.collectAt(place);
         // Lets browser tests see where the player stands; the canvas itself says nothing.
         gameElement.dataset.player = `${String(place.x)},${String(place.y)}`;
       },

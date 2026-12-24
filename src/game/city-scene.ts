@@ -15,6 +15,7 @@ import { TILE_SIZE } from '../core/viewport';
 import { followOnMap } from './camera';
 import { FightLayer, type FightListeners } from './fight-layer';
 import { drawPerson, type Person } from './person-sprite';
+import { PostcardMarkers } from './postcard-markers';
 import { TargetMarkers } from './target-markers';
 import { WalkingHero } from './walking-hero';
 
@@ -47,6 +48,7 @@ export class CityScene extends Phaser.Scene {
   private fight!: FightLayer;
   private options!: WalkOptions;
   private readonly markers = new TargetMarkers();
+  private readonly postcards = new PostcardMarkers();
 
   constructor() {
     super('city');
@@ -59,6 +61,11 @@ export class CityScene extends Phaser.Scene {
   /** Points at these tiles with a bobbing arrow. Can be called before the city has loaded. */
   markTargets(targets: readonly Position[]): void {
     this.markers.show(targets);
+  }
+
+  /** Shows a card lying on each of these tiles. Can be called before the city has loaded. */
+  markPostcards(places: readonly Position[]): void {
+    this.postcards.show(places);
   }
 
   preload(): void {
@@ -75,6 +82,7 @@ export class CityScene extends Phaser.Scene {
     this.drawProps();
     for (const person of people) drawPerson(this, person);
     this.markers.attach(this);
+    this.postcards.attach(this);
 
     const { start, look, onPlayerMoved, onFightChanged, onFightEvent } = this.options;
     const place = { ...chooseStart(this.map, start), facing: start?.facing ?? 'down' };
