@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { residents } from '../../src/content/clock-quest';
+import { chessResidents } from '../../src/content/chess';
 import { postcardTexts } from '../../src/content/postcards';
 import { decodeCity, isWalkable, type CityFile, type Position } from '../../src/core/city-map';
 import { FACINGS, neighbour, type Facing } from '../../src/core/movement';
@@ -15,7 +16,7 @@ const KEYS: Readonly<Record<Facing, string>> = {
 };
 
 const idOf = ({ x, y }: Position): string => `${String(x)},${String(y)}`;
-const taken = new Set(residents.map(idOf));
+const taken = new Set([...residents, ...chessResidents].map(idOf));
 
 /** For every tile within reach of the goal, the direction of the shortest way there. */
 function waysTo(goal: Position): ReadonlyMap<string, Facing> {

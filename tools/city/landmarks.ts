@@ -36,6 +36,9 @@ export const LANDMARK_PROPS: readonly Prop[] = [
   { kind: 'baths-tower', x: 72, y: 73 },
   // The quest reads it; `plaque` in src/content/clock-quest.ts has the same position.
   { kind: 'plaque', x: 66, y: 72 },
+  // One tile south of each chess player in src/content/chess.ts.
+  { kind: 'chess-table', x: -4, y: 32 },
+  { kind: 'chess-table', x: -12, y: 31 },
   { kind: 'church-tower', x: -39, y: -106 },
   { kind: 'cathedral-tower', x: 135, y: -81 },
   { kind: 'theatre-front', x: 116, y: -209 },
