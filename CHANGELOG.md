@@ -32,3 +32,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - Tenements in the centre and the town hall have three storeys.
 - The towers of the town hall and the cathedral stand where measured plans show them.
 - The theatre shows its whole front, and the town hall has its triangular pediment.
+
+### Fixed
+
+- A short press of an arrow key moves the hero on a slow computer too.

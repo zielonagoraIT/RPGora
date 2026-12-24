@@ -37,40 +37,58 @@ function waysTo(goal: Position): ReadonlyMap<string, Facing> {
   return ways;
 }
 
+/**
+ * Holds the arrow keys that lead to the goal. It runs inside the page and turns on the very tile
+ * where the way turns, because on a slow computer a test looking from outside reacts tiles too late.
+ */
+async function holdKeysTo(page: Page, goal: Position): Promise<void> {
+  const keys = Object.fromEntries([...waysTo(goal)].map(([tile, facing]) => [tile, KEYS[facing]]));
+  await page.evaluate(
+    ({ keys, goal }) =>
+      new Promise<void>((resolve) => {
+        const game = document.querySelector<HTMLElement>('#game');
+        if (!game) throw new Error('There is no game on the page');
+        let held: string | undefined;
+        const send = (type: 'keydown' | 'keyup', code: string): void => {
+          document.body.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
+        };
+        const steer = (): void => {
+          const at = game.dataset.player ?? '';
+          const wanted = at === goal ? undefined : keys[at];
+          if (held && held !== wanted) send('keyup', held);
+          held = wanted;
+          // Sent again and again like a real held key, so walking goes on after a window closes.
+          if (held) send('keydown', held);
+          if (at !== goal) return;
+          observer.disconnect();
+          clearInterval(repeat);
+          resolve();
+        };
+        const observer = new MutationObserver(steer);
+        observer.observe(game, { attributeFilter: ['data-player'] });
+        const repeat = setInterval(steer, 100);
+      }),
+    { keys, goal: idOf(goal) },
+  );
+}
+
 /** Walks through the real streets with the arrow keys, throwing bubbles all the way. */
 export async function walkTo(page: Page, x: number, y: number): Promise<void> {
-  const ways = waysTo({ x, y });
   const deadline = Date.now() + 90_000;
-  let held: Facing | undefined;
   const card = page.getByRole('button', { name: postcardTexts.keep });
   await page.keyboard.down('Space');
-  for (;;) {
-    const at = await playerPosition(page);
-    if (at.x === x && at.y === y) break;
+  const walk = holdKeysTo(page, { x, y }).then(() => true);
+  while (!(await Promise.race([walk, page.waitForTimeout(100)]))) {
+    if (Date.now() > deadline) {
+      const at = await playerPosition(page);
+      throw new Error(`Stuck at ${idOf(at)} before ${idOf({ x, y })}`);
+    }
     // The way can lead past a postcard, which stops the city until the player puts it away.
     if (await card.isVisible()) {
       await card.click();
       await page.locator('dialog').waitFor({ state: 'detached' });
-      // The city ignored any key pressed while the card was open, so press them again.
-      if (held) await page.keyboard.up(KEYS[held]);
-      held = undefined;
       await page.keyboard.up('Space');
       await page.keyboard.down('Space');
-    }
-    if (Date.now() > deadline) throw new Error(`Stuck at ${idOf(at)} before ${idOf({ x, y })}`);
-    const wanted = ways.get(idOf(at));
-    const close = Math.abs(at.x - x) + Math.abs(at.y - y) <= 3;
-    if (held && (close || wanted !== held)) {
-      await page.keyboard.up(KEYS[held]);
-      held = undefined;
-    }
-    if (wanted && close) {
-      // The last tiles are taken one at a time, because a held key would lead past the goal.
-      await page.keyboard.press(KEYS[wanted], { delay: 50 });
-      await page.waitForTimeout(250);
-    } else if (wanted && !held) {
-      await page.keyboard.down(KEYS[wanted]);
-      held = wanted;
     }
   }
   await page.keyboard.up('Space');

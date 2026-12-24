@@ -24,6 +24,19 @@ test.describe('walk through the city', () => {
     expect(problems).toEqual([]);
   });
 
+  test('takes one step for a key let go at once', async ({ page }) => {
+    await enterCity(page);
+    await page.evaluate(() => {
+      // Both in the same moment, as when a slow computer draws no frame in between.
+      for (const type of ['keydown', 'keyup']) {
+        document.body.dispatchEvent(new KeyboardEvent(type, { code: 'ArrowLeft', bubbles: true }));
+      }
+    });
+    await expect.poll(() => playerPosition(page)).toEqual({ x: 1, y: 33 });
+    await page.waitForTimeout(500);
+    expect(await playerPosition(page)).toEqual({ x: 1, y: 33 });
+  });
+
   test('goes towards a held finger or mouse button', async ({ page }) => {
     await enterCity(page);
     const size = page.viewportSize();

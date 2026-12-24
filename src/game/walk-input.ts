@@ -23,6 +23,8 @@ function isForPage(target: EventTarget | null): boolean {
 export class WalkInput {
   /** Held directions, the most recent first, so a new key wins over one still held. */
   private held: Facing[] = [];
+  /** The last key pressed since the hero last chose a way, even if it was let go at once. */
+  private tapped: Facing | undefined;
   private readonly scene: Phaser.Scene;
 
   constructor(scene: Phaser.Scene) {
@@ -40,7 +42,11 @@ export class WalkInput {
 
   /** Directions to try, best first, given where the player is drawn in the world. */
   wanted(player: { readonly x: number; readonly y: number }, tileSize: number): Facing[] {
+    // On a slow computer a short press can start and end between two frames.
+    const { tapped } = this;
+    this.tapped = undefined;
     if (this.held.length > 0) return this.held;
+    if (tapped) return [tapped];
     // Phaser also reports presses outside the canvas, and pressing a button must not walk. On a
     // phone one finger can hold a button while another one leads the hero.
     const pointer = this.scene.input.manager.pointers.find(
@@ -60,7 +66,9 @@ export class WalkInput {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
     // Repeats count too: a key held while a window closes sends nothing else afterwards.
-    if (!this.held.includes(facing)) this.held = [facing, ...this.held];
+    if (this.held.includes(facing)) return;
+    this.held = [facing, ...this.held];
+    this.tapped = facing;
   };
 
   private readonly release = (event: KeyboardEvent): void => {
@@ -70,5 +78,6 @@ export class WalkInput {
 
   private readonly releaseAll = (): void => {
     this.held = [];
+    this.tapped = undefined;
   };
 }
