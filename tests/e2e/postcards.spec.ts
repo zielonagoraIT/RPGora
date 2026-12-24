@@ -21,7 +21,7 @@ test('a postcard is collected on the way, kept in the album and saved', async ({
 
   await page.keyboard.down('ArrowLeft');
   const card = page.getByRole('dialog');
-  await expect(card).toContainText('Nowa pocztówka! Pocztówki: 1 z 6');
+  await expect(card).toContainText('Nowa pocztówka! Pocztówki: 1 z 7');
   await page.keyboard.up('ArrowLeft');
   await expect(card.getByRole('heading', { name: 'Ratusz' })).toBeVisible();
   const picture = card.getByRole('img');
@@ -39,8 +39,8 @@ test('a postcard is collected on the way, kept in the album and saved', async ({
   await expect(page.locator('#game')).toHaveAttribute('data-player', /.+/);
   await expect(page.locator('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('button', { name: 'Pocztówki: 1 z 6' }).click();
-  await expect(card.getByRole('listitem')).toHaveCount(6);
+  await page.getByRole('button', { name: 'Pocztówki: 1 z 7' }).click();
+  await expect(card.getByRole('listitem')).toHaveCount(7);
   await expect(card.getByRole('listitem').filter({ hasText: 'Lubuski Teatr' })).toContainText(
     /↗ \d+ m/,
   );

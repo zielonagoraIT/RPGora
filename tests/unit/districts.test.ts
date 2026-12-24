@@ -4,7 +4,7 @@ import { cityOpponents } from '../../src/content/combat';
 import { districtOf, districts, oldTown, wineHill } from '../../src/content/districts';
 import { questPlaces, residents } from '../../src/content/story';
 import { nearestOnFoot, nextStop, wayTo } from '../../src/content/ways';
-import { isWalkable, withObstacles } from '../../src/core/city-map';
+import { isWalkable, withObstacles, type Position } from '../../src/core/city-map';
 import { districtAt, isInside } from '../../src/core/districts';
 import { distance } from '../../src/core/places';
 import { mapOf, reachable, tileKey } from './reachable';
@@ -92,7 +92,7 @@ describe('the way to a place', () => {
     const behind = { id: 'behind', x: 400, y: 0 };
     expect(nearestOnFoot([behind, far], edge)).toBe(far);
     expect(nearestOnFoot([behind], edge)).toBe(behind);
-    expect(nearestOnFoot([], edge)).toBeUndefined();
+    expect(nearestOnFoot<Position>([], edge)).toBeUndefined();
   });
 
   it('leads to a bus stop when everything is in another district', () => {
