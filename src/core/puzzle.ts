@@ -46,6 +46,16 @@ export function isRightAnswer(puzzle: Puzzle, answer: Answer): boolean {
   );
 }
 
+/** Help from a hero who knows logic: an option that is surely wrong, or a way to check a number. */
+export type LogicHelp = { readonly wrongOption: number } | { readonly lastDigit: string };
+
+/** The same puzzle always gets the same help, so opening it again reveals nothing more. */
+export function logicHelp(puzzle: Puzzle): LogicHelp {
+  return puzzle.kind === 'number'
+    ? { lastDigit: digitsOf(puzzle.answer).slice(-1) }
+    : { wrongOption: puzzle.options.map(({ right }) => right).lastIndexOf(false) };
+}
+
 /** "10:15", "10.15" and "1015" mean the same, and a phone's number keyboard has no colon. */
 function digitsOf(text: string): string {
   return text.replace(/\D/g, '');

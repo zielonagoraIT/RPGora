@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { WalkMap, Position } from '../core/city-map';
 import {
   advanceFight,
+  changePowers,
   chooseToy,
   isFighting,
   opponentKinds,
@@ -10,6 +11,7 @@ import {
   throwToy,
   type Fight,
   type FightEvent,
+  type HeroPowers,
   type Opponent,
   type Shot,
 } from '../core/combat';
@@ -21,16 +23,20 @@ import { createFightTextures, fighterTexture, PAPER_PLANE, shotTexture } from '.
 /** Sent through the game's own events by the button on the screen, see `create-game.ts`. */
 export const THROW_EVENT = 'throw-toy';
 export const CHOOSE_EVENT = 'choose-toy';
+export const POWERS_EVENT = 'change-powers';
 
 /** What the panel outside the canvas shows. */
 export interface FightReport {
   readonly fighting: boolean;
   readonly strength: number;
+  /** Strength of a rested hero. */
+  readonly fullStrength: number;
 }
 
 export interface FightOptions {
   /** The toy the hero comes with. */
   readonly toy?: ToyId | undefined;
+  readonly powers?: HeroPowers;
   /** Called at the start and whenever the report changes. */
   readonly onFightChanged?: (report: FightReport) => void;
   readonly onFightEvent?: (event: FightEvent) => void;
@@ -109,8 +115,20 @@ export class FightLayer {
   }
 
   private tell(): void {
-    const next = { fighting: isFighting(this.fight), strength: this.fight.heroStrength };
-    if (next.fighting === this.report?.fighting && next.strength === this.report.strength) return;
+    const { heroStrength: strength, powers } = this.fight;
+    const next: FightReport = {
+      fighting: isFighting(this.fight),
+      strength,
+      fullStrength: powers.strength,
+    };
+    const old = this.report;
+    if (
+      next.fighting === old?.fighting &&
+      next.strength === old.strength &&
+      next.fullStrength === old.fullStrength
+    ) {
+      return;
+    }
     this.report = next;
     this.listeners.onFightChanged?.(next);
   }
@@ -209,6 +227,9 @@ export class FightLayer {
     const choose = (toy: ToyId): void => {
       this.fight = chooseToy(this.fight, toy);
     };
+    const change = (powers: HeroPowers): void => {
+      this.change((fight) => changePowers(fight, powers));
+    };
     const order = (): void => {
       this.wantsThrow = !this.scene.scene.isPaused();
     };
@@ -229,12 +250,14 @@ export class FightLayer {
     };
     this.scene.game.events.on(THROW_EVENT, order);
     this.scene.game.events.on(CHOOSE_EVENT, choose);
+    this.scene.game.events.on(POWERS_EVENT, change);
     window.addEventListener('keydown', press);
     window.addEventListener('keyup', release);
     window.addEventListener('blur', releaseAll);
     this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scene.game.events.off(THROW_EVENT, order);
       this.scene.game.events.off(CHOOSE_EVENT, choose);
+      this.scene.game.events.off(POWERS_EVENT, change);
       window.removeEventListener('keydown', press);
       window.removeEventListener('keyup', release);
       window.removeEventListener('blur', releaseAll);

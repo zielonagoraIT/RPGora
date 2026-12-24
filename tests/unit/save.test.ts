@@ -82,6 +82,13 @@ describe('parseSave with damaged or foreign text', () => {
     expect(parseSave(altered({ toy: 'cannon' }))).toEqual({ ok: true, save });
   });
 
+  it('remembers the skills, and drops those it does not know', () => {
+    expect(parseSave(altered({ skills: ['logic', 'flying', 'logic', 7] }))).toMatchObject({
+      save: { skills: ['logic'] },
+    });
+    expect(parseSave(altered({ skills: 'all' }))).toEqual({ ok: true, save });
+  });
+
   it.each([
     ['is not an object', 'rynek'],
     ['is between tiles', { x: 1.5, y: 2, facing: 'up' }],

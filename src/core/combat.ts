@@ -73,7 +73,18 @@ export interface Shot extends Position {
   readonly struck: readonly number[];
 }
 
+/** What a hero brings to a fight, apart from the toy. */
+export interface HeroPowers {
+  /** Strength of a rested hero. */
+  readonly strength: number;
+  /** A hit counts twice against these. */
+  readonly strongAgainst: readonly OpponentKind[];
+}
+
+export const plainPowers: HeroPowers = { strength: 5, strongAgainst: [] };
+
 export interface Fight {
+  readonly powers: HeroPowers;
   readonly heroStrength: number;
   /** Time left during which nothing can bump the hero again. */
   readonly heroSafe: number;
@@ -95,7 +106,6 @@ export type FightEvent =
   | { readonly type: 'hero-bumped' }
   | { readonly type: 'hero-tired' };
 
-export const HERO_STRENGTH = 5;
 const HERO_SAFE_TIME = 1300;
 const REST_AFTER_BUMP = 900;
 const CALM_PER_POINT = 2500;
@@ -141,9 +151,14 @@ const forEveryToy = (value: number): Record<ToyId, number> => ({
   darts: value,
 });
 
-export function createFight(posts: readonly OpponentPost[], toy: ToyId = FIRST_TOY): Fight {
+export function createFight(
+  posts: readonly OpponentPost[],
+  toy: ToyId = FIRST_TOY,
+  powers: HeroPowers = plainPowers,
+): Fight {
   return {
-    heroStrength: HERO_STRENGTH,
+    powers,
+    heroStrength: powers.strength,
     heroSafe: 0,
     calm: 0,
     toy,
@@ -160,7 +175,7 @@ const sendHome = ({ id, kind, masksOff, home }: Opponent): Opponent =>
 /** After a lost fight: the hero is rested, and those who had not given up are back at home. */
 export function restartFight(fight: Fight): Fight {
   return {
-    ...createFight([], fight.toy),
+    ...createFight([], fight.toy, fight.powers),
     opponents: fight.opponents.map(sendHome),
   };
 }
@@ -198,6 +213,11 @@ function directionTo(from: Position, to: Position): Pick<Shot, 'dx' | 'dy'> {
 function shoot(kind: Shot['kind'], from: Position, to: Position, range: number): Shot {
   const { x, y } = from;
   return { kind, x, y, ...directionTo(from, to), range, returning: false, struck: [] };
+}
+
+/** For a hero who has learned something new. More strength comes with rest, not at once. */
+export function changePowers(fight: Fight, powers: HeroPowers): Fight {
+  return { ...fight, powers, heroStrength: Math.min(fight.heroStrength, powers.strength) };
 }
 
 export function chooseToy(fight: Fight, toy: ToyId): Fight {
@@ -265,7 +285,7 @@ function tick(
     .map((opponent) => shoot('letter', opponentPosition(opponent), hero, LETTER_RANGE));
   const flying = flyShots([...fight.shots, ...letters], map, hero, delta);
 
-  const { opponents: hit, shots: missed } = hitOpponents(moved, flying, events);
+  const { opponents: hit, shots: missed } = hitOpponents(moved, flying, fight.powers, events);
   const struck = missed.filter((shot) => shot.kind === 'letter' && touches(shot, hero));
   const bumping = hit.filter(
     (opponent) =>
@@ -281,6 +301,7 @@ function tick(
   if (bumped) events.push({ type: strength > 0 ? 'hero-bumped' : 'hero-tired' });
 
   return {
+    powers: fight.powers,
     heroStrength: strength,
     heroSafe: bumped ? HERO_SAFE_TIME : heroSafe,
     calm,
@@ -375,6 +396,7 @@ function flyShots(shots: readonly Shot[], map: WalkMap, hero: Position, delta: n
 function hitOpponents(
   opponents: readonly Opponent[],
   shots: readonly Shot[],
+  { strongAgainst }: HeroPowers,
   events: FightEvent[],
 ): { opponents: Opponent[]; shots: Shot[] } {
   let left = [...opponents];
@@ -387,7 +409,7 @@ function hitOpponents(
     if (!target) return [shot];
     const tired: Opponent = {
       ...target,
-      strength: target.strength - 1,
+      strength: target.strength - (strongAgainst.includes(target.kind) ? 2 : 1),
       rest: Math.max(target.rest, dizzy),
     };
     if (tired.strength > 0) {
@@ -404,11 +426,11 @@ function hitOpponents(
 
 /** Strength comes back by itself when nobody is around. */
 function recover(
-  { heroStrength, calm }: Fight,
+  { heroStrength, calm, powers }: Fight,
   opponents: readonly Opponent[],
   delta: number,
 ): Pick<Fight, 'heroStrength' | 'calm'> {
-  if (heroStrength >= HERO_STRENGTH || opponents.some(({ alert }) => alert)) {
+  if (heroStrength >= powers.strength || opponents.some(({ alert }) => alert)) {
     return { heroStrength, calm: 0 };
   }
   const waited = calm + delta;

@@ -2,9 +2,9 @@ import type { Position } from './city-map';
 import {
   createFight,
   createOpponent,
-  HERO_STRENGTH,
   opponentKinds,
   type Fight,
+  type HeroPowers,
   type Opponent,
 } from './combat';
 import type { ToyId } from './toys';
@@ -19,8 +19,13 @@ export const MASKS = 3;
 /** A moment to look around after a puzzle before the fight goes on. */
 const TIME_TO_LOOK = 1500;
 
-export function createImpostorFight(at: Position, masksOff: number, toy?: ToyId): Fight {
-  return createFight([{ kind: 'impostor', masksOff, ...at }], toy);
+export function createImpostorFight(
+  at: Position,
+  masksOff: number,
+  toy?: ToyId,
+  powers?: HeroPowers,
+): Fight {
+  return createFight([{ kind: 'impostor', masksOff, ...at }], toy, powers);
 }
 
 /**
@@ -39,7 +44,7 @@ export function continueAfterPuzzle(fight: Fight, paused: Opponent, right: boole
   return {
     ...fight,
     // Every mask is a small victory, so the next round starts with full strength.
-    heroStrength: right ? HERO_STRENGTH : fight.heroStrength,
+    heroStrength: right ? fight.powers.strength : fight.heroStrength,
     shots: [],
     heroSafe: TIME_TO_LOOK,
     opponents: masksOff < MASKS ? [rested] : [],

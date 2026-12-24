@@ -85,7 +85,7 @@ export class CityScene extends Phaser.Scene {
     this.markers.attach(this);
     this.postcards.attach(this);
 
-    const { start, look, toy, onPlayerMoved, onFightChanged, onFightEvent } = this.options;
+    const { start, look, toy, powers, onPlayerMoved, onFightChanged, onFightEvent } = this.options;
     const place = { ...chooseStart(this.map, start), facing: start?.facing ?? 'down' };
     this.hero = new WalkingHero(this, this.map, {
       look,
@@ -94,7 +94,7 @@ export class CityScene extends Phaser.Scene {
       pace: (stepsInARow) => (this.fighting ? steadyPace : runningPace)(stepsInARow),
     });
     followOnMap(this, this.map, this.hero.sprite);
-    this.fight = new FightLayer(this, this.map, createFight(cityOpponents, toy), {
+    this.fight = new FightLayer(this, this.map, createFight(cityOpponents, toy, powers), {
       onFightChanged: (report) => {
         this.fighting = report.fighting;
         onFightChanged?.(report);
