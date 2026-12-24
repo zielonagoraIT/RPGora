@@ -6,6 +6,8 @@ import { createHeroPortrait } from './hero-portrait';
 export interface GameMenuOptions {
   readonly hero: Hero;
   readonly onBackup: () => void;
+  /** Called when the panel opens or closes, so the city can wait. */
+  readonly onToggle: (open: boolean) => void;
 }
 
 export interface GameMenu {
@@ -14,7 +16,10 @@ export interface GameMenu {
 }
 
 /** The menu button shown during play, and the panel behind it. */
-export function showGameMenu(root: HTMLElement, { hero, onBackup }: GameMenuOptions): GameMenu {
+export function showGameMenu(
+  root: HTMLElement,
+  { hero, onBackup, onToggle }: GameMenuOptions,
+): GameMenu {
   const warning = notice();
   const status = element('p', { text: menuTexts.autosave });
   const close = button(
@@ -23,6 +28,7 @@ export function showGameMenu(root: HTMLElement, { hero, onBackup }: GameMenuOpti
       panel.hidden = true;
       open.hidden = false;
       open.focus();
+      onToggle(false);
     },
     'primary',
   );
@@ -39,6 +45,7 @@ export function showGameMenu(root: HTMLElement, { hero, onBackup }: GameMenuOpti
       element('span', { text: hero.name }),
     ),
     element('p', { text: texts.controls }),
+    element('p', { text: texts.fighting }),
     status,
     element('p', { className: 'hint', text: menuTexts.backupHint }),
     element('div', { className: 'actions' }, close, button(menuTexts.backup, onBackup)),
@@ -50,6 +57,7 @@ export function showGameMenu(root: HTMLElement, { hero, onBackup }: GameMenuOpti
       panel.hidden = false;
       open.hidden = true;
       close.focus();
+      onToggle(true);
     },
     'menu-button',
   );

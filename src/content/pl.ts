@@ -13,8 +13,9 @@ export const texts = {
   openFile: 'Wczytaj z pliku',
   saveUnreadable:
     'Nie udało się odczytać zapisanej gry. Jeśli masz kopię w pliku, możesz ją wczytać.',
-  status: 'Na razie możesz pospacerować po Starym Rynku i deptaku.',
+  status: 'Pospaceruj po Starym Rynku i deptaku. Uwaga na gołębie i natrętne wiadomości!',
   controls: 'Klawiatura: strzałki lub WASD. Telefon: przytrzymaj palec tam, dokąd chcesz iść.',
+  fighting: 'Zaczepia Cię gołąb albo wiadomość? Rzucaj bańkami: spacja albo okrągły przycisk.',
   mapSource: 'Mapa: © autorzy OpenStreetMap',
 } as const;
 

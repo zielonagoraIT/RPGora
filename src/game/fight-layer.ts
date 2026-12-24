@@ -1,0 +1,202 @@
+import Phaser from 'phaser';
+import type { CityMap, Position } from '../core/city-map';
+import {
+  advanceFight,
+  isFighting,
+  opponentKinds,
+  opponentPosition,
+  restartFight,
+  throwBubble,
+  type Fight,
+  type FightEvent,
+  type Opponent,
+} from '../core/combat';
+import type { Facing } from '../core/movement';
+import { TILE_SIZE } from '../core/viewport';
+import { BUBBLE, createFightTextures, fighterTexture, LETTER, PAPER_PLANE } from './fight-textures';
+
+/** Sent through the game's own events by the button on the screen, see `create-game.ts`. */
+export const THROW_EVENT = 'throw-bubble';
+
+/** What the panel outside the canvas shows. */
+export interface FightReport {
+  readonly fighting: boolean;
+  readonly strength: number;
+}
+
+export interface FightListeners {
+  /** Called at the start and whenever the report changes. */
+  readonly onFightChanged?: (report: FightReport) => void;
+  readonly onFightEvent?: (event: FightEvent) => void;
+}
+
+const FRAME_TIME = 180;
+const BAR_WIDTH = 14;
+/** Shots fly at chest height, above the tile they are counted on. */
+const CHEST = TILE_SIZE * 0.4;
+const ABOVE_EVERYTHING = Number.MAX_SAFE_INTEGER;
+
+const centreOf = ({ x, y }: Position) => ({ x: (x + 0.5) * TILE_SIZE, y: (y + 1) * TILE_SIZE });
+
+/** Draws a fight and passes the player's throws to the rules in `src/core/combat.ts`. */
+export class FightLayer {
+  private fight: Fight;
+  private readonly scene: Phaser.Scene;
+  private readonly map: CityMap;
+  private readonly listeners: FightListeners;
+  private readonly sprites = new Map<number, Phaser.GameObjects.Image>();
+  private readonly shots: Phaser.GameObjects.Image[] = [];
+  private readonly bars: Phaser.GameObjects.Graphics;
+  private report: FightReport | undefined;
+  private wantsThrow = false;
+  private spaceHeld = false;
+
+  constructor(scene: Phaser.Scene, map: CityMap, fight: Fight, listeners: FightListeners) {
+    this.scene = scene;
+    this.map = map;
+    this.fight = fight;
+    this.listeners = listeners;
+    createFightTextures(scene);
+    this.bars = scene.add.graphics().setDepth(ABOVE_EVERYTHING);
+    this.listen();
+    this.draw();
+    this.tell();
+  }
+
+  update(hero: Phaser.GameObjects.Sprite, at: Position & { facing: Facing }, delta: number): void {
+    if (this.wantsThrow || this.spaceHeld) {
+      this.fight = throwBubble(this.fight, this.map, at);
+      this.wantsThrow = false;
+    }
+    const { fight, events } = advanceFight(this.fight, this.map, at, delta);
+    this.fight = fight;
+    for (const event of events) this.show(event);
+    if (events.some(({ type }) => type === 'hero-tired')) this.fight = restartFight(fight);
+    this.draw();
+    // Blinks while nothing can bump the hero.
+    hero.setAlpha(this.fight.heroSafe > 0 && Math.floor(this.fight.heroSafe / 110) % 2 ? 0.35 : 1);
+    this.tell();
+    // Last, because a listener may end the scene.
+    for (const event of events) this.listeners.onFightEvent?.(event);
+  }
+
+  private tell(): void {
+    const next = { fighting: isFighting(this.fight), strength: this.fight.heroStrength };
+    if (next.fighting === this.report?.fighting && next.strength === this.report.strength) return;
+    this.report = next;
+    this.listeners.onFightChanged?.(next);
+  }
+
+  private show(event: FightEvent): void {
+    if (event.type === 'opponent-hit') {
+      const sprite = this.sprites.get(event.id);
+      if (!sprite) return;
+      this.scene.tweens.add({
+        targets: sprite,
+        scaleX: 1.3,
+        scaleY: 0.75,
+        duration: 70,
+        yoyo: true,
+      });
+    } else if (event.type === 'opponent-gave-up') {
+      this.leave(event.opponent);
+    } else {
+      this.scene.cameras.main.shake(120, 0.004);
+    }
+  }
+
+  /** Nobody disappears: a pigeon flies off and spam becomes a paper plane. */
+  private leave({ id, kind }: Opponent): void {
+    const sprite = this.sprites.get(id);
+    if (!sprite) return;
+    this.sprites.delete(id);
+    if (kind === 'spam') sprite.setTexture(PAPER_PLANE);
+    this.scene.tweens.killTweensOf(sprite);
+    sprite.setScale(1).setDepth(ABOVE_EVERYTHING);
+    this.scene.tweens.add({
+      targets: sprite,
+      x: sprite.x - TILE_SIZE * 7,
+      y: sprite.y - TILE_SIZE * 7,
+      alpha: 0,
+      duration: 1400,
+      ease: 'Quad.easeIn',
+      onComplete: () => {
+        sprite.destroy();
+      },
+    });
+  }
+
+  private draw(): void {
+    this.bars.clear();
+    for (const opponent of this.fight.opponents) this.drawOpponent(opponent);
+    this.drawShots();
+  }
+
+  private drawOpponent(opponent: Opponent): void {
+    const { id, kind, walker, strength, alert } = opponent;
+    const { x, y } = centreOf(opponentPosition(opponent));
+    const moving = walker.stepTime !== undefined;
+    const frame = moving ? Math.floor(this.scene.time.now / FRAME_TIME) % 2 : 0;
+    const sprite = this.sprites.get(id) ?? this.scene.add.image(x, y, fighterTexture(kind, 0));
+    this.sprites.set(id, sprite);
+    sprite
+      .setTexture(fighterTexture(kind, frame))
+      .setOrigin(0.5, 1)
+      .setPosition(x, y)
+      .setDepth(y)
+      // Drawn facing left.
+      .setFlipX(walker.place.facing === 'right');
+    if (alert) this.drawBar(x, y - sprite.height - 4, strength / opponentKinds[kind].strength);
+  }
+
+  private drawBar(x: number, y: number, part: number): void {
+    const left = Math.round(x - BAR_WIDTH / 2);
+    const top = Math.round(y);
+    this.bars.fillStyle(0x2e2836).fillRect(left - 1, top - 1, BAR_WIDTH + 2, 4);
+    this.bars.fillStyle(0xecb73f).fillRect(left, top, Math.ceil(BAR_WIDTH * part), 2);
+  }
+
+  private drawShots(): void {
+    this.fight.shots.forEach((shot, index) => {
+      const { x, y } = centreOf(shot);
+      this.shots[index] ??= this.scene.add.image(0, 0, BUBBLE);
+      this.shots[index]
+        .setTexture(shot.by === 'hero' ? BUBBLE : LETTER)
+        .setPosition(x, y - CHEST)
+        .setDepth(y)
+        .setVisible(true);
+    });
+    for (const unused of this.shots.slice(this.fight.shots.length)) unused.setVisible(false);
+  }
+
+  private listen(): void {
+    const order = (): void => {
+      this.wantsThrow = !this.scene.scene.isPaused();
+    };
+    // Space would also press a button that has the keyboard focus, such as the menu.
+    const press = (event: KeyboardEvent): void => {
+      if (event.code !== 'Space' || this.scene.scene.isPaused()) return;
+      event.preventDefault();
+      this.spaceHeld = true;
+      this.wantsThrow = true;
+    };
+    const release = (event: KeyboardEvent): void => {
+      if (event.code !== 'Space' || !this.spaceHeld) return;
+      event.preventDefault();
+      this.spaceHeld = false;
+    };
+    const releaseAll = (): void => {
+      this.spaceHeld = false;
+    };
+    this.scene.game.events.on(THROW_EVENT, order);
+    window.addEventListener('keydown', press);
+    window.addEventListener('keyup', release);
+    window.addEventListener('blur', releaseAll);
+    this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scene.game.events.off(THROW_EVENT, order);
+      window.removeEventListener('keydown', press);
+      window.removeEventListener('keyup', release);
+      window.removeEventListener('blur', releaseAll);
+    });
+  }
+}

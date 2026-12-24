@@ -49,7 +49,8 @@ export class WalkInput {
 
   private readonly press = (event: KeyboardEvent): void => {
     const facing = KEYS[event.code];
-    if (!facing || isTyping(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!facing || this.scene.scene.isPaused() || isTyping(event.target)) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
     if (!event.repeat) this.held = [facing, ...this.held.filter((other) => other !== facing)];
   };

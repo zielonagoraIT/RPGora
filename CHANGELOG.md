@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- Make-believe combat: cheeky pigeons and pushy messages that give up when hit by soap bubbles.
+- The city waits while the menu is open.
 - The old town of Zielona Góra from the market square to the museum, one tile per metre, built from OpenStreetMap.
 - Walking with the keyboard, a mouse or a finger.
 - Landmarks drawn after photographs: town hall, Baths Tower, two churches, theatre and philharmonic.

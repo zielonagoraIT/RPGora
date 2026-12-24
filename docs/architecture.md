@@ -35,6 +35,12 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 
 `src/core/hero.ts` lists every choice of look. `src/core/hero-sprite.ts` colours the drawings from `src/core/hero-art.ts` and returns plain pixels, so the same hero appears in the HTML creator and in the Phaser scene. The pixel grids are text, which keeps every hair style in every colour without a file for each combination.
 
+## Combat
+
+`src/core/combat.ts` holds all rules of a fight as data and pure functions: `advanceFight` takes the fight, the map, the hero's position and the time that passed, and returns the next state with a list of events. `src/game/fight-layer.ts` draws that state on any map, and `src/ui/fight-panel.ts` shows the hero's strength and the button for phones. Where opponents wait and what the messages say is in `src/content/combat.ts`.
+
+Combat is make-believe: opponents give up and leave, and a hero without strength rests at the start with nothing lost. Fights are not saved.
+
 ## Saves
 
 `src/core/save.ts` defines the format and checks everything it reads. `src/storage` puts it in the browser or in a file. The reasons are in [ADR 0003](adr/0003-saves.md).
@@ -47,7 +53,7 @@ The canvas fills the window. `src/core/viewport.ts` picks a whole-number zoom, s
 
 The city is a file of tiles built ahead of time from OpenStreetMap by `tools/city`, not computed in the browser. [The city map](city-map.md) describes it. `src/core` reads the file and decides where one can walk, and `src/game/city-scene.ts` draws the result.
 
-`createGame` returns `startWalk`, which takes the hero's look, an optional start position and a callback for every tile the player enters. The game layer therefore never knows about saving.
+`createGame` returns `startWalk`, which takes the hero's look, an optional start position and callbacks for every tile the player enters and for what happens in a fight. The game layer therefore never knows about saving.
 
 ## Tests
 
