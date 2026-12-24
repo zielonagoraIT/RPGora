@@ -305,10 +305,15 @@ input:focus-visible + span {
   }
 }
 
-/* The throw button takes the bottom right corner of a narrow screen. */
+/*
+ * The throw button takes the bottom right corner of a narrow screen. Above it this button would
+ * cover the hero on a small phone, and a finger next to the hero could not lead the way.
+ */
 @media (max-width: 44rem) {
   .use-button {
-    bottom: 15.5rem;
+    left: max(0.75rem, env(safe-area-inset-left));
+    justify-self: start;
+    max-width: calc(100vw - 8.25rem);
   }
 }
 

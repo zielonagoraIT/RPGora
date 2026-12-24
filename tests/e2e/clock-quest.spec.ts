@@ -140,4 +140,15 @@ test.describe('the clock quest', () => {
       expect(sideways).toBe(false);
     }
   });
+
+  test('leaves room for a finger next to the hero on a small phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await enterCity(page);
+    await goTo(page, ...HALINA);
+    await expect(page.getByRole('button', { name: 'Porozmawiaj z panią Haliną' })).toBeVisible();
+    await page.mouse.move(160 + 70, 284);
+    await page.mouse.down();
+    await expect.poll(async () => (await playerPosition(page)).x).toBeGreaterThan(HALINA[0]);
+    await page.mouse.up();
+  });
 });
