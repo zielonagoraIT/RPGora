@@ -1,22 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { paintDrawing, type Drawing } from '../../src/core/drawing';
 import {
+  balloon,
   boomerang,
   bubble,
   chameleon,
   dart,
+  disc,
   fighterArt,
   fighterColours,
+  giantBubble,
   letter,
   paperPlane,
   toyIcons,
 } from '../../src/core/fighter-art';
+import { HAT_IDS } from '../../src/core/gear';
+import { gearColours, hatArt, hatIcon, trinketIcons } from '../../src/core/gear-art';
 import { MASKS } from '../../src/core/impostor';
 
 const drawings: Drawing[] = [
   ...Object.values(fighterArt).flat(2),
   ...Object.values(toyIcons),
-  ...[boomerang, dart, bubble, chameleon, letter, paperPlane],
+  ...[boomerang, dart, bubble, balloon, disc, giantBubble, chameleon, letter, paperPlane],
 ];
 
 describe('fighter drawings', () => {
@@ -30,6 +35,18 @@ describe('fighter drawings', () => {
         expect(row).toHaveLength(drawing[0]?.length ?? 0);
         for (const sign of row) expect(sign === '.' || sign in fighterColours, sign).toBe(true);
       }
+    }
+  });
+
+  it('of hats and trinkets are just as tidy', () => {
+    const things = [
+      ...Object.values(hatArt).flatMap((hat) => Object.values(hat)),
+      ...Object.values(trinketIcons),
+      ...HAT_IDS.map(hatIcon),
+    ];
+    for (const row of things.flat()) {
+      expect(row).toHaveLength(16);
+      for (const sign of row) expect(sign === '.' || sign in gearColours, sign).toBe(true);
     }
   });
 

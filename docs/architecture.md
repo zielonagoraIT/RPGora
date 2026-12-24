@@ -41,7 +41,7 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 
 The fight with Podszywacz in the tower uses the same rules. `src/core/impostor.ts` adds the three masks, `src/core/room.ts` reads a room drawn as text, and `src/game/tower-scene.ts` puts them together. The tower knows nothing about the quest: `startTower` takes a function that asks a puzzle and callbacks for a lost mask, a win and a defeat.
 
-The hero throws toys. `src/core/toys.ts` holds the numbers that make each one play differently, and `src/content/combat.ts` holds their names. To add a toy, add its id and numbers there, a drawing in `src/core/fighter-art.ts` and its texts. The scenes know only which toy is in the hero's hand. `src/play.ts` gives the panel the list of toys to choose from, which today is all of them, so a backpack can later hand over a shorter list. The save keeps the last choice.
+The hero throws toys. `src/core/toys.ts` holds the numbers that make each one play differently, and `src/content/combat.ts` holds their names. To add a toy, add its id and numbers there, a drawing in `src/core/fighter-art.ts`, its texts, and the way to win it in `src/content/items.ts`. The scenes know only which toy is in the hero's hand. The panel shows the three toys in the hero's pockets. The save keeps the last choice.
 
 Combat is make-believe: opponents give up and leave, and a hero without strength rests by the town hall, or in front of the tower after a fight inside, with nothing lost. Fights are not saved.
 
@@ -60,6 +60,12 @@ To change what residents say, edit `src/content/clock-quest.ts`. Claims about th
 `src/core/progress.ts` turns points into a level, and `src/content/progress.ts` says what each quest step and postcard is worth. Fights give nothing. The points are not saved, because they follow from the finished steps and the found postcards. Players of older versions therefore have the level they deserve, and nothing can be counted twice. A new quest needs only its rows in the table of points.
 
 Every level after the first gives one skill to choose. The save keeps the chosen ids, and `learnedSkills` allows no more of them than the level does. Logic adds a button to every puzzle, with help worked out from the puzzle itself by `logicHelp`. History adds a question to conversations, with answers in `src/content/history.ts`. Safety on the internet and first aid change a fight through `HeroPowers` in `src/core/combat.ts`, and add advice to its messages.
+
+## Backpack
+
+`src/content/items.ts` lists every toy, hat and trinket with the one certain way to win it: a quest step or a number of postcards. There is no chance and nothing to buy. What the hero owns is worked out from the save, like the level, so a thing added later also reaches players who had already done what it takes.
+
+The save keeps only the gear in use: three toys in the pockets, a hat and a trinket. `gearInUse` in `src/core/gear.ts` leaves out anything the hero does not own. `src/core/powers.ts` adds up what skills and gear change in a fight. A hat is drawn over the hair by `drawHero`, from `src/core/gear-art.ts`. The compass is the only thing that works outside fights: `src/play.ts` shows the way to the nearest missing postcard.
 
 `src/play-progress.ts` connects all this with the game. A new level is announced only when no window covers the message.
 

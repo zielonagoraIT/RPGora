@@ -6,13 +6,7 @@ import { heroLevel } from '../../src/content/progress';
 import { defaultLook } from '../../src/core/hero';
 import { levelAt, sumPoints } from '../../src/core/progress';
 import type { SaveGame } from '../../src/core/save';
-import {
-  learnedSkills,
-  learnSkill,
-  powersOf,
-  SKILL_IDS,
-  skillsToChoose,
-} from '../../src/core/skills';
+import { learnedSkills, learnSkill, SKILL_IDS, skillsToChoose } from '../../src/core/skills';
 
 const steps = clockQuest.map(({ id }) => id);
 const cards = postcards.map(({ id }) => id);
@@ -73,14 +67,6 @@ describe('skills', () => {
   it('in an edited save count only up to the level', () => {
     expect(learnedSkills(SKILL_IDS, 2)).toEqual(['logic']);
     expect(skillsToChoose(SKILL_IDS, 2)).toBe(0);
-  });
-
-  it('change the fight only when learned', () => {
-    expect(powersOf(['logic', 'history'])).toEqual({ strength: 5, strongAgainst: [] });
-    expect(powersOf(['first-aid', 'net-safety'])).toEqual({
-      strength: 6,
-      strongAgainst: ['spam'],
-    });
   });
 });
 

@@ -304,6 +304,32 @@ progress::-moz-progress-bar {
   border: 2px dashed #566079;
 }
 
+.gear {
+  grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
+}
+
+.gear li > * {
+  align-content: start;
+  height: 100%;
+}
+
+.gear canvas {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.gear .missing canvas {
+  /* Only the shape, so there is something to be curious about. */
+  filter: brightness(0) opacity(0.6);
+}
+
+.gear [aria-pressed='true'] {
+  border-color: #f4ecd8;
+  background: #566079;
+}
+
 .things .owned {
   color: #d9a441;
   font-size: 0.875rem;
@@ -750,6 +776,13 @@ button.quiet {
   text-align: center;
   text-wrap: balance;
   transform: translateX(-50%);
+}
+
+/* On a narrow screen the buttons on the right reach lower than the goal. */
+@media (max-width: 44rem) and (min-height: 28.01rem) {
+  .fight-message {
+    top: 10.75rem;
+  }
 }
 
 .fight-message:empty {

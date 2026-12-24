@@ -1,3 +1,4 @@
+import { parseGear, type Gear } from './gear';
 import { findNameProblem, tidyName, toLook, type Hero } from './hero';
 import { FACINGS, type PlayerPlace } from './movement';
 import { parsePostcards, type FoundPostcards } from './postcards';
@@ -18,6 +19,8 @@ export interface SaveGame {
   readonly toy?: ToyId;
   /** In the order of choosing. Missing until the first one is chosen. */
   readonly skills?: readonly SkillId[];
+  /** What the hero carries and wears. Missing until the player changes it. */
+  readonly gear?: Gear;
 }
 
 export type SaveProblem = 'not-a-save' | 'newer-version';
@@ -54,6 +57,7 @@ export function parseSave(text: string): ParsedSave {
   const postcards = parsePostcards(data.postcards);
   const toy = parseToy(data.toy);
   const skills = parseSkills(data.skills);
+  const gear = parseGear(data.gear);
   return {
     ok: true,
     save: {
@@ -63,6 +67,7 @@ export function parseSave(text: string): ParsedSave {
       ...(postcards && { postcards }),
       ...(toy && { toy }),
       ...(skills && { skills }),
+      ...(gear && { gear }),
     },
   };
 }

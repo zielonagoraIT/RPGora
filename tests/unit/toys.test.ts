@@ -116,3 +116,42 @@ describe('the dart launcher', () => {
     expect(events.at(-1)?.type).toBe('opponent-gave-up');
   });
 });
+
+describe('the water balloon', () => {
+  it('splashes everyone close to the one it hits, and nobody further away', () => {
+    const crowd = against(
+      'balloon',
+      { kind: 'spam', x: 13, y: 5 },
+      { kind: 'spam', x: 14, y: 6 },
+      { kind: 'spam', x: 19, y: 5 },
+    );
+    const { events, fight } = play(throwToy(crowd, field, hero), 500);
+    expect(events).toEqual([
+      { type: 'opponent-hit', id: 0 },
+      { type: 'opponent-hit', id: 1 },
+    ]);
+    expect(fight.shots).toEqual([]);
+  });
+});
+
+describe('the flying disc', () => {
+  it('flies through everyone in line and hits each of them once', () => {
+    const line = against('disc', { kind: 'spam', x: 13, y: 5 }, { kind: 'spam', x: 15, y: 5 });
+    const { events, fight } = play(throwToy(line, field, hero), 450);
+    expect(events).toEqual([
+      { type: 'opponent-hit', id: 0 },
+      { type: 'opponent-hit', id: 1 },
+    ]);
+    expect(fight.opponents.map(({ strength }) => strength)).toEqual([1, 1]);
+  });
+});
+
+describe('the giant bubble', () => {
+  it('makes a message give up at one hit', () => {
+    const { events } = play(
+      throwToy(against('giant', { kind: 'spam', x: 13, y: 5 }), field, hero),
+      700,
+    );
+    expect(events.map(({ type }) => type)).toEqual(['opponent-gave-up']);
+  });
+});

@@ -1,5 +1,3 @@
-import { plainPowers, type HeroPowers } from './combat';
-
 /** Stored in saves, so never rename or remove one. */
 export const SKILL_IDS = ['logic', 'history', 'net-safety', 'first-aid'] as const;
 export type SkillId = (typeof SKILL_IDS)[number];
@@ -27,14 +25,6 @@ export function learnSkill(
   return chosen.includes(skill) || skillsToChoose(chosen, level) === 0
     ? chosen
     : [...chosen, skill];
-}
-
-/** What the skills change in a fight. */
-export function powersOf(skills: readonly SkillId[]): HeroPowers {
-  return {
-    strength: plainPowers.strength + (skills.includes('first-aid') ? 1 : 0),
-    strongAgainst: skills.includes('net-safety') ? ['spam'] : [],
-  };
 }
 
 /** Reads the skills from a save. Anything unreadable is dropped rather than guessed. */

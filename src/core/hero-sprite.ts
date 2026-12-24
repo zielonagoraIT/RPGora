@@ -1,4 +1,6 @@
 import { toRgb, type Drawing } from './drawing';
+import type { HatId } from './gear';
+import { gearColours, hatArt } from './gear-art';
 import type { HeroLook } from './hero';
 import { bodyArt, hairArt } from './hero-art';
 import type { Facing } from './movement';
@@ -76,13 +78,13 @@ export function drawHero(
   look: HeroLook,
   facing: Facing,
   step: HeroStep = 0,
+  hat?: HatId,
 ): Uint8ClampedArray<ArrayBuffer> {
   const pixels = new Uint8ClampedArray(HERO_FRAME_SIZE * HERO_FRAME_SIZE * 4);
-  const colours = paintBox(look);
   const mirrored = facing === 'right';
   const drawnFacing = mirrored ? 'left' : facing;
 
-  const paint = (drawing: Drawing, top: number): void => {
+  const paint = (drawing: Drawing, top: number, colours: PaintBox): void => {
     drawing.forEach((row, y) => {
       Array.from(row).forEach((letter, x) => {
         const colour = colours.get(letter);
@@ -93,21 +95,28 @@ export function drawHero(
     });
   };
 
-  paint(bodyArt[drawnFacing][step], 0);
-  // The body rises by one pixel with every step, and the hair has to follow it.
-  paint(hairArt[look.hairStyle][drawnFacing], step === 0 ? 0 : -1);
+  // The body rises by one pixel with every step, and what is on the head has to follow it.
+  const lift = step === 0 ? 0 : -1;
+  const colours = paintBox(look);
+  paint(bodyArt[drawnFacing][step], 0, colours);
+  paint(hairArt[look.hairStyle][drawnFacing], lift, colours);
+  if (hat) paint(hatArt[hat][drawnFacing], lift, toPaintBox(gearColours));
   return pixels;
 }
 
-function paintBox(look: HeroLook): ReadonlyMap<string, readonly number[]> {
+type PaintBox = ReadonlyMap<string, readonly number[]>;
+
+const toPaintBox = (colours: Readonly<Record<string, string>>): PaintBox =>
+  new Map(Object.entries(colours).map(([letter, hex]) => [letter, toRgb(hex)]));
+
+function paintBox(look: HeroLook): PaintBox {
   const skin = skins[look.skin];
   const hair = hairColours[look.hairColour];
   const top = tops[look.top];
   const legs = trousers[look.trousers];
-  const colours = {
+  return toPaintBox({
     ...{ o: skin.outline, s: skin.main, S: skin.shade, m: skin.mouth, e: EYE },
     ...{ h: hair.main, H: hair.shade, t: top.main, T: top.shade },
     ...{ p: legs.main, P: legs.shade, f: shoes.main, F: shoes.shade },
-  };
-  return new Map(Object.entries(colours).map(([letter, hex]) => [letter, toRgb(hex)]));
+  });
 }

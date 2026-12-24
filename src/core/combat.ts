@@ -1,6 +1,6 @@
 import { isWalkable, type WalkMap, type Position } from './city-map';
 import { directionsTowards, neighbour, step, type Facing } from './movement';
-import { FIRST_TOY, toyRules, toys, type ToyId } from './toys';
+import { FIRST_TOY, TOY_IDS, toyRules, toys, type ToyId } from './toys';
 import { seenAt, standAt, walk, type Walker } from './walker';
 
 /*
@@ -77,11 +77,23 @@ export interface Shot extends Position {
 export interface HeroPowers {
   /** Strength of a rested hero. */
   readonly strength: number;
-  /** A hit counts twice against these. */
+  /** Every hit takes one more point of strength from these. */
   readonly strongAgainst: readonly OpponentKind[];
+  /** These notice the hero only from half as far. */
+  readonly hiddenFrom: readonly OpponentKind[];
+  /** Quiet time needed to get back one point of strength. */
+  readonly restPerPoint: number;
+  /** Time after a bump during which nothing can bump the hero again. */
+  readonly safeTime: number;
 }
 
-export const plainPowers: HeroPowers = { strength: 5, strongAgainst: [] };
+export const plainPowers: HeroPowers = {
+  strength: 5,
+  strongAgainst: [],
+  hiddenFrom: [],
+  restPerPoint: 2500,
+  safeTime: 1300,
+};
 
 export interface Fight {
   readonly powers: HeroPowers;
@@ -106,9 +118,7 @@ export type FightEvent =
   | { readonly type: 'hero-bumped' }
   | { readonly type: 'hero-tired' };
 
-const HERO_SAFE_TIME = 1300;
 const REST_AFTER_BUMP = 900;
-const CALM_PER_POINT = 2500;
 
 const LETTER_SPEED = 5 / 1000;
 const LETTER_RANGE = 12;
@@ -145,11 +155,8 @@ export function createOpponent(id: number, { kind, x, y, masksOff = 0 }: Opponen
   };
 }
 
-const forEveryToy = (value: number): Record<ToyId, number> => ({
-  bubbles: value,
-  boomerang: value,
-  darts: value,
-});
+const forEveryToy = (value: (toy: ToyId) => number): Record<ToyId, number> =>
+  Object.fromEntries(TOY_IDS.map((toy) => [toy, value(toy)])) as Record<ToyId, number>;
 
 export function createFight(
   posts: readonly OpponentPost[],
@@ -162,8 +169,8 @@ export function createFight(
     heroSafe: 0,
     calm: 0,
     toy,
-    throwIn: forEveryToy(0),
-    thrown: forEveryToy(0),
+    throwIn: forEveryToy(() => 0),
+    thrown: forEveryToy(() => 0),
     opponents: posts.map((post, id) => createOpponent(id, post)),
     shots: [],
   };
@@ -279,7 +286,7 @@ function tick(
   delta: number,
   events: FightEvent[],
 ): Fight {
-  const moved = moveOpponents(fight.opponents, map, hero, delta);
+  const moved = moveOpponents(fight, map, hero, delta);
   const letters = moved
     .filter(({ alert, letterIn, kind }) => alert && letterIn <= 0 && rulesOf(kind).letterPause)
     .map((opponent) => shoot('letter', opponentPosition(opponent), hero, LETTER_RANGE));
@@ -303,14 +310,10 @@ function tick(
   return {
     powers: fight.powers,
     heroStrength: strength,
-    heroSafe: bumped ? HERO_SAFE_TIME : heroSafe,
+    heroSafe: bumped ? fight.powers.safeTime : heroSafe,
     calm,
     toy: fight.toy,
-    throwIn: {
-      bubbles: Math.max(0, fight.throwIn.bubbles - delta),
-      boomerang: Math.max(0, fight.throwIn.boomerang - delta),
-      darts: Math.max(0, fight.throwIn.darts - delta),
-    },
+    throwIn: forEveryToy((toy) => Math.max(0, fight.throwIn[toy] - delta)),
     thrown: fight.thrown,
     opponents: hit.map((opponent) => ({
       ...opponent,
@@ -325,7 +328,7 @@ function tick(
 const touches = (shot: Shot, target: Position): boolean => distance(shot, target) <= HIT_DISTANCE;
 
 function moveOpponents(
-  opponents: readonly Opponent[],
+  { opponents, powers }: Fight,
   map: WalkMap,
   hero: Position,
   delta: number,
@@ -333,7 +336,7 @@ function moveOpponents(
   const moved = [...opponents];
   opponents.forEach((opponent, index) => {
     const others = moved.filter((_, other) => other !== index).map(({ walker }) => walker.place);
-    moved[index] = moveOpponent(opponent, others, map, hero, delta);
+    moved[index] = moveOpponent(opponent, others, map, hero, powers, delta);
   });
   return moved;
 }
@@ -343,6 +346,7 @@ function moveOpponent(
   others: readonly Position[],
   map: WalkMap,
   hero: Position,
+  { hiddenFrom }: HeroPowers,
   delta: number,
 ): Opponent {
   const { kind, home } = opponent;
@@ -355,8 +359,9 @@ function moveOpponent(
       : sendHome(opponent);
   }
 
-  const alert =
-    away <= rules.sight && distance(home, hero) <= rules.roam && hasClearWay(map, from, hero);
+  // Somebody who already follows the hero is not fooled any more.
+  const sight = hiddenFrom.includes(kind) && !opponent.alert ? rules.sight / 2 : rules.sight;
+  const alert = away <= sight && distance(home, hero) <= rules.roam && hasClearWay(map, from, hero);
   const rest = Math.max(0, opponent.rest - delta);
   const target = alert ? hero : home;
   const walker = walk(opponent.walker, delta, rules.stepDuration, (place) => {
@@ -392,7 +397,7 @@ function flyShots(shots: readonly Shot[], map: WalkMap, hero: Position, delta: n
   });
 }
 
-/** A toy tires the first opponent it meets and is gone, unless it is one that comes back. */
+/** A toy tires the first opponent it meets and is gone, unless it is one that flies on. */
 function hitOpponents(
   opponents: readonly Opponent[],
   shots: readonly Shot[],
@@ -402,24 +407,27 @@ function hitOpponents(
   let left = [...opponents];
   const flying = shots.flatMap((shot) => {
     if (shot.kind === 'letter') return [shot];
-    const { returns, dizzy = 0 } = toyRules(shot.kind);
+    const { returns, pierces, splash = 0, dizzy = 0, power = 1 } = toyRules(shot.kind);
     const target = left.find(
       (opponent) => !shot.struck.includes(opponent.id) && touches(shot, opponentPosition(opponent)),
     );
     if (!target) return [shot];
-    const tired: Opponent = {
-      ...target,
-      strength: target.strength - (strongAgainst.includes(target.kind) ? 2 : 1),
-      rest: Math.max(target.rest, dizzy),
-    };
-    if (tired.strength > 0) {
-      left = left.map((opponent) => (opponent === target ? tired : opponent));
-      events.push({ type: 'opponent-hit', id: target.id });
-    } else {
-      left = left.filter((opponent) => opponent !== target);
+    left = left.flatMap((opponent) => {
+      const inSplash = distance(shot, opponentPosition(opponent)) <= splash;
+      if (opponent !== target && !inSplash) return [opponent];
+      const tired: Opponent = {
+        ...opponent,
+        strength: opponent.strength - power - (strongAgainst.includes(opponent.kind) ? 1 : 0),
+        rest: Math.max(opponent.rest, dizzy),
+      };
+      if (tired.strength > 0) {
+        events.push({ type: 'opponent-hit', id: opponent.id });
+        return [tired];
+      }
       events.push({ type: 'opponent-gave-up', opponent: tired });
-    }
-    return returns ? [{ ...shot, struck: [...shot.struck, target.id] }] : [];
+      return [];
+    });
+    return returns || pierces ? [{ ...shot, struck: [...shot.struck, target.id] }] : [];
   });
   return { opponents: left, shots: flying };
 }
@@ -434,7 +442,7 @@ function recover(
     return { heroStrength, calm: 0 };
   }
   const waited = calm + delta;
-  return waited < CALM_PER_POINT
+  return waited < powers.restPerPoint
     ? { heroStrength, calm: waited }
-    : { heroStrength: heroStrength + 1, calm: waited - CALM_PER_POINT };
+    : { heroStrength: heroStrength + 1, calm: waited - powers.restPerPoint };
 }
