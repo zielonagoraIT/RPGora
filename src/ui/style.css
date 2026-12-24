@@ -256,7 +256,7 @@ input:focus-visible + span {
   }
 
   .stat-summary .stat-boxes span {
-    width: 0.75rem;
+    width: 0.625rem;
   }
 
   .stat-summary li {
