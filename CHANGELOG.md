@@ -8,6 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 - The first quest, "Zegar, który zgubił godzinę", from the stopped clock to the fight in the Baths Tower: four residents, six puzzles on two levels, and a goal that shows the way.
 - A list of historical facts with their sources.
+- A browser test that plays the whole first quest by itself, walking the real streets.
+- On a phone, one finger can lead the hero while another holds a button.
 - Make-believe combat: cheeky pigeons and pushy messages that give up when hit by soap bubbles.
 - The city waits while the menu is open.
 - The old town of Zielona Góra from the market square to the museum, one tile per metre, built from OpenStreetMap.

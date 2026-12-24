@@ -74,4 +74,6 @@ The city is a file of tiles built ahead of time from OpenStreetMap by `tools/cit
 | Unit    | Vitest     | `src/core` and the save store with a coverage threshold, and the city builder |
 | Browser | Playwright | The production build at desktop and phone sizes, in Chromium                  |
 
+`tests/e2e/whole-quest.spec.ts` plays the first quest from the title screen to the end with the keyboard, including the walk between places and the fight. It takes over a minute, so it runs only at desktop size. Shorter tests cover the same steps on a phone.
+
 Safari and Firefox are not covered automatically yet.
