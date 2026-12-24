@@ -1,11 +1,14 @@
 import { levelTexts, PHONE, type QuestPlace } from './content/clock-quest';
+import { busStops, busTexts, type BusStop } from './content/bus';
 import { chessResidents } from './content/chess';
+import { districtOf } from './content/districts';
 import { fightTexts } from './content/combat';
 import { foodMessage, foodTexts } from './content/food';
 import { askHistory, historyAt } from './content/history';
 import { findTexts } from './content/finds';
 import { gearTexts } from './content/items';
 import { questTexts } from './content/pl';
+import { scooterTexts } from './content/scooter';
 import { marketSquare } from './content/shortcuts';
 import {
   dialogueAt,
@@ -17,9 +20,10 @@ import {
   targetPlaces,
   type PuzzleId,
 } from './content/story';
+import { nearestOnFoot, nextStop, wayTo } from './content/ways';
 import type { Position } from './core/city-map';
 import { countFight, countStep, noRecords, type Score } from './core/records';
-import { arrowTowards, distance, nearest, placeInReach } from './core/places';
+import { arrowTowards, distance, placeInReach } from './core/places';
 import { LEVELS, type Level } from './core/puzzle';
 import {
   currentStep,
@@ -49,6 +53,7 @@ import { showGameMenu } from './ui/game-menu';
 import { showJoystick } from './ui/joystick';
 import { showPuzzle } from './ui/puzzle-panel';
 import { showQuestOverlay, type Guidance } from './ui/quest-overlay';
+import { createScooterButton } from './ui/scooter-button';
 import { createShortcutButton, showShortcuts } from './ui/shortcuts';
 
 /** Shorter ones come too often to be news. */
@@ -69,6 +74,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   let menuOpen = false;
   let openWindows = 0;
   let fighting = false;
+  let riding = false;
 
   const menu = showGameMenu(ui, {
     hero: save.hero,
@@ -102,6 +108,11 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 
   const joystick = showJoystick(ui, { surface: gameElement, onSteer: game.steer });
   const shortcuts = createShortcutButton(openShortcuts);
+  const scooter = createScooterButton((on) => {
+    riding = on;
+    game.ride(on);
+    if (on) fight.say(scooterTexts.on);
+  });
   const progress = startProgress({
     ui,
     game,
@@ -118,7 +129,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     },
   });
   fight.arm(progress.gear().pockets, progress.toyInHand());
-  ui.append(element('div', { className: 'city-buttons' }, shortcuts, progress.button));
+  ui.append(element('div', { className: 'city-buttons' }, shortcuts, progress.button, scooter));
 
   const quest = (): QuestState => current.quest ?? newQuest;
 
@@ -139,16 +150,15 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     overlay.offer(nearbyPlace()?.action);
     shortcuts.hidden = !position || menuOpen;
     progress.button.hidden = shortcuts.hidden;
+    scooter.hidden = shortcuts.hidden;
     joystick.hidden = menuOpen;
   }
 
   /** The way to the nearest card, for a hero who carries the compass. */
   function compass(): string | undefined {
-    const card = position && nearest(cards.missing(), position);
+    const card = position && nearestOnFoot(cards.missing(), position);
     if (!card || !position || progress.gear().trinket !== 'compass') return undefined;
-    return gearTexts.compass(
-      questTexts.way(arrowTowards(position, card), distance(position, card)),
-    );
+    return gearTexts.compass(wayTo(position, card));
   }
 
   /** Where the quest leads comes first, for example the door rather than the board next to it. */
@@ -156,13 +166,18 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     if (!position || menuOpen) return undefined;
     return (
       placeInReach(targetPlaces(quest()), position) ??
-      placeInReach([...questPlaces, ...chessResidents, ...finds.closedChests()], position)
+      placeInReach(
+        [...questPlaces, ...chessResidents, ...busStops, ...finds.closedChests()],
+        position,
+      )
     );
   }
 
   function useNearbyPlace(): void {
     const place = nearbyPlace();
-    if (place && !chess.talk(place.id) && !finds.openChest(place.id)) talk(place);
+    const stop = busStops.find(({ id }) => id === place?.id);
+    if (stop) waitForBus(stop);
+    else if (place && !chess.talk(place.id) && !finds.openChest(place.id)) talk(place);
   }
 
   /** The city stands still while a window is open. `then` may open the next one. */
@@ -218,7 +233,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     let chosen: Position | undefined;
     const places = [marketSquare, ...cards.found()].map((place) => ({
       name: place.name,
-      way: questTexts.way(arrowTowards(from, place), distance(from, place)),
+      way: wayTo(from, place),
       onChoose: () => {
         chosen = place;
       },
@@ -227,9 +242,46 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       ui,
       places,
       closed(() => {
-        if (chosen) game.moveHero(chosen);
+        if (chosen) goTo(chosen);
       }),
     );
+  }
+
+  function waitForBus(stop: BusStop): void {
+    let chosen: BusStop | undefined;
+    const others = busStops.filter((other) => other !== stop);
+    showShortcuts(
+      ui,
+      others.map((other) => ({
+        name: other.name,
+        way: districtOf(other).name,
+        onChoose: () => {
+          chosen = other;
+        },
+      })),
+      closed(() => {
+        if (chosen) goTo(chosen, chosen);
+      }),
+      { heading: busTexts.heading(stop.name), hint: busTexts.hint, close: busTexts.stay },
+    );
+  }
+
+  /** Puts the hero anywhere in the city. Another district has a map of its own to load. */
+  function goTo(to: Position, stop?: BusStop): void {
+    if (position && districtOf(position) === districtOf(to)) {
+      game.moveHero(to, stop?.bus);
+    } else {
+      leaveCity();
+      enterCity({ x: to.x, y: to.y, facing: 'down' }, stop?.bus);
+    }
+    if (stop) fight.say(busTexts.arrived(stop.name, districtOf(stop).name));
+  }
+
+  /** Until the hero is in the city again, nothing on the screen may speak of a place there. */
+  function leaveCity(): void {
+    position = undefined;
+    guide();
+    delete gameElement.dataset.player;
   }
 
   function openPhone(): void {
@@ -325,11 +377,13 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   } satisfies FightOptions;
 
   /** Without a start the hero begins by the town hall. */
-  function enterCity(start?: PlayerPlace): void {
+  function enterCity(start?: PlayerPlace, bus?: Position): void {
     game.startWalk({
       look: save.hero.look,
       people: [...residents, ...chessResidents],
       ...(start && { start }),
+      bus,
+      riding,
       onPlayerMoved: (place) => {
         const records = countStep(current.records ?? noRecords, position, place);
         position = place;
@@ -365,11 +419,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     say: (text) => {
       fight.say(text);
     },
-    onEntered: () => {
-      position = undefined;
-      guide();
-      delete gameElement.dataset.player;
-    },
+    onEntered: leaveCity,
     onLeft: () => {
       enterCity(current.place);
     },
@@ -381,7 +431,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 }
 
 function guidance(quest: QuestState, position: Position | undefined): Guidance {
-  const place = position && nearest(targetPlaces(quest), position);
+  const place = position && nextStop(targetPlaces(quest), position);
   return {
     goal: goalOf(quest),
     direction:

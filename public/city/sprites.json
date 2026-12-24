@@ -119,15 +119,39 @@
     "width": 32,
     "height": 24
   },
-  "bench": {
+  "palm-house-glass": {
     "x": 117,
     "y": 366,
+    "width": 256,
+    "height": 132
+  },
+  "palm-house-cottage": {
+    "x": 374,
+    "y": 366,
+    "width": 84,
+    "height": 118
+  },
+  "bus-stop": {
+    "x": 459,
+    "y": 366,
+    "width": 52,
+    "height": 44
+  },
+  "bus": {
+    "x": 0,
+    "y": 499,
+    "width": 104,
+    "height": 46
+  },
+  "bench": {
+    "x": 105,
+    "y": 499,
     "width": 16,
     "height": 16
   },
   "bin": {
-    "x": 134,
-    "y": 366,
+    "x": 122,
+    "y": 499,
     "width": 16,
     "height": 16
   }

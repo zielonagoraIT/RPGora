@@ -63,6 +63,12 @@ export function drawPostcards({ image, frames }: SpriteSheet): Record<PostcardId
   philharmonic.draw(sprite('planter'), 72, 128).draw(sprite('planter'), 150, 128);
   frame(philharmonic);
 
+  const palmHouse = view('#8fcdea', '#e4f4f6');
+  palmHouse.draw(sprite('palm-house-glass').crop(20, 0, 216, 132), 18, GROUND - 124);
+  palmHouse.draw(sprite('palm-house-cottage'), 92, GROUND - 100);
+  trees(palmHouse, [2, 4, 94], [3, 188, 92]);
+  frame(palmHouse);
+
   return {
     'town-hall': townHall,
     'baths-tower': bathsTower,
@@ -70,6 +76,7 @@ export function drawPostcards({ image, frames }: SpriteSheet): Record<PostcardId
     cathedral,
     theatre,
     philharmonic,
+    'palm-house': palmHouse,
   };
 }
 

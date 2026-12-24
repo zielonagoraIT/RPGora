@@ -1,6 +1,6 @@
 import { encodeRow } from '../../src/core/city-map.ts';
+import type { Region } from '../../src/core/districts.ts';
 import { LANDMARK_LOOKS, THREE_STOREY_CENTRE, type Look } from './landmarks.ts';
-import { REGION } from './osm.ts';
 import type { Building, CityPlan, Terrain } from './plan.ts';
 import {
   SIDE,
@@ -33,9 +33,9 @@ function pick<Item>(items: readonly [Item, ...Item[]], roll: number): Item {
 }
 
 /** OpenStreetMap has no colours for ordinary houses, so they are drawn from the usual ones. */
-function ordinaryLook(building: Building): Look {
+function ordinaryLook(building: Building, region: Region): Look {
   const { id } = building;
-  const levels = storeys(building);
+  const levels = storeys(building, region);
   const wall = pick<Wall>(
     ['cream', 'cream', 'yellow', 'yellow', 'peach', 'pink', 'mint', 'blue', 'grey', 'white'],
     chance(id, 1),
@@ -48,9 +48,9 @@ function ordinaryLook(building: Building): Look {
 }
 
 /** Storeys to draw. Sheds and houses with fewer than three keep their own number. */
-export function storeys({ levels, minX, maxX, minY, maxY }: Building): number {
-  const x = REGION.left + (minX + maxX) / 2;
-  const y = REGION.top + (minY + maxY) / 2;
+export function storeys({ levels, minX, maxX, minY, maxY }: Building, region: Region): number {
+  const x = region.left + (minX + maxX) / 2;
+  const y = region.top + (minY + maxY) / 2;
   const { left, top, right, bottom } = THREE_STOREY_CENTRE;
   const central = x >= left && x <= right && y >= top && y <= bottom;
   return central ? Math.min(levels, 3) : levels;
@@ -64,7 +64,7 @@ export interface Layers {
 
 /** Turns the plan into tiles: which picture lies on each square metre. */
 export function dressCity(plan: CityPlan, tiles: Tileset): Layers {
-  const { terrain, buildingAt } = plan;
+  const { region, terrain, buildingAt } = plan;
   const height = terrain.length;
   const width = terrain[0]?.length ?? 0;
   const idAt = (x: number, y: number) => buildingAt[y]?.[x] ?? 0;
@@ -169,9 +169,9 @@ export function dressCity(plan: CityPlan, tiles: Tileset): Layers {
     const id = idAt(x, y);
     const building = plan.buildings.get(id);
     if (!building) throw new Error(`Building ${String(id)} is not in the plan`);
-    const look = LANDMARK_LOOKS[id] ?? ordinaryLook(building);
+    const look = LANDMARK_LOOKS[id] ?? ordinaryLook(building, region);
     const floor = run(x, y, 0, 1);
-    const visible = wallHeight(x, y + floor, look.levels ?? storeys(building));
+    const visible = wallHeight(x, y + floor, look.levels ?? storeys(building, region));
     const outer = sides((nx, ny) => idAt(nx, ny) !== id, x, y);
     if (floor < visible) {
       const part = wallPart(x, y, floor, visible, look);

@@ -18,7 +18,7 @@ const WALLS = {
 } as const;
 export type Wall = keyof typeof WALLS;
 
-const ROOFS = { red: 1, orange: 1, brown: 0.62, slate: 1, flat: 1 } as const;
+const ROOFS = { red: 1, orange: 1, brown: 0.62, slate: 1, flat: 1, glass: 1 } as const;
 export type Roof = keyof typeof ROOFS;
 
 export type WallPart =
@@ -59,6 +59,7 @@ const GLASS = hex('#a9c9dc');
 const GLASS_LIGHT = hex('#d8e8f0');
 const FRAME = hex('#fbf7ee');
 const WOOD = hex('#6e4530');
+const STEEL = hex('#5d7488');
 
 const blank = () => new Pixels(TILE, TILE);
 
@@ -131,6 +132,18 @@ function wallTile(wall: Wall, part: WallPart): Pixels {
 
 /** Roof tiles come from the Kenney sheet. Brown and slate are the same tiles, recoloured. */
 function roofTile(sheet: Pixels, roof: Roof, part: RoofPart): Pixels {
+  if (roof === 'glass') {
+    const pane = shade(GLASS, part === 'dark' ? 0.8 : 1);
+    const tile = blank().rect(0, 0, TILE, TILE, pane);
+    // Palms show through as green shadows.
+    tile.ellipse(5, 11, 3, 2, shade(hex('#8fc0a0'), part === 'dark' ? 0.8 : 1));
+    for (let i = 0; i < 5; i += 1) tile.rect(9 + i, 6 - i, 1, 2, shade(pane, 1.15));
+    tile.rect(0, 0, TILE, 1, STEEL).rect(0, 8, TILE, 1, STEEL);
+    tile.rect(0, 0, 1, TILE, STEEL).rect(8, 0, 1, TILE, STEEL);
+    if (part === 'ridge-h') tile.rect(0, 6, TILE, 4, shade(STEEL, 0.7));
+    if (part === 'ridge-v') tile.rect(6, 0, 4, TILE, shade(STEEL, 0.7));
+    return tile;
+  }
   if (roof === 'flat') {
     const felt = hex('#9a98a3');
     const tile = blank().rect(0, 0, TILE, TILE, part === 'dark' ? shade(felt, 0.95) : felt);
@@ -201,10 +214,37 @@ function edgeTile(style: EdgeStyle, mask: number): Pixels {
   return tile;
 }
 
+/** The Kenney greens lean to turquoise. A little less blue sits better next to brick and slabs. */
+const grassTile = (sheet: Pixels): Pixels =>
+  sheet.crop(TILE, TILE, TILE, TILE).map(([r, g, b]) => [r + 45, g - 20, b - 65]);
+
+/** A row of vines on posts, with grass on both sides. */
+function vinesTile(sheet: Pixels): Pixels {
+  const vines = grassTile(sheet);
+  vines.rect(0, 12, TILE, 2, [40, 30, 60, 70]);
+  for (const x of [2, 10]) vines.rect(x, 1, 1, 12, WOOD);
+  for (const [x, y, size] of [
+    [1, 4, 4],
+    [6, 3, 4],
+    [11, 4, 4],
+    [4, 7, 3],
+    [9, 7, 4],
+    [14, 7, 3],
+  ] as const) {
+    vines.ellipse(x, y + 1, size, 3, hex('#3f7040')).ellipse(x, y, size - 1, 2, hex('#5f9a4c'));
+  }
+  for (const [x, y] of [
+    [3, 8],
+    [12, 9],
+  ] as const) {
+    vines.rect(x, y, 3, 2, hex('#7b5a94')).rect(x + 1, y + 2, 1, 1, hex('#7b5a94'));
+  }
+  return vines;
+}
+
 function groundTiles(sheet: Pixels): [string, Pixels][] {
   const take = (column: number, row: number) => sheet.crop(column * TILE, row * TILE, TILE, TILE);
-  // The Kenney greens lean to turquoise. A little less blue sits better next to brick and slabs.
-  const grass = take(1, 1).map(([r, g, b]) => [r + 45, g - 20, b - 65]);
+  const grass = grassTile(sheet);
   const slab = hex('#b9b5b8');
   const slabs = blank()
     .rect(0, 0, TILE, TILE, slab)
@@ -259,14 +299,18 @@ export function drawTileset(sheet: Pixels): Tileset {
   for (const wall of Object.keys(WALLS) as Wall[]) {
     for (const part of WALL_PARTS) tiles.set(`wall-${wall}-${part}`, wallTile(wall, part));
   }
-  for (const roof of Object.keys(ROOFS) as Roof[]) {
+  const addRoof = (roof: Roof): void => {
     for (const part of ROOF_PARTS) tiles.set(`roof-${roof}-${part}`, roofTile(sheet, roof, part));
-  }
+  };
+  for (const roof of Object.keys(ROOFS) as Roof[]) if (roof !== 'glass') addRoof(roof);
   for (const style of EDGE_STYLES) {
     for (let mask = 0; mask < 16; mask += 1) {
       tiles.set(`edge-${style}-${String(mask)}`, edgeTile(style, mask));
     }
   }
+  // New tiles go to the end, so the numbers in finished maps stay the same.
+  tiles.set('vines', vinesTile(sheet));
+  addRoof('glass');
   const image = new Pixels(COLUMNS * TILE, Math.ceil(tiles.size / COLUMNS) * TILE);
   const numbers = new Map<string, number>();
   for (const [name, tile] of tiles) {

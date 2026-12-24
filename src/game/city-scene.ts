@@ -9,11 +9,14 @@ import {
 } from '../core/city-map';
 import { cityOpponents } from '../content/combat';
 import { cityFood } from '../content/food';
+import { districtOf, oldTown, type District } from '../content/districts';
 import { createFight } from '../core/combat';
+import { isInside } from '../core/districts';
 import type { HatId } from '../core/gear';
 import {
   energeticPace,
   quicker,
+  ridingPace,
   runningPace,
   steadyPace,
   type PlayerPlace,
@@ -27,7 +30,6 @@ import { GroundMarkers, type GroundThing } from './ground-markers';
 import { TargetMarkers } from './target-markers';
 import { WalkingHero, type Outfit } from './walking-hero';
 
-const MAP = 'city-map';
 const TILES = 'city-tiles';
 const SPRITES = 'city-sprites';
 const FRAMES = 'city-frames';
@@ -37,6 +39,10 @@ export interface WalkOptions extends FightOptions, Outfit {
   readonly people?: readonly Person[];
   /** Where to begin. Ignored when nobody can stand there. */
   readonly start?: Position & { readonly facing?: PlayerPlace['facing'] };
+  /** Where the bus stands that has just brought the hero. */
+  readonly bus?: Position | undefined;
+  /** The hero rides a scooter wherever nobody stands in the way. */
+  readonly riding?: boolean;
   /** Called with the first place and then on every tile the player enters. */
   readonly onPlayerMoved?: (place: PlayerPlace) => void;
 }
@@ -50,12 +56,17 @@ interface Frame {
 
 /** The city the player walks through. The rules are in `src/core`; this class draws them. */
 export class CityScene extends Phaser.Scene {
+  private district: District = oldTown;
   private map!: CityMap;
   private hero!: WalkingHero;
   private fight!: FightLayer;
   private options!: WalkOptions;
   private fighting = false;
   private energetic = false;
+  private riding = false;
+  private hat: HatId | undefined;
+  /** Whether the hero is drawn on the scooter now. */
+  private onScooter = false;
   private readonly markers = new TargetMarkers();
   private readonly postcards = new GroundMarkers();
   private readonly finds = new GroundMarkers();
@@ -66,6 +77,10 @@ export class CityScene extends Phaser.Scene {
 
   init(options: WalkOptions): void {
     this.options = options;
+    this.district = districtOf(options.start ?? oldTown.start);
+    this.riding = options.riding ?? false;
+    this.hat = options.hat;
+    this.onScooter = false;
   }
 
   /** Points at these tiles with a bobbing arrow. Can be called before the city has loaded. */
@@ -83,16 +98,21 @@ export class CityScene extends Phaser.Scene {
     this.finds.show(things);
   }
 
+  private get mapKey(): string {
+    return `city-map-${this.district.id}`;
+  }
+
   preload(): void {
-    this.load.json(MAP, 'city/map.json');
+    this.load.json(this.mapKey, `city/${this.district.id}.json`);
     this.load.image(TILES, 'city/tiles.png');
     this.load.image(SPRITES, 'city/sprites.png');
     this.load.json(FRAMES, 'city/sprites.json');
   }
 
   create(): void {
-    const { people = [] } = this.options;
-    this.map = withObstacles(decodeCity(this.cache.json.get(MAP) as CityFile), people);
+    const isHere = (at: Position): boolean => isInside(this.district, at);
+    const people = (this.options.people ?? []).filter(isHere);
+    this.map = withObstacles(decodeCity(this.cache.json.get(this.mapKey) as CityFile), people);
     this.drawGround();
     this.drawProps();
     for (const person of people) drawPerson(this, person);
@@ -100,11 +120,12 @@ export class CityScene extends Phaser.Scene {
     this.postcards.attach(this);
     this.finds.attach(this);
 
-    const { start, look, hat, toy, powers, onPlayerMoved, onFightChanged, onFightEvent } =
+    const { start, bus, look, hat, toy, powers, onPlayerMoved, onFightChanged, onFightEvent } =
       this.options;
+    const [opponents, food] = [cityOpponents.filter(isHere), cityFood.filter(isHere)];
     const place = { ...chooseStart(this.map, start), facing: start?.facing ?? 'down' };
     // Before the hero, whose pace depends on it.
-    this.fight = new FightLayer(this, this.map, createFight(cityOpponents, toy, powers, cityFood), {
+    this.fight = new FightLayer(this, this.map, createFight(opponents, toy, powers, food), {
       onFightChanged: (report) => {
         this.fighting = report.fighting;
         this.energetic = report.energy > 0;
@@ -123,31 +144,73 @@ export class CityScene extends Phaser.Scene {
       pace: (stepsInARow) => this.pace(stepsInARow),
     });
     followOnMap(this, this.map, this.hero.sprite);
+    if (bus) this.showBus(bus);
     onPlayerMoved?.(place);
   }
 
   override update(_time: number, delta: number): void {
     if (this.hero.update(delta)) this.options.onPlayerMoved?.(this.hero.place);
+    this.changeVehicle();
     const { facing } = this.hero.place;
     this.fight.update(this.hero.sprite, { ...this.hero.position, facing }, delta);
   }
 
   private pace(stepsInARow: number): number {
+    if (this.riding && !this.fighting) return quicker(ridingPace, this.fight.haste)(stepsInARow);
     // Opponents could never catch a running hero.
     const calm = this.fighting ? steadyPace : runningPace;
     return quicker(this.energetic ? energeticPace : calm, this.fight.haste)(stepsInARow);
   }
 
-  /** Puts the hero somewhere else at once, for example at the end of a shortcut. */
-  moveHero(to: Position): void {
+  /** Gets on the scooter or off it. */
+  ride(riding: boolean): void {
+    this.riding = riding;
+  }
+
+  /** The scooter waits aside during a fight, and the hero gets back on it afterwards. */
+  private changeVehicle(): void {
+    const onScooter = this.riding && !this.fighting;
+    if (onScooter === this.onScooter) return;
+    this.onScooter = onScooter;
+    this.drawOutfit();
+  }
+
+  private drawOutfit(): void {
+    dressPlayer(this, this.options.look, { hat: this.hat, scooter: this.onScooter });
+  }
+
+  /** Puts the hero somewhere else in this district at once, for example at the end of a shortcut. */
+  moveHero(to: Position, bus?: Position): void {
     this.hero.moveTo({ ...chooseStart(this.map, to), facing: 'down' });
     this.cameras.main.fadeIn(900);
+    if (bus) this.showBus(bus);
     this.options.onPlayerMoved?.(this.hero.place);
   }
 
   /** Changes the hat during the walk. */
   dressHero(hat: HatId | undefined): void {
-    dressPlayer(this, this.options.look, hat);
+    this.hat = hat;
+    this.drawOutfit();
+  }
+
+  /** The bus waits for a moment and drives away. */
+  private showBus({ x, y }: Position): void {
+    const bottom = (y + 1) * TILE_SIZE;
+    const bus = this.add
+      .image((x + 0.5) * TILE_SIZE, bottom, SPRITES, 'bus')
+      .setOrigin(0.5, 1)
+      .setDepth(bottom);
+    this.tweens.add({
+      targets: bus,
+      x: bus.x - 6 * TILE_SIZE,
+      alpha: 0,
+      delay: 1500,
+      duration: 1500,
+      ease: 'Quad.easeIn',
+      onComplete: () => {
+        bus.destroy();
+      },
+    });
   }
 
   private drawGround(): void {

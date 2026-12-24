@@ -289,6 +289,117 @@ function cellarHatch(): Pixels {
   return board.rect(13, 13, 1, 2, GOLD).outline(OUTLINE);
 }
 
+/** A palm behind glass, so its colours are pale. */
+function palm(board: Pixels, x: number, top: number, bottom: number): void {
+  board.rect(x - 1, top, 3, bottom - top, hex('#9a8468'));
+  const leaf = hex('#5f9f74');
+  for (const [dx, dy] of [
+    [-13, 7],
+    [-11, -1],
+    [-5, -6],
+    [5, -6],
+    [11, -1],
+    [13, 7],
+  ] as const) {
+    for (let i = 0; i <= 10; i += 1) {
+      const droop = Math.round((i * i) / 25);
+      const [px, py] = [x + Math.round((dx * i) / 10), top + Math.round((dy * i) / 10) + droop];
+      board.rect(px, py, 2, 3, i % 3 ? leaf : shade(leaf, 0.8));
+    }
+  }
+}
+
+const PANE = hex('#b4d4e4');
+const STEEL = hex('#4d6478');
+
+/** Steel bars every few pixels, drawn only over what is already there. */
+function glaze(board: Pixels, spacing: number): Pixels {
+  return board.map((colour, x, y) => {
+    if (!colour[3]) return colour;
+    if (x % spacing === 0 || y % spacing === 0) return STEEL;
+    return (x + y) % 37 < 3 ? shade(colour, 1.12) : colour;
+  });
+}
+
+/** The tall middle of the palm house: a glass pyramid cut off by a long box on top. */
+function palmHouseGlass(): Pixels {
+  const board = new Pixels(256, 132);
+  board.taper(128, 40, 100, 120, 246, PANE).rect(6, 100, 245, 30, shade(PANE, 0.92));
+  board.rect(66, 6, 124, 34, shade(PANE, 1.08));
+  for (const [x, top] of [
+    [44, 92],
+    [84, 62],
+    [128, 26],
+    [170, 58],
+    [212, 90],
+  ] as const) {
+    palm(board, x, top, 130);
+  }
+  const glass = glaze(board, 9);
+  glass.rect(64, 4, 128, 3, STEEL).rect(64, 39, 128, 2, STEEL).rect(5, 99, 247, 2, STEEL);
+  return glass.shadeRight(172, 0.88).outline(OUTLINE);
+}
+
+/** The winemaker's cottage from 1818 with a terrace and an iron sign on its roof. */
+function palmHouseCottage(): Pixels {
+  const board = new Pixels(84, 118);
+  const wall = hex('#ebe8dc');
+  const trim = hex('#8a4a38');
+  board.rect(8, 66, 68, 50, wall).rect(8, 112, 68, 4, shade(wall, 0.75));
+  board.taper(42, 36, 66, 48, 80, hex('#cd7f4a'));
+  for (let y = 40; y < 66; y += 4) board.taper(42, y, y, 50 + y - 38, 50 + y - 38, hex('#b86c3c'));
+  board.rect(2, 64, 80, 3, shade(wall, 0.8)).rect(17, 33, 50, 4, SLATE);
+  for (let x = 19; x < 66; x += 4) board.rect(x, 26, 1, 7, SLATE);
+  board.rect(17, 25, 50, 2, SLATE).rect(17, 6, 2, 28, SLATE).rect(65, 6, 2, 28, SLATE);
+  // The letters of the sign are too small to read, so green strokes stand for them.
+  board.rect(17, 10, 50, 1, SLATE).rect(17, 21, 50, 1, SLATE);
+  for (let i = 0; i < 10; i += 1) {
+    board.rect(21 + i * 4 + (i > 4 ? 1 : 0), 12, 1, 8, hex('#4f9a70'));
+    board.rect(22 + i * 4 + (i > 4 ? 1 : 0), i % 2 ? 12 : 15, 2, 2, hex('#4f9a70'));
+  }
+  for (const x of [17, 37, 57]) {
+    board.rect(x - 1, 73, 11, 17, trim).rect(x, 74, 9, 14, hex('#a9c9dc'));
+    board.rect(x + 4, 74, 1, 14, trim).rect(x, 80, 9, 1, trim);
+  }
+  arch(board, 36, 94, 13, 22, trim);
+  board.rect(38, 98, 9, 18, DARK).rect(17, 98, 8, 7, DARK).rect(59, 98, 8, 7, DARK);
+  return board.shadeRight(66, 0.88).outline(OUTLINE);
+}
+
+/** A glass shelter with a bench and a pole with the sign of a bus. */
+function busStop(): Pixels {
+  const board = new Pixels(52, 44);
+  board.rect(12, 10, 38, 4, SLATE).rect(14, 14, 34, 22, [169, 201, 220, 150]);
+  for (const x of [13, 30, 47]) board.rect(x, 14, 2, 28, SLATE);
+  board.rect(17, 32, 28, 3, hex('#a8785a')).rect(20, 35, 2, 6, SLATE).rect(40, 35, 2, 6, SLATE);
+  board.rect(5, 12, 2, 30, hex('#8d8779')).rect(1, 2, 10, 11, hex('#2f62b0'));
+  board
+    .rect(3, 4, 6, 6, WHITE)
+    .rect(4, 5, 4, 2, SLATE)
+    .rect(3, 10, 2, 1, WHITE)
+    .rect(7, 10, 2, 1, WHITE);
+  return board.outline(OUTLINE);
+}
+
+/** Our own bus, without the colours or marks of any company. It is seen from the side. */
+function bus(): Pixels {
+  const board = new Pixels(104, 46);
+  const body = hex('#e2b13c');
+  board.rect(3, 4, 98, 34, body).rect(5, 2, 94, 3, shade(body, 1.15));
+  board.rect(3, 29, 98, 3, WHITE).rect(3, 36, 98, 3, shade(body, 0.7));
+  board.rect(3, 9, 9, 17, hex('#a9c9dc')).rect(2, 26, 2, 4, GOLD);
+  for (const x of [27, 42, 71, 86])
+    board.rect(x, 9, 12, 13, hex('#a9c9dc')).rect(x, 9, 12, 3, WHITE);
+  for (const x of [14, 57]) {
+    board.rect(x, 8, 11, 28, SLATE).rect(x + 1, 9, 4, 26, hex('#a9c9dc'));
+    board.rect(x + 6, 9, 4, 26, hex('#a9c9dc'));
+  }
+  for (const x of [34, 84]) {
+    board.ellipse(x, 38, 6, 6, DARK).ellipse(x, 38, 3, 3, hex('#b9b2ab'));
+  }
+  return board.outline(OUTLINE);
+}
+
 function fountain(): Pixels {
   const board = new Pixels(20, 28);
   const spray = hex('#d8f0fa');
@@ -324,6 +435,11 @@ export function drawSprites(sheet: Pixels): SpriteSheet {
     plaque: plaque(),
     'chess-table': chessTable(),
     'cellar-hatch': cellarHatch(),
+    'palm-house-glass': palmHouseGlass(),
+    'palm-house-cottage': palmHouseCottage(),
+    'bus-stop': busStop(),
+    // Not in the map: the game shows it when the hero arrives.
+    bus: bus(),
     bench: take(3, 14),
     bin: take(9, 10),
   };

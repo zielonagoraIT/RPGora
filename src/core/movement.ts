@@ -11,6 +11,8 @@ export interface PlayerPlace extends Position {
 export const STEP_DURATION_MS = 1000 / 6;
 /** The streets have their real length, so a longer way is covered at ten metres a second. */
 const RUN_DURATION_MS = 1000 / 10;
+/** A scooter is quicker still, but one can stop it within a tile or two. */
+const RIDE_DURATION_MS = 1000 / 16;
 const STEPS_BEFORE_RUN = 3;
 
 /** How long the next step takes after this many steps without a stop. */
@@ -20,6 +22,10 @@ export const steadyPace: Pace = () => STEP_DURATION_MS;
 
 export const runningPace: Pace = (stepsInARow) =>
   stepsInARow < STEPS_BEFORE_RUN ? STEP_DURATION_MS : RUN_DURATION_MS;
+
+/** On the scooter. The first steps are as slow as on foot, so doors and people are easy to hit. */
+export const ridingPace: Pace = (stepsInARow) =>
+  stepsInARow < STEPS_BEFORE_RUN ? STEP_DURATION_MS : RIDE_DURATION_MS;
 
 /** After sweets the hero runs from the first step, also in a fight. */
 export const energeticPace: Pace = () => RUN_DURATION_MS;

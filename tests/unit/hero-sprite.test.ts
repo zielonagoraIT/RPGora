@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultLook, lookOptions, type LookPart } from '../../src/core/hero';
 import { bodyArt, hairArt } from '../../src/core/hero-art';
 import { drawHero, HERO_FRAME_SIZE, HERO_STEPS, swatches } from '../../src/core/hero-sprite';
+import { scooterArt, scooterColours } from '../../src/core/scooter-art';
 import { HAT_IDS } from '../../src/core/gear';
 import { FACINGS } from '../../src/core/movement';
 
@@ -62,17 +63,44 @@ describe('drawHero', () => {
 describe('hats', () => {
   it.each(FACINGS)('look different from each other and from none when facing %s', (facing) => {
     const frames = [undefined, ...HAT_IDS].map((hat) =>
-      drawHero(defaultLook, facing, 0, hat).join(),
+      drawHero(defaultLook, facing, 0, { hat }).join(),
     );
     expect(new Set(frames).size).toBe(HAT_IDS.length + 1);
   });
 
   it('rise with the head in every step', () => {
     const top = (step: 0 | 1): number =>
-      silhouette(drawHero(defaultLook, 'down', step, 'helmet')).findIndex((row) =>
+      silhouette(drawHero(defaultLook, 'down', step, { hat: 'helmet' })).findIndex((row) =>
         row.includes('#'),
       );
     expect(top(1)).toBe(top(0) - 1);
+  });
+});
+
+describe('the scooter', () => {
+  it.each(FACINGS)('shows, and stops the legs, when facing %s', (facing) => {
+    const frames = HERO_STEPS.map((step) =>
+      drawHero(defaultLook, facing, step, { scooter: true }).join(),
+    );
+    expect(new Set(frames).size).toBe(1);
+    expect(frames[0]).not.toBe(drawHero(defaultLook, facing, 0, { hat: 'helmet' }).join());
+  });
+
+  it('comes with a helmet, whatever hat is on', () => {
+    const ride = (hat?: (typeof HAT_IDS)[number]) =>
+      drawHero(defaultLook, 'down', 0, { hat, scooter: true }).join();
+    expect(ride('paper-crown')).toBe(ride());
+    expect(ride('helmet')).toBe(ride());
+  });
+
+  it('is a tidy drawing', () => {
+    for (const drawing of Object.values(scooterArt)) {
+      expect(drawing).toHaveLength(HERO_FRAME_SIZE);
+      for (const row of drawing) {
+        expect(row).toHaveLength(HERO_FRAME_SIZE);
+        for (const sign of row) expect(sign === '.' || sign in scooterColours, sign).toBe(true);
+      }
+    }
   });
 });
 

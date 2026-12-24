@@ -10,7 +10,9 @@ import { masksOf } from '../../src/core/combat';
 import { distance } from '../../src/core/places';
 import { isRightAnswer, LEVELS } from '../../src/core/puzzle';
 import type { QuestState } from '../../src/core/quest';
-import { city, reachable, tileKey } from './reachable';
+import { mapOf, reachable, tileKey } from './reachable';
+
+const city = mapOf('old-town');
 
 const after = (count: number): QuestState => ({
   level: 'easy',

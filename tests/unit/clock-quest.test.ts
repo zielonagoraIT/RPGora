@@ -18,7 +18,7 @@ import { distance, placeInReach } from '../../src/core/places';
 import { isRightAnswer, LEVELS } from '../../src/core/puzzle';
 import type { QuestState } from '../../src/core/quest';
 
-const city = decodeCity(JSON.parse(readFileSync('public/city/map.json', 'utf8')) as CityFile);
+const city = decodeCity(JSON.parse(readFileSync('public/city/old-town.json', 'utf8')) as CityFile);
 
 describe('the places of the clock quest', () => {
   it('has residents standing on free tiles', () => {

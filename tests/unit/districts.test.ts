@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import { busStops } from '../../src/content/bus';
+import { cityOpponents } from '../../src/content/combat';
+import { districtOf, districts, oldTown, wineHill } from '../../src/content/districts';
+import { questPlaces, residents } from '../../src/content/story';
+import { nearestOnFoot, nextStop, wayTo } from '../../src/content/ways';
+import { isWalkable, withObstacles } from '../../src/core/city-map';
+import { districtAt, isInside } from '../../src/core/districts';
+import { distance } from '../../src/core/places';
+import { mapOf, reachable, tileKey } from './reachable';
+
+describe('districts', () => {
+  it('never share a tile', () => {
+    for (const a of districts) {
+      for (const b of districts.filter((other) => other !== a)) {
+        const apart =
+          a.left + a.width <= b.left ||
+          b.left + b.width <= a.left ||
+          a.top + a.height <= b.top ||
+          b.top + b.height <= a.top;
+        expect(apart, `${a.id} and ${b.id}`).toBe(true);
+      }
+    }
+  });
+
+  it('contain their first tile, but not the one after the last', () => {
+    const { left, top, width, height } = wineHill;
+    expect(isInside(wineHill, { x: left, y: top })).toBe(true);
+    expect(isInside(wineHill, { x: left + width, y: top })).toBe(false);
+    expect(isInside(wineHill, { x: left, y: top + height })).toBe(false);
+  });
+
+  it('are found by a position, and one from nowhere belongs to the old town', () => {
+    expect(districtOf(wineHill.start)).toBe(wineHill);
+    expect(districtAt(districts, { x: 330, y: 0 })).toBeUndefined();
+    expect(districtOf({ x: 330, y: 0 })).toBe(oldTown);
+  });
+
+  it.each(districts)('$id begins on a free tile, as its map says', ({ id, start }) => {
+    const map = mapOf(id);
+    expect(map.start).toEqual(start);
+    expect(isWalkable(map, start)).toBe(true);
+  });
+});
+
+describe('residents and bus stops', () => {
+  it('can be reached on foot, also with residents in the way', () => {
+    const tiles = reachable();
+    for (const place of [...residents, ...busStops]) {
+      expect(tiles, place.id).toContain(tileKey(place));
+      const map = withObstacles(mapOf(districtOf(place).id), residents);
+      const next = [-1, 1].some((step) => isWalkable(map, { x: place.x + step, y: place.y }));
+      expect(next, place.id).toBe(true);
+    }
+  });
+
+  it('have no opponents in sight', () => {
+    for (const place of [...questPlaces, ...busStops]) {
+      expect(
+        cityOpponents.filter((opponent) => distance(place, opponent) < 14),
+        place.id,
+      ).toEqual([]);
+    }
+  });
+
+  it('put a stop in every district, under the shelter drawn there', () => {
+    for (const { id } of districts) {
+      const stops = busStops.filter((stop) => districtOf(stop).id === id);
+      const shelters = mapOf(id).props.filter(({ kind }) => kind === 'bus-stop');
+      expect(stops.length).toBeGreaterThan(0);
+      expect(shelters.map(({ x, y }) => tileKey({ x, y: y + 1 })).sort()).toEqual(
+        stops.map(tileKey).sort(),
+      );
+    }
+  });
+});
+
+describe('the way to a place', () => {
+  const here = oldTown.start;
+  const near = { id: 'near', x: 2, y: 43 };
+  const away = { id: 'away', x: 530, y: 160 };
+
+  it('is an arrow in the same district and the bus to another one', () => {
+    expect(wayTo(here, near)).toBe('↓ 10 m');
+    expect(wayTo(here, away)).toBe('autobusem na Wzgórze Winne');
+  });
+
+  it('prefers what can be reached on foot', () => {
+    // Close in a straight line, but behind the edge of the map.
+    const edge = { x: 269, y: 0 };
+    const far = { id: 'far', x: -100, y: 0 };
+    const behind = { id: 'behind', x: 400, y: 0 };
+    expect(nearestOnFoot([behind, far], edge)).toBe(far);
+    expect(nearestOnFoot([behind], edge)).toBe(behind);
+    expect(nearestOnFoot([], edge)).toBeUndefined();
+  });
+
+  it('leads to a bus stop when everything is in another district', () => {
+    expect(nextStop([away, near], here)).toBe(near);
+    expect(nextStop([away], here)).toMatchObject({ id: 'bus-cathedral' });
+    expect(nextStop([near], wineHill.start)).toMatchObject({ id: 'bus-palm-house' });
+    expect(nextStop([], here)).toBeUndefined();
+  });
+});

@@ -359,6 +359,26 @@ input:focus-visible + span {
   pointer-events: auto;
 }
 
+.scooter-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+}
+
+.city-buttons .scooter-button {
+  padding: 0;
+}
+
+.scooter-button canvas {
+  width: 2rem;
+  height: 2rem;
+  image-rendering: pixelated;
+}
+
+.scooter-button[aria-pressed='true'] {
+  background: #d9a441;
+}
+
 button.calling {
   background: #d9a441;
   color: #1d2433;
@@ -978,7 +998,7 @@ dialog.chess {
   }
 
   .tracker {
-    max-width: min(24rem, calc(100vw - 20rem));
+    max-width: min(24rem, calc(100vw - 23.5rem));
   }
 
   .panel {

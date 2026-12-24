@@ -1,7 +1,12 @@
 import Phaser from 'phaser';
-import type { HatId } from '../core/gear';
 import type { HeroLook } from '../core/hero';
-import { drawHero, HERO_FRAME_SIZE, HERO_STEPS, type HeroStep } from '../core/hero-sprite';
+import {
+  drawHero,
+  HERO_FRAME_SIZE,
+  HERO_STEPS,
+  type HeroExtras,
+  type HeroStep,
+} from '../core/hero-sprite';
 import { FACINGS, type Facing } from '../core/movement';
 
 const TEXTURE = 'player';
@@ -15,10 +20,10 @@ const frameName = (facing: Facing, step: HeroStep): string => `${facing}-${Strin
 export function createPlayer(
   scene: Phaser.Scene,
   look: HeroLook,
-  hat?: HatId,
+  extras?: HeroExtras,
 ): Phaser.GameObjects.Sprite {
   createSheet(scene);
-  dressPlayer(scene, look, hat);
+  dressPlayer(scene, look, extras);
   for (const facing of FACINGS) {
     const key = `walk-${facing}`;
     // Animations outlive the scene, and an old one would still show the previous hero.
@@ -51,13 +56,13 @@ function createSheet(scene: Phaser.Scene): void {
 }
 
 /** Draws the hero again, for example with another hat. A sprite in the middle of a step goes on. */
-export function dressPlayer(scene: Phaser.Scene, look: HeroLook, hat?: HatId): void {
+export function dressPlayer(scene: Phaser.Scene, look: HeroLook, extras?: HeroExtras): void {
   const sheet = scene.textures.get(TEXTURE);
   if (!(sheet instanceof Phaser.Textures.CanvasTexture)) throw new Error('There is no hero yet');
   const size = HERO_FRAME_SIZE;
   FACINGS.forEach((facing, column) => {
     for (const step of HERO_STEPS) {
-      const image = new ImageData(drawHero(look, facing, step, hat), size);
+      const image = new ImageData(drawHero(look, facing, step, extras), size);
       sheet.context.putImageData(image, column * size, step * size);
     }
   });

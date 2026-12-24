@@ -4,7 +4,7 @@
 flowchart LR
   osm[OpenStreetMap] -- city:fetch --> data[data/osm/old-town.json]
   data -- plan.ts --> plan[What stands on each metre]
-  plan -- dress.ts --> map[public/city/map.json]
+  plan -- dress.ts --> map[public/city/old-town.json]
   kenney[art/kenney] --> art[tileset.ts, sprites.ts] --> png[public/city/*.png]
   art --> map
 ```

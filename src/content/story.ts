@@ -1,3 +1,4 @@
+import { gardener, gardenerDialogue } from './gardener';
 import type { Level, Puzzle } from '../core/puzzle';
 import { currentStep, targets, type QuestState } from '../core/quest';
 import {
@@ -31,8 +32,8 @@ export const story = [...clockQuest, ...cellarQuest];
 export type StepId = ClockStepId | CellarStepId;
 export type PuzzleId = ClockPuzzleId | 'grapes';
 
-export const residents: readonly Resident[] = [...clockResidents, winemaker];
-export const questPlaces: readonly QuestPlace[] = [...clockPlaces, winemaker, cellarDoor];
+export const residents: readonly Resident[] = [...clockResidents, winemaker, gardener];
+export const questPlaces: readonly QuestPlace[] = [...clockPlaces, winemaker, cellarDoor, gardener];
 
 export const puzzles: Record<PuzzleId, Record<Level, Puzzle>> = {
   ...clockPuzzles,
@@ -54,6 +55,7 @@ export function targetPlaces(state: QuestState): readonly QuestPlace[] {
 }
 
 export function dialogueAt(place: QuestPlace, state: QuestState, heroName: string): Dialogue {
+  if (place.id === gardener.id) return gardenerDialogue(heroName);
   const inCellarQuest = place.id === winemaker.id || place.id === cellarDoor.id;
   return (inCellarQuest ? cellarDialogueAt : clockDialogueAt)(place, state, heroName);
 }

@@ -1,9 +1,10 @@
 import type { Position } from '../../src/core/city-map.ts';
-import { project, REGION, type OsmElement } from './osm.ts';
+import type { Region } from '../../src/core/districts.ts';
+import { project, type OsmElement } from './osm.ts';
 import { fillPolygon, strokeLine, type Visit } from './raster.ts';
 
 export type Terrain =
-  'yard' | 'slabs' | 'sett' | 'asphalt' | 'steps' | 'grass' | 'flowers' | 'water';
+  'yard' | 'slabs' | 'sett' | 'asphalt' | 'steps' | 'grass' | 'flowers' | 'vines' | 'water';
 
 export interface Building {
   readonly id: number;
@@ -20,6 +21,7 @@ export interface Spot extends Position {
 
 /** What stands where, before anything is said about how it looks. Indexed from the region corner. */
 export interface CityPlan {
+  readonly region: Region;
   readonly terrain: Terrain[][];
   /** The OpenStreetMap id of the building on each tile, or 0. */
   readonly buildingAt: number[][];
@@ -34,6 +36,7 @@ const STREET_WIDTHS: Readonly<Record<string, number>> = {
   residential: 6,
   service: 4,
   tertiary: 8,
+  secondary: 9,
   footway: 2,
   path: 2,
   steps: 3,
@@ -47,6 +50,7 @@ const STREET_ORDER = Object.keys({
   service: 0,
   residential: 0,
   tertiary: 0,
+  secondary: 0,
   living_street: 0,
   pedestrian: 0,
   steps: 0,
@@ -54,6 +58,10 @@ const STREET_ORDER = Object.keys({
 const GREENERY = new Set(['grass', 'park', 'garden', 'scrub', 'wood', 'village_green', 'meadow']);
 const SETT = new Set(['sett', 'cobblestone', 'unhewn_cobblestone']);
 const SMALLEST_BUILDING = 6;
+/** Vines grow in rows from west to east, with room to walk between them and through gaps. */
+const VINE_ROW_SPACING = 3;
+const VINE_ROW_LENGTH = 14;
+const VINE_GAP = 2;
 /** Metres between a café and its tables. */
 const CAFE_REACH = 16;
 
@@ -82,7 +90,9 @@ function streetTerrain(tags: OsmElement['tags']): Terrain {
   if (tags.surface && SETT.has(tags.surface)) return 'sett';
   if (tags.surface === 'asphalt') return 'asphalt';
   if (tags.surface === 'paving_stones') return 'slabs';
-  return ['residential', 'tertiary', 'service'].includes(tags.highway ?? '') ? 'asphalt' : 'slabs';
+  return ['residential', 'tertiary', 'secondary', 'service'].includes(tags.highway ?? '')
+    ? 'asphalt'
+    : 'slabs';
 }
 
 /** The closest tile that passes the test, or nothing when it is too far away. */
@@ -101,8 +111,8 @@ function nearest(x: number, y: number, test: (x: number, y: number) => boolean) 
   return best;
 }
 
-export function planCity(elements: readonly OsmElement[]): CityPlan {
-  const { left, top, width, height } = REGION;
+export function planCity(elements: readonly OsmElement[], region: Region): CityPlan {
+  const { left, top, width, height } = region;
   const terrain = Array.from({ length: height }, () => new Array<Terrain>(width).fill('yard'));
   const buildingAt = Array.from({ length: height }, () => new Array<number>(width).fill(0));
   const inside = (visit: Visit): Visit => {
@@ -129,6 +139,14 @@ export function planCity(elements: readonly OsmElement[]): CityPlan {
     if ([tags.landuse, tags.leisure, tags.natural].some((tag) => tag && GREENERY.has(tag))) {
       fillPolygon(rings, paint('grass'));
     }
+  }
+  const [grass, vines] = [paint('grass'), paint('vines')];
+  for (const { tags, rings } of shapes) {
+    if (tags.landuse !== 'vineyard') continue;
+    fillPolygon(rings, (x, y) => {
+      const inRow = y % VINE_ROW_SPACING === 0 && Math.abs(x) % VINE_ROW_LENGTH >= VINE_GAP;
+      (inRow ? vines : grass)(x, y);
+    });
   }
   for (const shape of shapes) {
     if (shape.tags.highway && isArea(shape)) {
@@ -207,5 +225,5 @@ export function planCity(elements: readonly OsmElement[]): CityPlan {
       }
     })(Math.floor(x), Math.floor(y));
   }
-  return { terrain, buildingAt, buildings, spots };
+  return { region, terrain, buildingAt, buildings, spots };
 }

@@ -13,7 +13,7 @@ import { defaultLook } from '../../src/core/hero';
 import { distance } from '../../src/core/places';
 import { LEVELS } from '../../src/core/puzzle';
 
-const city = decodeCity(JSON.parse(readFileSync('public/city/map.json', 'utf8')) as CityFile);
+const city = decodeCity(JSON.parse(readFileSync('public/city/old-town.json', 'utf8')) as CityFile);
 const tasks = chessResidents.flatMap((resident) => resident.tasks);
 
 describe('the chess players', () => {

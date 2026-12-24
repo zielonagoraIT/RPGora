@@ -18,7 +18,7 @@ export function createHeroPortrait(): HeroPortrait {
   return {
     canvas,
     show(look, facing = 'down', hat) {
-      const image = new ImageData(drawHero(look, facing, 0, hat), HERO_FRAME_SIZE);
+      const image = new ImageData(drawHero(look, facing, 0, { hat }), HERO_FRAME_SIZE);
       canvas.getContext('2d')?.putImageData(image, 0, 0);
     },
   };

@@ -22,6 +22,10 @@ const answers: Readonly<Record<string, readonly string[]>> = {
     'Stare piwnice są pod wieloma domami w mieście. Pod ratuszem też! W XVII wieku działała tam winiarnia.',
     'Kilkanaście zabytkowych piwnic otwiera się wiosną dla zwiedzających. Na co dzień większość jest zamknięta.',
   ],
+  klara: [
+    'Ten stary domek stoi tu od 1818 roku. Zbudował go winiarz August Grempler.',
+    'Palmy wprowadziły się dużo później. Pierwszą szklarnię postawiono za domkiem w 1961 roku.',
+  ],
   'cellar-door': [
     'Po co kopano piwnice tak głęboko? Pod ziemią temperatura prawie się nie zmienia: ani latem, ani zimą.',
   ],

@@ -1,25 +1,28 @@
 /** Builds everything in public/city from data/osm and art. Run it with `npm run city:build`. */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { encodeRow, type CityFile, type Position, type Prop } from '../../src/core/city-map.ts';
+import { encodeRow, type CityFile, type Prop } from '../../src/core/city-map.ts';
+import { oldTown, wineHill, type District, type DistrictId } from '../../src/content/districts.ts';
+import { isInside } from '../../src/core/districts.ts';
 import { chance, dressCity } from './dress.ts';
 import { LANDMARK_PROPS } from './landmarks.ts';
-import { REGION, type OsmElement } from './osm.ts';
+import type { OsmElement } from './osm.ts';
 import { Pixels } from './pixels.ts';
-import { planCity, type CityPlan, type Spot } from './plan.ts';
+import { planCity, type CityPlan, type Spot, type Terrain } from './plan.ts';
 import { drawPostcards } from './postcards.ts';
 import { drawSprites, type Frame } from './sprites.ts';
 import { drawTileset } from './tileset.ts';
 
-/** In front of the southern wall of the town hall. */
-const START: Position = { x: 2, y: 33 };
 /** Furniture of the street that a player walks around. A parasol table takes three tiles. */
 const HALF_WIDTHS: Readonly<Record<string, number>> = {
   parasol: 1,
   bacchus: 1,
   'cellar-hatch': 1,
   'theatre-front': 5,
+  'palm-house-cottage': 2,
+  'bus-stop': 1,
 };
 const PLANTER_SPACING = 14;
+const OBSTACLES = new Set<Terrain | undefined>(['water', 'vines']);
 
 const KINDS: Readonly<Record<Spot['kind'], string>> = {
   tree: 'tree',
@@ -34,9 +37,9 @@ const KINDS: Readonly<Record<Spot['kind'], string>> = {
 const family = (kind: string) => kind.replace(/-\d$/, '');
 
 function placeProps(plan: CityPlan): { props: Prop[]; blocked: number[][] } {
-  const { left, top } = REGION;
+  const { left, top } = plan.region;
   const blocked = plan.buildingAt.map((row, y) =>
-    row.map((id, x) => (id || plan.terrain[y]?.[x] === 'water' ? 1 : 0)),
+    row.map((id, x) => (id || OBSTACLES.has(plan.terrain[y]?.[x]) ? 1 : 0)),
   );
   const props: Prop[] = [];
 
@@ -52,7 +55,8 @@ function placeProps(plan: CityPlan): { props: Prop[]; blocked: number[][] } {
     props.push({ kind, x: column + left, y: row + top });
   };
 
-  for (const { kind, x, y } of LANDMARK_PROPS) add(kind, x - left, y - top, true);
+  for (const { kind, x, y } of LANDMARK_PROPS.filter((prop) => isInside(plan.region, prop)))
+    add(kind, x - left, y - top, true);
   for (const { kind, x, y } of plan.spots) {
     const variant = Math.floor(chance(x, y) * (kind === 'tree' ? 3 : 2)) + 1;
     const name =
@@ -72,7 +76,7 @@ function placeProps(plan: CityPlan): { props: Prop[]; blocked: number[][] } {
 }
 
 export interface CityFiles {
-  readonly map: CityFile;
+  readonly maps: Readonly<Record<DistrictId, CityFile>>;
   readonly tiles: Pixels;
   readonly sprites: Pixels;
   readonly frames: Readonly<Record<string, Frame>>;
@@ -80,24 +84,27 @@ export interface CityFiles {
 }
 
 export function buildCity(): CityFiles {
-  const { elements } = JSON.parse(readFileSync('data/osm/old-town.json', 'utf8')) as {
-    elements: OsmElement[];
-  };
   const sheet = Pixels.load('art/kenney/rpg-urban-pack.png');
-  const plan = planCity(elements);
   const tileset = drawTileset(sheet);
   const sheetOfSprites = drawSprites(sheet);
   const { image, frames } = sheetOfSprites;
-  const { props, blocked } = placeProps(plan);
-  const map: CityFile = {
-    ...REGION,
-    start: START,
-    ...dressCity(plan, tileset),
-    blocked: blocked.map(encodeRow),
-    props,
+  const buildMap = ({ id, start, left, top, width, height }: District): CityFile => {
+    const region = { left, top, width, height };
+    const { elements } = JSON.parse(readFileSync(`data/osm/${id}.json`, 'utf8')) as {
+      elements: OsmElement[];
+    };
+    const plan = planCity(elements, region);
+    const { props, blocked } = placeProps(plan);
+    return {
+      ...region,
+      start,
+      ...dressCity(plan, tileset),
+      blocked: blocked.map(encodeRow),
+      props,
+    };
   };
   return {
-    map,
+    maps: { 'old-town': buildMap(oldTown), 'wine-hill': buildMap(wineHill) },
     tiles: tileset.image,
     sprites: image,
     frames,
@@ -121,14 +128,16 @@ export function formatMap(map: CityFile): string {
 }
 
 if (import.meta.main) {
-  const { map, tiles, sprites, frames, postcards } = buildCity();
+  const { maps, tiles, sprites, frames, postcards } = buildCity();
   mkdirSync('public/city/postcards', { recursive: true });
-  writeFileSync('public/city/map.json', formatMap(map));
   writeFileSync('public/city/sprites.json', `${JSON.stringify(frames, null, 2)}\n`);
   tiles.save('public/city/tiles.png');
   sprites.save('public/city/sprites.png');
   for (const [id, picture] of Object.entries(postcards)) {
     picture.save(`public/city/postcards/${id}.png`);
   }
-  console.log(`Built ${String(map.width)} × ${String(map.height)} tiles`);
+  for (const [id, map] of Object.entries(maps)) {
+    writeFileSync(`public/city/${id}.json`, formatMap(map));
+    console.log(`Built ${id}: ${String(map.width)} × ${String(map.height)} tiles`);
+  }
 }
