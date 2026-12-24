@@ -151,6 +151,17 @@ test.describe('the clock quest', () => {
     await page.keyboard.up('ArrowLeft');
   });
 
+  test('does not walk while a button is being pressed', async ({ page }) => {
+    await enterCity(page);
+    await goTo(page, ...HALINA);
+    await page.getByRole('button', { name: 'Porozmawiaj z panią Haliną' }).hover();
+    await page.mouse.down();
+    await page.waitForTimeout(600);
+    expect(await playerPosition(page)).toEqual({ x: HALINA[0], y: HALINA[1] });
+    await page.mouse.up();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
   test('fits its windows on small screens', async ({ page }) => {
     await meet(page, 'Trudniejsze');
     await hearWitnesses(page);
