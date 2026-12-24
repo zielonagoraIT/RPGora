@@ -1,0 +1,3 @@
+#!/bin/sh
+# Fast checks before code leaves this computer. The browser tests also run in GitHub Actions.
+exec npm run check
