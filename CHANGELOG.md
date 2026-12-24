@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- Six postcards lying next to the landmarks, each with a picture and a fact, and an album in the menu that shows the way to the missing ones.
 - The first quest, "Zegar, który zgubił godzinę", up to the door of the Baths Tower: four residents, three puzzles on two levels, and a goal that shows the way.
 - A list of historical facts with their sources.
 - Make-believe combat: cheeky pigeons and pushy messages that give up when hit by soap bubbles.

@@ -12,6 +12,7 @@ export interface Game {
   /** The same as pressing Space. */
   readonly throwBubble: () => void;
   readonly markTargets: (targets: readonly Position[]) => void;
+  readonly markPostcards: (places: readonly Position[]) => void;
 }
 
 export function createGame(parent: HTMLElement): Game {
@@ -45,6 +46,9 @@ export function createGame(parent: HTMLElement): Game {
     },
     markTargets: (targets) => {
       city.markTargets(targets);
+    },
+    markPostcards: (places) => {
+      city.markPostcards(places);
     },
   };
 }

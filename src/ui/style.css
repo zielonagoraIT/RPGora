@@ -396,6 +396,50 @@ button.quiet {
   text-decoration: underline;
 }
 
+.postcard,
+.stamp {
+  aspect-ratio: 3 / 2;
+  image-rendering: pixelated;
+}
+
+.postcard {
+  width: min(100%, 30rem, 75dvh);
+  margin-bottom: 0.5rem;
+}
+
+.album {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.album li > button {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.25rem;
+}
+
+.album .stamp {
+  width: 100%;
+}
+
+.album .missing {
+  display: grid;
+  place-content: center;
+  box-sizing: border-box;
+  min-height: 7rem;
+  padding: 0.25rem;
+  border: 2px dashed #566079;
+}
+
 @media (min-width: 44rem) {
   .creator {
     grid-template-columns: auto 1fr;
