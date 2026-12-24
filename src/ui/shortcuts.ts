@@ -9,10 +9,9 @@ export interface Shortcut {
   readonly onChoose: () => void;
 }
 
-export function showShortcutButton(root: HTMLElement, onOpen: () => void): HTMLButtonElement {
-  const open = button(shortcutTexts.open, onOpen, 'shortcut-button');
+export function createShortcutButton(onOpen: () => void): HTMLButtonElement {
+  const open = button(shortcutTexts.open, onOpen);
   open.hidden = true;
-  root.append(open);
   return open;
 }
 

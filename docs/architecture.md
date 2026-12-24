@@ -55,6 +55,14 @@ The fight in the tower counts as one puzzle with three parts. `progress` in the 
 
 To change what residents say, edit `src/content/clock-quest.ts`. Claims about the real city need an entry in [Historical facts](facts.md).
 
+## Levels and skills
+
+`src/core/progress.ts` turns points into a level, and `src/content/progress.ts` says what each quest step and postcard is worth. Fights give nothing. The points are not saved, because they follow from the finished steps and the found postcards. Players of older versions therefore have the level they deserve, and nothing can be counted twice. A new quest needs only its rows in the table of points.
+
+Every level after the first gives one skill to choose. The save keeps the chosen ids, and `learnedSkills` allows no more of them than the level does. Logic adds a button to every puzzle, with help worked out from the puzzle itself by `logicHelp`. History adds a question to conversations, with answers in `src/content/history.ts`. Safety on the internet and first aid change a fight through `HeroPowers` in `src/core/combat.ts`, and add advice to its messages.
+
+`src/play-progress.ts` connects all this with the game. A new level is announced only when no window covers the message.
+
 ## Getting around
 
 Streets have their real length, so walking has to be quick. `runningPace` in `src/core/movement.ts` speeds the hero up after three steps in a row; the first steps stay slow enough to stop on a chosen tile, and `steadyPace` applies in the tower and whenever an opponent has noticed the hero, so that running does not end every fight.

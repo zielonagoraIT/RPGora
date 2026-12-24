@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import type { Position } from '../core/city-map';
 import { CityScene, type WalkOptions } from './city-scene';
+import type { HeroPowers } from '../core/combat';
 import type { ToyId } from '../core/toys';
-import { CHOOSE_EVENT, THROW_EVENT } from './fight-layer';
+import { CHOOSE_EVENT, POWERS_EVENT, THROW_EVENT } from './fight-layer';
 import type { Facing } from '../core/movement';
 import { isGamePaused, rememberPause } from './pause';
 import { TitleScene } from './title-scene';
@@ -23,6 +24,8 @@ export interface Game {
   /** The same as pressing Space. */
   readonly throwToy: () => void;
   readonly chooseToy: (toy: ToyId) => void;
+  /** For a hero who has learned something during the walk. */
+  readonly setPowers: (powers: HeroPowers) => void;
   readonly markPostcards: (places: readonly Position[]) => void;
   /** Moves the hero within the city. Does nothing when the hero is elsewhere. */
   readonly moveHero: (to: Position) => void;
@@ -82,6 +85,9 @@ export function createGame(parent: HTMLElement): Game {
     },
     chooseToy: (toy) => {
       game.events.emit(CHOOSE_EVENT, toy);
+    },
+    setPowers: (powers) => {
+      game.events.emit(POWERS_EVENT, powers);
     },
   };
 }

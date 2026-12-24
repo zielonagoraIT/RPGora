@@ -65,8 +65,9 @@ export class TowerScene extends Phaser.Scene {
       pace: steadyPace,
     });
     showRoom(this, room);
-    const { masksOff, toy, onFightChanged, onFightEvent } = this.options;
-    this.fight = new FightLayer(this, room, createImpostorFight(impostorPost, masksOff, toy), {
+    const { masksOff, toy, powers, onFightChanged, onFightEvent } = this.options;
+    const fight = createImpostorFight(impostorPost, masksOff, toy, powers);
+    this.fight = new FightLayer(this, room, fight, {
       ...(onFightChanged && { onFightChanged }),
       onFightEvent: (event) => {
         onFightEvent?.(event);

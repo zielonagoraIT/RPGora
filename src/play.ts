@@ -13,6 +13,7 @@ import {
 } from './content/clock-quest';
 import { fightTexts } from './content/combat';
 import { impostorPuzzles, impostorTale } from './content/impostor-puzzles';
+import { askHistory, historyAt } from './content/history';
 import { questTexts } from './content/pl';
 import { marketSquare } from './content/shortcuts';
 import { towerTexts } from './content/tower';
@@ -34,16 +35,18 @@ import type { SaveGame } from './core/save';
 import { FIRST_TOY, TOY_IDS } from './core/toys';
 import type { Game } from './game/create-game';
 import { startPostcards } from './play-postcards';
+import { startProgress } from './play-progress';
 import type { FightOptions } from './game/fight-layer';
 import { downloadSave } from './storage/save-file';
 import type { SaveStore } from './storage/save-store';
 import { showDialogue } from './ui/dialogue';
+import { element } from './ui/dom';
 import { showFightPanel } from './ui/fight-panel';
 import { showGameMenu } from './ui/game-menu';
 import { showJoystick } from './ui/joystick';
 import { showPuzzle } from './ui/puzzle-panel';
 import { showQuestOverlay, type Guidance } from './ui/quest-overlay';
-import { showShortcutButton, showShortcuts } from './ui/shortcuts';
+import { createShortcutButton, showShortcuts } from './ui/shortcuts';
 
 export interface PlayOptions {
   readonly save: SaveGame;
@@ -58,6 +61,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   let current = save;
   let position: Position | undefined;
   let menuOpen = false;
+  let openWindows = 0;
 
   const menu = showGameMenu(ui, {
     hero: save.hero,
@@ -86,7 +90,18 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   const overlay = showQuestOverlay(ui, { onPhone: openPhone, onUse: useNearbyPlace });
 
   const joystick = showJoystick(ui, { surface: gameElement, onSteer: game.steer });
-  const shortcuts = showShortcutButton(ui, openShortcuts);
+  const shortcuts = createShortcutButton(openShortcuts);
+  const progress = startProgress({
+    ui,
+    game,
+    save: () => current,
+    keep,
+    pause: () => closed(),
+    say: (text) => {
+      fight.say(text);
+    },
+  });
+  ui.append(element('div', { className: 'city-buttons' }, shortcuts, progress.button));
 
   const quest = (): QuestState => current.quest ?? newQuest;
 
@@ -105,6 +120,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     overlay.guide(guidance(quest(), position));
     overlay.offer(nearbyPlace()?.action);
     shortcuts.hidden = !position || menuOpen;
+    progress.button.hidden = shortcuts.hidden;
     joystick.hidden = menuOpen;
   }
 
@@ -122,9 +138,12 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   /** The city stands still while a window is open. `then` may open the next one. */
   function closed(then?: () => void): () => void {
     game.setPaused(true);
+    openWindows += 1;
     return () => {
+      openWindows -= 1;
       game.setPaused(false);
       then?.();
+      if (openWindows === 0) progress.announce();
     };
   }
 
@@ -133,6 +152,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     const choosesLevel =
       currentStep(clockQuest, quest())?.id === 'meet' &&
       targets(clockQuest, quest()).includes(place.id);
+    const history = progress.has('history') && historyAt(place.id, quest().level ?? 'easy');
     let read = false;
     showDialogue(ui, dialogueAt(place, quest(), hero.name), {
       look: residents.find(({ id }) => id === place.id)?.look,
@@ -147,6 +167,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
           })),
         },
       }),
+      aside: history ? { question: askHistory, lines: history } : undefined,
       onRead: () => {
         read = true;
         setQuest(visit(clockQuest, quest(), place.id));
@@ -191,6 +212,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     const other: Level = level === 'easy' ? 'hard' : 'easy';
     let next: (() => void) | undefined;
     showPuzzle(ui, puzzles[id][level], {
+      logic: progress.has('logic'),
       onSolved: () => {
         setQuest(solve(clockQuest, quest(), id));
         // Solving one thing leads straight to the next: the message, or what is behind the door.
@@ -229,8 +251,12 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       fight.show(report);
     },
     onFightEvent: (event) => {
-      if (event.type === 'opponent-gave-up') fight.say(fightTexts.gaveUp[event.opponent.kind]);
-      if (event.type === 'hero-tired') fight.say(fightTexts.tired);
+      const tip = progress.tipFor(event);
+      const say = (text: string): void => {
+        fight.say(tip ? `${text} ${tip}` : text);
+      };
+      if (event.type === 'opponent-gave-up') say(fightTexts.gaveUp[event.opponent.kind]);
+      if (event.type === 'hero-tired') say(fightTexts.tired);
     },
   } satisfies FightOptions;
 
@@ -249,6 +275,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         gameElement.dataset.player = `${String(place.x)},${String(place.y)}`;
       },
       toy: current.toy,
+      powers: progress.powers(),
       ...fightListeners,
     });
   }
@@ -280,6 +307,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         enterCity(current.place);
       },
       toy: current.toy,
+      powers: progress.powers(),
       onFightChanged: fightListeners.onFightChanged,
     });
   }
@@ -296,6 +324,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     return new Promise((resolve) => {
       let right = false;
       const window = showPuzzle(ui, puzzle, {
+        logic: progress.has('logic'),
         onSolved: () => {
           right = true;
         },

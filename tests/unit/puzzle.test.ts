@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isRightAnswer, type Puzzle } from '../../src/core/puzzle';
+import { isRightAnswer, logicHelp, type Puzzle } from '../../src/core/puzzle';
 
 const text = { title: '', question: '', hints: [], explanation: [] };
 const [good, bad] = [
@@ -25,5 +25,19 @@ describe('isRightAnswer', () => {
     const puzzle: Puzzle = { ...text, kind: 'number', label: '', answer: '1487' };
     expect(isRightAnswer(puzzle, '1478')).toBe(false);
     expect(isRightAnswer(puzzle, [1, 4, 8, 7])).toBe(false);
+  });
+});
+
+describe('logicHelp', () => {
+  it('points at a wrong option', () => {
+    expect(logicHelp({ ...text, kind: 'one', options: [bad, bad, good] })).toEqual({
+      wrongOption: 1,
+    });
+  });
+
+  it('gives the last digit of a number', () => {
+    expect(logicHelp({ ...text, kind: 'number', label: '', answer: '10:15' })).toEqual({
+      lastDigit: '5',
+    });
   });
 });

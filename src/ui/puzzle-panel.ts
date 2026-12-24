@@ -1,5 +1,5 @@
 import { puzzleTexts, questTexts } from '../content/pl';
-import { isRightAnswer, type Answer, type Level, type Puzzle } from '../core/puzzle';
+import { isRightAnswer, logicHelp, type Answer, type Level, type Puzzle } from '../core/puzzle';
 import { openDialog } from './dialog';
 import { button, element, notice } from './dom';
 
@@ -7,6 +7,8 @@ export interface PuzzleOptions {
   /** Called at the right answer, before the player reads the explanation. */
   readonly onSolved: () => void;
   readonly onWrong?: () => void;
+  /** Adds the button for a hero who knows logic. */
+  readonly logic?: boolean;
   /** Offers the other version of the puzzle. */
   readonly otherLevel?: { readonly level: Level; readonly onSwitch: () => void };
   /** Called last, however the window was closed. */
@@ -21,6 +23,8 @@ interface AnswerField {
   readonly elements: readonly HTMLElement[];
   /** Nothing when the player has not answered yet. */
   read(): Answer | undefined;
+  /** Crosses out an option, so it can no longer be marked. */
+  ruleOut?(option: number): void;
 }
 
 /** Asks a puzzle until it is solved or the player leaves. A wrong answer costs nothing. */
@@ -29,18 +33,32 @@ export function showPuzzle(
   puzzle: Puzzle,
   options: PuzzleOptions,
 ): PuzzleWindow {
-  const { onSolved, onWrong, otherLevel, onClosed } = options;
+  const { onSolved, onWrong, logic, otherLevel, onClosed } = options;
   const dialog = openDialog(root, onClosed);
   const field = puzzle.kind === 'number' ? numberField(puzzle.label) : optionsField(puzzle);
   const message = notice();
   const hints = element('ul', { className: 'notes' });
   hints.setAttribute('aria-live', 'polite');
 
-  const hintButton = button(puzzleTexts.hint, () => {
-    const hint = puzzle.hints[hints.childElementCount];
-    if (hint) hints.append(element('li', { text: hint }));
-    hintButton.disabled = hints.childElementCount >= puzzle.hints.length;
+  const showHint = (text: string): void => {
+    hints.append(element('li', { text }));
     hints.lastElementChild?.scrollIntoView({ block: 'nearest' });
+  };
+  let hintsShown = 0;
+  const hintButton = button(puzzleTexts.hint, () => {
+    const hint = puzzle.hints[hintsShown++];
+    hintButton.disabled = hintsShown >= puzzle.hints.length;
+    if (hint) showHint(hint);
+  });
+  const logicButton = button(puzzleTexts.logic, () => {
+    logicButton.disabled = true;
+    const help = logicHelp(puzzle);
+    if ('lastDigit' in help) {
+      showHint(puzzleTexts.logicDigit(help.lastDigit));
+    } else {
+      field.ruleOut?.(help.wrongOption);
+      showHint(puzzleTexts.logicOption);
+    }
   });
 
   const form = element(
@@ -57,7 +75,13 @@ export function showPuzzle(
   const leave = button(puzzleTexts.leave, () => {
     dialog.close();
   });
-  form.append(element('div', { className: 'actions' }, check, hintButton, leave));
+  form.append(
+    element(
+      'div',
+      { className: 'actions' },
+      ...[check, hintButton, ...(logic ? [logicButton] : []), leave],
+    ),
+  );
   if (otherLevel) {
     form.append(
       button(
@@ -149,6 +173,12 @@ function optionsField({ kind, options }: Extract<Puzzle, { kind: 'one' | 'many' 
     read() {
       const marked = inputs.flatMap((input, index) => (input.checked ? [index] : []));
       return marked.length > 0 ? marked : undefined;
+    },
+    ruleOut(option) {
+      const input = inputs[option];
+      if (!input) return;
+      input.checked = false;
+      input.disabled = true;
     },
   };
 }

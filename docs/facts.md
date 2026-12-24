@@ -4,25 +4,42 @@ Every claim about the real world that the player reads, with its sources. A fact
 
 The pages about 8080 were read as search extracts, because they refuse automated visits.
 
-| Fact in the game                                                  | Sources                                | State                      |
-| ----------------------------------------------------------------- | -------------------------------------- | -------------------------- |
-| The brick tower at plac Pocztowy is Wieża Łazienna (Baths Tower)  | [NID], [Wikipedia], [Info]             | Confirmed, spelling varies |
-| It was built in 1487                                              | [NID], [Info], [City plan]             | Confirmed, but disputed    |
-| Some give 1479–1480 instead                                       | [Wikipedia]                            | Shown as a dispute         |
-| It is 35 m high                                                   | [NID], [Info], [City plan]             | Confirmed                  |
-| It strengthened the New Gate (Nowa Brama)                         | [NID], [Info]                          | Confirmed                  |
-| Its name comes from a bathhouse that stood nearby                 | [NID], [Wikipedia]                     | Confirmed                  |
-| Many people call it Wieża Głodowa (Hunger Tower)                  | [NID], [Info], [City plan]             | Confirmed                  |
-| According to some, the Hunger Tower was another tower, now gone   | [Wikipedia], [OpenStreetMap]           | Shown as an opinion        |
-| A suspicious text message can be forwarded free of charge to 8080 | [gov.pl], [TVN24]                      | Confirmed                  |
-| The town hall tower is 54 m high                                  | [NID town hall], [Wikipedia town hall] | Confirmed                  |
-| The church of Our Lady has a timber frame filled with brick       | [NID church], [LOT]                    | Confirmed                  |
-| Its tower was added in the 19th century                           | [NID church], [LOT]                    | Confirmed, NID says 1828   |
-| The cathedral tower collapsed in 1776 and damaged the church      | [NID cathedral], [German Wikipedia]    | Confirmed                  |
-| Rebuilding took four years                                        | [NID cathedral], [German Wikipedia]    | Confirmed                  |
-| The theatre opened on 1 April 1931 with "Madame Butterfly"        | [Carthalia], [Wikipedia monuments]     | Confirmed                  |
-| The orchestra gave its first concert in May 1956                  | [Lubuskie], [Wikipedia philharmonic]   | Confirmed, the day varies  |
+| Fact in the game                                                  | Sources                                | State                         |
+| ----------------------------------------------------------------- | -------------------------------------- | ----------------------------- |
+| The brick tower at plac Pocztowy is Wieża Łazienna (Baths Tower)  | [NID], [Wikipedia], [Info]             | Confirmed, spelling varies    |
+| It was built in 1487                                              | [NID], [Info], [City plan]             | Confirmed, but disputed       |
+| Some give 1479–1480 instead                                       | [Wikipedia]                            | Shown as a dispute            |
+| It is 35 m high                                                   | [NID], [Info], [City plan]             | Confirmed                     |
+| It strengthened the New Gate (Nowa Brama)                         | [NID], [Info]                          | Confirmed                     |
+| Its name comes from a bathhouse that stood nearby                 | [NID], [Wikipedia]                     | Confirmed                     |
+| Many people call it Wieża Głodowa (Hunger Tower)                  | [NID], [Info], [City plan]             | Confirmed                     |
+| According to some, the Hunger Tower was another tower, now gone   | [Wikipedia], [OpenStreetMap]           | Shown as an opinion           |
+| A suspicious text message can be forwarded free of charge to 8080 | [gov.pl], [TVN24]                      | Confirmed                     |
+| The town hall tower is 54 m high                                  | [NID town hall], [Wikipedia town hall] | Confirmed                     |
+| The church of Our Lady has a timber frame filled with brick       | [NID church], [LOT]                    | Confirmed                     |
+| Its tower was added in the 19th century                           | [NID church], [LOT]                    | Confirmed, NID says 1828      |
+| The cathedral tower collapsed in 1776 and damaged the church      | [NID cathedral], [German Wikipedia]    | Confirmed                     |
+| Rebuilding took four years                                        | [NID cathedral], [German Wikipedia]    | Confirmed                     |
+| The theatre opened on 1 April 1931 with "Madame Butterfly"        | [Carthalia], [Wikipedia monuments]     | Confirmed                     |
+| The orchestra gave its first concert in May 1956                  | [Lubuskie], [Wikipedia philharmonic]   | Confirmed, the day varies     |
+| The town hall burned many times in the 16th and 17th centuries    | [NID town hall], [Wikipedia town hall] | Confirmed                     |
+| Its walls were plastered after the fire of 1651                   | [NID town hall], [Wikipedia town hall] | Confirmed                     |
+| A greenhouse for palms was built on Wine Hill in 1961             | [Info palm house], [In Your Pocket]    | Confirmed                     |
+| It stands next to a winemaker's cottage from 1818                 | [In Your Pocket], [Palm house study]   | Confirmed                     |
+| A clock and a small bell were in the town hall tower in 1613–1615 | [Architectus]                          | Unconfirmed, one source       |
+| There are over 60 little Bacchuses, the first ones from 2010      | [eBilet], [Lubuskie Bacchus]           | Confirmed, 2010 by one source |
+| Only fragments of the town walls and the tower are left           | [NID]                                  | Unconfirmed, one source       |
+| A cold compress helps a bruise                                    | [Police first aid]                     | Confirmed                     |
+| 112 is the emergency number                                       | [MSWiA]                                | Confirmed                     |
 
+[Architectus]: https://dbc.wroc.pl//Content/112202/00529_04.pdf
+[eBilet]: https://www.ebilet.pl/now/zielona-gora-co-warto-zobaczyc-w-najwiekszym-miescie-wojewodztwa-lubuskiego/
+[Lubuskie Bacchus]: https://lubuskie.pl/wiadomosci/22849/zielona-gora-ma-nowego-bachusika-cemesiusz-zdrovikus-zagoscil-na.pdf
+[Info palm house]: https://infoturystyka.pl/warto-zobaczyc/1065,palmiarnia-w-zielonej-gorze.html
+[In Your Pocket]: https://www.inyourpocket.com/zielona-gora-palm-house_168905v
+[Palm house study]: https://www.zbc.uz.zgora.pl//Content/59197/1_bielenis_domy.pdf
+[Police first aid]: https://mazowiecka.policja.gov.pl/download/271/85476/PoradnikPIERWSZAPOMOCwWakacje2020.pdf
+[MSWiA]: https://www.gov.pl/web/mswia/pierwsza-pomoc
 [NID town hall]: https://zabytek.pl/en/obiekty/zielona-gora-ratusz
 [Wikipedia town hall]: https://pl.wikipedia.org/wiki/Ratusz_w_Zielonej_G%C3%B3rze
 [NID church]: https://zabytek.pl/en/obiekty/zielona-gora-kosciol-ewangelicki-ogrodu-chrystusa-ob-rzym-k
@@ -46,6 +63,8 @@ The pages about 8080 were read as search extracts, because they refuse automated
 The National Institute of Cultural Heritage (NID) calls it "Wieża Łazienna, zwana Głodową" and dates it to 1487. The Polish Wikipedia article dates it to 1479–1480 and says that the Hunger Tower was a different, round tower to the east, demolished in 1746. The game follows NID, because it is the state's heritage institution, and tells the player about the dispute. A local historian should settle it before the game is shown to schools.
 
 The board next to the tower in the game is ours. It is not a copy of the real one.
+
+The sentence that people without a view of the clock listened to the bell is our own explanation, not a quotation.
 
 ## Invented
 

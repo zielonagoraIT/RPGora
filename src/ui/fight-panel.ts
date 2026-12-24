@@ -1,5 +1,4 @@
 import { fightTexts, toyTexts } from '../content/combat';
-import { HERO_STRENGTH } from '../core/combat';
 import { fighterColours, toyIcons } from '../core/fighter-art';
 import type { ToyId } from '../core/toys';
 import { button, element } from './dom';
@@ -7,7 +6,11 @@ import { createPicture } from './drawing-picture';
 
 export interface FightPanel {
   /** The panel hides when nobody is around and the hero is rested. */
-  show(state: { readonly fighting: boolean; readonly strength: number }): void;
+  show(state: {
+    readonly fighting: boolean;
+    readonly strength: number;
+    readonly fullStrength: number;
+  }): void;
   /** Shows a message for a moment. */
   say(text: string): void;
 }
@@ -20,7 +23,8 @@ export interface FightPanelOptions {
   readonly onChoose: (toy: ToyId) => void;
 }
 
-const MESSAGE_TIME = 4000;
+/** Long texts stay longer: a young reader needs about a second for fifteen letters. */
+const messageTime = (text: string): number => Math.max(4000, text.length * 65);
 
 /** The hero's strength, the buttons for throwing and changing toys, and short messages. */
 export function showFightPanel(root: HTMLElement, options: FightPanelOptions): FightPanel {
@@ -78,13 +82,13 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
       message.textContent = '';
-    }, MESSAGE_TIME);
+    }, messageTime(text));
   }
   return {
-    show({ fighting, strength }) {
-      controls.hidden = !fighting && strength >= HERO_STRENGTH;
-      dots.textContent = '♥'.repeat(strength) + '♡'.repeat(HERO_STRENGTH - strength);
-      dots.setAttribute('aria-label', fightTexts.strength(strength, HERO_STRENGTH));
+    show({ fighting, strength, fullStrength }) {
+      controls.hidden = !fighting && strength >= fullStrength;
+      dots.textContent = '♥'.repeat(strength) + '♡'.repeat(fullStrength - strength);
+      dots.setAttribute('aria-label', fightTexts.strength(strength, fullStrength));
     },
     say,
   };

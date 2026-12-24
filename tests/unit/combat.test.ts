@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { CityMap, Position } from '../../src/core/city-map';
 import {
   advanceFight,
+  changePowers,
   createFight,
   hasClearWay,
-  HERO_STRENGTH,
+  plainPowers,
   isFighting,
   opponentKinds,
   opponentPosition,
@@ -61,7 +62,7 @@ describe('opponents', () => {
     );
     expect(isFighting(fight)).toBe(true);
     expect(events).toEqual([{ type: 'hero-bumped' }]);
-    expect(fight.heroStrength).toBe(HERO_STRENGTH - 1);
+    expect(fight.heroStrength).toBe(plainPowers.strength - 1);
   });
 
   it('do not see through walls', () => {
@@ -110,7 +111,7 @@ describe('bubbles', () => {
     );
     expect(events.at(-1)?.type).toBe('opponent-gave-up');
     expect(fight.opponents).toEqual([]);
-    expect(fight.heroStrength).toBe(HERO_STRENGTH);
+    expect(fight.heroStrength).toBe(plainPowers.strength);
   });
 
   it('need a moment between throws', () => {
@@ -149,7 +150,7 @@ describe('the hero', () => {
       { x: 6, y: 5 },
       20_000,
     );
-    expect(events).toHaveLength(HERO_STRENGTH);
+    expect(events).toHaveLength(plainPowers.strength);
     expect(events.at(-1)).toEqual({ type: 'hero-tired' });
     expect(fight.heroStrength).toBe(0);
   });
@@ -161,7 +162,7 @@ describe('the hero', () => {
     ] as const;
     const won = play(createFight(posts), { x: 9, y: 5 }, 2500, { throwing: true }).fight;
     const again = restartFight(play(won, { x: 29, y: 5 }, 20_000).fight);
-    expect(again.heroStrength).toBe(HERO_STRENGTH);
+    expect(again.heroStrength).toBe(plainPowers.strength);
     expect(again.opponents.map(({ kind }) => kind)).toEqual(['spam']);
     expect(isFighting(again)).toBe(false);
   });
@@ -169,7 +170,7 @@ describe('the hero', () => {
   it('recovers when it is calm', () => {
     const tired = { ...createFight([]), heroStrength: 3 };
     expect(play(tired, { x: 5, y: 5 }, 3000).fight.heroStrength).toBe(4);
-    expect(play(tired, { x: 5, y: 5 }, 20_000).fight.heroStrength).toBe(HERO_STRENGTH);
+    expect(play(tired, { x: 5, y: 5 }, 20_000).fight.heroStrength).toBe(plainPowers.strength);
   });
 });
 
@@ -187,5 +188,32 @@ describe('the impostor', () => {
     while (fight.shots.length === 0) fight = advanceFight(fight, field, { x: 12, y: 5 }, 16).fight;
     const { events } = play(fight, { x: 12, y: 8 }, 1500);
     expect(events).toEqual([]);
+  });
+});
+
+describe('the powers of a hero', () => {
+  const strong = { strength: 6, strongAgainst: ['spam'] } as const;
+  const hitsBeforeGivingUp = (kind: 'pigeon' | 'spam', powers?: typeof strong): number => {
+    const fight = createFight([{ kind, x: 5, y: 5 }], 'bubbles', powers);
+    const { events } = play(fight, { x: 9, y: 5 }, 6000, { throwing: true });
+    expect(events.at(-1)?.type).toBe('opponent-gave-up');
+    return events.filter(({ type }) => type === 'opponent-hit').length;
+  };
+
+  it('make hits count twice, but only against the right opponents', () => {
+    expect(hitsBeforeGivingUp('spam', strong)).toBeLessThan(hitsBeforeGivingUp('spam'));
+    expect(hitsBeforeGivingUp('pigeon', strong)).toBe(hitsBeforeGivingUp('pigeon'));
+  });
+
+  it('stay after a lost fight', () => {
+    const again = restartFight(createFight([], 'bubbles', strong));
+    expect(again).toMatchObject({ powers: strong, heroStrength: 6 });
+  });
+
+  it('learned during a walk give their strength with rest', () => {
+    const changed = changePowers(createFight([]), strong);
+    expect(changed.heroStrength).toBe(5);
+    expect(play(changed, { x: 5, y: 5 }, 5000).fight.heroStrength).toBe(6);
+    expect(changePowers(createFight([], 'bubbles', strong), plainPowers).heroStrength).toBe(5);
   });
 });

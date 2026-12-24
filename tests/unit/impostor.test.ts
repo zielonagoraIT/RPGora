@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   advanceFight,
-  HERO_STRENGTH,
+  plainPowers,
   opponentKinds,
   throwToy,
   type Fight,
@@ -22,7 +22,7 @@ function tire(fight: Fight): { fight: Fight; paused: Opponent; bubbles: number }
     if (thrown !== current) bubbles += 1;
     const result = advanceFight(thrown, room, hero, 16);
     // The hero never tires here: these tests are about the masks.
-    current = { ...result.fight, heroStrength: HERO_STRENGTH };
+    current = { ...result.fight, heroStrength: plainPowers.strength };
     for (const event of result.events) {
       if (event.type === 'opponent-gave-up')
         return { fight: current, paused: event.opponent, bubbles };
@@ -53,7 +53,7 @@ describe('the impostor', () => {
   it('gives strength back for a right answer only', () => {
     const { fight, paused } = tire(createImpostorFight({ x: 10, y: 3 }, 0));
     const tired = { ...fight, heroStrength: 2 };
-    expect(continueAfterPuzzle(tired, paused, true).heroStrength).toBe(HERO_STRENGTH);
+    expect(continueAfterPuzzle(tired, paused, true).heroStrength).toBe(plainPowers.strength);
     expect(continueAfterPuzzle(tired, paused, false).heroStrength).toBe(2);
   });
 
