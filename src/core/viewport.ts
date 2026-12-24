@@ -21,3 +21,9 @@ export function chooseZoom({ width, height }: Size): number {
   const longer = Math.max(width, height) / (MIN_VISIBLE_TILES_LONG * TILE_SIZE);
   return Math.max(1, Math.floor(Math.min(shorter, longer)));
 }
+
+/** Picks the largest whole-number zoom at which a room, measured in tiles, is seen in full. */
+export function chooseRoomZoom({ width, height }: Size, room: Size): number {
+  const fit = Math.min(width / (room.width * TILE_SIZE), height / (room.height * TILE_SIZE));
+  return Math.max(1, Math.floor(fit));
+}

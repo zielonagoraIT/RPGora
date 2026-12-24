@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  chooseRoomZoom,
   chooseZoom,
   MIN_VISIBLE_TILES,
   MIN_VISIBLE_TILES_LONG,
@@ -32,5 +33,18 @@ describe('chooseZoom', () => {
   it('never drops below 1, even before the page has a size', () => {
     expect(chooseZoom({ width: 100, height: 100 })).toBe(1);
     expect(chooseZoom({ width: 0, height: 0 })).toBe(1);
+  });
+});
+
+describe('chooseRoomZoom', () => {
+  const room = { width: 17, height: 13 };
+
+  it('shows the whole room as large as it fits', () => {
+    expect(chooseRoomZoom({ width: 1280, height: 720 }, room)).toBe(3);
+    expect(chooseRoomZoom({ width: 412, height: 839 }, room)).toBe(1);
+  });
+
+  it('never shrinks pixel art below its own size', () => {
+    expect(chooseRoomZoom({ width: 200, height: 200 }, room)).toBe(1);
   });
 });

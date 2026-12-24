@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { CityMap, Position } from '../core/city-map';
+import type { WalkMap, Position } from '../core/city-map';
 import {
   advanceFight,
   isFighting,
@@ -42,7 +42,7 @@ const centreOf = ({ x, y }: Position) => ({ x: (x + 0.5) * TILE_SIZE, y: (y + 1)
 export class FightLayer {
   private fight: Fight;
   private readonly scene: Phaser.Scene;
-  private readonly map: CityMap;
+  private readonly map: WalkMap;
   private readonly listeners: FightListeners;
   private readonly sprites = new Map<number, Phaser.GameObjects.Image>();
   private readonly shots: Phaser.GameObjects.Image[] = [];
@@ -51,7 +51,7 @@ export class FightLayer {
   private wantsThrow = false;
   private spaceHeld = false;
 
-  constructor(scene: Phaser.Scene, map: CityMap, fight: Fight, listeners: FightListeners) {
+  constructor(scene: Phaser.Scene, map: WalkMap, fight: Fight, listeners: FightListeners) {
     this.scene = scene;
     this.map = map;
     this.fight = fight;
@@ -80,6 +80,28 @@ export class FightLayer {
     for (const event of events) this.listeners.onFightEvent?.(event);
   }
 
+  /** Lets a scene with its own rules, such as the tower, change the fight. */
+  change(next: (fight: Fight) => Fight): void {
+    this.fight = next(this.fight);
+    this.draw();
+    this.tell();
+  }
+
+  /** Shows who an opponent really was, with a small jump of surprise. */
+  reveal(id: number, texture: string): void {
+    const sprite = this.sprites.get(id);
+    if (!sprite) return;
+    this.sprites.delete(id);
+    sprite.setTexture(texture);
+    this.scene.tweens.add({
+      targets: sprite,
+      y: sprite.y - 6,
+      duration: 160,
+      yoyo: true,
+      repeat: 2,
+    });
+  }
+
   private tell(): void {
     const next = { fighting: isFighting(this.fight), strength: this.fight.heroStrength };
     if (next.fighting === this.report?.fighting && next.strength === this.report.strength) return;
@@ -105,10 +127,11 @@ export class FightLayer {
     }
   }
 
-  /** Nobody disappears: a pigeon flies off and spam becomes a paper plane. */
+  /** Nobody vanishes: a pigeon flies off and spam becomes a paper plane. */
   private leave({ id, kind }: Opponent): void {
     const sprite = this.sprites.get(id);
-    if (!sprite) return;
+    // The impostor only pauses, and the tower decides what comes next.
+    if (!sprite || kind === 'impostor') return;
     this.sprites.delete(id);
     if (kind === 'spam') sprite.setTexture(PAPER_PLANE);
     this.scene.tweens.killTweensOf(sprite);
@@ -137,10 +160,10 @@ export class FightLayer {
     const { x, y } = centreOf(opponentPosition(opponent));
     const moving = walker.stepTime !== undefined;
     const frame = moving ? Math.floor(this.scene.time.now / FRAME_TIME) % 2 : 0;
-    const sprite = this.sprites.get(id) ?? this.scene.add.image(x, y, fighterTexture(kind, 0));
+    const sprite = this.sprites.get(id) ?? this.scene.add.image(x, y, fighterTexture(opponent, 0));
     this.sprites.set(id, sprite);
     sprite
-      .setTexture(fighterTexture(kind, frame))
+      .setTexture(fighterTexture(opponent, frame))
       .setOrigin(0.5, 1)
       .setPosition(x, y)
       .setDepth(y)

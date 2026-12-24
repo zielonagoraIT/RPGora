@@ -1,4 +1,4 @@
-import { isWalkable, type CityMap, type Position } from './city-map';
+import { isWalkable, type WalkMap, type Position } from './city-map';
 import { directionsTowards, neighbour, step, type Facing } from './movement';
 import { seenAt, standAt, walk, type Walker } from './walker';
 
@@ -25,7 +25,7 @@ export const opponentKinds = {
   pigeon: { strength: 2, stepDuration: 260, sight: 6, roam: 9, closest: 1 },
   spam: { strength: 3, stepDuration: 340, sight: 7, roam: 11, closest: 1 },
   impostor: {
-    strength: 6,
+    strength: 8,
     stepDuration: 420,
     sight: 30,
     roam: 30,
@@ -40,11 +40,14 @@ const rulesOf = (kind: OpponentKind): KindRules => opponentKinds[kind];
 
 export interface OpponentPost extends Position {
   readonly kind: OpponentKind;
+  /** Masks an impostor has already lost. Each one makes the letters come faster. */
+  readonly masksOff?: number;
 }
 
 export interface Opponent {
   readonly id: number;
   readonly kind: OpponentKind;
+  readonly masksOff: number;
   readonly home: Position;
   readonly walker: Walker;
   readonly strength: number;
@@ -92,6 +95,7 @@ const BUBBLE_PAUSE = 320;
 const BUBBLE_RANGE = 6;
 const SPEED: Readonly<Record<Shot['by'], number>> = { hero: 11 / 1000, opponent: 5 / 1000 };
 const LETTER_RANGE = 12;
+const LETTER_HURRY = 300;
 const HIT_DISTANCE = 0.75;
 const BUMP_DISTANCE = 1.1;
 /** A hero this far away has left, and an opponent stuck behind a corner can go home unseen. */
@@ -106,17 +110,21 @@ const FACING_VECTORS: Readonly<Record<Facing, Position>> = {
   right: { x: 1, y: 0 },
 };
 
-export function createOpponent(id: number, { kind, x, y }: OpponentPost): Opponent {
+const letterPause = (kind: OpponentKind, masksOff: number): number =>
+  (rulesOf(kind).letterPause ?? 0) - masksOff * LETTER_HURRY;
+
+export function createOpponent(id: number, { kind, x, y, masksOff = 0 }: OpponentPost): Opponent {
   const rules = rulesOf(kind);
   return {
     id,
     kind,
+    masksOff,
     home: { x, y },
     walker: standAt({ x, y, facing: 'down' }),
     strength: rules.strength,
     alert: false,
     rest: 0,
-    letterIn: rules.letterPause ?? 0,
+    letterIn: letterPause(kind, masksOff),
   };
 }
 
@@ -131,11 +139,14 @@ export function createFight(posts: readonly OpponentPost[]): Fight {
   };
 }
 
+const sendHome = ({ id, kind, masksOff, home }: Opponent): Opponent =>
+  createOpponent(id, { kind, masksOff, ...home });
+
 /** After a lost fight: the hero is rested, and those who had not given up are back at home. */
 export function restartFight(fight: Fight): Fight {
   return {
     ...createFight([]),
-    opponents: fight.opponents.map(({ id, kind, home }) => createOpponent(id, { kind, ...home })),
+    opponents: fight.opponents.map(sendHome),
   };
 }
 
@@ -154,7 +165,7 @@ function distance(a: Position, b: Position): number {
 const tileOf = ({ x, y }: Position): Position => ({ x: Math.round(x), y: Math.round(y) });
 
 /** False when a wall or a tree stands between the two. */
-export function hasClearWay(map: CityMap, from: Position, to: Position): boolean {
+export function hasClearWay(map: WalkMap, from: Position, to: Position): boolean {
   const samples = Math.ceil(distance(from, to) * 2);
   for (let i = 1; i < samples; i += 1) {
     const part = i / samples;
@@ -176,7 +187,7 @@ function shoot(by: Shot['by'], from: Position, to: Position, range: number): Sho
  */
 export function throwBubble(
   fight: Fight,
-  map: CityMap,
+  map: WalkMap,
   hero: Position & { readonly facing: Facing },
 ): Fight {
   if (fight.bubbleIn > 0) return fight;
@@ -197,7 +208,7 @@ export interface FightResult {
 
 export function advanceFight(
   fight: Fight,
-  map: CityMap,
+  map: WalkMap,
   hero: Position,
   delta: number,
 ): FightResult {
@@ -211,7 +222,7 @@ export function advanceFight(
 
 function tick(
   fight: Fight,
-  map: CityMap,
+  map: WalkMap,
   hero: Position,
   delta: number,
   events: FightEvent[],
@@ -245,19 +256,18 @@ function tick(
     opponents: hit.map((opponent) => ({
       ...opponent,
       rest: bumped && bumping.includes(opponent) ? REST_AFTER_BUMP : opponent.rest,
-      letterIn: opponent.letterIn > 0 ? opponent.letterIn : letterPause(opponent),
+      letterIn:
+        opponent.letterIn > 0 ? opponent.letterIn : letterPause(opponent.kind, opponent.masksOff),
     })),
     shots: missed.filter((shot) => !struck.includes(shot)),
   };
 }
 
-const letterPause = ({ kind }: Opponent): number => rulesOf(kind).letterPause ?? 0;
-
 const touches = (shot: Shot, target: Position): boolean => distance(shot, target) <= HIT_DISTANCE;
 
 function moveOpponents(
   opponents: readonly Opponent[],
-  map: CityMap,
+  map: WalkMap,
   hero: Position,
   delta: number,
 ): Opponent[] {
@@ -272,7 +282,7 @@ function moveOpponents(
 function moveOpponent(
   opponent: Opponent,
   others: readonly Position[],
-  map: CityMap,
+  map: WalkMap,
   hero: Position,
   delta: number,
 ): Opponent {
@@ -283,7 +293,7 @@ function moveOpponent(
   if (away > OUT_OF_SIGHT) {
     return opponent.walker.place.x === home.x && opponent.walker.place.y === home.y
       ? opponent
-      : createOpponent(opponent.id, { kind, ...home });
+      : sendHome(opponent);
   }
 
   const alert =
@@ -302,7 +312,7 @@ function moveOpponent(
   return { ...opponent, walker, alert, rest, letterIn };
 }
 
-function flyShots(shots: readonly Shot[], map: CityMap, delta: number): Shot[] {
+function flyShots(shots: readonly Shot[], map: WalkMap, delta: number): Shot[] {
   return shots
     .map((shot) => {
       const flown = SPEED[shot.by] * delta;

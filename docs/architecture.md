@@ -39,6 +39,8 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 
 `src/core/combat.ts` holds all rules of a fight as data and pure functions: `advanceFight` takes the fight, the map, the hero's position and the time that passed, and returns the next state with a list of events. `src/game/fight-layer.ts` draws that state on any map, and `src/ui/fight-panel.ts` shows the hero's strength and the button for phones. Where opponents wait and what the messages say is in `src/content/combat.ts`.
 
+The fight with Podszywacz in the tower uses the same rules. `src/core/impostor.ts` adds the three masks, `src/core/room.ts` reads a room drawn as text, and `src/game/tower-scene.ts` puts them together. The tower knows nothing about the quest: `startTower` takes a function that asks a puzzle and callbacks for a lost mask, a win and a defeat.
+
 Combat is make-believe: opponents give up and leave, and a hero without strength rests at the start with nothing lost. Fights are not saved.
 
 ## Quests
@@ -46,6 +48,8 @@ Combat is make-believe: opponents give up and leave, and a hero without strength
 A quest is a list of steps in `src/content`: places to visit in any order, then an optional puzzle. `src/core/quest.ts` works out the current step, where the player should go and which puzzle is waiting. The save keeps the ids of finished steps, so a step added to the end of a quest later is waiting for players who had finished the older version. Never rename or remove a step id.
 
 `src/core/puzzle.ts` knows three kinds of puzzle: pick one, mark all that apply, and type a number. Every puzzle has an easy version (ages 8 to 10) and a hard one (11 to 14). `src/ui/puzzle-panel.ts` can show any of them. A wrong answer costs nothing, and hints are free.
+
+The fight in the tower counts as one puzzle with three parts. `progress` in the save holds how many masks are off, and `src/content/impostor-puzzles.ts` has a puzzle for each.
 
 To change what residents say, edit `src/content/clock-quest.ts`. Claims about the real city need an entry in [Historical facts](facts.md).
 

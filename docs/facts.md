@@ -32,4 +32,4 @@ The board next to the tower in the game is ours. It is not a copy of the real on
 
 ## Invented
 
-The residents, the stopped clock, the missing little Bacchus and the lock in the tower door are fiction. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.
+The residents, the stopped clock, the year 1852 that it shows at the end, Podszywacz, the inside of the tower, the missing little Bacchus and the lock in the tower door are fiction. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.

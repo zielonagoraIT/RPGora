@@ -2,6 +2,7 @@ import {
   clockQuest,
   dialogueAt,
   goals,
+  IMPOSTOR,
   levelTexts,
   PHONE,
   puzzles,
@@ -11,7 +12,9 @@ import {
   type QuestPlace,
 } from './content/clock-quest';
 import { fightTexts } from './content/combat';
+import { impostorPuzzles, impostorTale } from './content/impostor-puzzles';
 import { questTexts } from './content/pl';
+import { towerTexts } from './content/tower';
 import type { Position } from './core/city-map';
 import { arrowTowards, distance, nearest, placeInReach } from './core/places';
 import { LEVELS, type Level } from './core/puzzle';
@@ -24,8 +27,11 @@ import {
   visit,
   type QuestState,
 } from './core/quest';
+import { MASKS } from './core/impostor';
+import type { PlayerPlace } from './core/movement';
 import type { SaveGame } from './core/save';
 import type { Game } from './game/create-game';
+import type { FightListeners } from './game/fight-layer';
 import { downloadSave } from './storage/save-file';
 import type { SaveStore } from './storage/save-store';
 import { showDialogue } from './ui/dialogue';
@@ -125,14 +131,16 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       },
       onClosed: closed(() => {
         const puzzle = puzzleAt(clockQuest, quest(), place.id);
-        if (read && puzzle) ask(puzzle, place);
+        if (!read || !puzzle) return;
+        if (puzzle === IMPOSTOR) enterTower();
+        else ask(puzzle, place);
       }),
     });
   }
 
   function openPhone(): void {
     const puzzle = puzzleAt(clockQuest, quest(), PHONE);
-    if (puzzle && !menuOpen) ask(puzzle);
+    if (puzzle && puzzle !== IMPOSTOR && !menuOpen) ask(puzzle);
   }
 
   function ask(id: PuzzleId, place?: QuestPlace): void {
@@ -145,7 +153,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         // Solving one thing leads straight to the next: the message, or what is behind the door.
         next = () => {
           if (puzzleAt(clockQuest, quest(), PHONE)) openPhone();
-          else if (place && !currentStep(clockQuest, quest())) talk(place);
+          else if (place && puzzleAt(clockQuest, quest(), place.id)) talk(place);
         };
       },
       otherLevel: {
@@ -161,19 +169,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     });
   }
 
-  // Saved before the city has loaded, so a slow connection cannot cost the player a new hero.
-  setQuest(quest());
-  game.startWalk({
-    look: save.hero.look,
-    people: residents,
-    ...(save.place && { start: save.place }),
-    onPlayerMoved: (place) => {
-      position = place;
-      keep({ place });
-      guide();
-      // Lets browser tests see where the player stands; the canvas itself says nothing.
-      gameElement.dataset.player = `${String(place.x)},${String(place.y)}`;
-    },
+  const fightListeners = {
     onFightChanged: (report) => {
       fight.show(report);
     },
@@ -181,7 +177,84 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       if (event.type === 'opponent-gave-up') fight.say(fightTexts.gaveUp[event.opponent.kind]);
       if (event.type === 'hero-tired') fight.say(fightTexts.tired);
     },
-  });
+  } satisfies FightListeners;
+
+  /** Without a start the hero begins by the town hall. */
+  function enterCity(start?: PlayerPlace): void {
+    game.startWalk({
+      look: save.hero.look,
+      people: residents,
+      ...(start && { start }),
+      onPlayerMoved: (place) => {
+        position = place;
+        keep({ place });
+        guide();
+        // Lets browser tests see where the player stands; the canvas itself says nothing.
+        gameElement.dataset.player = `${String(place.x)},${String(place.y)}`;
+      },
+      ...fightListeners,
+    });
+  }
+
+  function enterTower(): void {
+    const masksOff = quest().progress ?? 0;
+    // The game was closed between the last mask and the end of the fight.
+    if (masksOff >= MASKS) {
+      finishFight();
+      return;
+    }
+    position = undefined;
+    guide();
+    delete gameElement.dataset.player;
+    game.startTower({
+      look: save.hero.look,
+      masksOff,
+      askPuzzle: askImpostor,
+      onMaskOff: (progress) => {
+        setQuest({ ...quest(), progress });
+        fight.say(progress < MASKS ? towerTexts.right : towerTexts.won);
+      },
+      onWon: () => {
+        finishFight();
+        enterCity(current.place);
+      },
+      onLost: () => {
+        fight.say(towerTexts.lost);
+        enterCity();
+      },
+      onFightChanged: fightListeners.onFightChanged,
+    });
+  }
+
+  function finishFight(): void {
+    setQuest(solve(clockQuest, quest(), IMPOSTOR));
+    showDialogue(ui, impostorTale, { onClosed: closed() });
+  }
+
+  /** One try for a mask. A wrong answer sends the hero back to the fight. */
+  function askImpostor(mask: number): Promise<boolean> {
+    const puzzle = impostorPuzzles[mask]?.[quest().level ?? 'easy'];
+    if (!puzzle) throw new Error(`Mask ${String(mask)} has no puzzle`);
+    return new Promise((resolve) => {
+      let right = false;
+      const window = showPuzzle(ui, puzzle, {
+        onSolved: () => {
+          right = true;
+        },
+        onWrong: () => {
+          window.close();
+        },
+        onClosed: closed(() => {
+          if (!right) fight.say(towerTexts.wrong);
+          resolve(right);
+        }),
+      });
+    });
+  }
+
+  // Saved before the city has loaded, so a slow connection cannot cost the player a new hero.
+  setQuest(quest());
+  enterCity(save.place);
 }
 
 function targetPlaces(quest: QuestState): readonly QuestPlace[] {

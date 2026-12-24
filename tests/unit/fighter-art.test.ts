@@ -6,17 +6,20 @@ import {
   fighterArt,
   fighterColours,
   letter,
-  maskFrames,
   paperPlane,
 } from '../../src/core/fighter-art';
+import { MASKS } from '../../src/core/impostor';
 
 const drawings: Drawing[] = [
-  ...Object.values(fighterArt).flat(),
-  ...maskFrames.flat(),
+  ...Object.values(fighterArt).flat(2),
   ...[bubble, chameleon, letter, paperPlane],
 ];
 
 describe('fighter drawings', () => {
+  it('include every mask', () => {
+    expect(fighterArt.impostor).toHaveLength(MASKS);
+  });
+
   it('have straight edges and use only known colours', () => {
     for (const drawing of drawings) {
       for (const row of drawing) {

@@ -8,15 +8,17 @@ import { currentStep, type QuestStep, type QuestState } from '../core/quest';
  * docs/facts.md. The hero's gender is unknown, so no text may assume one.
  */
 
-export type StepId = 'meet' | 'witnesses' | 'message' | 'lock';
+export type StepId = 'meet' | 'witnesses' | 'message' | 'lock' | 'impostor' | 'ending';
 export type PuzzleId = 'time' | 'message' | 'year';
+/** The fight in the tower counts as a puzzle of three parts, one for each mask. */
+export const IMPOSTOR = 'impostor';
 
 /** The message is on the hero's phone, so this place has no position on the map. */
 export const PHONE = 'phone';
 
 interface ClockStep extends QuestStep {
   readonly id: StepId;
-  readonly puzzle?: { readonly id: PuzzleId; readonly at: string };
+  readonly puzzle?: { readonly id: PuzzleId | typeof IMPOSTOR; readonly at: string };
 }
 
 export const clockQuest: readonly ClockStep[] = [
@@ -28,6 +30,8 @@ export const clockQuest: readonly ClockStep[] = [
   },
   { id: 'message', visits: [], puzzle: { id: 'message', at: PHONE } },
   { id: 'lock', visits: [], puzzle: { id: 'year', at: 'tower-door' } },
+  { id: 'impostor', visits: [], puzzle: { id: IMPOSTOR, at: 'tower-door' } },
+  { id: 'ending', visits: ['halina'] },
 ];
 
 export interface QuestPlace extends Place {
@@ -132,7 +136,9 @@ export const goals: Record<StepId | 'finished', string> = {
   witnesses: 'Ustal, o której stanął zegar.',
   message: 'Sprawdź nową wiadomość w telefonie.',
   lock: 'Otwórz drzwi ceglanej wieży. Najpierw przeczytaj tablicę.',
-  finished: 'Drzwi wieży są otwarte. Ciąg dalszy nastąpi!',
+  impostor: 'Wejdź do wieży i zdejmij maski Podszywaczowi.',
+  ending: 'Zegar ruszył! Wróć do pani Haliny.',
+  finished: 'Misja ukończona! Miasto jest Twoje. Ciąg dalszy nastąpi.',
 };
 
 export interface Dialogue {
@@ -391,24 +397,39 @@ function halinaSays(
         'Wysoka wieża z cegły? To Wieża Łazienna przy placu Pocztowym, na południowy wschód stąd.',
         'Obok drzwi stoi tablica. Przeczytaj ją uważnie.',
       ];
+    case 'impostor':
+      return [
+        'Drzwi wieży otwarte? Brawo! Uważaj na tego, kto siedzi w środku. Podobno umie udawać każdego.',
+      ];
+    case 'ending':
+      return [
+        'Tik-tak! Słyszysz? Zegar znowu chodzi, a bachusik wrócił na miejsce. Dziękuję Ci!',
+        'Tylko… spójrz na wieżę. Zamiast godziny widać na niej liczbę: 1852.',
+        'To nie godzina, to rok! Zegar chce nam coś pokazać. Muszę to zbadać.',
+        'Odpocznij i pozwiedzaj miasto. Gdy rozgryzę tę zagadkę, znowu będę potrzebować Twojej pomocy.',
+      ];
     default:
-      return ['Drzwi wieży otwarte? Brawo! Zbieram narzędzia i zaraz ruszamy dalej.'];
+      return ['Wciąż badam rok 1852 na zegarze. Mam już pewien pomysł…'];
   }
 }
 
 function doorSays(step: StepId | undefined): readonly string[] {
   if (step === 'lock') return ['Ciężkie drzwi. Trzyma je zamek z cyframi.'];
-  if (step) return ['Drzwi są zamknięte. Ze środka słychać ciche tykanie.'];
-  return [
-    'Drzwi są otwarte. W środku ktoś chichocze, raz głosem pani Haliny, a raz Twoim własnym…',
-    'Ciąg dalszy nastąpi! Kolejna część misji właśnie powstaje.',
-  ];
+  if (step === 'impostor') {
+    return [
+      'Drzwi są otwarte. W środku ktoś chichocze, raz głosem pani Haliny, a raz Twoim własnym…',
+      'To Podszywacz! Bańki go męczą, a dobre odpowiedzi zdejmują mu maski. Ma ich trzy.',
+    ];
+  }
+  if (step === 'ending' || !step)
+    return ['W wieży jest cicho i pusto. Na podłodze leżą trzy maski.'];
+  return ['Drzwi są zamknięte. Ze środka słychać ciche tykanie.'];
 }
 
 function witnessSays(place: string, step: StepId | undefined, level: Level): readonly string[] {
   if (step === 'witnesses') return testimonies[place]?.[level].said ?? [];
   if (step === 'meet')
     return ['Coś dziwnego dzieje się z zegarem. Zapytaj panią Halinę przy ratuszu.'];
-  if (step) return ['Powodzenia! Całe miasto czeka, aż zegar znowu ruszy.'];
-  return ['Podobno wieża jest otwarta! Ciekawe, kto tam siedzi.'];
+  if (step && step !== 'ending') return ['Powodzenia! Całe miasto czeka, aż zegar znowu ruszy.'];
+  return ['Zegar znowu chodzi! Całe miasto mówi o Twojej przygodzie w wieży.'];
 }
