@@ -9,23 +9,23 @@ import {
 } from '../core/city-map';
 import { cityOpponents } from '../content/combat';
 import { createFight } from '../core/combat';
-import type { HeroLook } from '../core/hero';
+import type { HatId } from '../core/gear';
 import { runningPace, steadyPace, type PlayerPlace } from '../core/movement';
 import { TILE_SIZE } from '../core/viewport';
 import { followOnMap } from './camera';
 import { FightLayer, type FightOptions } from './fight-layer';
 import { drawPerson, type Person } from './person-sprite';
+import { dressPlayer } from './player-sprite';
 import { PostcardMarkers } from './postcard-markers';
 import { TargetMarkers } from './target-markers';
-import { WalkingHero } from './walking-hero';
+import { WalkingHero, type Outfit } from './walking-hero';
 
 const MAP = 'city-map';
 const TILES = 'city-tiles';
 const SPRITES = 'city-sprites';
 const FRAMES = 'city-frames';
 
-export interface WalkOptions extends FightOptions {
-  readonly look: HeroLook;
+export interface WalkOptions extends FightOptions, Outfit {
   /** Residents, who stand still and cannot be walked through. */
   readonly people?: readonly Person[];
   /** Where to begin. Ignored when nobody can stand there. */
@@ -85,10 +85,12 @@ export class CityScene extends Phaser.Scene {
     this.markers.attach(this);
     this.postcards.attach(this);
 
-    const { start, look, toy, powers, onPlayerMoved, onFightChanged, onFightEvent } = this.options;
+    const { start, look, hat, toy, powers, onPlayerMoved, onFightChanged, onFightEvent } =
+      this.options;
     const place = { ...chooseStart(this.map, start), facing: start?.facing ?? 'down' };
     this.hero = new WalkingHero(this, this.map, {
       look,
+      hat,
       place,
       // Opponents could never catch a running hero.
       pace: (stepsInARow) => (this.fighting ? steadyPace : runningPace)(stepsInARow),
@@ -119,6 +121,11 @@ export class CityScene extends Phaser.Scene {
     this.hero.moveTo({ ...chooseStart(this.map, to), facing: 'down' });
     this.cameras.main.fadeIn(900);
     this.options.onPlayerMoved?.(this.hero.place);
+  }
+
+  /** Changes the hat during the walk. */
+  dressHero(hat: HatId | undefined): void {
+    dressPlayer(this, this.options.look, hat);
   }
 
   private drawGround(): void {

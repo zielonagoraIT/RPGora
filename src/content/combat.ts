@@ -42,6 +42,21 @@ export const toyTexts: Record<ToyId, ToyTexts> = {
     shout: 'Pianka!',
     description: 'Strzela daleko miękkimi strzałkami. Po czterech trzeba chwilę poczekać.',
   },
+  balloon: {
+    name: 'Balon z wodą',
+    shout: 'Chlup!',
+    description: 'Pęka i ochlapuje wszystkich dookoła.',
+  },
+  disc: {
+    name: 'Latający dysk',
+    shout: 'Dysk!',
+    description: 'Leci daleko i trafia każdego po drodze, i to podwójnie.',
+  },
+  giant: {
+    name: 'Bańka olbrzymka',
+    shout: 'Bańka XXL!',
+    description: 'Leci powoli, ale liczy się za trzy zwykłe.',
+  },
 };
 
 export const fightTexts = {

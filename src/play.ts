@@ -14,6 +14,7 @@ import {
 import { fightTexts } from './content/combat';
 import { impostorPuzzles, impostorTale } from './content/impostor-puzzles';
 import { askHistory, historyAt } from './content/history';
+import { gearTexts } from './content/items';
 import { questTexts } from './content/pl';
 import { marketSquare } from './content/shortcuts';
 import { towerTexts } from './content/tower';
@@ -32,7 +33,6 @@ import {
 import { MASKS } from './core/impostor';
 import type { PlayerPlace } from './core/movement';
 import type { SaveGame } from './core/save';
-import { FIRST_TOY, TOY_IDS } from './core/toys';
 import type { Game } from './game/create-game';
 import { startPostcards } from './play-postcards';
 import { startProgress } from './play-progress';
@@ -78,9 +78,6 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     },
   });
   const fight = showFightPanel(ui, {
-    // The hero has every toy for now. A backpack will decide this one day.
-    toys: TOY_IDS,
-    chosen: save.toy ?? FIRST_TOY,
     onThrow: game.throwToy,
     onChoose: (toy) => {
       game.chooseToy(toy);
@@ -100,7 +97,12 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     say: (text) => {
       fight.say(text);
     },
+    onToys: (pockets, inHand) => {
+      fight.arm(pockets, inHand);
+      game.chooseToy(inHand);
+    },
   });
+  fight.arm(progress.gear().pockets, progress.toyInHand());
   ui.append(element('div', { className: 'city-buttons' }, shortcuts, progress.button));
 
   const quest = (): QuestState => current.quest ?? newQuest;
@@ -117,11 +119,20 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   }
 
   function guide(): void {
-    overlay.guide(guidance(quest(), position));
+    overlay.guide({ ...guidance(quest(), position), compass: compass() });
     overlay.offer(nearbyPlace()?.action);
     shortcuts.hidden = !position || menuOpen;
     progress.button.hidden = shortcuts.hidden;
     joystick.hidden = menuOpen;
+  }
+
+  /** The way to the nearest card, for a hero who carries the compass. */
+  function compass(): string | undefined {
+    const card = position && nearest(cards.missing(), position);
+    if (!card || !position || progress.gear().trinket !== 'compass') return undefined;
+    return gearTexts.compass(
+      questTexts.way(arrowTowards(position, card), distance(position, card)),
+    );
   }
 
   /** Where the quest leads comes first, for example the door rather than the board next to it. */
@@ -142,6 +153,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     return () => {
       openWindows -= 1;
       game.setPaused(false);
+      guide();
       then?.();
       if (openWindows === 0) progress.announce();
     };
@@ -274,7 +286,8 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         // Lets browser tests see where the player stands; the canvas itself says nothing.
         gameElement.dataset.player = `${String(place.x)},${String(place.y)}`;
       },
-      toy: current.toy,
+      toy: progress.toyInHand(),
+      hat: progress.gear().hat,
       powers: progress.powers(),
       ...fightListeners,
     });
@@ -306,7 +319,8 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         fight.say(towerTexts.lost);
         enterCity(current.place);
       },
-      toy: current.toy,
+      toy: progress.toyInHand(),
+      hat: progress.gear().hat,
       powers: progress.powers(),
       onFightChanged: fightListeners.onFightChanged,
     });

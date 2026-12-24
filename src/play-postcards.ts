@@ -21,6 +21,7 @@ export interface Postcards {
   readonly openAlbum: (position: Position | undefined) => void;
   readonly count: () => string;
   readonly found: () => readonly Postcard[];
+  readonly missing: () => readonly Postcard[];
 }
 
 /** Connects the cards lying in the city, the windows that show them and the save. */
@@ -34,6 +35,7 @@ export function startPostcards(options: PostcardOptions): Postcards {
   return {
     count,
     found: () => split().found,
+    missing: () => split().missing,
     collectAt(position) {
       const card = placeInReach(split().missing, position);
       if (!card) return;

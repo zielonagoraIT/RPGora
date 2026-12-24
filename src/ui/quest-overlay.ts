@@ -5,6 +5,8 @@ export interface Guidance {
   readonly goal: string;
   /** Which way to go, for example "↗ Pani Zofia, 45 m". */
   readonly direction?: string | undefined;
+  /** What the compass shows, when the hero carries one. */
+  readonly compass?: string | undefined;
   readonly showPhone: boolean;
 }
 
@@ -26,8 +28,9 @@ export function showQuestOverlay(
 ): QuestOverlay {
   const goal = element('p');
   const direction = element('p', { className: 'hint' });
+  const compass = element('p', { className: 'hint' });
   const phone = button(questTexts.phone, onPhone, 'primary');
-  const tracker = element('section', { className: 'tracker' }, goal, direction, phone);
+  const tracker = element('section', { className: 'tracker' }, goal, direction, compass, phone);
   tracker.setAttribute('aria-label', questTexts.tracker);
 
   const action = element('span');
@@ -50,6 +53,8 @@ export function showQuestOverlay(
       goal.textContent = guidance.goal;
       direction.textContent = guidance.direction ?? '';
       direction.hidden = !guidance.direction;
+      compass.textContent = guidance.compass ?? '';
+      compass.hidden = !guidance.compass;
       phone.hidden = !guidance.showPhone;
     },
     offer(text) {

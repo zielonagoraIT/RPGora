@@ -30,7 +30,7 @@ test('a player of an older version finds the earned level and chooses skills', a
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
   await continueWith(page, FINISHED);
-  await page.getByRole('button', { name: 'Bohater, umiejętność do wybrania' }).click();
+  await page.getByRole('button', { name: 'Plecak, umiejętność do wybrania' }).click();
   const window = page.getByRole('dialog');
   await expect(window.getByRole('heading', { name: 'Poziom 4' })).toBeVisible();
   await expect(window).toContainText('Punkty: 200. Następny poziom od 300.');
@@ -42,11 +42,11 @@ test('a player of an older version finds the earned level and chooses skills', a
   await expect(window.getByRole('button', { name: 'Bezpieczna sieć' })).toHaveCount(0);
   await expect(window).toContainText('na następnym poziomie');
   await window.getByRole('button', { name: 'Wróć do gry' }).click();
-  await expect(page.getByRole('button', { name: 'Bohater', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Plecak', exact: true })).toBeVisible();
 
   await page.reload();
   await page.getByRole('button', { name: 'Graj dalej' }).click();
-  await page.getByRole('button', { name: 'Bohater', exact: true }).click();
+  await page.getByRole('button', { name: 'Plecak', exact: true }).click();
   await expect(window.getByText('Masz ją')).toHaveCount(3);
   expect(problems).toEqual([]);
 });
@@ -64,6 +64,7 @@ test('solving a puzzle brings a new level', async ({ page }) => {
   // The next puzzle opens at once, and the news waits until it is put away.
   await page.getByRole('button', { name: 'Wrócę później' }).click();
   await expect(page.getByRole('status')).toContainText('Poziom 2!');
+  await expect(page.getByRole('status')).toContainText('Nowe w plecaku: Latający dysk.');
   await expect(page.getByRole('button', { name: 'umiejętność do wybrania' })).toBeVisible();
 });
 
@@ -95,6 +96,45 @@ test('first aid gives one more heart', async ({ page }) => {
     place: { x: -2, y: 45, facing: 'left' },
   });
   await expect(page.getByRole('img', { name: /z 6$/ })).toBeVisible();
+});
+
+test('the backpack gives a new toy, a hat and a compass, and remembers them', async ({ page }) => {
+  await continueWith(page, FINISHED, {
+    postcards: ['town-hall'],
+    place: { x: -2, y: 45, facing: 'left' },
+  });
+  await page.getByRole('button', { name: /^Plecak/ }).click();
+  const window = page.getByRole('dialog');
+  // Three postcards are needed for the helmet, so it only says how to get it.
+  await expect(window.getByRole('button', { name: 'Kask rowerowy' })).toHaveCount(0);
+  await expect(window).toContainText('Znajdź 3 pocztówki.');
+
+  await window.getByRole('button', { name: 'Latający dysk' }).click();
+  await expect(window.getByRole('button', { name: 'Latający dysk' })).toContainText('W ręce');
+  // The disc took the place of the bubbles.
+  await expect(window.getByRole('button', { name: 'Bańki mydlane' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  const cap = window.getByRole('button', { name: 'Czapka listonosza' });
+  await cap.click();
+  await expect(cap).toHaveAttribute('aria-pressed', 'true');
+  await expect(cap).toBeFocused();
+  await window.getByRole('button', { name: 'Kompas' }).click();
+  await window.getByRole('button', { name: 'Wróć do gry' }).click();
+
+  const task = page.getByRole('region', { name: 'Zadanie' });
+  await expect(task).toContainText(/Kompas: pocztówka . \d+ m/);
+  await page.keyboard.down('Space');
+  await expect(page.getByRole('status')).toContainText('Gołąb obraził się', { timeout: 15_000 });
+  await page.keyboard.up('Space');
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Graj dalej' }).click();
+  await expect(task).toContainText('Kompas: pocztówka');
+  await page.getByRole('button', { name: /^Plecak/ }).click();
+  await expect(cap).toHaveAttribute('aria-pressed', 'true');
+  await expect(window.getByRole('button', { name: 'Latający dysk' })).toContainText('W ręce');
 });
 
 for (const size of [

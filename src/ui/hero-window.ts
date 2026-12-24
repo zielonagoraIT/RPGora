@@ -4,6 +4,7 @@ import type { HeroLevel } from '../core/progress';
 import { SKILL_IDS, type SkillId } from '../core/skills';
 import { openDialog } from './dialog';
 import { button, element } from './dom';
+import { gearSection, type GearChoices, type GearState } from './gear-section';
 import { createHeroPortrait } from './hero-portrait';
 
 export interface HeroButton {
@@ -24,7 +25,7 @@ export function createHeroButton(onOpen: () => void): HeroButton {
   };
 }
 
-export interface HeroState {
+export interface HeroState extends GearState {
   readonly hero: Hero;
   readonly level: HeroLevel;
   readonly skills: readonly SkillId[];
@@ -32,14 +33,14 @@ export interface HeroState {
   readonly toChoose: number;
 }
 
-export interface HeroWindowOptions {
+export interface HeroWindowOptions extends GearChoices {
   /** Asked again after every choice. */
   readonly state: () => HeroState;
   readonly onLearn: (skill: SkillId) => void;
   readonly onClosed: () => void;
 }
 
-/** The level and the skills, with buttons for those that can be chosen. */
+/** The level, the skills and the backpack, with buttons for everything that can be chosen. */
 export function showHeroWindow(root: HTMLElement, options: HeroWindowOptions): void {
   const dialog = openDialog(root, options.onClosed);
   const close = button(
@@ -50,16 +51,30 @@ export function showHeroWindow(root: HTMLElement, options: HeroWindowOptions): v
     'primary',
   );
   const content = element('div');
+  const thenDraw =
+    <Id extends string>(choose: (id: Id) => void, focus: (id: Id) => HTMLElement) =>
+    (id: Id): void => {
+      choose(id);
+      draw();
+      focus(id).focus({ preventScroll: true });
+    };
   const draw = (): void => {
     const state = options.state();
-    content.replaceChildren(
-      ...levelSection(state),
-      ...skillSection(state, (skill) => {
-        options.onLearn(skill);
-        draw();
-        close.focus({ preventScroll: true });
-      }),
+    const skills = skillSection(
+      state,
+      thenDraw(options.onLearn, () => close),
     );
+    // After a change the focus goes back to the same thing.
+    const tile = (id: string) =>
+      content.querySelector<HTMLElement>(`button[data-item="${id}"]`) ?? close;
+    const gear = gearSection(state, {
+      onToy: thenDraw(options.onToy, tile),
+      onHat: thenDraw(options.onHat, tile),
+      onTrinket: thenDraw(options.onTrinket, tile),
+    });
+    // A skill waiting to be chosen comes first, and otherwise the backpack does.
+    const sections = state.toChoose > 0 ? [...skills, ...gear] : [...gear, ...skills];
+    content.replaceChildren(...levelSection(state), ...sections);
   };
   draw();
   dialog.append(content, element('div', { className: 'actions' }, close));
@@ -67,9 +82,9 @@ export function showHeroWindow(root: HTMLElement, options: HeroWindowOptions): v
   close.focus({ preventScroll: true });
 }
 
-function levelSection({ hero, level: { level, points, next } }: HeroState): HTMLElement[] {
+function levelSection({ hero, gear, level: { level, points, next } }: HeroState): HTMLElement[] {
   const portrait = createHeroPortrait();
-  portrait.show(hero.look);
+  portrait.show(hero.look, 'down', gear.hat);
   const bar = element('progress');
   bar.max = next ?? points;
   bar.value = points;

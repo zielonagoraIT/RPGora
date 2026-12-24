@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- A backpack with three toy pockets, a hat and a trinket. Three new toys, three hats and two trinkets are won with quest steps and postcards, and hats show on the hero.
 - Levels for finished quest steps and found postcards, and four skills to choose: logic, history, safety on the internet and first aid. Earlier progress counts too.
 - A joystick for walking on a phone. It waits in the bottom left corner and moves under a finger put down elsewhere on the map.
 - Two more toys beside the soap bubbles: a boomerang that comes back and a launcher of foam darts, chosen with a button or the keys 1 to 3.

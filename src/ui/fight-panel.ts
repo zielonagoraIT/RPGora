@@ -11,14 +11,13 @@ export interface FightPanel {
     readonly strength: number;
     readonly fullStrength: number;
   }): void;
+  /** Shows the toys at hand, in the order of their keys, and which of them is in use. */
+  arm(toys: readonly ToyId[], chosen: ToyId): void;
   /** Shows a message for a moment. */
   say(text: string): void;
 }
 
 export interface FightPanelOptions {
-  /** The toys the hero has, in the order of their keys. */
-  readonly toys: readonly ToyId[];
-  readonly chosen: ToyId;
   readonly onThrow: () => void;
   readonly onChoose: (toy: ToyId) => void;
 }
@@ -28,7 +27,9 @@ const messageTime = (text: string): number => Math.max(4000, text.length * 65);
 
 /** The hero's strength, the buttons for throwing and changing toys, and short messages. */
 export function showFightPanel(root: HTMLElement, options: FightPanelOptions): FightPanel {
-  const { toys, onThrow, onChoose } = options;
+  const { onThrow, onChoose } = options;
+  let toys: readonly ToyId[] = [];
+  let choices: readonly HTMLButtonElement[] = [];
   const dots = element('span', { className: 'strength' });
   dots.setAttribute('role', 'img');
   const shout = element('span');
@@ -36,18 +37,7 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
   onPress(throwing, onThrow);
   throwing.append(shout, element('small', { text: fightTexts.throwKey }));
 
-  const choices = toys.map((toy, index) => {
-    const choice = button('', () => undefined, 'toy');
-    choice.append(createPicture(toyIcons[toy], fighterColours));
-    choice.setAttribute('aria-label', toyTexts[toy].name);
-    choice.setAttribute('aria-keyshortcuts', String(index + 1));
-    choice.title = toyTexts[toy].name;
-    onPress(choice, () => {
-      choose(toy);
-    });
-    return choice;
-  });
-  const picker = element('div', { className: 'toys' }, ...choices);
+  const picker = element('div', { className: 'toys' });
   picker.setAttribute('role', 'group');
   picker.setAttribute('aria-label', fightTexts.toys);
 
@@ -68,7 +58,6 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
     say(`${toyTexts[toy].name}. ${toyTexts[toy].description}`);
     onChoose(toy);
   };
-  mark(options.chosen);
   window.addEventListener('keydown', (event) => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof Element && event.target.closest('input, dialog')) return;
@@ -85,6 +74,22 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
     }, messageTime(text));
   }
   return {
+    arm(pockets, chosen) {
+      toys = pockets;
+      choices = toys.map((toy, index) => {
+        const choice = button('', () => undefined, 'toy');
+        choice.append(createPicture(toyIcons[toy], fighterColours));
+        choice.setAttribute('aria-label', toyTexts[toy].name);
+        choice.setAttribute('aria-keyshortcuts', String(index + 1));
+        choice.title = toyTexts[toy].name;
+        onPress(choice, () => {
+          choose(toy);
+        });
+        return choice;
+      });
+      picker.replaceChildren(...choices);
+      mark(chosen);
+    },
     show({ fighting, strength, fullStrength }) {
       controls.hidden = !fighting && strength >= fullStrength;
       dots.textContent = '♥'.repeat(strength) + '♡'.repeat(fullStrength - strength);
