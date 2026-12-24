@@ -8,10 +8,12 @@ RPGóra is a static website. There is no server code, database or account system
 flowchart TD
   main[src/main.ts<br>starts everything] --> game[src/game<br>Phaser scenes]
   main --> ui[src/ui<br>HTML panels]
+  main --> storage[src/storage<br>saves and files]
   game --> core[src/core<br>game rules]
   game --> content[src/content<br>Polish texts]
   ui --> core
   ui --> content
+  storage --> core
   content --> core
 ```
 
@@ -20,11 +22,22 @@ flowchart TD
 | `src/core`    | Rules and calculations as plain functions and data | Phaser, the browser, other layers |
 | `src/content` | Texts, and later quests and dialogues              | Phaser, `game`, `ui`              |
 | `src/ui`      | Text panels and menus in HTML                      | Phaser, `game`                    |
+| `src/storage` | Keeping saves in the browser and in files          | Phaser, `game`, `ui`, `content`   |
 | `src/game`    | Drawing the city, input, sound                     | `ui`                              |
 
 `eslint.config.js` enforces the last column, so a forbidden import fails the build.
 
 The split keeps combat, puzzles and saving testable in milliseconds without opening a browser. It also means a new quest is new content, not new engine code.
+
+`src/main.ts` is the only place that knows all the layers. It passes saves and events between them, so the city scene never touches storage and a panel never touches the scene.
+
+## Hero
+
+`src/core/hero.ts` lists every choice of look. `src/core/hero-sprite.ts` colours the drawings from `src/core/hero-art.ts` and returns plain pixels, so the same hero appears in the HTML creator and in the Phaser scene. The pixel grids are text, which keeps every hair style in every colour without a file for each combination.
+
+## Saves
+
+`src/core/save.ts` defines the format and checks everything it reads. `src/storage` puts it in the browser or in a file. The reasons are in [ADR 0003](adr/0003-saves.md).
 
 ## Screen
 
@@ -34,7 +47,7 @@ The canvas fills the window. `src/core/viewport.ts` picks a whole-number zoom, s
 
 | Level   | Tool       | Covers                                                       |
 | ------- | ---------- | ------------------------------------------------------------ |
-| Unit    | Vitest     | `src/core`, with a coverage threshold                        |
+| Unit    | Vitest     | `src/core` and the save store, with a coverage threshold     |
 | Browser | Playwright | The production build at desktop and phone sizes, in Chromium |
 
 Safari and Firefox are not covered automatically yet.

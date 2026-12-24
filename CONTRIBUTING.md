@@ -11,5 +11,6 @@
 - Code, comments and documentation are in English. Text the player reads is in Polish and lives in `src/content`.
 - Comments explain why, not what.
 - A choice that is expensive to reverse gets a record in `docs/adr`.
+- The hero's look says nothing about gender, so Polish texts about the hero avoid gendered forms: „Udało się!”, not „Zrobiłeś to!”.
 - A historical fact enters the game only with its source. A fact with one source is marked as unconfirmed until a second one supports it.
 - The audience includes eight-year-olds: no blood, no death, no graphic descriptions, no tracking and no personal data sent anywhere.

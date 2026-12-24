@@ -10,7 +10,8 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.ts'],
     coverage: {
-      include: ['src/core/**/*.ts'],
+      // Reading and writing files needs a real browser, so save-file.ts is covered by tests/e2e.
+      include: ['src/core/**/*.ts', 'src/storage/save-store.ts'],
       thresholds: { statements: 95, branches: 90, functions: 95, lines: 95 },
     },
   },

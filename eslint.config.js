@@ -24,21 +24,25 @@ export default defineConfig(
   {
     files: ['src/core/**/*.ts'],
     rules: {
-      ...forbidImports('phaser', '**/game/**', '**/ui/**', '**/content/**'),
+      ...forbidImports('phaser', '**/game/**', '**/ui/**', '**/content/**', '**/storage/**'),
       'no-restricted-globals': ['error', 'window', 'document', 'localStorage', 'navigator'],
     },
   },
   {
     files: ['src/content/**/*.ts'],
-    rules: forbidImports('phaser', '**/game/**', '**/ui/**'),
+    rules: forbidImports('phaser', '**/game/**', '**/ui/**', '**/storage/**'),
   },
   {
     files: ['src/ui/**/*.ts'],
-    rules: forbidImports('phaser', '**/game/**'),
+    rules: forbidImports('phaser', '**/game/**', '**/storage/**'),
   },
   {
     files: ['src/game/**/*.ts'],
-    rules: forbidImports('**/ui/**'),
+    rules: forbidImports('**/ui/**', '**/storage/**'),
+  },
+  {
+    files: ['src/storage/**/*.ts'],
+    rules: forbidImports('phaser', '**/game/**', '**/ui/**', '**/content/**'),
   },
   prettier,
 );
