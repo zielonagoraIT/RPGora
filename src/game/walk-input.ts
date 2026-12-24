@@ -1,0 +1,65 @@
+import Phaser from 'phaser';
+import { directionsTowards, type Facing } from '../core/movement';
+
+const KEYS: Readonly<Record<string, Facing>> = {
+  ArrowDown: 'down',
+  ArrowUp: 'up',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  KeyS: 'down',
+  KeyW: 'up',
+  KeyA: 'left',
+  KeyD: 'right',
+};
+
+function isTyping(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && target.matches('input, textarea, select');
+}
+
+/** Turns held keys and a held finger or mouse button into directions to walk in. */
+export class WalkInput {
+  /** Held directions, the most recent first, so a new key wins over one still held. */
+  private held: Facing[] = [];
+  private readonly scene: Phaser.Scene;
+
+  constructor(scene: Phaser.Scene) {
+    this.scene = scene;
+    window.addEventListener('keydown', this.press);
+    window.addEventListener('keyup', this.release);
+    // A key let go in another window sends no event here, and the player would walk forever.
+    window.addEventListener('blur', this.releaseAll);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      window.removeEventListener('keydown', this.press);
+      window.removeEventListener('keyup', this.release);
+      window.removeEventListener('blur', this.releaseAll);
+    });
+  }
+
+  /** Directions to try, best first, given where the player is drawn in the world. */
+  wanted(player: { readonly x: number; readonly y: number }, tileSize: number): Facing[] {
+    if (this.held.length > 0) return this.held;
+    const pointer = this.scene.input.activePointer;
+    if (!pointer.isDown) return [];
+    const target = pointer.positionToCamera(this.scene.cameras.main) as Phaser.Math.Vector2;
+    return directionsTowards(
+      (target.x - player.x) / tileSize,
+      (target.y - (player.y - tileSize / 2)) / tileSize,
+    );
+  }
+
+  private readonly press = (event: KeyboardEvent): void => {
+    const facing = KEYS[event.code];
+    if (!facing || isTyping(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    if (!event.repeat) this.held = [facing, ...this.held.filter((other) => other !== facing)];
+  };
+
+  private readonly release = (event: KeyboardEvent): void => {
+    const facing = KEYS[event.code];
+    this.held = this.held.filter((other) => other !== facing);
+  };
+
+  private readonly releaseAll = (): void => {
+    this.held = [];
+  };
+}

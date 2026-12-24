@@ -1,4 +1,5 @@
 import { createGame } from './game/create-game';
+import { showMapSource } from './ui/map-source';
 import './ui/style.css';
 import { showTitleScreen } from './ui/title-screen';
 
@@ -8,5 +9,15 @@ function requireElement(id: string): HTMLElement {
   return element;
 }
 
-showTitleScreen(requireElement('ui'));
-createGame(requireElement('game'));
+const gameElement = requireElement('game');
+const game = createGame(gameElement);
+
+showTitleScreen(requireElement('ui'), () => {
+  game.startWalk({
+    onPlayerMoved: ({ x, y }) => {
+      // Lets browser tests see where the player stands; the canvas itself says nothing.
+      gameElement.dataset.player = `${String(x)},${String(y)}`;
+    },
+  });
+});
+showMapSource(document.body);

@@ -1,0 +1,281 @@
+import { hex, Pixels, shade, type Colour } from './pixels.ts';
+
+const TILE = 16;
+const COLUMNS = 32;
+export const OUTLINE = hex('#3f3851');
+
+const WALLS = {
+  cream: '#efe0b9',
+  yellow: '#e8c878',
+  peach: '#e8b48f',
+  pink: '#dfa4a0',
+  mint: '#b4cfae',
+  blue: '#aebfd4',
+  grey: '#c9c6c4',
+  white: '#ece9e4',
+  brick: '#a8604a',
+  timber: '#eeeae0',
+} as const;
+export type Wall = keyof typeof WALLS;
+
+const ROOFS = { red: 1, orange: 1, brown: 0.62, slate: 1, flat: 1 } as const;
+export type Roof = keyof typeof ROOFS;
+
+export type WallPart =
+  | 'plain'
+  | 'window'
+  | 'tall-window-top'
+  | 'tall-window-base'
+  | 'base'
+  | 'base-window'
+  | 'door-top'
+  | 'door-base'
+  | 'shop-top'
+  | 'shop-base';
+export type RoofPart = 'light' | 'dark' | 'ridge-h' | 'ridge-v' | 'hatch';
+export type EdgeStyle = 'roof' | 'wall' | 'eave' | 'kerb' | 'grass' | 'shore';
+
+/** Sides of a tile that carry a line. Add them up to get a mask. */
+export const SIDE = { north: 1, east: 2, south: 4, west: 8 } as const;
+
+const WALL_PARTS: readonly WallPart[] = [
+  'plain',
+  'window',
+  'tall-window-top',
+  'tall-window-base',
+  'base',
+  'base-window',
+  'door-top',
+  'door-base',
+  'shop-top',
+  'shop-base',
+];
+const ROOF_PARTS: readonly RoofPart[] = ['light', 'dark', 'ridge-h', 'ridge-v', 'hatch'];
+const EDGE_STYLES: readonly EdgeStyle[] = ['roof', 'wall', 'eave', 'kerb', 'grass', 'shore'];
+
+const GLASS = hex('#a9c9dc');
+const GLASS_LIGHT = hex('#d8e8f0');
+const FRAME = hex('#fbf7ee');
+const WOOD = hex('#6e4530');
+
+const blank = () => new Pixels(TILE, TILE);
+
+function wallBase(wall: Wall): Pixels {
+  const colour = hex(WALLS[wall]);
+  const tile = blank().rect(0, 0, TILE, TILE, colour);
+  if (wall === 'brick') {
+    const mortar = shade(colour, 0.8);
+    for (let y = 3; y < TILE; y += 4) tile.rect(0, y, TILE, 1, mortar);
+    for (let y = 0; y < TILE; y += 4) {
+      const shift = (y / 4) % 2 ? 4 : 0;
+      tile.rect(3 + shift, y, 1, 3, mortar).rect(11 + shift, y, 1, 3, mortar);
+    }
+    tile.rect(5, 4, 3, 2, shade(colour, 1.14)).rect(12, 9, 3, 2, shade(colour, 0.88));
+  }
+  if (wall === 'timber') {
+    const beam = hex('#75493c');
+    tile.rect(0, 0, TILE, 2, beam).rect(0, 0, 2, TILE, beam).rect(0, 8, TILE, 1, beam);
+  }
+  return tile;
+}
+
+function pane(tile: Pixels, x: number, y: number, width: number, height: number): Pixels {
+  return tile
+    .rect(x - 1, y - 1, width + 2, height + 2, FRAME)
+    .rect(x, y, width, height, GLASS)
+    .rect(x, y, width, 2, GLASS_LIGHT)
+    .rect(x + Math.floor(width / 2), y, 1, height, FRAME)
+    .frame(x - 2, y - 2, width + 4, height + 4, [40, 30, 60, 70]);
+}
+
+function wallTile(wall: Wall, part: WallPart): Pixels {
+  const tile = wallBase(wall);
+  const plinth = shade(hex(WALLS[wall]), 0.72);
+  if (part.endsWith('base') || part === 'base-window') tile.rect(0, 13, TILE, 3, plinth);
+  switch (part) {
+    case 'window':
+      return pane(tile, 5, 4, 7, 8);
+    case 'base-window':
+      return pane(tile, 5, 2, 7, 7);
+    case 'tall-window-top':
+      return pane(tile, 5, 4, 7, 12).rect(4, 15, 9, 1, FRAME).rect(5, 2, 7, 1, FRAME);
+    case 'tall-window-base':
+      return pane(tile, 5, 0, 7, 9);
+    case 'door-top':
+      return tile.rect(3, 6, 10, 10, FRAME).rect(4, 7, 8, 9, WOOD).rect(4, 7, 8, 4, GLASS);
+    case 'door-base':
+      return tile
+        .rect(3, 0, 10, 16, FRAME)
+        .rect(4, 0, 8, 16, WOOD)
+        .rect(7, 0, 1, 16, shade(WOOD, 0.7))
+        .rect(9, 5, 1, 2, hex('#e8c050'))
+        .rect(3, 14, 10, 2, hex('#b9b2ab'));
+    case 'shop-top':
+      return tile.rect(0, 5, TILE, 6, hex('#4c5a70')).rect(0, 11, TILE, 5, GLASS_LIGHT);
+    case 'shop-base':
+      return tile
+        .rect(0, 0, TILE, 12, GLASS)
+        .rect(0, 0, TILE, 2, GLASS_LIGHT)
+        .rect(0, 0, 1, 12, FRAME)
+        .rect(0, 12, TILE, 1, FRAME)
+        .rect(4, 8, 3, 4, hex('#c86a5a'))
+        .rect(9, 7, 4, 5, hex('#d9a441'));
+    default:
+      return tile;
+  }
+}
+
+/** Roof tiles come from the Kenney sheet. Brown and slate are the same tiles, recoloured. */
+function roofTile(sheet: Pixels, roof: Roof, part: RoofPart): Pixels {
+  if (roof === 'flat') {
+    const felt = hex('#9a98a3');
+    const tile = blank().rect(0, 0, TILE, TILE, part === 'dark' ? shade(felt, 0.95) : felt);
+    tile.rect(3, 5, 2, 1, shade(felt, 1.1)).rect(10, 11, 3, 1, shade(felt, 0.9));
+    if (part === 'hatch') {
+      tile.rect(3, 3, 10, 9, hex('#c6c5cc')).rect(3, 12, 10, 2, hex('#6d6b78'));
+      tile.frame(2, 2, 12, 13, OUTLINE);
+    }
+    return tile;
+  }
+  const source = roof === 'red' ? sheet.crop(18 * TILE, 2 * TILE, TILE, TILE) : undefined;
+  const orange = sheet.crop(18 * TILE, 6 * TILE, TILE, TILE);
+  const tinted = (source ?? orange).map((colour) => {
+    if (roof === 'slate') {
+      const light = (colour[0] + colour[1] + colour[2]) / 3;
+      return [light * 0.72, light * 0.82, light * 0.95];
+    }
+    return shade(colour, ROOFS[roof]);
+  });
+  const tile = tinted.map((colour) => shade(colour, part === 'dark' ? 0.82 : 1.04));
+  const ridge = shade(tinted.get(0, 0), 1.35);
+  if (part === 'ridge-h') tile.rect(0, 10, TILE, 6, shade(tinted.get(0, 0), 0.82));
+  if (part === 'ridge-h') tile.rect(0, 6, TILE, 4, ridge).rect(0, 10, TILE, 1, OUTLINE);
+  if (part === 'ridge-v') tile.rect(10, 0, 6, TILE, shade(tinted.get(0, 0), 0.82));
+  if (part === 'ridge-v') tile.rect(6, 0, 4, TILE, ridge).rect(10, 0, 1, TILE, OUTLINE);
+  if (part === 'hatch') {
+    tile.rect(4, 3, 8, 10, hex('#8f6a5e')).rect(5, 4, 6, 3, hex('#4a3b44'));
+    tile.frame(3, 2, 10, 12, OUTLINE);
+  }
+  return tile;
+}
+
+function edgeTile(style: EdgeStyle, mask: number): Pixels {
+  const tile = blank();
+  const line = (thickness: number, colour: Colour, inset = 0) => {
+    const length = TILE;
+    if (mask & SIDE.north) tile.rect(0, inset, length, thickness, colour);
+    if (mask & SIDE.south) tile.rect(0, TILE - inset - thickness, length, thickness, colour);
+    if (mask & SIDE.west) tile.rect(inset, 0, thickness, length, colour);
+    if (mask & SIDE.east) tile.rect(TILE - inset - thickness, 0, thickness, length, colour);
+  };
+  switch (style) {
+    case 'roof':
+      line(2, hex('#efe3c4'), 1);
+      line(1, OUTLINE);
+      break;
+    case 'eave':
+      tile.rect(0, 0, TILE, 2, FRAME).rect(0, 2, TILE, 3, [40, 30, 60, 90]);
+      line(1, OUTLINE);
+      tile.rect(0, 0, TILE, 1, OUTLINE);
+      break;
+    case 'wall':
+      line(1, OUTLINE);
+      break;
+    case 'kerb':
+      line(2, hex('#c9c8d2'));
+      line(1, hex('#8e8c9c'), 2);
+      break;
+    case 'grass':
+      line(2, hex('#dccfa6'));
+      line(1, hex('#7f9f62'), 2);
+      break;
+    case 'shore':
+      line(3, hex('#b5b0c8'));
+      line(1, hex('#6f7596'), 3);
+      break;
+  }
+  return tile;
+}
+
+function groundTiles(sheet: Pixels): [string, Pixels][] {
+  const take = (column: number, row: number) => sheet.crop(column * TILE, row * TILE, TILE, TILE);
+  // The Kenney greens lean to turquoise. A little less blue sits better next to brick and slabs.
+  const grass = take(1, 1).map(([r, g, b]) => [r + 45, g - 20, b - 65]);
+  const slab = hex('#b9b5b8');
+  const slabs = blank()
+    .rect(0, 0, TILE, TILE, slab)
+    .rect(0, 15, TILE, 1, shade(slab, 0.88))
+    .rect(15, 0, 1, TILE, shade(slab, 0.88))
+    .rect(7, 0, 1, TILE, shade(slab, 0.94))
+    .rect(0, 7, TILE, 1, shade(slab, 0.94));
+  const band = slabs.map((colour) => shade(colour, 1.2));
+  const stone = hex('#a7a2a8');
+  const sett = blank().rect(0, 0, TILE, TILE, shade(stone, 0.8));
+  for (let y = 0; y < TILE; y += 4) {
+    for (let x = (y / 4) % 2 ? -2 : 0; x < TILE; x += 4) {
+      sett.rect(x, y, 3, 3, shade(stone, (x * 7 + y * 3) % 5 === 0 ? 1.12 : 1));
+    }
+  }
+  const flowers = grass.map((colour) => colour);
+  for (const [x, y, colour] of [
+    [2, 3, '#e0567a'],
+    [9, 2, '#f2d15c'],
+    [5, 8, '#f4f0ea'],
+    [12, 9, '#e0567a'],
+    [3, 13, '#f2d15c'],
+    [10, 13, '#b77ad0'],
+  ] as const) {
+    flowers.rect(x, y + 1, 3, 1, hex(colour)).rect(x + 1, y, 1, 3, hex(colour));
+  }
+  const steps = blank();
+  for (let y = 0; y < TILE; y += 4) {
+    steps.rect(0, y, TILE, 3, shade(slab, 1.15)).rect(0, y + 3, TILE, 1, shade(slab, 0.65));
+  }
+  return [
+    ['yard', take(1, 4)],
+    ['slabs', slabs],
+    ['slabs-band', band],
+    ['sett', sett],
+    ['asphalt', take(9, 17)],
+    ['steps', steps],
+    ['grass', grass],
+    ['flowers', flowers],
+    ['water', take(9, 7)],
+  ];
+}
+
+export interface Tileset {
+  readonly image: Pixels;
+  /** The number of a tile, by name. An unknown name is a mistake in the builder, so it throws. */
+  readonly number: (name: string) => number;
+}
+
+export function drawTileset(sheet: Pixels): Tileset {
+  const tiles = new Map<string, Pixels>(groundTiles(sheet));
+  for (const wall of Object.keys(WALLS) as Wall[]) {
+    for (const part of WALL_PARTS) tiles.set(`wall-${wall}-${part}`, wallTile(wall, part));
+  }
+  for (const roof of Object.keys(ROOFS) as Roof[]) {
+    for (const part of ROOF_PARTS) tiles.set(`roof-${roof}-${part}`, roofTile(sheet, roof, part));
+  }
+  for (const style of EDGE_STYLES) {
+    for (let mask = 0; mask < 16; mask += 1) {
+      tiles.set(`edge-${style}-${String(mask)}`, edgeTile(style, mask));
+    }
+  }
+  const image = new Pixels(COLUMNS * TILE, Math.ceil(tiles.size / COLUMNS) * TILE);
+  const numbers = new Map<string, number>();
+  for (const [name, tile] of tiles) {
+    const number = numbers.size;
+    numbers.set(name, number);
+    image.draw(tile, (number % COLUMNS) * TILE, Math.floor(number / COLUMNS) * TILE);
+  }
+  return {
+    image,
+    number: (name) => {
+      const number = numbers.get(name);
+      if (number === undefined) throw new Error(`There is no tile called ${name}`);
+      return number;
+    },
+  };
+}
