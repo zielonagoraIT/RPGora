@@ -32,7 +32,7 @@ describe('the best streak', () => {
     });
   });
 
-  it('ends when strength runs out, and other events change nothing', () => {
+  it('ends when life runs out, and other events change nothing', () => {
     expect(after(gaveUp, { type: 'hero-tired' }).streak).toBe(0);
     expect(after(gaveUp, { type: 'opponent-hit', id: 1 })).toEqual(after(gaveUp));
   });

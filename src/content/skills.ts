@@ -21,7 +21,7 @@ export const skillTexts: Record<SkillId, SkillTexts> = {
   },
   'first-aid': {
     name: 'Pierwsza pomoc',
-    description: 'Masz o jedno serce więcej, a po przegranej dostajesz dobrą radę.',
+    description: 'Masz dłuższy pasek życia, a po przegranej dostajesz dobrą radę.',
   },
 };
 
@@ -52,7 +52,7 @@ export const netTips: readonly string[] = [
   'Rada: dziwną wiadomość pokaż dorosłemu.',
 ];
 
-/** Shown in turn when strength runs out. Sources are in docs/facts.md. */
+/** Shown in turn when life runs out. Sources are in docs/facts.md. */
 export const firstAidTips: readonly string[] = [
   'Rada: na stłuczenie przyłóż zimny okład.',
   'Rada: numer alarmowy to 112.',

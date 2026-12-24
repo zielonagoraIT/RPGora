@@ -37,19 +37,21 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 
 ## Combat
 
-`src/core/combat.ts` holds all rules of a fight as data and pure functions: `advanceFight` takes the fight, the map, the hero's position and the time that passed, and returns the next state with a list of events. `src/game/fight-layer.ts` draws that state on any map, and `src/ui/fight-panel.ts` shows the hero's strength and the button for phones. Where opponents wait and what the messages say is in `src/content/combat.ts`.
+`src/core/combat.ts` holds all rules of a fight as data and pure functions: `advanceFight` takes the fight, the map, the hero's position and the time that passed, and returns the next state with a list of events. `src/game/fight-layer.ts` draws that state on any map, and `src/ui/fight-panel.ts` shows the hero's life and the button for phones. Where opponents wait and what the messages say is in `src/content/combat.ts`.
 
 The fight with Podszywacz in the tower uses the same rules. `src/core/impostor.ts` adds the three masks, `src/core/room.ts` reads a room drawn as text, and `src/game/tower-scene.ts` puts them together. The tower knows nothing about the quest: `startTower` takes a function that asks a puzzle and callbacks for a lost mask, a win and a defeat.
 
 The hero throws toys. `src/core/toys.ts` holds the numbers that make each one play differently, and `src/content/combat.ts` holds their names. To add a toy, add its id and numbers there, a drawing in `src/core/fighter-art.ts`, its texts, and the way to win it in `src/content/items.ts`. The scenes know only which toy is in the hero's hand. The panel shows the three toys in the hero's pockets. The save keeps the last choice.
 
-Combat is make-believe: opponents give up and leave, and a hero without strength rests by the town hall, or in front of the tower after a fight inside, with nothing lost. Fights are not saved.
+Life is counted in points: a rested hero has 100, and an ordinary hit or bump takes 20, on both sides. Players on the easy level see only a bar, and the hard level adds the numbers, so texts about life never name points.
+
+Combat is make-believe: opponents give up and leave, and a hero without life points rests by the town hall, or in front of the tower after a fight inside, with nothing lost. Fights are not saved.
 
 ## Food
 
-`src/core/food.ts` holds what lies on the ground, the grapes in the bag, the energy after sweets and the grapes put down for rats. A fight carries it as `pantry`, because food changes strength and rats follow grapes. Like the rest of a fight it is not saved: after a reload the food is simply there again. Places and messages are in `src/content/food.ts`, drawings in `src/core/food-art.ts`.
+`src/core/food.ts` holds what lies on the ground, the grapes in the bag, the energy after sweets and the grapes put down for rats. A fight carries it as `pantry`, because food changes life and rats follow grapes. Like the rest of a fight it is not saved: after a reload the food is simply there again. Places and messages are in `src/content/food.ts`, drawings in `src/core/food-art.ts`.
 
-Fruit and vegetables work only when strength is missing. Sweets make the hero run at once, even in a fight, and halve the pause between throws, for one point of strength. They never take the last one. Food returns after a while, but only when the hero is far away. Any opponent with `likesGrapes` in `src/core/combat.ts` leaves the hero for grapes nearby.
+Fruit and vegetables work only when life is missing. Sweets make the hero run at once, even in a fight, and halve the pause between throws, for 20 life points. They never take the last ones. Food returns after a while, but only when the hero is far away. Any opponent with `likesGrapes` in `src/core/combat.ts` leaves the hero for grapes nearby.
 
 ## Quests
 

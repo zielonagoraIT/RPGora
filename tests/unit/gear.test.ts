@@ -120,7 +120,7 @@ describe('powers', () => {
 
   it('add up', () => {
     expect(powersOf(['first-aid', 'net-safety'], { hat: 'helmet' })).toMatchObject({
-      strength: 7,
+      life: 140,
       strongAgainst: ['spam'],
     });
   });

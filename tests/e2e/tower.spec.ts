@@ -29,10 +29,10 @@ test.describe('the door of the tower', () => {
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(error.message));
     await standAtDoor(page, 0);
-    await expect(page.getByRole('img', { name: /^Siły/ })).toBeVisible();
+    await expect(page.getByRole('progressbar', { name: /^Życie/ })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Podejdź do drzwi' })).toBeHidden();
 
-    // Nobody defends the hero, so strength runs out.
+    // Nobody defends the hero, so life runs out.
     await expect(page.locator('#game')).toHaveAttribute('data-player', '68,74', {
       timeout: 40_000,
     });

@@ -97,9 +97,9 @@ const wearableTexts: Record<HatId | TrinketId | AmuletId, ItemTexts> = {
   },
   'vine-wreath': {
     name: 'Wianek bachusika',
-    description: 'Siły wracają dwa razy szybciej.',
+    description: 'Życie wraca dwa razy szybciej.',
   },
-  helmet: { name: 'Kask rowerowy', description: 'Chroni głowę: jedno serce więcej.' },
+  helmet: { name: 'Kask rowerowy', description: 'Chroni głowę: pasek życia jest dłuższy.' },
   compass: { name: 'Kompas', description: 'Pokazuje drogę do najbliższej pocztówki.' },
   reflector: {
     name: 'Odblask',
@@ -107,7 +107,7 @@ const wearableTexts: Record<HatId | TrinketId | AmuletId, ItemTexts> = {
   },
   'cat-eye': { name: 'Kocie oko', description: 'Szczury zauważają Cię dopiero z bliska.' },
   feather: { name: 'Gołębie piórko', description: 'Gołębie szybciej dają za wygraną.' },
-  amber: { name: 'Kropla bursztynu', description: 'Siły wracają szybciej, także z wiankiem.' },
+  amber: { name: 'Kropla bursztynu', description: 'Życie wraca szybciej, także z wiankiem.' },
 };
 
 export const itemTexts: Record<ItemId, ItemTexts> = {

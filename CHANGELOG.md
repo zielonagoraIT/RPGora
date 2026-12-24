@@ -11,7 +11,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - Three amulets with one use each, and a fourth pocket for a toy after four figures.
 - Records of the way walked, opponents chased away and the best streak. They stay in the player's own save.
 - Packs of rats, quick but easily discouraged, and grapes that keep them busy for a moment.
-- Food in the city: fruit and vegetables give strength back, sweets give ten seconds of energy and cost one heart.
+- Food in the city: fruit and vegetables give life back, sweets give ten seconds of energy and cost some life.
 - Chess with two residents at stone tables on the market square: Tymek plays on the easy level and Pani Irena on the hard one. Eleven short tasks teach the pieces and checkmate, and a whole game has hints, moves to take back and a place in the save.
 - A backpack with three toy pockets, a hat and a trinket. Three new toys, three hats and two trinkets are won with quest steps and postcards, and hats show on the hero.
 - Levels for finished quest steps and found postcards, and four skills to choose: logic, history, safety on the internet and first aid. Earlier progress counts too.
@@ -37,6 +37,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- Hearts are now a life bar, with 100 life points in the rules. The harder level also shows the numbers.
 - The city and the tower are twice as large on a phone. In the tower the view follows the hero when the room does not fit.
 - The licence no longer allows commercial use: PolyForm Noncommercial 1.0.0 for the code and CC BY-NC 4.0 for our own drawings, story and texts. Earlier versions stay under the MIT licence.
 - The hero speeds up from six to ten tiles a second after three steps in a row, except in a fight.
