@@ -1,0 +1,245 @@
+import type { OpponentKind } from './combat';
+import type { Drawing } from './drawing';
+
+/*
+ * Opponents drawn as text, one letter per pixel, like the hero. Our own drawings.
+ * Two frames each: they alternate while the opponent moves.
+ */
+
+/** What each letter means. A dot is transparent. */
+export const fighterColours: Readonly<Record<string, string>> = {
+  o: '#2e2836', // outline
+  w: '#f4f1ea', // white
+  W: '#cfcad6', // white, shaded
+  g: '#8d93a6', // feathers
+  G: '#6d7288', // feathers, shaded
+  n: '#5fa58c', // shiny neck
+  r: '#d8504d', // red
+  R: '#a83c40', // red, shaded
+  y: '#ecb73f', // gold
+  Y: '#c08a2c', // gold, shaded
+  v: '#6a4d8c', // cloak
+  V: '#503a6c', // cloak, shaded
+  s: '#ffc999', // painted skin
+  S: '#dc9a72', // painted skin, shaded
+  b: '#4a86c5', // blue
+  m: '#9aa3b5', // metal
+  M: '#6f788c', // metal, shaded
+  l: '#6c8a5c', // vine leaves
+  p: '#7b5a94', // grapes
+  c: '#8fd8f2', // bubble
+  C: '#e8a6dc', // rainbow on the bubble
+};
+
+export type FighterFrames = readonly [Drawing, Drawing];
+
+const pigeon: FighterFrames = [
+  [
+    '................',
+    '................',
+    '.....oooo.......',
+    '....oggggo......',
+    '...oGgwogGo.....',
+    '..oyygoogGo.....',
+    '...oognngGo.....',
+    '....onnnngo.....',
+    '....onnngggoo...',
+    '....oggggggggoo.',
+    '....ogggGGGGgGGo',
+    '....oggGGGGGGGo.',
+    '.....oggGGGGoo..',
+    '......ooooooo...',
+    '.......r..r.....',
+    '......rr.rr.....',
+  ],
+  [
+    '................',
+    '.....oooo.......',
+    '....oggggo..oo..',
+    '...oGgwogGooGGo.',
+    '..oyygoogGGGGGo.',
+    '...oognnGGGGGo..',
+    '....onnGGGGGGo..',
+    '....onnnGGGGgo..',
+    '....oggggGGgggo.',
+    '....ogggggggGGGo',
+    '....oggggggGGGo.',
+    '.....oggggGGoo..',
+    '......ooooooo...',
+    '......r....r....',
+    '.....rr...rr....',
+    '................',
+  ],
+];
+
+const spam: FighterFrames = [
+  [
+    '................',
+    '............ooo.',
+    '...........orrro',
+    '.oooooooooorwrro',
+    '.owWwwwwwwworwro',
+    '.owwWwwwwwworrro',
+    '.owwwWwwwwWwooo.',
+    '.owooWWWWWoowo..',
+    '.owwooWWWoowwo..',
+    '.owwwoowoowwwo..',
+    '.owwwwwwwwwwwo..',
+    '.owwworrrowwwo..',
+    '.oWWWWooooWWWo..',
+    '.oooooooooooo...',
+    '...oo....oo.....',
+    '..ooo...ooo.....',
+  ],
+  [
+    '............ooo.',
+    '...........orrro',
+    '.oooooooooorwrro',
+    '.owWwwwwwwworwro',
+    '.owwWwwwwwworrro',
+    '.owwwWwwwwWwooo.',
+    '.owooWWWWWoowo..',
+    '.owwooWWWoowwo..',
+    '.owwwoowoowwwo..',
+    '.owwwwwwwwwwwo..',
+    '.owwworrrowwwo..',
+    '.oWWWWooooWWWo..',
+    '.oooooooooooo...',
+    '....oo...oo.....',
+    '...ooo..ooo.....',
+    '................',
+  ],
+];
+
+/** Below the mask Podszywacz is always the same purple cloak. */
+const cloak: Drawing = [
+  '....ovvVVvvo....',
+  '...ovvvVVvvvo...',
+  '..ovvvvVVvvvvo..',
+  '..ovVvvVVvvVvo..',
+  '.ovvVvvVVvvVvvo.',
+  '.ovvVvvVVvvVvvo.',
+  '.ovVVvvVVvvVVvo.',
+  '.ovVvvvVVvvvVvo.',
+  '.oVVvvvVVvvvVVo.',
+  '..oooooooooooo..',
+];
+
+const LIFTED: Drawing = ['................'];
+
+const masked = (mask: Drawing): FighterFrames => [
+  [...LIFTED, ...mask, ...cloak],
+  [...mask, ...cloak, ...LIFTED],
+];
+
+/** A clerk with a peaked cap and a moustache, like the message "from the town hall". */
+const clerk = masked([
+  '................',
+  '.....oooooo.....',
+  '....obbbbbbo....',
+  '...obbbyybbbo...',
+  '...oooooooooo...',
+  '...osssssssso...',
+  '...osoosoosso...',
+  '...oswoswosso...',
+  '...ossssSssso...',
+  '...osoooooSso...',
+  '....osssssso....',
+  '.....oooooo.....',
+]);
+
+/** The masks in the order in which they come off. */
+export const maskFrames: readonly FighterFrames[] = [
+  clerk,
+  // The tower guard in a helmet with a red plume.
+  masked([
+    '......rrr.......',
+    '.....rrRRr......',
+    '.....orroRr.....',
+    '....ommmmoR.....',
+    '...ommmmmmo.....',
+    '...ommmmmmMo....',
+    '...oooooooMo....',
+    '...oyooyooMo....',
+    '...ommmmmmMo....',
+    '...omomomoMo....',
+    '....ommmmMo.....',
+    '.....ooooo......',
+  ]),
+  // A false Bacchus with vine leaves and grapes.
+  masked([
+    '................',
+    '....olllllo.....',
+    '..oplllllllpo...',
+    '..oppolllollpo..',
+    '..opossssssppo..',
+    '...osssssssso...',
+    '...osoossoosso..',
+    '...osoossoosso..',
+    '...orrsSSsrrso..',
+    '...ossooooosso..',
+    '....osswwsso....',
+    '.....oooooo.....',
+  ]),
+];
+
+/** Who was under the masks all along: a small shy chameleon. */
+export const chameleon: Drawing = [
+  '................',
+  '................',
+  '................',
+  '......oooo......',
+  '....oonnnnoo....',
+  '...onnnnnnnno...',
+  '..onoooonnnnno..',
+  '..onowwonnnnno..',
+  '..onowoonnnnnno.',
+  '..onoooonnlnlno.',
+  '...onnnnnnlnlnno',
+  '...orrnnlnlnooln',
+  '....ooonnnno.oln',
+  '.....onoono..onn',
+  '....onnoonno..oo',
+  '....ooo..ooo....',
+];
+
+/** What spam becomes when it gives up. */
+export const paperPlane: Drawing = [
+  '................',
+  '.ooo............',
+  '.owwooo.........',
+  '..owwwwooo......',
+  '..owwwwwwwooo...',
+  '...oWwwwwwwwwoo.',
+  '...oWWWwwwwwwwo.',
+  '....oWWWWwwwoo..',
+  '....oWWooWWWo...',
+  '.....oWWo.oWo...',
+  '.....oWo...o....',
+  '......oo........',
+  '......o.........',
+  '................',
+  '................',
+  '................',
+];
+
+export const bubble: Drawing = [
+  '...bbbb...',
+  '..bcwccb..',
+  '.bcww..cb.',
+  'bcww....cb',
+  'bcw.....Cb',
+  'bc......Cb',
+  'bc.....CCb',
+  '.bc...CCb.',
+  '..bcCCCb..',
+  '...bbbb...',
+];
+
+export const letter: Drawing = ['ooooooo', 'oWwwwWo', 'owWWWwo', 'owwrwwo', 'ooooooo'];
+
+export const fighterArt: Record<OpponentKind, FighterFrames> = {
+  pigeon,
+  spam,
+  impostor: clerk,
+};

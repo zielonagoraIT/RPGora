@@ -1,5 +1,6 @@
+import { toRgb, type Drawing } from './drawing';
 import type { HeroLook } from './hero';
-import { bodyArt, hairArt, type Drawing } from './hero-art';
+import { bodyArt, hairArt } from './hero-art';
 import type { Facing } from './movement';
 import { TILE_SIZE } from './viewport';
 
@@ -109,8 +110,4 @@ function paintBox(look: HeroLook): ReadonlyMap<string, readonly number[]> {
     ...{ p: legs.main, P: legs.shade, f: shoes.main, F: shoes.shade },
   };
   return new Map(Object.entries(colours).map(([letter, hex]) => [letter, toRgb(hex)]));
-}
-
-function toRgb(hex: string): number[] {
-  return [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
 }
