@@ -4,6 +4,9 @@ export const TILE_SIZE = 16;
 /** The shorter side of the screen always shows at least this many tiles. */
 export const MIN_VISIBLE_TILES = 11;
 
+/** The longer side always shows at least this many, so a landmark fits with its surroundings. */
+export const MIN_VISIBLE_TILES_LONG = 28;
+
 export interface Size {
   readonly width: number;
   readonly height: number;
@@ -14,6 +17,7 @@ export interface Size {
  * Whole numbers keep pixel art sharp: every source pixel becomes an equal square.
  */
 export function chooseZoom({ width, height }: Size): number {
-  const shorterSide = Math.min(width, height);
-  return Math.max(1, Math.floor(shorterSide / (MIN_VISIBLE_TILES * TILE_SIZE)));
+  const shorter = Math.min(width, height) / (MIN_VISIBLE_TILES * TILE_SIZE);
+  const longer = Math.max(width, height) / (MIN_VISIBLE_TILES_LONG * TILE_SIZE);
+  return Math.max(1, Math.floor(Math.min(shorter, longer)));
 }
