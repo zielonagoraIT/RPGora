@@ -45,7 +45,7 @@ jobs:
       # GitHub's Ubuntu image already has the system libraries Chromium needs.
       - run: npx playwright install chromium
         timeout-minutes: 5
-      - run: npm run test:e2e -- --grep-invert 'whole first quest'
+      - run: npm run test:e2e -- --grep-invert 'the whole (first|second) quest'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
@@ -63,7 +63,7 @@ jobs:
 
   # Plays for minutes in real time, so it does not share a machine with the other browser tests.
   whole-quest:
-    name: The whole quest in a browser
+    name: Whole quests in a browser
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -78,7 +78,7 @@ jobs:
       # GitHub's Ubuntu image already has the system libraries Chromium needs.
       - run: npx playwright install chromium
         timeout-minutes: 5
-      - run: npm run test:e2e -- --grep 'whole first quest'
+      - run: npm run test:e2e -- --grep 'the whole (first|second) quest'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

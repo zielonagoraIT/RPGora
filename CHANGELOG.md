@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- The second quest, "Duchy w piwnicy", a few steps from the market square: a winemaker whose grapes disappear at night, ghosts who float away like mist, and the Rat King, who cannot resist grapes and whistles for help. It has three puzzles on two levels and a paper crown to win.
 - Packs of rats, quick but easily discouraged, and grapes that keep them busy for a moment.
 - Food in the city: fruit and vegetables give strength back, sweets give ten seconds of energy and cost one heart.
 - Chess with two residents at stone tables on the market square: Tymek plays on the easy level and Pani Irena on the hard one. Eleven short tasks teach the pieces and checkmate, and a whole game has hints, moves to take back and a place in the save.

@@ -263,6 +263,15 @@ describe('the Rat King', () => {
     expect(new Set(fight.opponents.map(({ id }) => id)).size).toBe(callsHelp.limit + 1);
   });
 
+  it('never calls a rat onto the very tile of the hero', () => {
+    const lane = drawMap(['......']);
+    const patient = { ...plainPowers, safeTime: 1_000_000 };
+    const cornered = createFight([{ kind: 'rat-king', x: 1, y: 0 }], 'bubbles', patient);
+    const { fight } = play(cornered, { x: 0, y: 0 }, callsHelp.pause + 100, { map: lane });
+    const rat = fight.opponents.find(({ kind }) => kind === 'rat');
+    expect(rat?.home).toEqual({ x: 2, y: 0 });
+  });
+
   it('calls nobody before seeing the hero', () => {
     const wall = drawMap(['.....#.....', '.....#.....', '.....#.....']);
     const hidden = createFight([{ kind: 'rat-king', x: 1, y: 1 }]);

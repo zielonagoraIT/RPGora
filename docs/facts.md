@@ -31,7 +31,15 @@ The pages about 8080 were read as search extracts, because they refuse automated
 | Only fragments of the town walls and the tower are left           | [NID]                                  | Unconfirmed, one source       |
 | A cold compress helps a bruise                                    | [Police first aid]                     | Confirmed                     |
 | 112 is the emergency number                                       | [MSWiA]                                | Confirmed                     |
+| The cellars under the town hall held a tavern in the 17th century | [Architectus], [Tanie loty]            | Confirmed, wine by the second |
+| Many historic wine cellars survive; over a dozen open in spring   | [Lubuskie cellars], [Lubuskie list]    | Confirmed by the organiser    |
+| Most of them are closed on other days                             | [Lubuskie cellars], [Lubuskie list]    | Confirmed by the organiser    |
+| Underground the temperature hardly changes through the year       | [Wikipedia wine cellar]                | Unconfirmed, one source       |
 
+[Tanie loty]: https://www.tanie-loty.com.pl/zwiedzanie-zielonej-gory.html
+[Lubuskie cellars]: https://lubuskie.pl/wiadomosci/18479/poznaj-przeszlosc-winiarskich-piwnic.pdf
+[Lubuskie list]: https://lubuskie.pl/wiadomosci/22220/szykuje-sie-wielka-winiarska-majowka-czyli-iv-lubuski-festiwal-o.pdf
+[Wikipedia wine cellar]: https://en.wikipedia.org/wiki/Wine_cellar
 [Architectus]: https://dbc.wroc.pl//Content/112202/00529_04.pdf
 [eBilet]: https://www.ebilet.pl/now/zielona-gora-co-warto-zobaczyc-w-najwiekszym-miescie-wojewodztwa-lubuskiego/
 [Lubuskie Bacchus]: https://lubuskie.pl/wiadomosci/22849/zielona-gora-ma-nowego-bachusika-cemesiusz-zdrovikus-zagoscil-na.pdf
@@ -68,4 +76,4 @@ The sentence that people without a view of the clock listened to the bell is our
 
 ## Invented
 
-The residents, the chess tables on the market square, the stopped clock, the year 1852 that it shows at the end, Podszywacz, the inside of the tower, the missing little Bacchus and the lock in the tower door are fiction. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.
+The residents, the chess tables on the market square, the stopped clock, the year 1852 that it shows at the end, Podszywacz, the inside of the tower, the missing little Bacchus and the lock in the tower door are fiction. So are Pan Wit, his cellar, its hatch on the square, the ghosts and the Rat King: the hatch does not mark any real cellar. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.

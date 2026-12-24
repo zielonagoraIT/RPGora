@@ -347,7 +347,7 @@ function tick(
   const eater = { strength: fight.heroStrength, fullStrength: fight.powers.strength };
   const meal = eat(fight.pantry, hero, eater, delta);
   events.push(...meal.events);
-  const moved = callHelpers(moveOpponents(fight, map, hero, delta), map, events);
+  const moved = callHelpers(moveOpponents(fight, map, hero, delta), map, hero, events);
   const letters = moved
     .filter(({ alert, letterIn, kind }) => alert && letterIn <= 0 && rulesOf(kind).letterPause)
     .map((opponent) => shoot('letter', opponentPosition(opponent), hero, LETTER_RANGE));
@@ -392,6 +392,7 @@ function tick(
 function callHelpers(
   opponents: readonly Opponent[],
   map: WalkMap,
+  hero: Position,
   events: FightEvent[],
 ): readonly Opponent[] {
   let all = opponents;
@@ -402,6 +403,7 @@ function callHelpers(
     const free = FACINGS.map((facing) => neighbour(place, facing)).find(
       (at) =>
         isWalkable(map, at) &&
+        exactDistance(at, hero) >= 1 &&
         all.every(({ walker }) => walker.place.x !== at.x || walker.place.y !== at.y),
     );
     all = all.map((one) => (one === caller ? { ...one, helpIn: help.pause } : one));

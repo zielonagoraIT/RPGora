@@ -20,7 +20,7 @@ const answers: Readonly<Record<string, readonly string[]>> = {
   ],
   wit: [
     'Stare piwnice są pod wieloma domami w mieście. Pod ratuszem też! W XVII wieku działała tam winiarnia.',
-    'Kilkanaście zabytkowych piwnic otwiera się wiosną dla zwiedzających. Na co dzień są zamknięte.',
+    'Kilkanaście zabytkowych piwnic otwiera się wiosną dla zwiedzających. Na co dzień większość jest zamknięta.',
   ],
   'cellar-door': [
     'Po co kopano piwnice tak głęboko? Pod ziemią temperatura prawie się nie zmienia: ani latem, ani zimą.',
