@@ -38,6 +38,19 @@ test('the bus goes to Wine Hill and back', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
+test('the bus gets there also when the map of the district comes late', async ({ page }) => {
+  await enterCity(page);
+  await goTo(page, 174, -56);
+  let requests = 0;
+  await page.route('**/city/wine-hill.json', async (route) => {
+    requests += 1;
+    if (requests === 1) await route.fulfill({ status: 503, body: '' });
+    else await route.continue();
+  });
+  await takeBus(page, 'Palmiarnia');
+  await expect(player(page)).toHaveAttribute('data-player', '528,168', { timeout: 15_000 });
+});
+
 test('a bus ride between two stops of one district keeps the hero in it', async ({ page }) => {
   await enterCity(page);
   await goTo(page, 174, -56);

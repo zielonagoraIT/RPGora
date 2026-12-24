@@ -49,7 +49,7 @@ The hero throws toys. `src/core/toys.ts` holds the numbers that make each one pl
 
 Life is counted in points: a rested hero has 100, and an ordinary hit or bump takes 20, on both sides. Players on the easy level see only a bar, and the hard level adds the numbers, so texts about life never name points.
 
-Combat is make-believe: opponents give up and leave, and a hero without life points rests by the town hall, or in front of the tower after a fight inside, with nothing lost. Fights are not saved.
+Combat is make-believe: opponents give up and leave, and a hero without life points rests where the district begins, or in front of the tower after a fight inside, with nothing lost. Fights are not saved.
 
 ## Food
 
@@ -74,6 +74,10 @@ To change what residents say, edit `src/content/clock-quest.ts` or `src/content/
 `src/core/progress.ts` turns points into a level, and `src/content/progress.ts` says what each quest step and postcard is worth. Fights give nothing. The points are not saved, because they follow from the finished steps and the found postcards. Players of older versions therefore have the level they deserve, and nothing can be counted twice. A new quest needs only its rows in the table of points.
 
 Every level after the first gives one skill to choose. The save keeps the chosen ids, and `learnedSkills` allows no more of them than the level does. Logic adds a button to every puzzle, with help worked out from the puzzle itself by `logicHelp`. History adds a question to conversations, with answers in `src/content/history.ts`. Safety on the internet and first aid change a fight through `HeroPowers` in `src/core/combat.ts`, and add advice to its messages.
+
+## Weak connections
+
+The city needs four files, and `CityScene` opens only when it has them all. Phaser tries a lost connection again for about three seconds. After that, or after an error from the server, the scene waits two seconds, asks for the missing files again and tells the player, for as long as it takes.
 
 ## Statistics
 
@@ -118,6 +122,16 @@ Streets have their real length, so walking has to be quick. `runningPace` in `sr
 On a touch screen the hero follows a joystick. `src/ui/joystick.ts` draws it and listens for a finger on the map, `src/core/joystick.ts` turns the push into directions, and `src/play.ts` hands them to the game. `src/game/walk-input.ts` puts them together with the arrow keys and a held mouse button, so walls, fights and the tower work the same for all three.
 
 The shortcut button leads to the market square and to every landmark whose postcard the hero has. The list comes from the postcards in the save, so shortcuts need nothing saved of their own.
+
+There are two ways to go faster. The scooter button calls `ride`, and `ridingPace` applies until somebody stands in the way: during a fight the hero is on foot and gets back on afterwards. It is a kick scooter without a motor, because children under 13 may not ride an electric one on Polish roads, and the hero always wears a helmet on it. Whether the hero is riding is not saved.
+
+The bus joins the stops in `src/content/bus.ts`, also between districts.
+
+## Districts
+
+`src/content/districts.ts` lists the parts of the city. Each has a map file of its own, and all of them share one grid of positions, so a saved position also says which map to load. `goTo` in `src/play.ts` moves the hero within a district or starts `CityScene` again with the map of another one. Opponents, food and residents of all districts are in the same lists, and the scene takes those that stand on its map.
+
+`src/content/ways.ts` puts the way to a place in words. When the place is in another district, the goal leads to the nearest bus stop. See [ADR 0007](adr/0007-districts.md).
 
 ## Saves
 

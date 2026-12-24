@@ -6,6 +6,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- Wine Hill, the second district: vineyards to walk through, the palm house with its old cottage, a gardener, food, opponents and a seventh postcard.
+- A bus between three stops, two in the old town and one on Wine Hill. When a goal is in the other district, the arrow leads to the stop.
+- A kick scooter, quicker than running, with a button and the H key. The hero always wears a helmet on it.
 - The second quest, "Duchy w piwnicy", a few steps from the market square: a winemaker whose grapes disappear at night, ghosts who only feel toys thrown with strength 4, and the Rat King, who cannot resist grapes and whistles for help. It has three puzzles on two levels and a paper crown to win.
 - Four statistics: strength, endurance, energy and intelligence. The player shares out three points at the start and one for every level, and can change them for free. Players of older versions get the points for the levels they already have.
 - Eight little figures of Bacchus to find near the usual ways, and six cards with invented athletes, each with a true fact about their sport.
@@ -39,6 +42,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- On a weak connection the city keeps asking for its missing files and says so, instead of staying empty.
 - Hero creation has three screens: the look, the name and the statistics.
 - The city and the tower are twice as large on a phone. In the tower the view follows the hero when the room does not fit.
 - Hearts are now a life bar, with 100 life points in the rules. The harder level also shows the numbers.
