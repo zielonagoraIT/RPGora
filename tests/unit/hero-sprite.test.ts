@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { defaultLook, lookOptions, type LookPart } from '../../src/core/hero';
+import { bodyArt, hairArt } from '../../src/core/hero-art';
+import { drawHero, HERO_FRAME_SIZE, HERO_STEPS, swatches } from '../../src/core/hero-sprite';
+import { FACINGS } from '../../src/core/movement';
+
+/** One text row per pixel row, with '.' for transparent and '#' for painted. */
+function silhouette(pixels: Uint8ClampedArray): string[] {
+  return Array.from({ length: HERO_FRAME_SIZE }, (_, y) =>
+    Array.from({ length: HERO_FRAME_SIZE }, (_, x) =>
+      pixels[(y * HERO_FRAME_SIZE + x) * 4 + 3] === 0 ? '.' : '#',
+    ).join(''),
+  );
+}
+
+function reversed(row: string): string {
+  return Array.from(row).reverse().join('');
+}
+
+describe('hero art', () => {
+  it('uses only known letters and rows of the right length', () => {
+    const drawings = [
+      ...Object.values(bodyArt).flat(),
+      ...Object.values(hairArt).flatMap((style) => Object.values(style)),
+    ];
+    for (const drawing of drawings) {
+      expect(drawing.length).toBeLessThanOrEqual(HERO_FRAME_SIZE);
+      for (const row of drawing) expect(row).toMatch(/^[.osSmehHtTpPfF]{16}$/);
+    }
+  });
+});
+
+describe('drawHero', () => {
+  it('fills one frame of RGBA pixels', () => {
+    expect(drawHero(defaultLook, 'down')).toHaveLength(HERO_FRAME_SIZE ** 2 * 4);
+  });
+
+  it('draws facing right as facing left in a mirror', () => {
+    const left = silhouette(drawHero(defaultLook, 'left', 1));
+    const right = silhouette(drawHero(defaultLook, 'right', 1));
+    expect(right).toEqual(left.map(reversed));
+    expect(right).not.toEqual(left);
+  });
+
+  it.each(FACINGS)('moves the legs in every step when facing %s', (facing) => {
+    const frames = HERO_STEPS.map((step) => drawHero(defaultLook, facing, step).join());
+    expect(new Set(frames).size).toBe(HERO_STEPS.length);
+  });
+
+  it.each(Object.keys(lookOptions) as LookPart[])(
+    'shows every choice of %s differently',
+    (part) => {
+      const frames = lookOptions[part].map((id) =>
+        drawHero({ ...defaultLook, [part]: id }, 'down').join(),
+      );
+      expect(new Set(frames).size).toBe(frames.length);
+    },
+  );
+});
+
+describe('swatches', () => {
+  it('gives a colour for every coloured choice', () => {
+    for (const [part, colours] of Object.entries(swatches)) {
+      expect(Object.keys(colours)).toEqual(lookOptions[part as keyof typeof swatches]);
+      for (const colour of Object.values(colours)) expect(colour).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+});

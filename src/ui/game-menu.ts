@@ -1,0 +1,67 @@
+import { menuTexts, texts } from '../content/pl';
+import type { Hero } from '../core/hero';
+import { button, element, notice, showPanel } from './dom';
+import { createHeroPortrait } from './hero-portrait';
+
+export interface GameMenuOptions {
+  readonly hero: Hero;
+  readonly onBackup: () => void;
+}
+
+export interface GameMenu {
+  /** Tells the player whether progress is being kept. */
+  showSaved(saved: boolean): void;
+}
+
+/** The menu button shown during play, and the panel behind it. */
+export function showGameMenu(root: HTMLElement, { hero, onBackup }: GameMenuOptions): GameMenu {
+  const warning = notice();
+  const status = element('p', { text: menuTexts.autosave });
+  const close = button(
+    menuTexts.close,
+    () => {
+      panel.hidden = true;
+      open.hidden = false;
+      open.focus();
+    },
+    'primary',
+  );
+  const portrait = createHeroPortrait();
+  portrait.show(hero.look);
+
+  const panel = element(
+    'section',
+    { className: 'panel' },
+    element(
+      'h2',
+      { className: 'saved-hero' },
+      portrait.canvas,
+      element('span', { text: hero.name }),
+    ),
+    element('p', { text: texts.controls }),
+    status,
+    element('p', { className: 'hint', text: menuTexts.backupHint }),
+    element('div', { className: 'actions' }, close, button(menuTexts.backup, onBackup)),
+  );
+  panel.hidden = true;
+  const open = button(
+    menuTexts.open,
+    () => {
+      panel.hidden = false;
+      open.hidden = true;
+      close.focus();
+    },
+    'menu-button',
+  );
+
+  const layer = element('div', { className: 'play' }, open, panel, warning);
+  showPanel(root, layer);
+  return {
+    showSaved(saved) {
+      status.hidden = !saved;
+      const text = saved ? '' : menuTexts.notSaved;
+      // Set only on a change, or a screen reader would repeat the warning with every step.
+      if (warning.textContent !== text) warning.textContent = text;
+    },
+  };
+}

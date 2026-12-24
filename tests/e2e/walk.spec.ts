@@ -1,15 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
-async function enterCity(page: Page): Promise<void> {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Wyjdź na deptak' }).click();
-  await expect(page.locator('#game')).toHaveAttribute('data-player', '2,33');
-}
-
-async function playerPosition(page: Page): Promise<{ x: number; y: number }> {
-  const [x, y] = ((await page.locator('#game').getAttribute('data-player')) ?? '').split(',');
-  return { x: Number(x), y: Number(y) };
-}
+import { expect, test } from '@playwright/test';
+import { enterCity, playerPosition } from './city';
 
 test.describe('walk through the city', () => {
   test('goes with the keyboard and stops at the town hall wall', async ({ page }) => {

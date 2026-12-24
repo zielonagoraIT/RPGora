@@ -55,7 +55,7 @@ describe('the city in the repository', () => {
   it('is what the builder makes from the data (run `npm run city:build` after a change)', () => {
     expect(formatMap(built.map) === readFileSync('public/city/map.json', 'utf8')).toBe(true);
     expect(JSON.parse(readFileSync('public/city/sprites.json', 'utf8'))).toEqual(built.frames);
-    for (const name of ['tiles', 'sprites', 'player'] as const) {
+    for (const name of ['tiles', 'sprites'] as const) {
       const saved = Pixels.load(`public/city/${name}.png`);
       expect(Buffer.compare(saved.data, built[name].data), name).toBe(0);
     }

@@ -6,9 +6,10 @@ import {
   type CityMap,
   type Position,
 } from '../core/city-map';
+import type { HeroLook } from '../core/hero';
 import { step, STEP_DURATION_MS, type PlayerPlace } from '../core/movement';
 import { chooseZoom, TILE_SIZE } from '../core/viewport';
-import { createPlayer, loadPlayer, showPlayer } from './player-sprite';
+import { createPlayer, showPlayer } from './player-sprite';
 import { WalkInput } from './walk-input';
 
 const MAP = 'city-map';
@@ -17,6 +18,7 @@ const SPRITES = 'city-sprites';
 const FRAMES = 'city-frames';
 
 export interface WalkOptions {
+  readonly look: HeroLook;
   /** Where to begin. Ignored when nobody can stand there. */
   readonly start?: Position & { readonly facing?: PlayerPlace['facing'] };
   /** Called with the first place and then on every tile the player enters. */
@@ -35,7 +37,7 @@ export class CityScene extends Phaser.Scene {
   private map!: CityMap;
   private player!: Phaser.GameObjects.Sprite;
   private walkInput!: WalkInput;
-  private options: WalkOptions = {};
+  private options!: WalkOptions;
   private place!: PlayerPlace;
   private previous!: PlayerPlace;
   /** Milliseconds since the current step began, or nothing when the player stands. */
@@ -55,7 +57,6 @@ export class CityScene extends Phaser.Scene {
     this.load.image(TILES, 'city/tiles.png');
     this.load.image(SPRITES, 'city/sprites.png');
     this.load.json(FRAMES, 'city/sprites.json');
-    loadPlayer(this);
   }
 
   create(): void {
@@ -66,7 +67,7 @@ export class CityScene extends Phaser.Scene {
     const { start, onPlayerMoved } = this.options;
     this.place = { ...chooseStart(this.map, start), facing: start?.facing ?? 'down' };
     this.previous = this.place;
-    this.player = createPlayer(this);
+    this.player = createPlayer(this, this.options.look);
     this.walkInput = new WalkInput(this);
     this.drawPlayer(1);
 

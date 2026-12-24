@@ -4,7 +4,7 @@ import { TitleScene } from './title-scene';
 
 export interface Game {
   /** Leaves the title screen and puts the player in the city. */
-  readonly startWalk: (options?: WalkOptions) => void;
+  readonly startWalk: (options: WalkOptions) => void;
 }
 
 export function createGame(parent: HTMLElement): Game {
@@ -16,7 +16,7 @@ export function createGame(parent: HTMLElement): Game {
     scene: [TitleScene, CityScene],
   });
   return {
-    startWalk: (options = {}) => {
+    startWalk: (options) => {
       game.scene.stop('title');
       game.scene.start('city', options);
     },

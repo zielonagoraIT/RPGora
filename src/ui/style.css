@@ -32,7 +32,10 @@ body {
 }
 
 .panel {
+  box-sizing: border-box;
   max-width: 32rem;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
   padding: 1.5rem 2rem;
   border: 4px solid #d9a441;
   background: #1d2433;
@@ -54,19 +57,215 @@ body {
   font-weight: bold;
 }
 
-.panel button {
-  padding: 0.75rem 1.5rem;
-  border: 0;
-  color: #1d2433;
-  background: #d9a441;
+.panel h2 {
+  margin: 0;
+  color: #d9a441;
+  font-size: 1.5rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button,
+input {
   font: inherit;
-  font-weight: bold;
+}
+
+button {
+  /* Large enough for a finger. */
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+  border: 2px solid #d9a441;
+  background: #2b3550;
+  color: inherit;
   cursor: pointer;
 }
 
-.panel button:hover,
-.panel button:focus-visible {
+button.primary {
+  background: #d9a441;
+  color: #1d2433;
+  font-weight: bold;
+}
+
+button:hover {
+  border-color: #f4ecd8;
+}
+
+:focus-visible,
+input:focus-visible + span {
+  outline: 3px solid #f4ecd8;
+  outline-offset: 2px;
+}
+
+.actions,
+.options,
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.hint {
+  margin: 0.25rem 0;
+  font-size: 0.875rem;
+  color: #c3bda9;
+}
+
+.notice {
+  color: #ffb3a1;
+}
+
+.notice:empty {
+  display: none;
+}
+
+.portrait {
+  width: 4rem;
+  height: 4rem;
+  image-rendering: pixelated;
+}
+
+.saved-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+  font-size: 1.25rem;
+}
+
+.creator {
+  display: grid;
+  gap: 0.75rem 1.5rem;
+  max-width: 46rem;
+}
+
+/* Stays in view while the player scrolls through the choices. */
+.creator .preview {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  align-items: center;
+  align-self: start;
+  padding: 0.5rem 0;
+  background: #1d2433;
+}
+
+.creator .portrait {
+  width: 6rem;
+  height: 6rem;
+  background: #566079;
+}
+
+.creator fieldset {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.creator legend {
+  margin: 0 auto;
+}
+
+.name-field label {
+  display: block;
+}
+
+.name-field input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 20rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid #d9a441;
   background: #f4ecd8;
+  color: #1d2433;
+}
+
+.name-field .notice {
+  margin: 0.25rem 0;
+}
+
+.options label {
+  position: relative;
+  cursor: pointer;
+}
+
+/* Hidden from view only: the radio button still takes the keyboard focus. */
+.options input {
+  position: absolute;
+  opacity: 0;
+}
+
+.options span {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  border: 3px solid #566079;
+}
+
+.options .word span {
+  padding: 0 0.75rem;
+}
+
+.options input:checked + span {
+  border-color: #f4ecd8;
+  box-shadow: 0 0 0 3px #d9a441;
+}
+
+.play .menu-button {
+  position: fixed;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  pointer-events: auto;
+}
+
+.play > .notice {
+  position: fixed;
+  inset: auto 1rem 2.5rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: #1d2433;
+  text-align: center;
+}
+
+@media (min-width: 44rem) {
+  .creator {
+    grid-template-columns: auto 1fr;
+  }
+
+  .creator .preview {
+    flex-direction: column;
+  }
+
+  .creator .portrait {
+    width: 8rem;
+    height: 8rem;
+  }
+
+  .creator h2,
+  .creator .actions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A phone held sideways has very little height. */
+@media (max-height: 28rem) {
+  .panel {
+    padding: 0.75rem 1.5rem;
+  }
+
+  .panel h1 {
+    font-size: 2.5rem;
+  }
+
+  .panel p {
+    margin: 0.5rem 0;
+  }
 }
 
 .map-source {

@@ -73,12 +73,8 @@ export interface CityFiles {
   readonly map: CityFile;
   readonly tiles: Pixels;
   readonly sprites: Pixels;
-  readonly player: Pixels;
   readonly frames: Readonly<Record<string, Frame>>;
 }
-
-/** One of the walking people from the Kenney sheet: four facings by three steps. */
-const drawPlaceholderPlayer = (sheet: Pixels) => sheet.crop(23 * 16, 0, 4 * 16, 3 * 16);
 
 export function buildCity(): CityFiles {
   const { elements } = JSON.parse(readFileSync('data/osm/old-town.json', 'utf8')) as {
@@ -100,7 +96,6 @@ export function buildCity(): CityFiles {
     map,
     tiles: tileset.image,
     sprites: image,
-    player: drawPlaceholderPlayer(sheet),
     frames,
   };
 }
@@ -121,12 +116,11 @@ export function formatMap(map: CityFile): string {
 }
 
 if (import.meta.main) {
-  const { map, tiles, sprites, player, frames } = buildCity();
+  const { map, tiles, sprites, frames } = buildCity();
   mkdirSync('public/city', { recursive: true });
   writeFileSync('public/city/map.json', formatMap(map));
   writeFileSync('public/city/sprites.json', `${JSON.stringify(frames, null, 2)}\n`);
   tiles.save('public/city/tiles.png');
   sprites.save('public/city/sprites.png');
-  player.save('public/city/player.png');
   console.log(`Built ${String(map.width)} × ${String(map.height)} tiles`);
 }

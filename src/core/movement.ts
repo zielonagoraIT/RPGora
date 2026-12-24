@@ -1,6 +1,7 @@
 import { isWalkable, type CityMap, type Position } from './city-map';
 
-export type Facing = 'down' | 'up' | 'left' | 'right';
+export const FACINGS = ['down', 'up', 'left', 'right'] as const;
+export type Facing = (typeof FACINGS)[number];
 
 export interface PlayerPlace extends Position {
   readonly facing: Facing;
