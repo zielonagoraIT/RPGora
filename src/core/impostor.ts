@@ -34,17 +34,17 @@ export function createImpostorFight(
  */
 export function continueAfterPuzzle(fight: Fight, paused: Opponent, right: boolean): Fight {
   const masksOff = paused.masksOff + (right ? 1 : 0);
-  const { strength } = opponentKinds.impostor;
+  const { life } = opponentKinds.impostor;
   const rested: Opponent = {
     ...createOpponent(paused.id, { kind: 'impostor', masksOff, ...paused.home }),
     walker: paused.walker,
-    strength: right ? strength : Math.ceil(strength / 2),
+    life: right ? life : Math.ceil(life / 2),
     rest: TIME_TO_LOOK,
   };
   return {
     ...fight,
-    // Every mask is a small victory, so the next round starts with full strength.
-    heroStrength: right ? fight.powers.strength : fight.heroStrength,
+    // Every mask is a small victory, so the next round starts with full life.
+    heroLife: right ? fight.powers.life : fight.heroLife,
     shots: [],
     heroSafe: TIME_TO_LOOK,
     opponents: masksOff < MASKS ? [rested] : [],

@@ -26,16 +26,16 @@ export const cityFood: readonly FoodPost[] = [
 ];
 
 const eaten: Record<FoodKind, string> = {
-  apple: 'Chrup! Jabłko przywraca siły.',
-  carrot: 'Chrup! Marchewka przywraca siły.',
+  apple: 'Chrup! Jabłko dodaje życia.',
+  carrot: 'Chrup! Marchewka dodaje życia.',
   grapes: 'Winogrona schowane. Szczury je uwielbiają! Połóż je, gdy podejdą.',
-  candy: 'Cukierek daje przypływ energii na 10 sekund, ale zabiera jedno serce.',
-  doughnut: 'Pączek daje przypływ energii na 10 sekund, ale zabiera jedno serce.',
+  candy: 'Cukierek daje przypływ energii na 10 sekund, ale zabiera trochę życia.',
+  doughnut: 'Pączek daje przypływ energii na 10 sekund, ale zabiera trochę życia.',
 };
 
 const refused: Record<Exclude<FoodEvent['result'], 'taken'>, string> = {
-  'not-needed': 'Masz komplet sił. To jedzenie poczeka.',
-  'too-tired': 'Masz za mało sił na słodycze. Poszukaj owoców albo warzyw.',
+  'not-needed': 'Pasek życia jest pełny. To jedzenie poczeka.',
+  'too-tired': 'Masz za mało życia na słodycze. Poszukaj owoców albo warzyw.',
   'bag-full': 'Więcej winogron się nie zmieści.',
 };
 

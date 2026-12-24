@@ -129,6 +129,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   }
 
   function guide(): void {
+    fight.showNumbers(quest().level === 'hard');
     overlay.guide({ ...guidance(quest(), position), compass: compass() });
     overlay.offer(nearbyPlace()?.action);
     shortcuts.hidden = !position || menuOpen;

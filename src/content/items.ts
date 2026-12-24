@@ -66,9 +66,9 @@ const wearableTexts: Record<HatId | TrinketId, ItemTexts> = {
   },
   'vine-wreath': {
     name: 'Wianek bachusika',
-    description: 'Siły wracają dwa razy szybciej.',
+    description: 'Życie wraca dwa razy szybciej.',
   },
-  helmet: { name: 'Kask rowerowy', description: 'Chroni głowę: jedno serce więcej.' },
+  helmet: { name: 'Kask rowerowy', description: 'Chroni głowę: pasek życia jest dłuższy.' },
   compass: { name: 'Kompas', description: 'Pokazuje drogę do najbliższej pocztówki.' },
   reflector: {
     name: 'Odblask',

@@ -16,7 +16,7 @@ import { WalkingHero, type Outfit } from './walking-hero';
 const CHAMELEON = 'chameleon';
 const BARREL = 'room-barrel-front';
 const FLOOR_DEPTH = Number.MIN_SAFE_INTEGER;
-/** Long enough to see who was under the masks, or to notice that strength has run out. */
+/** Long enough to see who was under the masks, or to notice that life has run out. */
 const TIME_TO_LEAVE = { won: 3200, lost: 900 };
 
 const roomTexture = (tile: RoomTile): string => `room-${tile}`;

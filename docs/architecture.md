@@ -35,21 +35,25 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 
 `src/core/hero.ts` lists every choice of look. `src/core/hero-sprite.ts` colours the drawings from `src/core/hero-art.ts` and returns plain pixels, so the same hero appears in the HTML creator and in the Phaser scene. The pixel grids are text, which keeps every hair style in every colour without a file for each combination.
 
+`src/ui/hero-creator.ts` shows three screens: the look, the name and the statistics. A draft keeps the choices, so going back loses nothing.
+
 ## Combat
 
-`src/core/combat.ts` holds all rules of a fight as data and pure functions: `advanceFight` takes the fight, the map, the hero's position and the time that passed, and returns the next state with a list of events. `src/game/fight-layer.ts` draws that state on any map, and `src/ui/fight-panel.ts` shows the hero's strength and the button for phones. Where opponents wait and what the messages say is in `src/content/combat.ts`.
+`src/core/combat.ts` holds all rules of a fight as data and pure functions: `advanceFight` takes the fight, the map, the hero's position and the time that passed, and returns the next state with a list of events. `src/game/fight-layer.ts` draws that state on any map, and `src/ui/fight-panel.ts` shows the hero's life and the button for phones. Where opponents wait and what the messages say is in `src/content/combat.ts`.
 
 The fight with Podszywacz in the tower uses the same rules. `src/core/impostor.ts` adds the three masks, `src/core/room.ts` reads a room drawn as text, and `src/game/tower-scene.ts` puts them together. The tower knows nothing about the quest: `startTower` takes a function that asks a puzzle and callbacks for a lost mask, a win and a defeat.
 
 The hero throws toys. `src/core/toys.ts` holds the numbers that make each one play differently, and `src/content/combat.ts` holds their names. To add a toy, add its id and numbers there, a drawing in `src/core/fighter-art.ts`, its texts, and the way to win it in `src/content/items.ts`. The scenes know only which toy is in the hero's hand. The panel shows the three toys in the hero's pockets. The save keeps the last choice.
 
-Combat is make-believe: opponents give up and leave, and a hero without strength rests by the town hall, or in front of the tower after a fight inside, with nothing lost. Fights are not saved.
+Life is counted in points: a rested hero has 100, and an ordinary hit or bump takes 20, on both sides. Players on the easy level see only a bar, and the hard level adds the numbers, so texts about life never name points.
+
+Combat is make-believe: opponents give up and leave, and a hero without life points rests by the town hall, or in front of the tower after a fight inside, with nothing lost. Fights are not saved.
 
 ## Food
 
-`src/core/food.ts` holds what lies on the ground, the grapes in the bag, the energy after sweets and the grapes put down for rats. A fight carries it as `pantry`, because food changes strength and rats follow grapes. Like the rest of a fight it is not saved: after a reload the food is simply there again. Places and messages are in `src/content/food.ts`, drawings in `src/core/food-art.ts`.
+`src/core/food.ts` holds what lies on the ground, the grapes in the bag, the energy after sweets and the grapes put down for rats. A fight carries it as `pantry`, because food changes life and rats follow grapes. Like the rest of a fight it is not saved: after a reload the food is simply there again. Places and messages are in `src/content/food.ts`, drawings in `src/core/food-art.ts`.
 
-Fruit and vegetables work only when strength is missing. Sweets make the hero run at once, even in a fight, and halve the pause between throws, for one point of strength. They never take the last one. Food returns after a while, but only when the hero is far away. Any opponent with `likesGrapes` in `src/core/combat.ts` leaves the hero for grapes nearby.
+Fruit and vegetables work only when life is missing. Sweets make the hero run at once, even in a fight, and halve the pause between throws, for 20 life points. They never take the last ones. Food returns after a while, but only when the hero is far away. Any opponent with `likesGrapes` in `src/core/combat.ts` leaves the hero for grapes nearby.
 
 ## Quests
 
@@ -66,6 +70,16 @@ To change what residents say, edit `src/content/clock-quest.ts`. Claims about th
 `src/core/progress.ts` turns points into a level, and `src/content/progress.ts` says what each quest step and postcard is worth. Fights give nothing. The points are not saved, because they follow from the finished steps and the found postcards. Players of older versions therefore have the level they deserve, and nothing can be counted twice. A new quest needs only its rows in the table of points.
 
 Every level after the first gives one skill to choose. The save keeps the chosen ids, and `learnedSkills` allows no more of them than the level does. Logic adds a button to every puzzle, with help worked out from the puzzle itself by `logicHelp`. History adds a question to conversations, with answers in `src/content/history.ts`. Safety on the internet and first aid change a fight through `HeroPowers` in `src/core/combat.ts`, and add advice to its messages.
+
+## Statistics
+
+`src/core/stats.ts` holds strength, endurance, energy and intelligence, each from 1 to 5. The player gets three points at the start and one with every level, so the number of points follows from the level and only the way they are shared out is saved. A new hero can go up to 3 in one statistic. Points can be shared out again for free, except during a fight.
+
+`powersOf` turns statistics, skills and gear into `HeroPowers`, the only thing a fight knows about the hero. Each point after the first makes toys hit 20% harder, adds 10 life, makes steps and throws 5% quicker, or lets opponents notice the hero 5% later and keeps rats busy with grapes for one second longer. From 3 points intelligence also adds help to every puzzle, worked out by `cleverHelp`.
+
+A save without statistics comes from before them. Its hero starts with 1 in each, which is as strong as every hero was then, and `introduceStats` in `src/play-progress.ts` shows the overdue points once.
+
+The same picker, `src/ui/stat-picker.ts`, serves the third screen of hero creation and the window during the game.
 
 ## Backpack
 

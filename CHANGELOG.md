@@ -6,9 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- Four statistics: strength, endurance, energy and intelligence. The player shares out three points at the start and one for every level, and can change them for free. Players of older versions get the points for the levels they already have.
 - Packs of rats, quick but easily discouraged, and grapes that keep them busy for a moment.
-- Food in the city: fruit and vegetables give strength back, sweets give ten seconds of energy and cost one heart.
-- Chess with two residents at stone tables on the market square: Kuba plays on the easy level and Pani Irena on the hard one. Eleven short tasks teach the pieces and checkmate, and a whole game has hints, moves to take back and a place in the save.
+- Food in the city: fruit and vegetables give life back, sweets give ten seconds of energy and cost some life.
+- Chess with two residents at stone tables on the market square: Tymek plays on the easy level and Pani Irena on the hard one. Eleven short tasks teach the pieces and checkmate, and a whole game has hints, moves to take back and a place in the save.
 - A backpack with three toy pockets, a hat and a trinket. Three new toys, three hats and two trinkets are won with quest steps and postcards, and hats show on the hero.
 - Levels for finished quest steps and found postcards, and four skills to choose: logic, history, safety on the internet and first aid. Earlier progress counts too.
 - A joystick for walking on a phone. It waits in the bottom left corner and moves under a finger put down elsewhere on the map.
@@ -33,6 +34,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- Hero creation has three screens: the look, the name and the statistics.
+- Hearts are now a life bar, with 100 life points in the rules. The harder level also shows the numbers.
 - The licence no longer allows commercial use: PolyForm Noncommercial 1.0.0 for the code and CC BY-NC 4.0 for our own drawings, story and texts. Earlier versions stay under the MIT licence.
 - The hero speeds up from six to ten tiles a second after three steps in a row, except in a fight.
 - A lost fight in the tower ends in front of its door instead of by the town hall.

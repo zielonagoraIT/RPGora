@@ -10,8 +10,8 @@ export interface FightPanel {
   /** The panel hides when nobody is around and the hero is rested and calm. */
   show(state: {
     readonly fighting: boolean;
-    readonly strength: number;
-    readonly fullStrength: number;
+    readonly life: number;
+    readonly fullLife: number;
     /** Tenths, 0 to 10. */
     readonly energy: number;
     readonly grapes: number;
@@ -19,6 +19,8 @@ export interface FightPanel {
   }): void;
   /** Shows the toys at hand, in the order of their keys, and which of them is in use. */
   arm(toys: readonly ToyId[], chosen: ToyId): void;
+  /** Adds the numbers to the life bar, or leaves the bar alone. */
+  showNumbers(shown: boolean): void;
   /** Shows a message for a moment. */
   say(text: string): void;
 }
@@ -32,13 +34,18 @@ export interface FightPanelOptions {
 /** Long texts stay longer: a young reader needs about a second for fifteen letters. */
 const messageTime = (text: string): number => Math.max(4000, text.length * 65);
 
-/** The hero's strength, the buttons for throwing and changing toys, and short messages. */
+/** From this part of full life down the bar changes its colour. */
+const LOW_LIFE = 0.4;
+
+/** The hero's life, the buttons for throwing and changing toys, and short messages. */
 export function showFightPanel(root: HTMLElement, options: FightPanelOptions): FightPanel {
   const { onThrow, onChoose, onLure } = options;
   let toys: readonly ToyId[] = [];
   let choices: readonly HTMLButtonElement[] = [];
-  const dots = element('span', { className: 'strength' });
-  dots.setAttribute('role', 'img');
+  const lifeBar = element('progress');
+  const points = element('span');
+  points.hidden = true;
+  const life = element('label', { className: 'life', text: fightTexts.life }, points, lifeBar);
   const shout = element('span');
   const throwing = button('', () => undefined, 'primary throw');
   onPress(throwing, onThrow);
@@ -67,7 +74,7 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
   picker.setAttribute('role', 'group');
   picker.setAttribute('aria-label', fightTexts.toys);
 
-  const controls = element('div', { className: 'fight' }, dots, energy, lure, picker, throwing);
+  const controls = element('div', { className: 'fight' }, life, energy, lure, picker, throwing);
   controls.hidden = true;
   const message = element('p', { className: 'fight-message' });
   message.setAttribute('role', 'status');
@@ -117,16 +124,23 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
       picker.replaceChildren(...choices);
       mark(chosen);
     },
-    show({ fighting, strength, fullStrength, energy: tenths, grapes, canLure }) {
-      controls.hidden = !fighting && strength >= fullStrength && tenths === 0;
+    show({ fighting, life: left, fullLife, energy: tenths, grapes, canLure }) {
+      controls.hidden = !fighting && left >= fullLife && tenths === 0;
       energy.hidden = tenths === 0;
       energyBar.value = tenths;
       lure.hidden = grapes === 0;
       lure.disabled = !canLure;
       lure.setAttribute('aria-label', foodTexts.grapes(grapes));
       bunches.textContent = `×${String(grapes)}`;
-      dots.textContent = '♥'.repeat(strength) + '♡'.repeat(fullStrength - strength);
-      dots.setAttribute('aria-label', fightTexts.strength(strength, fullStrength));
+      lifeBar.max = fullLife;
+      lifeBar.value = left;
+      // A hero with more life has a longer bar, so the gain shows without any numbers.
+      life.style.setProperty('--full-life', String(fullLife));
+      life.classList.toggle('low', left <= fullLife * LOW_LIFE);
+      points.textContent = fightTexts.lifePoints(left, fullLife);
+    },
+    showNumbers(shown) {
+      points.hidden = !shown;
     },
     say,
   };

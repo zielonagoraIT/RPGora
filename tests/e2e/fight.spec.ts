@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { cityOpponents } from '../../src/content/combat';
 import { cityFood } from '../../src/content/food';
 import { enterCity, playerPosition } from './city';
@@ -24,8 +24,11 @@ async function meet(page: Page, kind: 'pigeon' | 'spam' | 'rat'): Promise<void> 
   const post = cityOpponents.find((opponent) => opponent.kind === kind);
   if (!post) throw new Error(`There is no ${kind} in the city`);
   await begin(page, post.x + 4, post.y);
-  await expect(page.getByRole('img', { name: /^Siły/ })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: /^Życie/ })).toBeVisible();
 }
+
+const valueOf = (bar: Locator): Promise<number> =>
+  bar.evaluate((element) => (element as HTMLProgressElement).value);
 
 test.describe('make-believe combat', () => {
   test('is out of sight during a quiet walk', async ({ page }) => {
@@ -38,7 +41,7 @@ test.describe('make-believe combat', () => {
     await page.keyboard.down('Space');
     await expect(page.getByRole('status')).toHaveText('Gołąb obraził się i odleciał.');
     await page.keyboard.up('Space');
-    // Strength comes back in peace, and then the panel leaves the screen.
+    // Life comes back in peace, and then the panel leaves the screen.
     await expect(page.getByRole('button', { name: 'Bańka!' })).toBeHidden({ timeout: 15_000 });
   });
 
@@ -79,21 +82,23 @@ test.describe('make-believe combat', () => {
 
   test('sends a tired hero to rest by the town hall', async ({ page }) => {
     await meet(page, 'pigeon');
-    await expect(page.getByRole('status')).toContainText('Brak sił!', { timeout: 20_000 });
+    await expect(page.getByRole('status')).toContainText('Pora na odpoczynek!', {
+      timeout: 20_000,
+    });
     expect(await playerPosition(page)).toEqual({ x: 2, y: 33 });
   });
 
   test('waits while the menu is open', async ({ page }) => {
     await meet(page, 'pigeon');
     await page.getByRole('button', { name: 'Menu' }).click();
-    const strength = page.getByRole('img', { name: /^Siły/ });
-    const before = await strength.getAttribute('aria-label');
+    const life = page.getByRole('progressbar', { name: /^Życie/ });
+    const before = await valueOf(life);
     await page.waitForTimeout(3000);
-    expect(await strength.getAttribute('aria-label')).toBe(before);
+    expect(await valueOf(life)).toBe(before);
     // Space presses the button on the panel instead of throwing.
     await page.keyboard.press('Space');
     await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible();
-    await expect(strength).not.toHaveAttribute('aria-label', before ?? '');
+    await expect(life).not.toHaveJSProperty('value', before);
   });
 });
 
@@ -119,14 +124,18 @@ const foodPlace = (kind: 'candy' | 'grapes') => {
   return post;
 };
 
-test('sweets give energy for a moment and cost strength', async ({ page }) => {
+test('sweets give energy for a moment and cost life', async ({ page }) => {
   const { x, y } = foodPlace('candy');
   await begin(page, x, y);
   await expect(page.getByRole('status')).toContainText('Cukierek daje przypływ energii');
-  await expect(page.getByRole('img', { name: 'Siły: 4 z 5' })).toBeVisible();
+  const life = page.getByRole('progressbar', { name: /^Życie/ });
+  await expect(life).toBeVisible();
+  expect(await valueOf(life)).toBeLessThan(100);
   await expect(page.getByRole('progressbar', { name: 'Przypływ energii' })).toBeVisible();
-  // Both pass: the energy is used up, and strength comes back in peace.
-  await expect(page.getByRole('progressbar', { name: 'Przypływ energii' })).toBeHidden({ timeout: 20_000 });
+  // Both pass: the energy is used up, and life comes back in peace.
+  await expect(page.getByRole('progressbar', { name: 'Przypływ energii' })).toBeHidden({
+    timeout: 20_000,
+  });
   await expect(page.getByRole('button', { name: 'Bańka!' })).toBeHidden({ timeout: 20_000 });
 });
 

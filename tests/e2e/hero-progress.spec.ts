@@ -131,13 +131,31 @@ test('history adds a question to a conversation', async ({ page }) => {
   await expect(page.locator('dialog')).toHaveCount(0);
 });
 
-test('first aid gives one more heart', async ({ page }) => {
+test('first aid makes the life bar longer', async ({ page }) => {
   await continueWith(page, FINISHED, {
     skills: ['first-aid'],
     place: { x: -2, y: 45, facing: 'left' },
   });
-  await expect(page.getByRole('img', { name: /z 6$/ })).toBeVisible();
+  const life = page.getByRole('progressbar', { name: 'Życie' });
+  await expect(life).toBeVisible();
+  await expect(life).toHaveJSProperty('max', 120);
 });
+
+for (const [level, numbers] of [
+  ['easy', 0],
+  ['hard', 1],
+] as const) {
+  test(`on the ${level} level the life bar has ${numbers ? 'numbers' : 'no numbers'}`, async ({
+    page,
+  }) => {
+    await continueWith(page, [], {
+      quest: { level, done: ['meet'], visited: [] },
+      place: { x: -2, y: 45, facing: 'left' },
+    });
+    await expect(page.getByRole('progressbar', { name: /^Życie/ })).toBeVisible();
+    await expect(page.getByText(/^\d+\/100$/).filter({ visible: true })).toHaveCount(numbers);
+  });
+}
 
 test('the backpack gives a new toy, a hat and a compass, and remembers them', async ({ page }) => {
   await continueWith(page, FINISHED, {
