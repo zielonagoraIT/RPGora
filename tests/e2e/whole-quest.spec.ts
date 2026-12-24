@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { impostorPuzzles } from '../../src/content/impostor-puzzles';
 import { enterCity } from './city';
-import { answer, HALINA, talk, use } from './quest';
+import { answer, HALINA, takeShortcut, talk, use } from './quest';
 import { walkTo } from './route';
 
 /** Dodges, throws bubbles and answers the puzzles until all three masks are off. */
@@ -73,6 +73,7 @@ test('the whole first quest can be played from the title screen to the end', asy
   await page.keyboard.press('Escape');
   await expect(task).toContainText('Zegar ruszył!');
 
+  await takeShortcut(page, 'Stary Rynek');
   await walkTo(page, ...HALINA);
   await use(page, 'Porozmawiaj z panią Haliną');
   await expect(page.getByText('znowu będę potrzebować Twojej pomocy')).toBeVisible();

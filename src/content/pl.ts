@@ -104,6 +104,7 @@ export const questTexts = {
   tracker: 'Zadanie',
   direction: (arrow: string, name: string, metres: number) =>
     `${arrow} ${name}, ${String(metres)} m`,
+  way: (arrow: string, metres: number) => `${arrow} ${String(metres)} m`,
   phone: 'Otwórz telefon',
   next: 'Dalej',
   finish: 'Zamknij',

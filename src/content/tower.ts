@@ -26,5 +26,5 @@ export const towerTexts = {
   right: 'Dobrze! Maska spadła.',
   wrong: 'To nie to. Podszywacz poprawia maskę i walczy dalej.',
   won: 'Pod ostatnią maską był mały, nieśmiały kameleon!',
-  lost: 'Brak sił! Krótki odpoczynek przy ratuszu. Zdjęte maski już nie wrócą.',
+  lost: 'Brak sił! Krótki odpoczynek przed wieżą. Zdjęte maski już nie wrócą.',
 } as const;

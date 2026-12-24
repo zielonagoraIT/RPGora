@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { questPlaces, residents } from '../../src/content/clock-quest';
 import { cityOpponents } from '../../src/content/combat';
 import { postcards } from '../../src/content/postcards';
+import { marketSquare } from '../../src/content/shortcuts';
 import {
   decodeCity,
   isWalkable,
@@ -63,4 +64,9 @@ describe('the postcards in the city', () => {
   it('do not give away the year that opens the tower', () => {
     expect(postcards.filter(({ fact }) => fact.includes('1487'))).toEqual([]);
   });
+});
+
+it('the first shortcut leads to where the hero starts', () => {
+  const { start } = JSON.parse(readFileSync('public/city/map.json', 'utf8')) as CityFile;
+  expect(marketSquare).toMatchObject(start);
 });

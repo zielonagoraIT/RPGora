@@ -38,3 +38,9 @@ export async function answer(page: Page, options: readonly string[]): Promise<vo
 }
 
 export const HALINA = [3, 31] as const;
+
+export async function takeShortcut(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: 'Skróty' }).click();
+  await page.getByRole('dialog').getByRole('button', { name }).click();
+  await expect(page.locator('dialog')).toHaveCount(0);
+}

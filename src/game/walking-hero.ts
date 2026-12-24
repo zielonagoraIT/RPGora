@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import type { WalkMap, Position } from '../core/city-map';
 import type { HeroLook } from '../core/hero';
-import { step, STEP_DURATION_MS, type PlayerPlace } from '../core/movement';
+import { step, type Pace, type PlayerPlace } from '../core/movement';
 import { TILE_SIZE } from '../core/viewport';
 import { seenAt, standAt, walk, type Walker } from '../core/walker';
 import { createPlayer, showPlayer } from './player-sprite';
@@ -12,10 +12,20 @@ export class WalkingHero {
   readonly sprite: Phaser.GameObjects.Sprite;
   private readonly map: WalkMap;
   private readonly input: WalkInput;
+  private readonly pace: Pace;
   private walker: Walker;
+  private stepsInARow = 0;
+  /** Chosen when a step begins, so a change of pace never makes the hero jump. */
+  private stepDuration: number;
 
-  constructor(scene: Phaser.Scene, map: WalkMap, look: HeroLook, place: PlayerPlace) {
+  constructor(
+    scene: Phaser.Scene,
+    map: WalkMap,
+    { look, place, pace }: { look: HeroLook; place: PlayerPlace; pace: Pace },
+  ) {
     this.map = map;
+    this.pace = pace;
+    this.stepDuration = pace(0);
     this.sprite = createPlayer(scene, look);
     this.input = new WalkInput(scene);
     this.walker = standAt(place);
@@ -29,21 +39,25 @@ export class WalkingHero {
 
   /** Where the hero is seen, usually between two tiles. */
   get position(): Position {
-    return seenAt(this.walker, STEP_DURATION_MS);
+    return seenAt(this.walker, this.stepDuration);
   }
 
   /** Returns true when the hero has just entered another tile. */
   update(delta: number): boolean {
     const from = this.walker.place;
-    this.walker = walk(this.walker, delta, STEP_DURATION_MS, (place) =>
+    this.walker = walk(this.walker, delta, this.stepDuration, (place) =>
       step(this.map, place, this.input.wanted(this.sprite, TILE_SIZE)),
     );
+    const moved = from.x !== this.place.x || from.y !== this.place.y;
+    if (moved) this.stepDuration = this.pace(this.stepsInARow++);
+    if (this.walker.stepTime === undefined) this.stepsInARow = 0;
     this.draw();
-    return from.x !== this.place.x || from.y !== this.place.y;
+    return moved;
   }
 
   moveTo(place: PlayerPlace): void {
     this.walker = standAt(place);
+    this.stepsInARow = 0;
     this.draw();
   }
 

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { impostorPost, towerRoom } from '../content/tower';
-import { neighbour } from '../core/movement';
+import { neighbour, steadyPace } from '../core/movement';
 import type { Opponent } from '../core/combat';
 import { chameleon, fighterColours } from '../core/fighter-art';
 import type { HeroLook } from '../core/hero';
@@ -59,7 +59,11 @@ export class TowerScene extends Phaser.Scene {
     const room = readRoom(towerRoom);
     this.drawRoom(room);
     const place = { ...neighbour(findTile(room, 'door'), 'up'), facing: 'up' } as const;
-    this.hero = new WalkingHero(this, room, this.options.look, place);
+    this.hero = new WalkingHero(this, room, {
+      look: this.options.look,
+      place,
+      pace: steadyPace,
+    });
     showRoom(this, room);
     const { masksOff, onFightChanged, onFightEvent } = this.options;
     this.fight = new FightLayer(this, room, createImpostorFight(impostorPost, masksOff), {

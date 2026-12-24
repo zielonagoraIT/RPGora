@@ -41,8 +41,11 @@ export async function walkTo(page: Page, x: number, y: number): Promise<void> {
   const ways = waysTo({ x, y });
   const deadline = Date.now() + 90_000;
   let held: Facing | undefined;
+  const postcard = page.getByRole('button', { name: 'Do albumu' });
   await page.keyboard.down('Space');
   for (;;) {
+    // A card can lie close to the way, and its window stops the hero.
+    if (await postcard.isVisible()) await postcard.click();
     const at = await playerPosition(page);
     if (at.x === x && at.y === y) break;
     if (Date.now() > deadline) throw new Error(`Stuck at ${idOf(at)} before ${idOf({ x, y })}`);
