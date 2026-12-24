@@ -1,8 +1,8 @@
 import { levelAt, sumPoints, type HeroLevel } from '../core/progress';
 import type { SaveGame } from '../core/save';
 import { chessResidents, TASK_POINTS, WIN_POINTS } from './chess';
-import type { StepId } from './clock-quest';
 import { postcards } from './postcards';
+import type { StepId } from './story';
 
 /** What each finished step is worth. A puzzle gives more than a talk. */
 export const stepPoints: Record<StepId, number> = {
@@ -12,6 +12,10 @@ export const stepPoints: Record<StepId, number> = {
   lock: 30,
   impostor: 60,
   ending: 40,
+  'cellar-meet': 40,
+  'cellar-ghosts': 40,
+  'cellar-king': 70,
+  'cellar-ending': 50,
 };
 
 const POSTCARD_POINTS = 20;

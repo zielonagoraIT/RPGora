@@ -18,6 +18,13 @@ const answers: Readonly<Record<string, readonly string[]>> = {
     'Zgadnij, ile bachusików stoi w mieście. Dziesięć? Dwadzieścia?',
     'Jest ich ponad sześćdziesiąt! Pierwsze pojawiły się w 2010 roku.',
   ],
+  wit: [
+    'Stare piwnice są pod wieloma domami w mieście. Pod ratuszem też! W XVII wieku działała tam winiarnia.',
+    'Kilkanaście zabytkowych piwnic otwiera się wiosną dla zwiedzających. Na co dzień są zamknięte.',
+  ],
+  'cellar-door': [
+    'Po co kopano piwnice tak głęboko? Pod ziemią temperatura prawie się nie zmienia: ani latem, ani zimą.',
+  ],
   plaque: ['Dawniej całe miasto otaczał mur. Do dziś zostały z niego tylko fragmenty i ta wieża.'],
 };
 

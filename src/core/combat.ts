@@ -9,7 +9,7 @@ import {
   type Lure,
   type Pantry,
 } from './food';
-import { directionsTowards, neighbour, step, type Facing } from './movement';
+import { directionsTowards, FACINGS, neighbour, step, type Facing } from './movement';
 import { FIRST_TOY, TOY_IDS, toyRules, toys, type ToyId } from './toys';
 import { seenAt, standAt, walk, type Walker } from './walker';
 
@@ -32,6 +32,16 @@ interface KindRules {
   readonly letterPause?: number;
   /** Forgets the hero when grapes lie nearby. */
   readonly likesGrapes?: true;
+  /** Hits count double while this one eats. */
+  readonly greedy?: true;
+  /** Whistles for others while it sees the hero, never having more than the limit around. */
+  readonly callsHelp?: {
+    readonly kind: 'rat';
+    readonly pause: number;
+    readonly limit: number;
+  };
+  /** Pauses for a puzzle instead of giving up, once for each royal robe, crown or mask. */
+  readonly masks?: number;
 }
 
 export const opponentKinds = {
@@ -46,6 +56,20 @@ export const opponentKinds = {
     roam: 30,
     closest: 3,
     letterPause: 1900,
+    masks: 3,
+  },
+  /** Slow, but there are always a few of them, and a cellar has corners. */
+  ghost: { strength: 3, stepDuration: 400, sight: 7, roam: 30, closest: 1 },
+  'rat-king': {
+    strength: 6,
+    stepDuration: 300,
+    sight: 30,
+    roam: 30,
+    closest: 1,
+    likesGrapes: true,
+    greedy: true,
+    callsHelp: { kind: 'rat', pause: 6000, limit: 2 },
+    masks: 2,
   },
 } as const satisfies Record<string, KindRules>;
 
@@ -53,9 +77,12 @@ export type OpponentKind = keyof typeof opponentKinds;
 
 const rulesOf = (kind: OpponentKind): KindRules => opponentKinds[kind];
 
+/** How many masks this kind has. Those with none give up for good when their strength runs out. */
+export const masksOf = (kind: OpponentKind): number => rulesOf(kind).masks ?? 0;
+
 export interface OpponentPost extends Position {
   readonly kind: OpponentKind;
-  /** Masks an impostor has already lost. Each one makes the letters come faster. */
+  /** Masks a boss has already lost. Each one makes the letters of an impostor come faster. */
   readonly masksOff?: number;
 }
 
@@ -72,6 +99,10 @@ export interface Opponent {
   readonly rest: number;
   /** Time left before the next letter. */
   readonly letterIn: number;
+  /** Time left before the next whistle for help. */
+  readonly helpIn: number;
+  /** True while busy with grapes. */
+  readonly eating: boolean;
 }
 
 export interface Shot extends Position {
@@ -130,6 +161,7 @@ export interface Fight {
 export type FightEvent =
   | { readonly type: 'opponent-hit'; readonly id: number }
   | { readonly type: 'opponent-gave-up'; readonly opponent: Opponent }
+  | { readonly type: 'help-called' }
   | { readonly type: 'hero-bumped' }
   | { readonly type: 'hero-tired' }
   | FoodEvent;
@@ -172,6 +204,8 @@ export function createOpponent(id: number, { kind, x, y, masksOff = 0 }: Opponen
     alert: false,
     rest: 0,
     letterIn: letterPause(kind, masksOff),
+    helpIn: rules.callsHelp?.pause ?? 0,
+    eating: false,
   };
 }
 
@@ -313,7 +347,7 @@ function tick(
   const eater = { strength: fight.heroStrength, fullStrength: fight.powers.strength };
   const meal = eat(fight.pantry, hero, eater, delta);
   events.push(...meal.events);
-  const moved = moveOpponents(fight, map, hero, delta);
+  const moved = callHelpers(moveOpponents(fight, map, hero, delta), map, events);
   const letters = moved
     .filter(({ alert, letterIn, kind }) => alert && letterIn <= 0 && rulesOf(kind).letterPause)
     .map((opponent) => shoot('letter', opponentPosition(opponent), hero, LETTER_RANGE));
@@ -352,6 +386,31 @@ function tick(
     shots: missed.filter((shot) => !struck.includes(shot)),
     pantry: meal.pantry,
   };
+}
+
+/** Those whose time has come whistle, and a helper runs out from right beside them. */
+function callHelpers(
+  opponents: readonly Opponent[],
+  map: WalkMap,
+  events: FightEvent[],
+): readonly Opponent[] {
+  let all = opponents;
+  for (const caller of opponents) {
+    const help = rulesOf(caller.kind).callsHelp;
+    if (!help || caller.helpIn > 0) continue;
+    const { place } = caller.walker;
+    const free = FACINGS.map((facing) => neighbour(place, facing)).find(
+      (at) =>
+        isWalkable(map, at) &&
+        all.every(({ walker }) => walker.place.x !== at.x || walker.place.y !== at.y),
+    );
+    all = all.map((one) => (one === caller ? { ...one, helpIn: help.pause } : one));
+    if (!free || all.filter((one) => one.kind === help.kind).length >= help.limit) continue;
+    const id = Math.max(...all.map((one) => one.id)) + 1;
+    all = [...all, createOpponent(id, { kind: help.kind, ...free })];
+    events.push({ type: 'help-called' });
+  }
+  return all;
 }
 
 const touches = (shot: Shot, target: Position): boolean =>
@@ -413,7 +472,9 @@ function moveOpponent(
     return step(map, place, wanted);
   });
   const letterIn = alert ? Math.max(0, opponent.letterIn - delta) : opponent.letterIn;
-  return { ...opponent, walker, alert, rest, letterIn };
+  const helpIn = alert ? Math.max(0, opponent.helpIn - delta) : opponent.helpIn;
+  const eating = bait !== undefined && exactDistance(walker.place, bait) <= 1;
+  return { ...opponent, walker, alert, rest, letterIn, helpIn, eating };
 }
 
 const speedOf = ({ kind }: Shot): number => (kind === 'letter' ? LETTER_SPEED : toys[kind].speed);
@@ -455,9 +516,11 @@ function hitOpponents(
     left = left.flatMap((opponent) => {
       const inSplash = exactDistance(shot, opponentPosition(opponent)) <= splash;
       if (opponent !== target && !inSplash) return [opponent];
+      const easy = opponent.eating && rulesOf(opponent.kind).greedy ? 2 : 1;
+      const hit = power + (strongAgainst.includes(opponent.kind) ? 1 : 0);
       const tired: Opponent = {
         ...opponent,
-        strength: opponent.strength - power - (strongAgainst.includes(opponent.kind) ? 1 : 0),
+        strength: opponent.strength - hit * easy,
         rest: Math.max(opponent.rest, dizzy),
       };
       if (tired.strength > 0) {

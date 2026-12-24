@@ -1,17 +1,34 @@
 import type { Position, WalkMap } from './city-map';
+import type { OpponentKind, OpponentPost } from './combat';
+import type { FoodPost } from './food';
 
-/** What the signs in a drawn room mean. Everything but the floor is in the way. */
+/** What the signs in a drawn room mean. Everything but the floor and the stairs is in the way. */
 const FLOOR = '.';
+const STAIRS = 'E';
 
-export type RoomTile = 'floor' | 'wall-top' | 'wall-face' | 'door' | 'barrel' | 'nothing';
+export type RoomTile =
+  'floor' | 'wall-top' | 'wall-face' | 'door' | 'stairs' | 'barrel' | 'nothing';
 
 const TILES: Readonly<Record<string, RoomTile>> = {
   [FLOOR]: 'floor',
   '#': 'wall-top',
   D: 'door',
+  [STAIRS]: 'stairs',
   b: 'barrel',
   ' ': 'nothing',
 };
+
+/** A room with a fight in it. */
+export interface RoomPlan {
+  /** Drawn as text, see `readRoom`. */
+  readonly rows: readonly string[];
+  /** They have to leave before the boss shows up. */
+  readonly guards: readonly OpponentPost[];
+  readonly boss: OpponentPost;
+  /** Who the boss turns out to be. */
+  readonly unmasked: OpponentKind | 'chameleon';
+  readonly food: readonly FoodPost[];
+}
 
 export interface Room extends WalkMap {
   readonly width: number;
@@ -39,7 +56,9 @@ export function readRoom(rows: readonly string[]): Room {
     width: Math.max(...rows.map((row) => row.length)),
     height: rows.length,
     tiles,
-    blocked: rows.map((row) => Array.from(row, (sign) => (sign === FLOOR ? 0 : 1))),
+    blocked: rows.map((row) =>
+      Array.from(row, (sign) => (sign === FLOOR || sign === STAIRS ? 0 : 1)),
+    ),
   };
 }
 

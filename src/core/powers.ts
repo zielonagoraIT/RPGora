@@ -10,7 +10,10 @@ export function powersOf(
   const { strength, restPerPoint, safeTime } = plainPowers;
   return {
     strength: strength + (skills.includes('first-aid') ? 1 : 0) + (hat === 'helmet' ? 1 : 0),
-    strongAgainst: skills.includes('net-safety') ? ['spam'] : [],
+    strongAgainst: [
+      ...(skills.includes('net-safety') ? (['spam'] as const) : []),
+      ...(hat === 'paper-crown' ? (['pigeon'] as const) : []),
+    ],
     hiddenFrom: hat === 'postman-cap' ? ['spam'] : [],
     restPerPoint: hat === 'vine-wreath' ? restPerPoint / 2 : restPerPoint,
     safeTime: trinket === 'reflector' ? safeTime * 1.7 : safeTime,

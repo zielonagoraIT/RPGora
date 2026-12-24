@@ -131,14 +131,13 @@ const things: readonly QuestPlace[] = [
 
 export const questPlaces: readonly QuestPlace[] = [...residents, ...things];
 
-export const goals: Record<StepId | 'finished', string> = {
+export const goals: Record<StepId, string> = {
   meet: 'Zegar na ratuszu stanął! Porozmawiaj z zegarmistrzynią.',
   witnesses: 'Ustal, o której stanął zegar.',
   message: 'Sprawdź nową wiadomość w telefonie.',
   lock: 'Otwórz drzwi ceglanej wieży. Najpierw przeczytaj tablicę.',
   impostor: 'Wejdź do wieży i zdejmij maski Podszywaczowi.',
   ending: 'Zegar ruszył! Wróć do pani Haliny.',
-  finished: 'Misja ukończona! Miasto jest Twoje. Ciąg dalszy nastąpi.',
 };
 
 export interface Dialogue {

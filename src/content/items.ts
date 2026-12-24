@@ -2,9 +2,9 @@ import type { HatId, ItemId, TrinketId } from '../core/gear';
 import type { SaveGame } from '../core/save';
 import { splitPostcards } from '../core/postcards';
 import type { ToyId } from '../core/toys';
-import type { StepId } from './clock-quest';
 import { toyTexts } from './combat';
 import { postcards } from './postcards';
+import type { StepId } from './story';
 
 /**
  * How each thing is won. Everything has one certain way to get it: no chance, no payments. What
@@ -26,6 +26,7 @@ const sources: Record<ItemId, Source> = {
   balloon: { step: 'lock', hint: 'Leży za drzwiami ceglanej wieży.' },
   'vine-wreath': { step: 'impostor', hint: 'Podaruje Ci go uratowany bachusik.' },
   reflector: { step: 'ending', hint: 'Pani Halina da Ci go na koniec misji z zegarem.' },
+  'paper-crown': { step: 'cellar-king', hint: 'Nosi ją ktoś w piwnicy pana Wita.' },
   compass: { postcards: 1 },
   helmet: { postcards: 3 },
   giant: { postcards: 6 },
@@ -69,6 +70,10 @@ const wearableTexts: Record<HatId | TrinketId, ItemTexts> = {
     description: 'Siły wracają dwa razy szybciej.',
   },
   helmet: { name: 'Kask rowerowy', description: 'Chroni głowę: jedno serce więcej.' },
+  'paper-crown': {
+    name: 'Papierowa korona',
+    description: 'Robi wrażenie na gołębiach: poddają się po jednym trafieniu.',
+  },
   compass: { name: 'Kompas', description: 'Pokazuje drogę do najbliższej pocztówki.' },
   reflector: {
     name: 'Odblask',

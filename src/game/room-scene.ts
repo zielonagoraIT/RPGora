@@ -1,15 +1,14 @@
 import Phaser from 'phaser';
-import { impostorPost, towerRoom } from '../content/tower';
 import { neighbour, steadyPace } from '../core/movement';
-import type { Opponent } from '../core/combat';
+import { addBoss, continueAfterPuzzle, isBoss } from '../core/boss';
+import { createFight, masksOf, type Opponent } from '../core/combat';
 import { chameleon, fighterColours } from '../core/fighter-art';
-import { continueAfterPuzzle, createImpostorFight, MASKS } from '../core/impostor';
-import { findTile, readRoom, type Room, type RoomTile } from '../core/room';
+import { findTile, readRoom, type Room, type RoomPlan, type RoomTile } from '../core/room';
 import { barrel, roomArt, roomColours } from '../core/room-art';
 import { TILE_SIZE } from '../core/viewport';
 import { showRoom } from './camera';
 import { FightLayer, type FightOptions } from './fight-layer';
-import { addDrawing } from './fight-textures';
+import { addDrawing, fighterTexture } from './fight-textures';
 import { isGamePaused } from './pause';
 import { WalkingHero, type Outfit } from './walking-hero';
 
@@ -18,45 +17,59 @@ const BARREL = 'room-barrel-front';
 const FLOOR_DEPTH = Number.MIN_SAFE_INTEGER;
 /** Long enough to see who was under the masks, or to notice that strength has run out. */
 const TIME_TO_LEAVE = { won: 3200, lost: 900 };
+/** Quiet between the last guard and the boss. */
+const TIME_BEFORE_BOSS = 1800;
+
+const entranceOf = (room: Room) =>
+  findTile(room, room.tiles.flat().includes('stairs') ? 'stairs' : 'door');
 
 const roomTexture = (tile: RoomTile): string => `room-${tile}`;
 
-export interface TowerOptions extends FightOptions, Outfit {
-  /** 0 to 2: how many masks came off during earlier visits. */
+export interface RoomOptions extends FightOptions, Outfit {
+  readonly plan: RoomPlan;
+  /** True when everyone but the boss left during an earlier visit. */
+  readonly guardsGone?: boolean;
+  readonly onGuardsGone?: () => void;
+  /** How many masks came off during earlier visits, always fewer than the boss has. */
   readonly masksOff: number;
   /**
    * Shows the puzzle that holds this mask, counted from 0, and tells whether the answer was right.
-   * The tower stands still until then. After a wrong answer the same mask is asked again later.
+   * The room stands still until then. After a wrong answer the same mask is asked again later.
    */
   readonly askPuzzle: (mask: number) => Promise<boolean>;
-  /** Called with 1 to 3. Worth saving at once: a lost fight never puts a mask back. */
+  /** Called with 1 and more. Worth saving at once: a lost fight never puts a mask back. */
   readonly onMaskOff: (masksOff: number) => void;
   readonly onWon: () => void;
   readonly onLost: () => void;
+  /** Called when the hero walks out by the stairs. A room with a door has no way out. */
+  readonly onLeft?: () => void;
 }
 
-/** The fight with Podszywacz inside the tower. */
-export class TowerScene extends Phaser.Scene {
-  private options!: TowerOptions;
+/** A fight in a room: guards first, if there are any, and then a boss with puzzles. */
+export class RoomScene extends Phaser.Scene {
+  private options!: RoomOptions;
+  private room!: Room;
   private hero!: WalkingHero;
   private fight!: FightLayer;
   private asking = false;
   private over = false;
 
   constructor() {
-    super('tower');
+    super('room');
   }
 
-  init(options: TowerOptions): void {
+  init(options: RoomOptions): void {
     this.options = options;
     this.asking = false;
     this.over = false;
   }
 
   create(): void {
-    const room = readRoom(towerRoom);
+    const { plan } = this.options;
+    this.room = readRoom(plan.rows);
+    const { room } = this;
     this.drawRoom(room);
-    const place = { ...neighbour(findTile(room, 'door'), 'up'), facing: 'up' } as const;
+    const place = { ...neighbour(entranceOf(room), 'up'), facing: 'up' } as const;
     this.hero = new WalkingHero(this, room, {
       look: this.options.look,
       hat: this.options.hat,
@@ -64,13 +77,18 @@ export class TowerScene extends Phaser.Scene {
       pace: steadyPace,
     });
     showRoom(this, room);
-    const { masksOff, toy, powers, onFightChanged, onFightEvent } = this.options;
-    const fight = createImpostorFight(impostorPost, masksOff, toy, powers);
+    const { masksOff, guardsGone, toy, powers, onFightChanged, onFightEvent } = this.options;
+    const guards = guardsGone ? [] : plan.guards;
+    const boss = { ...plan.boss, masksOff };
+    const fight = createFight(guards.length > 0 ? guards : [boss], toy, powers, plan.food);
     this.fight = new FightLayer(this, room, fight, {
       ...(onFightChanged && { onFightChanged }),
       onFightEvent: (event) => {
         onFightEvent?.(event);
-        if (event.type === 'opponent-gave-up') void this.ask(event.opponent);
+        if (event.type === 'opponent-gave-up') {
+          if (isBoss(event.opponent)) void this.ask(event.opponent);
+          else if (this.fight.isOver) this.callBoss();
+        }
         if (event.type === 'hero-tired') this.leave('lost');
       },
     });
@@ -87,8 +105,13 @@ export class TowerScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     if (this.over || this.asking) return;
-    this.hero.update(delta);
-    const { facing } = this.hero.place;
+    const moved = this.hero.update(delta);
+    const { x, y, facing } = this.hero.place;
+    if (moved && this.room.tiles[y]?.[x] === 'stairs') {
+      this.over = true;
+      this.options.onLeft?.();
+      return;
+    }
     this.fight.update(this.hero.sprite, { ...this.hero.position, facing }, delta);
   }
 
@@ -104,9 +127,21 @@ export class TowerScene extends Phaser.Scene {
     const masksOff = paused.masksOff + 1;
     this.options.onMaskOff(masksOff);
     this.cameras.main.flash(250);
-    if (masksOff < MASKS) return;
-    this.fight.reveal(paused.id, CHAMELEON);
+    if (masksOff < masksOf(paused.kind)) return;
+    const { unmasked } = this.options.plan;
+    this.fight.reveal(
+      paused.id,
+      unmasked === 'chameleon' ? CHAMELEON : fighterTexture({ kind: unmasked, masksOff: 0 }, 0),
+    );
     this.leave('won');
+  }
+
+  /** The last guard has gone. */
+  private callBoss(): void {
+    this.options.onGuardsGone?.();
+    this.time.delayedCall(TIME_BEFORE_BOSS, () => {
+      this.fight.change((fight) => addBoss(fight, this.options.plan.boss));
+    });
   }
 
   private leave(result: keyof typeof TIME_TO_LEAVE): void {

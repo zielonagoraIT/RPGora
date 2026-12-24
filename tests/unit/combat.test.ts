@@ -7,6 +7,7 @@ import {
   hasClearWay,
   plainPowers,
   isFighting,
+  layLure,
   opponentKinds,
   opponentPosition,
   restartFight,
@@ -246,5 +247,39 @@ describe('the powers of a hero', () => {
     const quick = changePowers(tired, { ...plainPowers, restPerPoint: 1000 });
     expect(play(quick, hero, 2600).fight.heroStrength).toBe(3);
     expect(play(tired, hero, 2600).fight.heroStrength).toBe(2);
+  });
+});
+
+describe('the Rat King', () => {
+  const king = () => createFight([{ kind: 'rat-king', x: 5, y: 5 }], 'bubbles');
+  const { callsHelp } = opponentKinds['rat-king'];
+
+  it('whistles for rats, but never has more than the limit around', () => {
+    const calm = { ...plainPowers, safeTime: 1_000_000 };
+    const { fight, events } = play(changePowers(king(), calm), { x: 12, y: 5 }, 60_000);
+    const rats = fight.opponents.filter(({ kind }) => kind === 'rat');
+    expect(rats).toHaveLength(callsHelp.limit);
+    expect(events.filter(({ type }) => type === 'help-called')).toHaveLength(callsHelp.limit);
+    expect(new Set(fight.opponents.map(({ id }) => id)).size).toBe(callsHelp.limit + 1);
+  });
+
+  it('calls nobody before seeing the hero', () => {
+    const wall = drawMap(['.....#.....', '.....#.....', '.....#.....']);
+    const hidden = createFight([{ kind: 'rat-king', x: 1, y: 1 }]);
+    const { events } = play(hidden, { x: 9, y: 1 }, 20_000, { map: wall });
+    expect(events).toEqual([]);
+  });
+
+  it('is an easy target while eating grapes', () => {
+    const throwsNeeded = (grapes: number): number => {
+      const start = king();
+      const begun = layLure({ ...start, pantry: { ...start.pantry, grapes } }, { x: 6, y: 5 });
+      // Time to reach the grapes, but not to finish them.
+      const { fight } = play(begun, { x: 10, y: 5 }, 400);
+      const { events } = play(fight, { x: 10, y: 5 }, 6000, { throwing: true });
+      const until = events.findIndex(({ type }) => type === 'opponent-gave-up');
+      return events.slice(0, until + 1).filter(({ type }) => type.startsWith('opponent')).length;
+    };
+    expect(throwsNeeded(1)).toBeLessThan(throwsNeeded(0));
   });
 });
