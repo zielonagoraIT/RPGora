@@ -1,13 +1,13 @@
 import { exactDistance, type Position } from './city-map';
 
 /*
- * Food lying in the city. Fruit and vegetables give strength back. Sweets give energy for a
- * moment and take strength away. Grapes are kept for later, because rats cannot resist them.
+ * Food lying in the city. Fruit and vegetables give life points back. Sweets give energy for a
+ * moment and take life away. Grapes are kept for later, because rats cannot resist them.
  */
 
 interface FoodRules {
-  /** Strength given back, or taken when below zero. */
-  readonly strength?: number;
+  /** Life points given back, or taken when below zero. */
+  readonly life?: number;
   /** How long the hero is quicker after eating it, in milliseconds. */
   readonly energy?: number;
   /** Goes to the bag instead of being eaten at once. */
@@ -15,18 +15,18 @@ interface FoodRules {
 }
 
 const foods = {
-  apple: { strength: 2 },
-  carrot: { strength: 2 },
+  apple: { life: 40 },
+  carrot: { life: 40 },
   grapes: { forLater: true },
-  candy: { strength: -1, energy: 10_000 },
-  doughnut: { strength: -1, energy: 10_000 },
+  candy: { life: -20, energy: 10_000 },
+  doughnut: { life: -20, energy: 10_000 },
 } as const satisfies Record<string, FoodRules>;
 
 export type FoodKind = keyof typeof foods;
 export const FOOD_KINDS = Object.keys(foods) as FoodKind[];
 
 const rulesOf = (kind: FoodKind): FoodRules => foods[kind];
-export const isSweet = (kind: FoodKind): boolean => (rulesOf(kind).strength ?? 0) < 0;
+export const isSweet = (kind: FoodKind): boolean => (rulesOf(kind).life ?? 0) < 0;
 
 export const FULL_ENERGY = 10_000;
 /** With more, the hero would never have to fight rats. */
@@ -93,13 +93,13 @@ export function dropGrapes(pantry: Pantry, { x, y }: Position): Pantry {
 }
 
 interface Eater {
-  readonly strength: number;
-  readonly fullStrength: number;
+  readonly life: number;
+  readonly fullLife: number;
 }
 
 export interface Meal {
   readonly pantry: Pantry;
-  readonly strength: number;
+  readonly life: number;
   readonly events: readonly FoodEvent[];
 }
 
@@ -107,7 +107,7 @@ export interface Meal {
 export function eat(pantry: Pantry, hero: Position, eater: Eater, delta: number): Meal {
   const { lure } = pantry;
   const events: FoodEvent[] = [];
-  let { strength } = eater;
+  let { life } = eater;
   let { grapes } = pantry;
   let energy = Math.max(0, pantry.energy - delta);
 
@@ -119,14 +119,14 @@ export function eat(pantry: Pantry, hero: Position, eater: Eater, delta: number)
     }
     if (away > TOUCH) return food.refused ? { ...food, refused: false } : food;
 
-    const result = tryFood(food.kind, { ...eater, strength }, grapes);
+    const result = tryFood(food.kind, { ...eater, life }, grapes);
     if (result !== 'taken') {
       if (!food.refused) events.push({ type: 'food', kind: food.kind, result });
       return { ...food, refused: true };
     }
     const rules = rulesOf(food.kind);
     if (rules.forLater) grapes += 1;
-    strength = Math.min(eater.fullStrength, strength + (rules.strength ?? 0));
+    life = Math.min(eater.fullLife, life + (rules.life ?? 0));
     energy = Math.max(energy, rules.energy ?? 0);
     events.push({ type: 'food', kind: food.kind, result });
     return { ...food, backIn: TIME_TO_RETURN };
@@ -139,14 +139,14 @@ export function eat(pantry: Pantry, hero: Position, eater: Eater, delta: number)
       energy,
       lure: lure && lure.left > delta ? { ...lure, left: lure.left - delta } : undefined,
     },
-    strength,
+    life,
     events,
   };
 }
 
-function tryFood(kind: FoodKind, { strength, fullStrength }: Eater, grapes: number): FoodResult {
+function tryFood(kind: FoodKind, { life, fullLife }: Eater, grapes: number): FoodResult {
   if (rulesOf(kind).forLater) return grapes < GRAPES_LIMIT ? 'taken' : 'bag-full';
-  // Sweets never end a fight: the last point of strength is safe.
-  if (isSweet(kind)) return strength > 1 ? 'taken' : 'too-tired';
-  return strength < fullStrength ? 'taken' : 'not-needed';
+  // Sweets never end a fight: the last life points are safe.
+  if (isSweet(kind)) return life + (rulesOf(kind).life ?? 0) > 0 ? 'taken' : 'too-tired';
+  return life < fullLife ? 'taken' : 'not-needed';
 }

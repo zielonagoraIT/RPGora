@@ -38,9 +38,9 @@ export const POWERS_EVENT = 'change-powers';
 /** What the panel outside the canvas shows. */
 export interface FightReport {
   readonly fighting: boolean;
-  readonly strength: number;
-  /** Strength of a rested hero. */
-  readonly fullStrength: number;
+  readonly life: number;
+  /** Life of a rested hero. */
+  readonly fullLife: number;
   /** Tenths of full energy left after sweets, 0 to 10. */
   readonly energy: number;
   /** Bunches of grapes in the bag. */
@@ -147,11 +147,11 @@ export class FightLayer {
   }
 
   private tell(): void {
-    const { heroStrength: strength, powers, pantry } = this.fight;
+    const { heroLife: life, powers, pantry } = this.fight;
     const next: FightReport = {
       fighting: isFighting(this.fight),
-      strength,
-      fullStrength: powers.strength,
+      life,
+      fullLife: powers.life,
       energy: Math.ceil((pantry.energy / FULL_ENERGY) * 10),
       grapes: pantry.grapes,
       canLure: canLure(pantry),
@@ -228,7 +228,7 @@ export class FightLayer {
   }
 
   private drawOpponent(opponent: Opponent): void {
-    const { id, kind, walker, strength, alert } = opponent;
+    const { id, kind, walker, life, alert } = opponent;
     const { x, y } = centreOf(opponentPosition(opponent));
     const moving = walker.stepTime !== undefined;
     const frame = moving ? Math.floor(this.scene.time.now / FRAME_TIME) % 2 : 0;
@@ -241,7 +241,7 @@ export class FightLayer {
       .setDepth(y)
       // Drawn facing left.
       .setFlipX(walker.place.facing === 'right');
-    if (alert) this.drawBar(x, y - sprite.height - 4, strength / opponentKinds[kind].strength);
+    if (alert) this.drawBar(x, y - sprite.height - 4, life / opponentKinds[kind].life);
   }
 
   private drawBar(x: number, y: number, part: number): void {

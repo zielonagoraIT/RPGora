@@ -28,7 +28,7 @@ function tire(fight: Fight): { fight: Fight; paused: Opponent; bubbles: number }
     if (thrown !== current) bubbles += 1;
     const result = advanceFight(thrown, room, hero, 16);
     // The hero never tires here: these tests are about the masks.
-    current = { ...result.fight, heroStrength: plainPowers.strength };
+    current = { ...result.fight, heroLife: plainPowers.life };
     for (const event of result.events) {
       if (event.type === 'opponent-gave-up')
         return { fight: current, paused: event.opponent, bubbles };
@@ -49,18 +49,18 @@ describe('the impostor', () => {
     }
   });
 
-  it('keeps the mask and half of the strength after a wrong answer', () => {
+  it('keeps the mask and half of the life after a wrong answer', () => {
     const { fight, paused } = tire(createImpostorFight({ x: 10, y: 3 }, 1));
     const [again] = continueAfterPuzzle(fight, paused, false).opponents;
-    expect(again).toMatchObject({ masksOff: 1, strength: opponentKinds.impostor.strength / 2 });
+    expect(again).toMatchObject({ masksOff: 1, life: opponentKinds.impostor.life / 2 });
     expect(again?.walker).toBe(paused.walker);
   });
 
-  it('gives strength back for a right answer only', () => {
+  it('gives life back for a right answer only', () => {
     const { fight, paused } = tire(createImpostorFight({ x: 10, y: 3 }, 0));
-    const tired = { ...fight, heroStrength: 2 };
-    expect(continueAfterPuzzle(tired, paused, true).heroStrength).toBe(plainPowers.strength);
-    expect(continueAfterPuzzle(tired, paused, false).heroStrength).toBe(2);
+    const tired = { ...fight, heroLife: 40 };
+    expect(continueAfterPuzzle(tired, paused, true).heroLife).toBe(plainPowers.life);
+    expect(continueAfterPuzzle(tired, paused, false).heroLife).toBe(40);
   });
 
   it('gives the hero a moment after a puzzle', () => {

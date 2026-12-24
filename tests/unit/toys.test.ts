@@ -142,7 +142,7 @@ describe('the flying disc', () => {
       { type: 'opponent-hit', id: 0 },
       { type: 'opponent-hit', id: 1 },
     ]);
-    expect(fight.opponents.map(({ strength }) => strength)).toEqual([1, 1]);
+    expect(fight.opponents.map(({ life }) => life)).toEqual([20, 20]);
   });
 });
 

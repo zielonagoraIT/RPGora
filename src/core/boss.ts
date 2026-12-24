@@ -31,17 +31,17 @@ export function addBoss(fight: Fight, post: OpponentPost): Fight {
 export function continueAfterPuzzle(fight: Fight, paused: Opponent, right: boolean): Fight {
   const { kind, home, walker } = paused;
   const masksOff = paused.masksOff + (right ? 1 : 0);
-  const { strength } = opponentKinds[kind];
+  const { life } = opponentKinds[kind];
   const rested: Opponent = {
     ...createOpponent(paused.id, { kind, masksOff, ...home }),
     walker,
-    strength: right ? strength : Math.ceil(strength / 2),
+    life: right ? life : Math.ceil(life / 2),
     rest: TIME_TO_LOOK,
   };
   return {
     ...fight,
-    // Every mask is a small victory, so the next round starts with full strength.
-    heroStrength: right ? fight.powers.strength : fight.heroStrength,
+    // Every mask is a small victory, so the next round starts with full life.
+    heroLife: right ? fight.powers.life : fight.heroLife,
     shots: [],
     heroSafe: TIME_TO_LOOK,
     opponents: masksOff < masksOf(kind) ? [...fight.opponents, rested] : [],
