@@ -28,13 +28,19 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 
 ## Screen
 
-The canvas fills the window. `src/core/viewport.ts` picks a whole-number zoom, so pixel art stays sharp and the shorter side always shows at least 11 tiles. Text panels are HTML above the canvas ([ADR 0002](adr/0002-html-for-text.md)).
+The canvas fills the window. `src/core/viewport.ts` picks a whole-number zoom, so pixel art stays sharp and always shows at least 11 tiles on the shorter side and 28 on the longer one. Text panels are HTML above the canvas ([ADR 0002](adr/0002-html-for-text.md)).
+
+## City
+
+The city is a file of tiles built ahead of time from OpenStreetMap by `tools/city`, not computed in the browser. [The city map](city-map.md) describes it. `src/core` reads the file and decides where one can walk, and `src/game/city-scene.ts` draws the result.
+
+`createGame` returns `startWalk`, which takes an optional start position and a callback for every tile the player enters. The game layer therefore never knows about saving.
 
 ## Tests
 
 | Level   | Tool       | Covers                                                       |
 | ------- | ---------- | ------------------------------------------------------------ |
-| Unit    | Vitest     | `src/core`, with a coverage threshold                        |
+| Unit    | Vitest     | `src/core` with a coverage threshold, and the city builder   |
 | Browser | Playwright | The production build at desktop and phone sizes, in Chromium |
 
 Safari and Firefox are not covered automatically yet.
