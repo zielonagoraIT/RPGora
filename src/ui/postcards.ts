@@ -21,6 +21,11 @@ export function showPostcard(
     },
     'primary',
   );
+  // A card can appear in the middle of a fight. The key held for throwing bubbles repeats, and
+  // without this it would press the button before anyone has seen the picture.
+  dialog.addEventListener('keydown', (event) => {
+    if (event.repeat && (event.code === 'Space' || event.code === 'Enter')) event.preventDefault();
+  });
   if (options.note) dialog.append(element('p', { className: 'tagline', text: options.note }));
   dialog.append(
     picture(card, 'postcard'),
