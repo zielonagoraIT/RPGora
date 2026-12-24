@@ -53,6 +53,11 @@ describe('the level of a saved hero', () => {
     expect(worth(steps.length, story.length)).toBe(200);
   });
 
+  it('counts figures and opened chests', () => {
+    const { hero } = saved([], []);
+    expect(heroLevel({ hero, figures: ['kite', 'snail'], chests: ['chest-west'] }).points).toBe(20);
+  });
+
   it('reaches every skill with what the city offers today', () => {
     const { level } = heroLevel(saved(steps, cards));
     expect(skillsToChoose([], level)).toBe(SKILL_IDS.length);

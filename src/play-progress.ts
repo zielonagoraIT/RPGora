@@ -1,8 +1,16 @@
-import { gearTexts, itemTexts, ownedItems } from './content/items';
+import { gearTexts, itemTexts, ownedItems, pocketCount } from './content/items';
 import { heroLevel } from './content/progress';
 import { firstAidTips, heroTexts, netTips } from './content/skills';
 import type { FightEvent, HeroPowers } from './core/combat';
-import { gearInUse, swapToy, toggleHat, toggleTrinket, type Gear, type ItemId } from './core/gear';
+import {
+  gearInUse,
+  swapToy,
+  toggleAmulet,
+  toggleHat,
+  toggleTrinket,
+  type Gear,
+  type ItemId,
+} from './core/gear';
 import { powersOf } from './core/powers';
 import type { SaveGame } from './core/save';
 import { learnedSkills, learnSkill, skillsToChoose, type SkillId } from './core/skills';
@@ -28,8 +36,11 @@ export interface Progress {
   readonly powers: () => HeroPowers;
   readonly gear: () => Gear;
   readonly toyInHand: () => ToyId;
-  /** Tells about a new level and new things. Called when no window covers the message. */
-  readonly announce: () => void;
+  /**
+   * Tells about a new level and new things, after the text given here. Called when no window
+   * covers the message.
+   */
+  readonly announce: (first?: string) => void;
   /** Advice for what has just happened in a fight, from a hero who knows better. */
   readonly tipFor: (event: FightEvent) => string | undefined;
 }
@@ -43,7 +54,7 @@ export function startProgress(options: ProgressOptions): Progress {
   const waiting = (): number => skillsToChoose(chosen(), level());
   const has = (skill: SkillId): boolean => skills().includes(skill);
   const owned = (): readonly ItemId[] => ownedItems(save());
-  const gear = (): Gear => gearInUse(save().gear, owned());
+  const gear = (): Gear => gearInUse(save().gear, owned(), pocketCount(save()));
   const powers = (): HeroPowers => powersOf(skills(), gear());
   const toyInHand = (): ToyId => {
     const { toy } = save();
@@ -71,6 +82,7 @@ export function startProgress(options: ProgressOptions): Progress {
         toChoose: waiting(),
         owned: owned(),
         gear: gear(),
+        pocketCount: pocketCount(save()),
         toyInHand: toyInHand(),
       }),
       onLearn: (skill) => {
@@ -85,6 +97,9 @@ export function startProgress(options: ProgressOptions): Progress {
       onTrinket: (trinket) => {
         wear(toggleTrinket(gear(), trinket));
       },
+      onAmulet: (amulet) => {
+        wear(toggleAmulet(gear(), amulet));
+      },
       onClosed: pause(),
     });
   });
@@ -94,14 +109,16 @@ export function startProgress(options: ProgressOptions): Progress {
   const nextAidTip = inTurn(firstAidTips);
   let toldLevel = level();
   let toldItems = owned();
+  let toldPockets = pocketCount(save());
+  let armed = gear().pockets.length;
   return {
     button: open.element,
     has,
     powers,
     gear,
     toyInHand,
-    announce() {
-      const news: string[] = [];
+    announce(first) {
+      const news = first ? [first] : [];
       if (level() > toldLevel) {
         toldLevel = level();
         open.call(waiting() > 0);
@@ -112,6 +129,15 @@ export function startProgress(options: ProgressOptions): Progress {
       toldItems = owned();
       if (items.length > 0) {
         news.push(gearTexts.newItem(items.map((id) => itemTexts[id].name).join(', ')));
+      }
+      if (pocketCount(save()) > toldPockets) {
+        toldPockets = pocketCount(save());
+        news.push(gearTexts.newPocket);
+      }
+      // An empty pocket fills by itself.
+      if (gear().pockets.length > armed) {
+        armed = gear().pockets.length;
+        onToys(gear().pockets, toyInHand());
       }
       if (news.length > 0) say(news.join(' '));
     },

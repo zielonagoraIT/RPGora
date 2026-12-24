@@ -17,7 +17,7 @@ import { followOnMap } from './camera';
 import { FightLayer, type FightOptions } from './fight-layer';
 import { drawPerson, type Person } from './person-sprite';
 import { dressPlayer } from './player-sprite';
-import { PostcardMarkers } from './postcard-markers';
+import { GroundMarkers, type GroundThing } from './ground-markers';
 import { TargetMarkers } from './target-markers';
 import { WalkingHero, type Outfit } from './walking-hero';
 
@@ -51,7 +51,8 @@ export class CityScene extends Phaser.Scene {
   private fighting = false;
   private energetic = false;
   private readonly markers = new TargetMarkers();
-  private readonly postcards = new PostcardMarkers();
+  private readonly postcards = new GroundMarkers();
+  private readonly finds = new GroundMarkers();
 
   constructor() {
     super('city');
@@ -68,7 +69,12 @@ export class CityScene extends Phaser.Scene {
 
   /** Shows a card lying on each of these tiles. Can be called before the city has loaded. */
   markPostcards(places: readonly Position[]): void {
-    this.postcards.show(places);
+    this.postcards.show(places.map(({ x, y }) => ({ kind: 'postcard', x, y })));
+  }
+
+  /** Shows chests and little figures. Can be called before the city has loaded. */
+  markFinds(things: readonly GroundThing[]): void {
+    this.finds.show(things);
   }
 
   preload(): void {
@@ -86,6 +92,7 @@ export class CityScene extends Phaser.Scene {
     for (const person of people) drawPerson(this, person);
     this.markers.attach(this);
     this.postcards.attach(this);
+    this.finds.attach(this);
 
     const { start, look, hat, toy, powers, onPlayerMoved, onFightChanged, onFightEvent } =
       this.options;
