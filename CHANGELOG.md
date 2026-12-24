@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- Chess with two residents at stone tables on the market square: Kuba plays on the easy level and Pani Irena on the hard one. Eleven short tasks teach the pieces and checkmate, and a whole game has hints, moves to take back and a place in the save.
 - A backpack with three toy pockets, a hat and a trinket. Three new toys, three hats and two trinkets are won with quest steps and postcards, and hats show on the hero.
 - Levels for finished quest steps and found postcards, and four skills to choose: logic, history, safety on the internet and first aid. Earlier progress counts too.
 - A joystick for walking on a phone. It waits in the bottom left corner and moves under a finger put down elsewhere on the map.

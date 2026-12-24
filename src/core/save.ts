@@ -1,3 +1,4 @@
+import { parseChess, type ChessProgress } from './chess-progress';
 import { parseGear, type Gear } from './gear';
 import { findNameProblem, tidyName, toLook, type Hero } from './hero';
 import { FACINGS, type PlayerPlace } from './movement';
@@ -21,6 +22,8 @@ export interface SaveGame {
   readonly skills?: readonly SkillId[];
   /** What the hero carries and wears. Missing until the player changes it. */
   readonly gear?: Gear;
+  /** Missing until the first task or game of chess. */
+  readonly chess?: ChessProgress;
 }
 
 export type SaveProblem = 'not-a-save' | 'newer-version';
@@ -58,6 +61,7 @@ export function parseSave(text: string): ParsedSave {
   const toy = parseToy(data.toy);
   const skills = parseSkills(data.skills);
   const gear = parseGear(data.gear);
+  const chess = parseChess(data.chess);
   return {
     ok: true,
     save: {
@@ -68,6 +72,7 @@ export function parseSave(text: string): ParsedSave {
       ...(toy && { toy }),
       ...(skills && { skills }),
       ...(gear && { gear }),
+      ...(chess && { chess }),
     },
   };
 }

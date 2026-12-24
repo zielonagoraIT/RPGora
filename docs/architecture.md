@@ -69,6 +69,16 @@ The save keeps only the gear in use: three toys in the pockets, a hat and a trin
 
 `src/play-progress.ts` connects all this with the game. A new level is announced only when no window covers the message.
 
+## Chess
+
+`src/core/chess.ts` holds the rules as pure functions on a board of 64 squares. Its tests count all possible games a few moves deep and compare them with published numbers, which catches errors that single examples miss. The rules are our own code rather than a library, because they are short, need no state and can be replayed from a save.
+
+`src/core/chess-game.ts` adds what needs the whole game: draws by repetition and taking moves back. `src/core/chess-opponent.ts` chooses moves. The hard level looks at its own move and the answer, then follows every exchange to the end. The easy one judges moves roughly and sometimes plays without thinking, so a beginner can win. Both are quick enough to run without a worker.
+
+`src/content/chess.ts` lists the residents who play, their texts and their short tasks. A task is a position in FEN with a goal: capture, promote, or checkmate in a number of moves. `src/core/chess-task.ts` accepts every move that leads to the goal, not only the expected one. The table of each resident is drawn by `tools/city`, one tile south of them.
+
+The save keeps solved tasks, residents beaten and the moves of unfinished games. The first win and each solved task give points, like quest steps do.
+
 ## Getting around
 
 Streets have their real length, so walking has to be quick. `runningPace` in `src/core/movement.ts` speeds the hero up after three steps in a row; the first steps stay slow enough to stop on a chosen tile, and `steadyPace` applies in the tower and whenever an opponent has noticed the hero, so that running does not end every fight.
