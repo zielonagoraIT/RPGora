@@ -59,6 +59,8 @@ To change what residents say, edit `src/content/clock-quest.ts`. Claims about th
 
 Streets have their real length, so walking has to be quick. `runningPace` in `src/core/movement.ts` speeds the hero up after three steps in a row; the first steps stay slow enough to stop on a chosen tile, and `steadyPace` applies in the tower and whenever an opponent has noticed the hero, so that running does not end every fight.
 
+On a touch screen the hero follows a joystick. `src/ui/joystick.ts` draws it and listens for a finger on the map, `src/core/joystick.ts` turns the push into directions, and `src/play.ts` hands them to the game. `src/game/walk-input.ts` puts them together with the arrow keys and a held mouse button, so walls, fights and the tower work the same for all three.
+
 The shortcut button leads to the market square and to every landmark whose postcard the hero has. The list comes from the postcards in the save, so shortcuts need nothing saved of their own.
 
 ## Saves

@@ -33,7 +33,7 @@ export function neighbour({ x, y }: Position, facing: Facing): Position {
 }
 
 /**
- * Turns the way from the player to a finger into directions to try, the longer way first.
+ * Turns the way from the player to a pointer into directions to try, the longer way first.
  * The second one lets the player slide along a wall instead of stopping at it.
  */
 export function directionsTowards(dx: number, dy: number): Facing[] {

@@ -6,17 +6,18 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- A joystick for walking on a phone. It waits in the bottom left corner and moves under a finger put down elsewhere on the map.
 - Two more toys beside the soap bubbles: a boomerang that comes back and a launcher of foam darts, chosen with a button or the keys 1 to 3.
 - Shortcuts to the market square and to every landmark whose postcard has been found.
 - Six postcards lying next to the landmarks, each with a picture and a fact, and an album in the menu that shows the way to the missing ones.
 - The first quest, "Zegar, który zgubił godzinę", from the stopped clock to the fight in the Baths Tower: four residents, six puzzles on two levels, and a goal that shows the way.
 - A list of historical facts with their sources.
 - A browser test that plays the whole first quest by itself, walking the real streets.
-- On a phone, one finger can lead the hero while another holds a button.
+- On a phone, one thumb can lead the hero while the other holds a button.
 - Make-believe combat: cheeky pigeons and pushy messages that give up when hit by soap bubbles.
 - The city waits while the menu is open.
 - The old town of Zielona Góra from the market square to the museum, one tile per metre, built from OpenStreetMap.
-- Walking with the keyboard, a mouse or a finger.
+- Walking with the keyboard, a mouse or a touch screen.
 - Landmarks drawn after photographs: town hall, Baths Tower, two churches, theatre and philharmonic.
 - Title screen that opens on computers and phones.
 - Hero creation: name, skin, hair, shirt and trousers.

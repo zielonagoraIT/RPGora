@@ -3,9 +3,11 @@ import type { Position } from '../core/city-map';
 import { CityScene, type WalkOptions } from './city-scene';
 import type { ToyId } from '../core/toys';
 import { CHOOSE_EVENT, THROW_EVENT } from './fight-layer';
+import type { Facing } from '../core/movement';
 import { isGamePaused, rememberPause } from './pause';
 import { TitleScene } from './title-scene';
 import { TowerScene, type TowerOptions } from './tower-scene';
+import { rememberSteering } from './walk-input';
 
 export interface Game {
   /** Puts the player in the city, from the title screen or from the tower. */
@@ -16,6 +18,8 @@ export interface Game {
   readonly markTargets: (targets: readonly Position[]) => void;
   /** Stops the scene and everyone in it while the player reads something. */
   readonly setPaused: (paused: boolean) => void;
+  /** Walks in the first free direction until called with none, like holding arrow keys. */
+  readonly steer: (directions: readonly Facing[]) => void;
   /** The same as pressing Space. */
   readonly throwToy: () => void;
   readonly chooseToy: (toy: ToyId) => void;
@@ -34,8 +38,6 @@ export function createGame(parent: HTMLElement): Game {
     pixelArt: true,
     backgroundColor: '#1d2433',
     scale: { mode: Phaser.Scale.RESIZE },
-    // The mouse and two fingers: one leads the hero, the other throws toys.
-    input: { activePointers: 2 },
     // Phaser would otherwise play the first 120 frames in slow motion on a slow computer.
     fps: { panicMax: 0 },
     scene: [TitleScene, city, TowerScene],
@@ -71,6 +73,9 @@ export function createGame(parent: HTMLElement): Game {
         if (paused && game.scene.isActive(place)) game.scene.pause(place);
         if (!paused && game.scene.isPaused(place)) game.scene.resume(place);
       }
+    },
+    steer: (directions) => {
+      rememberSteering(game, directions);
     },
     throwToy: () => {
       game.events.emit(THROW_EVENT);

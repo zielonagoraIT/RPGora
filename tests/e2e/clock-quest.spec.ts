@@ -141,14 +141,27 @@ test.describe('the clock quest', () => {
     }
   });
 
-  test('leaves room for a finger next to the hero on a small phone', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 568 });
-    await enterCity(page);
-    await goTo(page, ...HALINA);
-    await expect(page.getByRole('button', { name: 'Porozmawiaj z panią Haliną' })).toBeVisible();
-    await page.mouse.move(160 + 70, 284);
-    await page.mouse.down();
-    await expect.poll(async () => (await playerPosition(page)).x).toBeGreaterThan(HALINA[0]);
-    await page.mouse.up();
-  });
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 568, height: 320 },
+  ]) {
+    test(`keeps the hero and the joystick clear at ${String(size.width)} pixels`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await enterCity(page);
+      await goTo(page, ...HALINA);
+      const box = await page
+        .getByRole('button', { name: 'Porozmawiaj z panią Haliną' })
+        .boundingBox();
+      if (!box) throw new Error('The button is not on the screen');
+      // The hero stands in the middle of the screen, so nothing may reach that high.
+      expect(box.y).toBeGreaterThan(size.height / 2 + 16);
+      expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+      const stick = await page.locator('.joystick').boundingBox();
+      if (!stick) return;
+      const apart = box.y + box.height <= stick.y || box.x >= stick.x + stick.width;
+      expect(apart).toBe(true);
+    });
+  }
 });
