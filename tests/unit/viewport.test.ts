@@ -4,6 +4,8 @@ import {
   chooseZoom,
   MIN_VISIBLE_TILES,
   MIN_VISIBLE_TILES_LONG,
+  MIN_ZOOM,
+  roomView,
   TILE_SIZE,
 } from '../../src/core/viewport';
 
@@ -13,15 +15,18 @@ describe('chooseZoom', () => {
   it.each([
     { screen: 'laptop', width: 1280, height: 720, zoom: 2 },
     { screen: 'full HD monitor', width: 1920, height: 1080, zoom: 4 },
-    { screen: 'phone held upright', width: 412, height: 915, zoom: 2 },
-    { screen: 'phone held sideways', width: 915, height: 412, zoom: 2 },
+    { screen: 'tablet', width: 768, height: 1024, zoom: 2 },
+    // The address bar of the browser takes a part of the height.
+    { screen: 'phone held upright', width: 411, height: 800, zoom: 2 },
+    { screen: 'phone held sideways', width: 800, height: 340, zoom: 2 },
+    { screen: 'small phone', width: 360, height: 560, zoom: 2 },
   ])('picks zoom $zoom on a $screen', ({ width, height, zoom }) => {
     expect(chooseZoom({ width, height })).toBe(zoom);
   });
 
   it('steps up exactly when the minimum number of tiles still fits', () => {
-    expect(chooseZoom({ width: 2000, height: 2 * minimumSide - 1 })).toBe(1);
-    expect(chooseZoom({ width: 2000, height: 2 * minimumSide })).toBe(2);
+    expect(chooseZoom({ width: 2000, height: 3 * minimumSide - 1 })).toBe(2);
+    expect(chooseZoom({ width: 2000, height: 3 * minimumSide })).toBe(3);
   });
 
   it('zooms out on a wide screen until the longer side shows enough too', () => {
@@ -30,9 +35,9 @@ describe('chooseZoom', () => {
     expect(chooseZoom({ width: 3 * minimumLength, height: 1000 })).toBe(3);
   });
 
-  it('never drops below 1, even before the page has a size', () => {
-    expect(chooseZoom({ width: 100, height: 100 })).toBe(1);
-    expect(chooseZoom({ width: 0, height: 0 })).toBe(1);
+  it('never makes the hero tiny, even before the page has a size', () => {
+    expect(chooseZoom({ width: 100, height: 100 })).toBe(MIN_ZOOM);
+    expect(chooseZoom({ width: 0, height: 0 })).toBe(MIN_ZOOM);
   });
 });
 
@@ -41,10 +46,32 @@ describe('chooseRoomZoom', () => {
 
   it('shows the whole room as large as it fits', () => {
     expect(chooseRoomZoom({ width: 1280, height: 720 }, room)).toBe(3);
-    expect(chooseRoomZoom({ width: 412, height: 839 }, room)).toBe(1);
+    expect(chooseRoomZoom({ width: 1920, height: 1080 }, room)).toBe(5);
   });
 
-  it('never shrinks pixel art below its own size', () => {
-    expect(chooseRoomZoom({ width: 200, height: 200 }, room)).toBe(1);
+  it('prefers a visible hero to a whole room on a phone', () => {
+    expect(chooseRoomZoom({ width: 411, height: 800 }, room)).toBe(MIN_ZOOM);
+  });
+});
+
+describe('roomView', () => {
+  const room = { width: 17, height: 13 };
+
+  it('puts a room that fits in the middle', () => {
+    expect(roomView({ width: 1280, height: 720 }, room, 2)).toEqual({
+      left: -184,
+      top: -76,
+      width: 640,
+      height: 360,
+    });
+  });
+
+  it('ends at the walls on the side that does not fit', () => {
+    expect(roomView({ width: 400, height: 800 }, room, 2)).toEqual({
+      left: 0,
+      top: -96,
+      width: 272,
+      height: 400,
+    });
   });
 });

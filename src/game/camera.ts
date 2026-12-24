@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { Room } from '../core/room';
 import type { CityMap } from '../core/city-map';
-import { chooseRoomZoom, chooseZoom, TILE_SIZE, type Size } from '../core/viewport';
+import { chooseRoomZoom, chooseZoom, roomView, TILE_SIZE, type Size } from '../core/viewport';
 
 /** Keeps the target in the middle and the zoom right for any window, until the scene ends. */
 export function followOnMap(
@@ -17,13 +17,14 @@ export function followOnMap(
   });
 }
 
-/** Shows a whole room in the middle of the window. */
-export function showRoom(scene: Phaser.Scene, room: Room): void {
+/** Shows a whole room in the middle of the window, or follows the target where it does not fit. */
+export function showRoom(scene: Phaser.Scene, room: Room, target: Phaser.GameObjects.Sprite): void {
   const camera = scene.cameras.main;
+  camera.startFollow(target, true);
   onEverySize(scene, (size) => {
-    camera
-      .setZoom(chooseRoomZoom(size, room))
-      .centerOn((room.width * TILE_SIZE) / 2, (room.height * TILE_SIZE) / 2);
+    const zoom = chooseRoomZoom(size, room);
+    const { left, top, width, height } = roomView(size, room, zoom);
+    camera.setZoom(zoom).setBounds(left, top, width, height);
   });
 }
 

@@ -101,7 +101,7 @@ The shortcut button leads to the market square and to every landmark whose postc
 
 ## Screen
 
-The canvas fills the window. `src/core/viewport.ts` picks a whole-number zoom, so pixel art stays sharp and always shows at least 11 tiles on the shorter side and 28 on the longer one. Text panels are HTML above the canvas ([ADR 0002](adr/0002-html-for-text.md)).
+The canvas fills the window. `src/core/viewport.ts` picks a whole-number zoom, so pixel art stays sharp. The zoom is the largest one that shows at least 11 tiles on the shorter side and 28 on the longer one, but never below 2, because a hero smaller than 32 CSS pixels is hard to see on a phone. The room in the tower follows the same minimum, and where it does not fit, the camera follows the hero up to the walls. Text panels are HTML above the canvas ([ADR 0002](adr/0002-html-for-text.md)).
 
 ## City
 
