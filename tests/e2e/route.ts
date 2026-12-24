@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { residents } from '../../src/content/clock-quest';
+import { postcardTexts } from '../../src/content/postcards';
 import { decodeCity, isWalkable, type CityFile, type Position } from '../../src/core/city-map';
 import { FACINGS, neighbour, type Facing } from '../../src/core/movement';
 import { playerPosition } from './city';
@@ -41,10 +42,21 @@ export async function walkTo(page: Page, x: number, y: number): Promise<void> {
   const ways = waysTo({ x, y });
   const deadline = Date.now() + 90_000;
   let held: Facing | undefined;
+  const card = page.getByRole('button', { name: postcardTexts.keep });
   await page.keyboard.down('Space');
   for (;;) {
     const at = await playerPosition(page);
     if (at.x === x && at.y === y) break;
+    // The way can lead past a postcard, which stops the city until the player puts it away.
+    if (await card.isVisible()) {
+      await card.click();
+      await page.locator('dialog').waitFor({ state: 'detached' });
+      // The city ignored any key pressed while the card was open, so press them again.
+      if (held) await page.keyboard.up(KEYS[held]);
+      held = undefined;
+      await page.keyboard.up('Space');
+      await page.keyboard.down('Space');
+    }
     if (Date.now() > deadline) throw new Error(`Stuck at ${idOf(at)} before ${idOf({ x, y })}`);
     const wanted = ways.get(idOf(at));
     const close = Math.abs(at.x - x) + Math.abs(at.y - y) <= 3;
