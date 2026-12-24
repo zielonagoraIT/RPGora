@@ -95,6 +95,8 @@ export function dropGrapes(pantry: Pantry, { x, y }: Position, time = LURE_TIME)
 interface Eater {
   readonly life: number;
   readonly fullLife: number;
+  /** How many times more life fruit and vegetables give back. */
+  readonly healing: number;
 }
 
 export interface Meal {
@@ -126,7 +128,9 @@ export function eat(pantry: Pantry, hero: Position, eater: Eater, delta: number)
     }
     const rules = rulesOf(food.kind);
     if (rules.forLater) grapes += 1;
-    life = Math.min(eater.fullLife, life + (rules.life ?? 0));
+    const gives = rules.life ?? 0;
+    // First aid makes good food better, but sweets take as much as from anyone.
+    life = Math.min(eater.fullLife, life + (gives > 0 ? gives * eater.healing : gives));
     energy = Math.max(energy, rules.energy ?? 0);
     events.push({ type: 'food', kind: food.kind, result });
     return { ...food, backIn: TIME_TO_RETURN };

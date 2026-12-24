@@ -14,8 +14,8 @@ export interface DialogueOptions {
   readonly look?: HeroLook | undefined;
   /** Asked after the last line. Without choices a plain button ends the conversation. */
   readonly ending?: { readonly question: string; readonly choices: readonly DialogueChoice[] };
-  /** One more question the player may ask at the end, with lines for the answer. */
-  readonly aside?: { readonly question: string; readonly lines: readonly string[] } | undefined;
+  /** Questions the player may ask at the end, one after another, with lines for the answers. */
+  readonly asides?: readonly { readonly question: string; readonly lines: readonly string[] }[];
   /** Called once the player has read everything, but not when they leave early. */
   readonly onRead?: () => void;
   /** Called last, however the window was closed. */
@@ -26,7 +26,7 @@ export interface DialogueOptions {
 export function showDialogue(
   root: HTMLElement,
   { speaker, lines }: Dialogue,
-  { look, ending, aside, onRead, onClosed }: DialogueOptions,
+  { look, ending, asides = [], onRead, onClosed }: DialogueOptions,
 ): void {
   const dialog = openDialog(root, onClosed);
   const text = element('p', { className: 'line' });
@@ -46,6 +46,7 @@ export function showDialogue(
     dialog.close();
   };
   let told = lines;
+  let asked = 0;
   const show = (index: number): void => {
     const last = index >= told.length - 1;
     text.textContent = told[index] ?? '';
@@ -77,9 +78,11 @@ export function showDialogue(
       actions.replaceChildren(next);
       next.focus();
     }
-    if (!last || !aside || told === aside.lines) return;
+    const aside = asides[asked];
+    if (!last || !aside) return;
     actions.append(
       button(aside.question, () => {
+        asked += 1;
         told = aside.lines;
         show(0);
       }),

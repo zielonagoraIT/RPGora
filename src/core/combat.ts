@@ -129,12 +129,14 @@ export interface HeroPowers {
   readonly life: number;
   /** 1 to 5, see `src/core/stats.ts`. Every point after the first makes toys hit harder. */
   readonly strength: number;
-  /** Every hit takes `STRONG_HIT` more life points from these. */
-  readonly strongAgainst: readonly OpponentKind[];
+  /** Life points that every hit takes from these on top of the usual ones. */
+  readonly extraHit: Readonly<Partial<Record<OpponentKind, number>>>;
   /** These notice the hero only from half as far. */
   readonly hiddenFrom: readonly OpponentKind[];
   /** Quiet time needed to get back one life point. */
   readonly restPerPoint: number;
+  /** How many times more life fruit and vegetables give back. */
+  readonly healing: number;
   /** Time after a bump during which nothing can bump the hero again. */
   readonly safeTime: number;
   /** The part by which steps are quicker and pauses between throws shorter. */
@@ -148,9 +150,10 @@ export interface HeroPowers {
 export const plainPowers: HeroPowers = {
   life: 100,
   strength: 1,
-  strongAgainst: [],
+  extraHit: {},
   hiddenFrom: [],
   restPerPoint: 125,
+  healing: 1,
   safeTime: 1300,
   haste: 0,
   noticedFrom: 1,
@@ -188,7 +191,6 @@ export type FightEvent =
 const REST_AFTER_BUMP = 900;
 /** Life points taken by a bump or a letter. */
 const BUMP = 20;
-const STRONG_HIT = 20;
 /** The part that each point of strength after the first adds to a toy. */
 const PER_STRENGTH = 0.2;
 
@@ -368,7 +370,8 @@ function tick(
   delta: number,
   events: FightEvent[],
 ): Fight {
-  const eater = { life: fight.heroLife, fullLife: fight.powers.life };
+  const { life: fullLife, healing } = fight.powers;
+  const eater = { life: fight.heroLife, fullLife, healing };
   const meal = eat(fight.pantry, hero, eater, delta);
   events.push(...meal.events);
   const moved = callHelpers(moveOpponents(fight, map, hero, delta), map, hero, events);
@@ -529,7 +532,7 @@ function flyShots(shots: readonly Shot[], map: WalkMap, hero: Position, delta: n
 function hitOpponents(
   opponents: readonly Opponent[],
   shots: readonly Shot[],
-  { strength, strongAgainst }: HeroPowers,
+  { strength, extraHit }: HeroPowers,
   events: FightEvent[],
 ): { opponents: Opponent[]; shots: Shot[] } {
   let left = [...opponents];
@@ -550,8 +553,7 @@ function hitOpponents(
       const inSplash = exactDistance(shot, opponentPosition(opponent)) <= splash;
       if (opponent !== target && (!inSplash || strength < needed(opponent))) return [opponent];
       const easy = opponent.eating && rulesOf(opponent.kind).greedy ? 2 : 1;
-      const hit =
-        Math.round(power * force) + (strongAgainst.includes(opponent.kind) ? STRONG_HIT : 0);
+      const hit = Math.round(power * force) + (extraHit[opponent.kind] ?? 0);
       const tired: Opponent = {
         ...opponent,
         life: opponent.life - hit * easy,

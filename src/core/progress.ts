@@ -1,11 +1,14 @@
 /*
- * The hero grows by discovering things, never by fighting alone. Points are not saved: they are
- * added up from finished quest steps and found postcards, so nothing can be counted twice and
- * players of older versions get what they have already earned.
+ * The hero grows by doing things for the first time, never by repeating a fight. Points are not
+ * saved: they are added up from finished quest steps, found postcards and the like, so nothing can
+ * be counted twice and players of older versions get what they have already earned.
  */
 
-/** Points needed for each level. The first level is where everyone starts. */
-const LEVEL_POINTS = [0, 40, 110, 200, 300] as const;
+/**
+ * Points needed for each level. The first level is where everyone starts, and the highest one
+ * should be in reach of a player who leaves out some of the game.
+ */
+const LEVEL_POINTS = [0, 40, 110, 200, 300, 420, 560] as const;
 
 export interface HeroLevel {
   /** Counted from 1. */

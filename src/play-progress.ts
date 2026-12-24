@@ -1,6 +1,6 @@
 import { gearTexts, itemTexts, ownedItems, pocketCount } from './content/items';
 import { heroLevel } from './content/progress';
-import { firstAidTips, heroTexts, netTips } from './content/skills';
+import { betterNetTips, firstAidTips, heroTexts, netTips } from './content/skills';
 import type { FightEvent, HeroPowers } from './core/combat';
 import {
   gearInUse,
@@ -13,11 +13,19 @@ import {
 } from './core/gear';
 import { powersOf } from './core/powers';
 import type { SaveGame } from './core/save';
-import { learnedSkills, learnSkill, skillsToChoose, type SkillId } from './core/skills';
+import {
+  learnedSkills,
+  learnSkill,
+  skillsToChoose,
+  upgradedSkills,
+  upgradeSkill,
+  upgradesToChoose,
+  type SkillId,
+} from './core/skills';
 import { pointsLeft, puzzleHelpFrom, statsInUse, type Stats } from './core/stats';
 import type { ToyId } from './core/toys';
 import type { Game } from './game/create-game';
-import { createHeroButton, showHeroWindow } from './ui/hero-window';
+import { createHeroButton, showHeroWindow, type Waiting } from './ui/hero-window';
 import type { PuzzleHelp } from './ui/puzzle-panel';
 import { showStatsWindow } from './ui/stats-window';
 
@@ -38,6 +46,7 @@ export interface ProgressOptions {
 export interface Progress {
   readonly button: HTMLButtonElement;
   readonly has: (skill: SkillId) => boolean;
+  readonly hasUpgraded: (skill: SkillId) => boolean;
   readonly powers: () => HeroPowers;
   readonly gear: () => Gear;
   readonly toyInHand: () => ToyId;
@@ -58,17 +67,21 @@ export interface Progress {
 export function startProgress(options: ProgressOptions): Progress {
   const { ui, game, save, keep, pause, say, fighting, onToys } = options;
   const chosen = (): readonly SkillId[] => save().skills ?? [];
+  const chosenUpgrades = (): readonly SkillId[] => save().upgrades ?? [];
   const level = (): number => heroLevel(save()).level;
   const skills = (): readonly SkillId[] => learnedSkills(chosen(), level());
+  const upgraded = (): readonly SkillId[] => upgradedSkills(chosenUpgrades(), chosen(), level());
   const stats = (): Stats => statsInUse(save().stats, level());
-  const waiting = () => ({
+  const waiting = (): Waiting => ({
     skills: skillsToChoose(chosen(), level()),
+    upgrades: upgradesToChoose(chosenUpgrades(), chosen(), level()),
     points: pointsLeft(stats(), level()),
   });
   const has = (skill: SkillId): boolean => skills().includes(skill);
+  const hasUpgraded = (skill: SkillId): boolean => upgraded().includes(skill);
   const owned = (): readonly ItemId[] => ownedItems(save());
   const gear = (): Gear => gearInUse(save().gear, owned(), pocketCount(save()));
-  const powers = (): HeroPowers => powersOf(skills(), gear(), stats());
+  const powers = (): HeroPowers => powersOf(skills(), gear(), stats(), upgraded());
   const toyInHand = (): ToyId => {
     const { toy } = save();
     const { pockets } = gear();
@@ -107,6 +120,8 @@ export function startProgress(options: ProgressOptions): Progress {
         level: heroLevel(save()),
         skills: skills(),
         toChoose: waiting().skills,
+        upgraded: upgraded(),
+        toUpgrade: waiting().upgrades,
         stats: stats(),
         statPoints: waiting().points,
         fighting: fighting(),
@@ -117,6 +132,11 @@ export function startProgress(options: ProgressOptions): Progress {
       }),
       onLearn: (skill) => {
         keep({ skills: learnSkill(chosen(), level(), skill) });
+        open.call(waiting());
+        game.setPowers(powers());
+      },
+      onUpgrade: (skill) => {
+        keep({ upgrades: upgradeSkill(chosenUpgrades(), chosen(), level(), skill) });
         open.call(waiting());
         game.setPowers(powers());
       },
@@ -137,6 +157,7 @@ export function startProgress(options: ProgressOptions): Progress {
   open.call(waiting());
 
   const nextNetTip = inTurn(netTips);
+  const nextBetterNetTip = inTurn([...betterNetTips, ...netTips]);
   const nextAidTip = inTurn(firstAidTips);
   let introduced = false;
   let toldLevel = level();
@@ -146,10 +167,14 @@ export function startProgress(options: ProgressOptions): Progress {
   return {
     button: open.element,
     has,
+    hasUpgraded,
     powers,
     gear,
     toyInHand,
-    puzzleHelp: () => ({ logic: has('logic'), clever: puzzleHelpFrom(stats()) }),
+    puzzleHelp: () => ({
+      logic: hasUpgraded('logic') ? 2 : has('logic') ? 1 : 0,
+      clever: puzzleHelpFrom(stats()),
+    }),
     introduceStats() {
       if (save().stats || introduced) return;
       introduced = true;
@@ -164,12 +189,8 @@ export function startProgress(options: ProgressOptions): Progress {
       const news = first ? [first] : [];
       if (level() > toldLevel) {
         toldLevel = level();
-        const now = waiting();
-        open.call(now);
-        news.push(heroTexts.newLevel(toldLevel));
-        if (now.skills > 0 && now.points > 0) news.push(heroTexts.waits.both);
-        else if (now.skills > 0) news.push(heroTexts.waits.skill);
-        else if (now.points > 0) news.push(heroTexts.waits.point);
+        open.call(waiting());
+        news.push(heroTexts.newLevel(toldLevel), ...whatWaits(waiting()));
       }
       const items = owned().filter((id) => !toldItems.includes(id));
       toldItems = owned();
@@ -190,9 +211,17 @@ export function startProgress(options: ProgressOptions): Progress {
     tipFor(event) {
       if (event.type === 'hero-tired' && has('first-aid')) return nextAidTip();
       const beaten = event.type === 'opponent-gave-up' && event.opponent.kind === 'spam';
-      return beaten && has('net-safety') ? nextNetTip() : undefined;
+      if (!beaten || !has('net-safety')) return undefined;
+      return hasUpgraded('net-safety') ? nextBetterNetTip() : nextNetTip();
     },
   };
+}
+
+function whatWaits({ skills, upgrades, points }: Waiting): readonly string[] {
+  const { waits } = heroTexts;
+  if (skills > 0) return [points > 0 ? waits.skillAndPoint : waits.skill];
+  if (upgrades > 0) return [points > 0 ? waits.upgradeAndPoint : waits.upgrade];
+  return points > 0 ? [waits.point] : [];
 }
 
 function inTurn(texts: readonly string[]): () => string | undefined {

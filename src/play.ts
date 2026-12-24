@@ -2,7 +2,7 @@ import { levelTexts, PHONE, type QuestPlace } from './content/clock-quest';
 import { chessResidents } from './content/chess';
 import { fightTexts } from './content/combat';
 import { foodMessage, foodTexts } from './content/food';
-import { askHistory, historyAt } from './content/history';
+import { historyAt } from './content/history';
 import { findTexts } from './content/finds';
 import { gearTexts } from './content/items';
 import { questTexts } from './content/pl';
@@ -17,7 +17,9 @@ import {
   targetPlaces,
   type PuzzleId,
 } from './content/story';
+import { beatenKinds, FIRST_WIN_POINTS } from './content/progress';
 import type { Position } from './core/city-map';
+import { addFound } from './core/finds';
 import { countFight, countStep, noRecords, type Score } from './core/records';
 import { arrowTowards, distance, nearest, placeInReach } from './core/places';
 import { LEVELS, type Level } from './core/puzzle';
@@ -30,7 +32,7 @@ import {
   visit,
   type QuestState,
 } from './core/quest';
-import type { FightEvent } from './core/combat';
+import type { FightEvent, OpponentKind } from './core/combat';
 import type { PlayerPlace } from './core/movement';
 import type { SaveGame } from './core/save';
 import type { Game } from './game/create-game';
@@ -182,7 +184,6 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     const { hero } = current;
     const choosesLevel =
       currentStep(story, quest())?.id === 'meet' && targets(story, quest()).includes(place.id);
-    const history = progress.has('history') && historyAt(place.id, quest().level ?? 'easy');
     let read = false;
     showDialogue(ui, dialogueAt(place, quest(), hero.name), {
       look: residents.find(({ id }) => id === place.id)?.look,
@@ -197,7 +198,9 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
           })),
         },
       }),
-      aside: history ? { question: askHistory, lines: history } : undefined,
+      asides: progress.has('history')
+        ? historyAt(place.id, quest().level ?? 'easy', progress.hasUpgraded('history'))
+        : [],
       onRead: () => {
         read = true;
         setQuest(visit(story, quest(), place.id));
@@ -305,6 +308,13 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     return beaten && streak >= STREAK_WORTH_TELLING ? findTexts.newStreak(streak) : undefined;
   }
 
+  /** Remembers the first win over each kind, and returns the news about its points. */
+  function firstWin(kind: OpponentKind): string | undefined {
+    if (beatenKinds(current).includes(kind)) return undefined;
+    keep({ beaten: addFound(current.beaten ?? [], kind) });
+    return fightTexts.firstWin(FIRST_WIN_POINTS);
+  }
+
   const chess = startChess({ ui, save: () => current, keep, pause: closed });
 
   const fightListeners = {
@@ -315,12 +325,15 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     onFightEvent: (event) => {
       const tip = progress.tipFor(event);
       const record = countRecords(event);
-      const say = (text: string): void => {
-        fight.say([text, record, tip].filter(Boolean).join(' '));
-      };
-      if (event.type === 'opponent-gave-up') say(fightTexts.gaveUp[event.opponent.kind]);
-      if (event.type === 'food') say(foodMessage(event));
-      if (event.type === 'hero-tired') say(fightTexts.tired);
+      const withMore = (...texts: readonly (string | undefined)[]): string =>
+        [...texts, record, tip].filter(Boolean).join(' ');
+      if (event.type === 'opponent-gave-up') {
+        const { kind } = event.opponent;
+        // The points may bring a new level.
+        progress.announce(withMore(fightTexts.gaveUp[kind], firstWin(kind)));
+      }
+      if (event.type === 'food') fight.say(withMore(foodMessage(event)));
+      if (event.type === 'hero-tired') fight.say(withMore(fightTexts.tired));
     },
   } satisfies FightOptions;
 
@@ -354,6 +367,8 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     quest,
     setQuest,
     puzzleHelp: progress.puzzleHelp,
+    firstWin,
+    announce: progress.announce,
     outfit: () => ({
       look: save.hero.look,
       toy: progress.toyInHand(),

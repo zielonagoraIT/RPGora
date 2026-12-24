@@ -5,7 +5,8 @@ import { fightTexts } from './content/combat';
 import { impostorPuzzles, impostorTale } from './content/impostor-puzzles';
 import { story } from './content/story';
 import { towerPlan, towerTexts } from './content/tower';
-import type { FightEvent } from './core/combat';
+import { isBoss } from './core/boss';
+import type { FightEvent, OpponentKind } from './core/combat';
 import type { Level, Puzzle } from './core/puzzle';
 import { solve, type QuestState } from './core/quest';
 import type { RoomPlan } from './core/room';
@@ -60,6 +61,10 @@ export interface RoomsOptions {
   /** Stops the game and returns what to call when the window is closed. */
   readonly pause: (then?: () => void) => () => void;
   readonly say: (text: string) => void;
+  /** Counts the first win over this kind and returns the news about it. */
+  readonly firstWin: (kind: OpponentKind) => string | undefined;
+  /** Says this, and tells about a new level. */
+  readonly announce: (text: string) => void;
   readonly onEntered: () => void;
   /** The hero is out again, whoever won. */
   readonly onLeft: () => void;
@@ -121,8 +126,12 @@ export function startRooms(options: RoomsOptions): Rooms {
     if (event.type === 'food') fightListeners.onFightEvent(event);
     if (event.type === 'toy-passed') say(cellarTexts.tooWeak(event.needsStrength));
     if (event.type === 'help-called') say(cellarTexts.helpers);
-    if (event.type === 'opponent-gave-up' && event.opponent.kind === 'ghost') {
-      say(fightTexts.gaveUp.ghost);
+    // A boss only pauses. The quest step at the end of the fight proves that win.
+    if (event.type === 'opponent-gave-up' && !isBoss(event.opponent)) {
+      const { kind } = event.opponent;
+      const first = options.firstWin(kind);
+      if (first) options.announce(`${fightTexts.gaveUp[kind]} ${first}`);
+      else if (kind === 'ghost') say(fightTexts.gaveUp.ghost);
     }
   }
 

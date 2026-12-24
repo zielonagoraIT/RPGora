@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { story } from '../../src/content/story';
 import { chests, figures } from '../../src/content/finds';
+import { plainStats } from '../../src/core/stats';
 import { howToGet, itemTexts, ownedItems, pocketCount } from '../../src/content/items';
 import { postcards } from '../../src/content/postcards';
 import { plainPowers } from '../../src/core/combat';
@@ -121,7 +122,7 @@ describe('powers', () => {
   it('add up', () => {
     expect(powersOf(['first-aid', 'net-safety'], { hat: 'helmet' })).toMatchObject({
       life: 140,
-      strongAgainst: ['spam'],
+      extraHit: { spam: 20 },
     });
   });
 
@@ -130,12 +131,20 @@ describe('powers', () => {
       'spam',
       'rat',
     ]);
-    expect(powersOf(['net-safety'], { amulet: 'feather' }).strongAgainst).toEqual([
-      'spam',
-      'pigeon',
-    ]);
+    expect(powersOf(['net-safety'], { amulet: 'feather' }).extraHit).toEqual({
+      spam: 20,
+      pigeon: 20,
+    });
     const wreath = powersOf([], { hat: 'vine-wreath' }).restPerPoint;
     expect(powersOf([], { hat: 'vine-wreath', amulet: 'amber' }).restPerPoint).toBeLessThan(wreath);
+  });
+
+  it('grow with upgraded skills', () => {
+    const learned = ['net-safety', 'first-aid'] as const;
+    const plain = powersOf(learned);
+    const better = powersOf(learned, {}, plainStats, learned);
+    expect(better.extraHit.spam).toBeGreaterThan(plain.extraHit.spam ?? 0);
+    expect([plain.healing, better.healing]).toEqual([1, 1.5]);
   });
 
   it('come from every hat and from the reflector', () => {

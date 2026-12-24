@@ -51,6 +51,14 @@ describe('fruit and vegetables', () => {
     expect(results).toEqual(['taken']);
   });
 
+  it('give half as much again to a hero with better first aid, and sweets take no more', () => {
+    const powers = { ...plainPowers, healing: 1.5 };
+    const eats = (kind: FoodKind) =>
+      pass({ ...table(kind), powers, heroLife: 40 }, here, 16).fight.heroLife;
+    expect(eats('apple')).toBe(100);
+    expect(eats('candy')).toBe(20);
+  });
+
   it('never give more than a rested hero has', () => {
     const { fight } = pass({ ...table('apple'), heroLife: 80 }, here, 16);
     expect(fight.heroLife).toBe(plainPowers.life);

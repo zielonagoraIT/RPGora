@@ -39,7 +39,9 @@ test.describe('make-believe combat', () => {
   test('ends with a pigeon flying away from bubbles', async ({ page }) => {
     await meet(page, 'pigeon');
     await page.keyboard.down('Space');
-    await expect(page.getByRole('status')).toHaveText('Gołąb obraził się i odleciał.');
+    await expect(page.getByRole('status')).toHaveText(
+      'Gołąb obraził się i odleciał. Pierwsza taka wygrana: 5 punktów!',
+    );
     await page.keyboard.up('Space');
     // Life comes back in peace, and then the panel leaves the screen.
     await expect(page.getByRole('button', { name: 'Bańka!' })).toBeHidden({ timeout: 15_000 });
