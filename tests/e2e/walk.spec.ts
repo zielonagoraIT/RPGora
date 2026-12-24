@@ -24,17 +24,17 @@ test.describe('walk through the city', () => {
     });
     await enterCity(page);
 
-    await page.keyboard.down('ArrowLeft');
-    await expect.poll(async () => (await playerPosition(page)).x).toBeLessThan(1);
-    // Released early: a few tiles further a tree would stop the hero instead of the wall.
-    await page.keyboard.up('ArrowLeft');
-
     await page.keyboard.down('KeyW');
     // The wall ends at y = 26, so the closest free tile is 27 or 28 and nothing goes further.
     await expect.poll(async () => (await playerPosition(page)).y).toBeLessThan(30);
     await page.waitForTimeout(1500);
     await page.keyboard.up('KeyW');
     expect((await playerPosition(page)).y).toBeGreaterThan(26);
+
+    // Along the wall the way is free, so it does not matter how late a slow computer lets go.
+    await page.keyboard.down('ArrowLeft');
+    await expect.poll(async () => (await playerPosition(page)).x).toBeLessThan(1);
+    await page.keyboard.up('ArrowLeft');
     expect(problems).toEqual([]);
   });
 
