@@ -30,6 +30,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- The licence no longer allows commercial use: PolyForm Noncommercial 1.0.0 for the code and CC BY-NC 4.0 for our own drawings, story and texts. Earlier versions stay under the MIT licence.
 - The hero speeds up from six to ten tiles a second after three steps in a row, except in a fight.
 - A lost fight in the tower ends in front of its door instead of by the town hall.
 - Tenements in the centre and the town hall have three storeys.

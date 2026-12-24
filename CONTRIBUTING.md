@@ -8,6 +8,7 @@
 
 ## Conventions
 
+- Contributions come under the licences named in the [README](README.md#licence).
 - Code, comments and documentation are in English. Text the player reads is in Polish and lives in `src/content`.
 - Comments explain why, not what.
 - A choice that is expensive to reverse gets a record in `docs/adr`.

@@ -19,4 +19,4 @@ The game takes place in the real old town at one tile per metre: 216,000 tiles w
 - The anchor in `tools/city/osm.ts` must never move.
 - Only walls facing south are visible, as in most tile games. Buildings known by another side need a sprite of their own.
 - OpenStreetMap does not know the colours of houses, so ordinary ones do not match reality yet.
-- The map data is under the ODbL, apart from the MIT code, and the credit stays on the screen.
+- The map data is under the ODbL, separate from the licence of the code, and the credit stays on the screen.
