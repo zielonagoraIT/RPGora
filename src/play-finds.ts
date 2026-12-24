@@ -17,7 +17,7 @@ import { noRecords } from './core/records';
 import type { SaveGame } from './core/save';
 import type { Game } from './game/create-game';
 import { showCollections, showLoot } from './ui/collections';
-import { showPuzzle } from './ui/puzzle-panel';
+import { showPuzzle, type PuzzleHelp } from './ui/puzzle-panel';
 
 export interface FindOptions {
   readonly ui: HTMLElement;
@@ -28,7 +28,7 @@ export interface FindOptions {
   readonly pause: (then?: () => void) => () => void;
   /** Says this together with what else is new. */
   readonly announce: (text: string) => void;
-  readonly knowsLogic: () => boolean;
+  readonly puzzleHelp: () => PuzzleHelp;
   /** Called when the player prefers the other version of the puzzles. */
   readonly onLevel: (level: Level) => void;
 }
@@ -68,7 +68,7 @@ export function startFinds(options: FindOptions): Finds {
       ui,
       { ...puzzle, question: `${findTexts.inside(contentsOf(chest))} ${puzzle.question}` },
       {
-        logic: options.knowsLogic(),
+        ...options.puzzleHelp(),
         onSolved: () => {
           keep({ chests: addFound(save().chests ?? [], chest.id) });
           mark();

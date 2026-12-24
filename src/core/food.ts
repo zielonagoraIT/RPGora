@@ -31,7 +31,7 @@ export const isSweet = (kind: FoodKind): boolean => (rulesOf(kind).life ?? 0) < 
 export const FULL_ENERGY = 10_000;
 /** With more, the hero would never have to fight rats. */
 export const GRAPES_LIMIT = 3;
-const LURE_TIME = 5000;
+export const LURE_TIME = 5000;
 const TOUCH = 0.5;
 const TIME_TO_RETURN = 45_000;
 /** Food comes back only when the hero has gone, so standing still never feeds anyone. */
@@ -86,9 +86,9 @@ export function restPantry(pantry: Pantry): Pantry {
 export const canLure = ({ grapes, lure }: Pantry): boolean => grapes > 0 && !lure;
 
 /** Puts a bunch of grapes on the ground. */
-export function dropGrapes(pantry: Pantry, { x, y }: Position): Pantry {
+export function dropGrapes(pantry: Pantry, { x, y }: Position, time = LURE_TIME): Pantry {
   if (!canLure(pantry)) return pantry;
-  const lure = { x: Math.round(x), y: Math.round(y), left: LURE_TIME };
+  const lure = { x: Math.round(x), y: Math.round(y), left: time };
   return { ...pantry, grapes: pantry.grapes - 1, lure };
 }
 

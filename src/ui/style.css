@@ -169,6 +169,124 @@ input:focus-visible + span {
   margin: 0 auto;
 }
 
+.creator .step p,
+.creator h2:focus {
+  margin: 0;
+  outline: none;
+}
+
+.creator .stats,
+.creator .name-field {
+  align-self: center;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: 1fr auto 8rem auto;
+  gap: 0.125rem 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+  text-align: left;
+}
+
+.stat button {
+  width: 2.75rem;
+  padding: 0;
+  font-size: 1.25rem;
+  font-weight: bold;
+  /* Quick taps must not zoom the page. */
+  touch-action: manipulation;
+}
+
+.stat .hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.stat-value {
+  display: grid;
+  justify-items: center;
+  font-size: 0.875rem;
+}
+
+.stat-boxes {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.stat-boxes span {
+  box-sizing: border-box;
+  width: 1.125rem;
+  height: 1rem;
+  border: 2px solid #566079;
+}
+
+.stat-boxes .full {
+  border-color: #d9a441;
+  background: #d9a441;
+}
+
+.stat-summary {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat-summary li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  text-align: left;
+}
+
+/* Names and boxes in one line would not fit on the smallest phones. */
+@media (max-width: 30rem) {
+  /* The points matter more here than the picture. */
+  .creator .small .portrait {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .stat-summary {
+    font-size: 0.875rem;
+  }
+
+  .stat-summary .stat-boxes span {
+    width: 0.625rem;
+  }
+
+  .stat-summary li {
+    gap: 0.375rem;
+    white-space: nowrap;
+  }
+
+  .stat-summary .stat-boxes {
+    gap: 0.125rem;
+  }
+
+  /* Side by side, so more of the statistics is seen at once. */
+  .stats .actions button {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .stat {
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .stat strong {
+    grid-column: 1 / -1;
+  }
+
+  .stat button:last-of-type {
+    justify-self: end;
+  }
+}
+
 .name-field label {
   display: block;
 }
@@ -844,8 +962,8 @@ dialog.chess {
     height: 8rem;
   }
 
-  .creator h2,
-  .creator .actions {
+  .creator .step,
+  .creator > .actions {
     grid-column: 1 / -1;
   }
 }

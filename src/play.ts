@@ -72,6 +72,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   let position: Position | undefined;
   let menuOpen = false;
   let openWindows = 0;
+  let fighting = false;
 
   const menu = showGameMenu(ui, {
     hero: save.hero,
@@ -114,6 +115,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     say: (text) => {
       fight.say(text);
     },
+    fighting: () => fighting,
     onToys: (pockets, inHand) => {
       fight.arm(pockets, inHand);
       game.chooseToy(inHand);
@@ -245,7 +247,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     const other: Level = level === 'easy' ? 'hard' : 'easy';
     let next: (() => void) | undefined;
     showPuzzle(ui, puzzles[id][level], {
-      logic: progress.has('logic'),
+      ...progress.puzzleHelp(),
       onSolved: () => {
         setQuest(solve(clockQuest, quest(), id));
         // Solving one thing leads straight to the next: the message, or what is behind the door.
@@ -289,7 +291,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     },
     pause: closed,
     announce: progress.announce,
-    knowsLogic: () => progress.has('logic'),
+    puzzleHelp: progress.puzzleHelp,
     onLevel: (level) => {
       setQuest({ ...quest(), level });
     },
@@ -312,6 +314,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 
   const fightListeners = {
     onFightChanged: (report) => {
+      fighting = report.fighting;
       fight.show(report);
     },
     onFightEvent: (event) => {
@@ -338,6 +341,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         keep({ place, records });
         guide();
         cards.collectAt(place);
+        progress.introduceStats();
         finds.collectAt(place);
         // Lets browser tests see where the player stands; the canvas itself says nothing.
         gameElement.dataset.player = `${String(place.x)},${String(place.y)}`;
@@ -394,7 +398,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     return new Promise((resolve) => {
       let right = false;
       const window = showPuzzle(ui, puzzle, {
-        logic: progress.has('logic'),
+        ...progress.puzzleHelp(),
         onSolved: () => {
           right = true;
         },

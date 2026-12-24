@@ -56,33 +56,93 @@ test.describe('hero creation', () => {
 
   test('explains what is wrong with a name', async ({ page }) => {
     await page.getByRole('button', { name: 'Nowa gra' }).click();
+    await page.getByRole('button', { name: 'Dalej' }).click();
     const name = page.getByLabel('Imię bohatera');
-    await page.getByRole('button', { name: 'Gotowe' }).click();
+    await page.getByRole('button', { name: 'Dalej' }).click();
     await expect(page.getByRole('alert')).toHaveText('Imię musi mieć co najmniej 2 znaki.');
     await expect(name).toBeFocused();
 
     await name.fill('Łucja');
     await expect(page.getByRole('alert')).toBeHidden();
     await name.press('Enter');
-    await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible();
+    await expect(page.getByText('3 z 3')).toBeVisible();
+  });
+
+  test('goes back one screen at a time and keeps every choice', async ({ page }) => {
+    const back = page.getByRole('button', { name: 'Wróć' });
+    const next = page.getByRole('button', { name: 'Dalej' });
+    await page.getByRole('button', { name: 'Nowa gra' }).click();
+    await expect(page.getByText('1 z 3')).toBeVisible();
+    await page.getByRole('radio', { name: 'Długa' }).check({ force: true });
+    const look = await portrait(page);
+    await next.click();
+    await page.getByLabel('Imię bohatera').fill('Łucja');
+    await next.click();
+    await page.getByRole('button', { name: 'Energia: dodaj punkt' }).click();
+
+    await back.click();
+    await expect(page.getByLabel('Imię bohatera')).toHaveValue('Łucja');
+    await back.click();
+    await expect(page.getByRole('radio', { name: 'Długa' })).toBeChecked();
+    expect(await portrait(page)).toBe(look);
+    await next.click();
+    await next.click();
+    await expect(page.getByRole('group', { name: 'Energia' })).toContainText('2 z 5');
+    await expect(page.getByRole('status')).toHaveText('Punkty do rozdania: 2');
+
+    await back.click();
+    await back.click();
+    await back.click();
+    await expect(page.getByRole('button', { name: 'Nowa gra' })).toBeVisible();
+  });
+
+  test('shares out three points, by hand or for the player', async ({ page }) => {
+    await page.getByRole('button', { name: 'Nowa gra' }).click();
+    await page.getByRole('button', { name: 'Dalej' }).click();
+    await page.getByLabel('Imię bohatera').fill('Łucja');
+    await page.getByRole('button', { name: 'Dalej' }).click();
+    const points = page.getByRole('status');
+    const add = page.getByRole('button', { name: 'Siła: dodaj punkt' });
+    await add.click();
+    await add.click();
+    // A new hero stops at three, and the keyboard focus stays in the row.
+    await expect(add).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Siła: zabierz punkt' })).toBeFocused();
+    await expect(points).toHaveText('Punkty do rozdania: 1');
+
+    await page.getByRole('button', { name: 'Zacznij od nowa' }).click();
+    await expect(points).toHaveText('Punkty do rozdania: 3');
+    await page.getByRole('button', { name: 'Rozdaj za mnie' }).click();
+    await expect(points).toHaveText('Wszystkie punkty rozdane.');
+    await page.getByRole('button', { name: 'Gotowe' }).click();
+    await page.getByRole('button', { name: 'Plecak', exact: true }).click();
+    await expect(page.getByRole('listitem').filter({ hasText: 'Siła' })).toContainText('2 z 5');
   });
 
   test('can be reached in full on small screens', async ({ page }) => {
-    await page.getByRole('button', { name: 'Nowa gra' }).click();
-    for (const size of [
+    const sizes = [
       { width: 320, height: 568 },
       { width: 844, height: 390 },
-    ]) {
-      await page.setViewportSize(size);
-      await page.getByLabel('Imię bohatera').scrollIntoViewIfNeeded();
-      await expect(page.getByLabel('Imię bohatera')).toBeInViewport({ ratio: 1 });
-      await page.getByRole('button', { name: 'Gotowe' }).scrollIntoViewIfNeeded();
-      await expect(page.getByRole('button', { name: 'Gotowe' })).toBeInViewport({ ratio: 1 });
-      const sideways = await page
-        .locator('.panel')
-        .evaluate((panel) => panel.scrollWidth > panel.clientWidth);
-      expect(sideways).toBe(false);
-    }
+    ];
+    const fits = async (button: string): Promise<void> => {
+      for (const size of sizes) {
+        await page.setViewportSize(size);
+        const last = page.getByRole('button', { name: button });
+        await last.scrollIntoViewIfNeeded();
+        await expect(last).toBeInViewport({ ratio: 1 });
+        const sideways = await page
+          .locator('.panel')
+          .evaluate((panel) => panel.scrollWidth > panel.clientWidth);
+        expect(sideways).toBe(false);
+      }
+    };
+    await page.getByRole('button', { name: 'Nowa gra' }).click();
+    await fits('Dalej');
+    await page.getByRole('button', { name: 'Dalej' }).click();
+    await page.getByLabel('Imię bohatera').fill('Łucja');
+    await fits('Dalej');
+    await page.getByRole('button', { name: 'Dalej' }).click();
+    await fits('Gotowe');
   });
 });
 

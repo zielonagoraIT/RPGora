@@ -1,14 +1,27 @@
 import { puzzleTexts, questTexts } from '../content/pl';
-import { isRightAnswer, logicHelp, type Answer, type Level, type Puzzle } from '../core/puzzle';
+import {
+  cleverHelp,
+  isRightAnswer,
+  logicHelp,
+  type Answer,
+  type Level,
+  type Puzzle,
+} from '../core/puzzle';
 import { openDialog } from './dialog';
 import { button, element, notice } from './dom';
 
-export interface PuzzleOptions {
+/** Extra help, on top of the hints that everyone gets. */
+export interface PuzzleHelp {
+  /** Adds the button for a hero who knows logic. */
+  readonly logic?: boolean;
+  /** Pieces of help from the hero's intelligence. */
+  readonly clever?: number;
+}
+
+export interface PuzzleOptions extends PuzzleHelp {
   /** Called at the right answer, before the player reads the explanation. */
   readonly onSolved: () => void;
   readonly onWrong?: () => void;
-  /** Adds the button for a hero who knows logic. */
-  readonly logic?: boolean;
   /** Offers the other version of the puzzle. */
   readonly otherLevel?: { readonly level: Level; readonly onSwitch: () => void };
   /** Called last, however the window was closed. */
@@ -33,7 +46,7 @@ export function showPuzzle(
   puzzle: Puzzle,
   options: PuzzleOptions,
 ): PuzzleWindow {
-  const { onSolved, onWrong, logic, otherLevel, onClosed } = options;
+  const { onSolved, onWrong, logic, clever = 0, otherLevel, onClosed } = options;
   const dialog = openDialog(root, onClosed);
   const field = puzzle.kind === 'number' ? numberField(puzzle.label) : optionsField(puzzle);
   const message = notice();
@@ -61,6 +74,20 @@ export function showPuzzle(
     }
   });
 
+  const cleverHelps = cleverHelp(puzzle, clever);
+  let cleverShown = 0;
+  const cleverButton = button(puzzleTexts.clever, () => {
+    const help = cleverHelps[cleverShown++];
+    cleverButton.disabled = cleverShown >= cleverHelps.length;
+    if (!help) return;
+    if ('firstDigits' in help) {
+      showHint(puzzleTexts.cleverDigits(help.firstDigits));
+    } else {
+      field.ruleOut?.(help.wrongOption);
+      showHint(puzzleTexts.cleverOption);
+    }
+  });
+
   const form = element(
     'form',
     { className: 'puzzle' },
@@ -79,7 +106,13 @@ export function showPuzzle(
     element(
       'div',
       { className: 'actions' },
-      ...[check, hintButton, ...(logic ? [logicButton] : []), leave],
+      ...[
+        check,
+        hintButton,
+        ...(logic ? [logicButton] : []),
+        ...(cleverHelps.length > 0 ? [cleverButton] : []),
+        leave,
+      ],
     ),
   );
   if (otherLevel) {

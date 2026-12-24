@@ -94,6 +94,11 @@ export class FightLayer {
     this.tell();
   }
 
+  /** The part by which the hero walks quicker than most. */
+  get haste(): number {
+    return this.fight.powers.haste;
+  }
+
   update(hero: Phaser.GameObjects.Sprite, at: Position & { facing: Facing }, delta: number): void {
     if (this.wantsThrow || this.spaceHeld) {
       this.fight = throwToy(this.fight, this.map, at);

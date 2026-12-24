@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { impostorPost, towerRoom } from '../content/tower';
-import { neighbour, steadyPace } from '../core/movement';
+import { neighbour, quicker, steadyPace } from '../core/movement';
 import type { Opponent } from '../core/combat';
 import { chameleon, fighterColours } from '../core/fighter-art';
 import { continueAfterPuzzle, createImpostorFight, MASKS } from '../core/impostor';
@@ -61,7 +61,7 @@ export class TowerScene extends Phaser.Scene {
       look: this.options.look,
       hat: this.options.hat,
       place,
-      pace: steadyPace,
+      pace: quicker(steadyPace, this.options.powers?.haste ?? 0),
     });
     showRoom(this, room, this.hero.sprite);
     const { masksOff, toy, powers, onFightChanged, onFightEvent } = this.options;

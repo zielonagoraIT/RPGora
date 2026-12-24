@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { decodeCity } from '../../src/core/city-map';
 import {
   directionsTowards,
+  quicker,
   runningPace,
   steadyPace,
   step,
+  STEP_DURATION_MS,
   type PlayerPlace,
 } from '../../src/core/movement';
 
@@ -69,4 +71,9 @@ describe('pace', () => {
   it('stays the same where there is no room to run', () => {
     expect(steadyPace(50)).toBe(steadyPace(0));
   });
+});
+
+it('a quicker hero needs less time for every step', () => {
+  expect(quicker(steadyPace, 0)(1)).toBe(STEP_DURATION_MS);
+  expect(quicker(steadyPace, 0.2)(1)).toBeCloseTo(STEP_DURATION_MS / 1.2);
 });

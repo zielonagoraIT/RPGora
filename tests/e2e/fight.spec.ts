@@ -127,13 +127,15 @@ const foodPlace = (kind: 'candy' | 'grapes') => {
 test('sweets give energy for a moment and cost life', async ({ page }) => {
   const { x, y } = foodPlace('candy');
   await begin(page, x, y);
-  await expect(page.getByRole('status')).toContainText('Cukierek daje energię');
+  await expect(page.getByRole('status')).toContainText('Cukierek daje przypływ energii');
   const life = page.getByRole('progressbar', { name: /^Życie/ });
   await expect(life).toBeVisible();
   expect(await valueOf(life)).toBeLessThan(100);
-  await expect(page.getByRole('progressbar', { name: 'Energia' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Przypływ energii' })).toBeVisible();
   // Both pass: the energy is used up, and life comes back in peace.
-  await expect(page.getByRole('progressbar', { name: 'Energia' })).toBeHidden({ timeout: 20_000 });
+  await expect(page.getByRole('progressbar', { name: 'Przypływ energii' })).toBeHidden({
+    timeout: 20_000,
+  });
   await expect(page.getByRole('button', { name: 'Bańka!' })).toBeHidden({ timeout: 20_000 });
 });
 

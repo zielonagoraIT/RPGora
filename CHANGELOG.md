@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- Four statistics: strength, endurance, energy and intelligence. The player shares out three points at the start and one for every level, and can change them for free. Players of older versions get the points for the levels they already have.
 - Eight little figures of Bacchus to find near the usual ways, and six cards with invented athletes, each with a true fact about their sport.
 - Five chests opened with a puzzle on two levels. A chest says what is inside before it is opened, and it never changes.
 - Three amulets with one use each, and a fourth pocket for a toy after four figures.
@@ -37,6 +38,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- Hero creation has three screens: the look, the name and the statistics.
 - Hearts are now a life bar, with 100 life points in the rules. The harder level also shows the numbers.
 - The city and the tower are twice as large on a phone. In the tower the view follows the hero when the room does not fit.
 - The licence no longer allows commercial use: PolyForm Noncommercial 1.0.0 for the code and CC BY-NC 4.0 for our own drawings, story and texts. Earlier versions stay under the MIT licence.

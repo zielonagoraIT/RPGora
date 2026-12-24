@@ -16,6 +16,8 @@ import {
   type HeroPowers,
 } from '../../src/core/combat';
 import { toys } from '../../src/core/toys';
+import { powersOf } from '../../src/core/powers';
+import { plainStats, type Stats } from '../../src/core/stats';
 import { drawMap, openMap } from './open-map';
 
 const field = openMap(40, 20);
@@ -25,7 +27,11 @@ function play(
   fight: Fight,
   hero: Position,
   time: number,
-  { map = field, throwing = false }: { map?: CityMap; throwing?: boolean } = {},
+  {
+    map = field,
+    throwing = false,
+    untilWon = false,
+  }: { map?: CityMap; throwing?: boolean; untilWon?: boolean } = {},
 ): { fight: Fight; events: FightEvent[] } {
   const events: FightEvent[] = [];
   let current = fight;
@@ -34,6 +40,7 @@ function play(
     const result = advanceFight(current, map, hero, 16);
     current = result.fight;
     events.push(...result.events);
+    if (untilWon && current.opponents.length === 0) break;
   }
   return { fight: current, events };
 }
@@ -254,5 +261,57 @@ describe('the powers of a hero', () => {
     const quick = changePowers(tired, { ...plainPowers, restPerPoint: 50 });
     expect(play(quick, hero, 2600).fight.heroLife).toBe(72);
     expect(play(tired, hero, 2600).fight.heroLife).toBe(40);
+  });
+});
+
+describe('the statistics of a hero', () => {
+  const heroWith = (stats: Partial<Stats>): HeroPowers =>
+    powersOf([], {}, { ...plainStats, ...stats });
+
+  it('with strength need fewer throws for Podszywacz, but never win at once', () => {
+    const hitsNeeded = (strength: number): number => {
+      const start = createFight(
+        [{ kind: 'impostor', x: 5, y: 5 }],
+        'bubbles',
+        // Enough life to stand still among the letters.
+        { ...heroWith({ strength }), life: 9000 },
+      );
+      const { events } = play(start, { x: 9, y: 5 }, 8000, { throwing: true, untilWon: true });
+      expect(events.at(-1)?.type).toBe('opponent-gave-up');
+      return events.filter(({ type }) => type.startsWith('opponent')).length;
+    };
+    expect(hitsNeeded(1)).toBe(8);
+    expect(hitsNeeded(4)).toBe(5);
+    expect(hitsNeeded(5)).toBe(5);
+  });
+
+  it('with endurance have more life', () => {
+    expect(heroWith({ endurance: 5 }).life).toBe(140);
+  });
+
+  it('with energy throw more often', () => {
+    const pause = (energy: number): number =>
+      throwToy(createFight([], 'bubbles', heroWith({ energy })), field, {
+        x: 5,
+        y: 5,
+        facing: 'left',
+      }).throwIn.bubbles;
+    expect(pause(1)).toBe(320);
+    expect(pause(5)).toBeCloseTo(256);
+  });
+
+  it('with intelligence are noticed later, and keep rats busy for longer', () => {
+    const alertAt = (x: number, intelligence: number): boolean =>
+      isFighting(
+        play(
+          createFight([{ kind: 'spam', x: 5, y: 5 }], 'bubbles', heroWith({ intelligence })),
+          { x, y: 5 },
+          16,
+        ).fight,
+      );
+    expect(alertAt(11, 1)).toBe(true);
+    expect(alertAt(11, 5)).toBe(false);
+    expect(alertAt(10, 5)).toBe(true);
+    expect(heroWith({ intelligence: 5 }).lureTime).toBe(9000);
   });
 });

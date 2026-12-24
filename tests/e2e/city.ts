@@ -1,7 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 
 export async function createHero(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: 'Dalej' }).click();
   await page.getByLabel('Imię bohatera').fill(name);
+  await page.getByRole('button', { name: 'Dalej' }).click();
   await page.getByRole('button', { name: 'Gotowe' }).click();
   await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible();
 }
