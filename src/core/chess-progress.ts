@@ -27,6 +27,10 @@ export function keepGame(
   };
 }
 
+/** Residents whose id has changed since the first release with chess. */
+const NEW_IDS: Readonly<Record<string, string>> = { kuba: 'tymek' };
+const currentId = (id: string): string => (Object.hasOwn(NEW_IDS, id) ? (NEW_IDS[id] ?? id) : id);
+
 /** Reads progress from a save. Whether the moves are allowed is checked when the game is opened. */
 export function parseChess(value: unknown): ChessProgress | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
@@ -34,9 +38,11 @@ export function parseChess(value: unknown): ChessProgress | undefined {
   const saved = typeof games === 'object' && games !== null ? Object.entries(games) : [];
   return {
     solved: toTexts(solved),
-    won: toTexts(won),
+    won: toTexts(won).map(currentId),
     games: Object.fromEntries(
-      saved.map(([id, moves]) => [id, toTexts(moves)] as const).filter(([, moves]) => moves.length),
+      saved
+        .map(([id, moves]) => [currentId(id), toTexts(moves)] as const)
+        .filter(([, moves]) => moves.length),
     ),
   };
 }
