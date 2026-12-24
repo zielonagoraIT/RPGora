@@ -3,6 +3,7 @@ import {
   createPantry,
   dropGrapes,
   eat,
+  LURE_TIME,
   restPantry,
   type FoodEvent,
   type FoodPost,
@@ -34,6 +35,8 @@ interface KindRules {
   readonly letterPause?: number;
   /** Forgets the hero when grapes lie nearby. */
   readonly likesGrapes?: true;
+  /** Toys of a weaker hero fly right through. */
+  readonly needsStrength?: number;
   /** Hits count double while this one eats. */
   readonly greedy?: true;
   /** Whistles for others while it sees the hero, never having more than the limit around. */
@@ -61,9 +64,9 @@ export const opponentKinds = {
     masks: 3,
   },
   /** Slow, but there are always a few of them, and a cellar has corners. */
-  ghost: { life: 80, stepDuration: 400, sight: 7, roam: 30, closest: 1 },
+  ghost: { life: 120, stepDuration: 400, sight: 7, roam: 30, closest: 1, needsStrength: 4 },
   'rat-king': {
-    life: 160,
+    life: 240,
     stepDuration: 300,
     sight: 30,
     roam: 30,
@@ -124,6 +127,8 @@ export interface Shot extends Position {
 export interface HeroPowers {
   /** Life points of a rested hero. */
   readonly life: number;
+  /** 1 to 5, see `src/core/stats.ts`. Every point after the first makes toys hit harder. */
+  readonly strength: number;
   /** Every hit takes `STRONG_HIT` more life points from these. */
   readonly strongAgainst: readonly OpponentKind[];
   /** These notice the hero only from half as far. */
@@ -132,14 +137,24 @@ export interface HeroPowers {
   readonly restPerPoint: number;
   /** Time after a bump during which nothing can bump the hero again. */
   readonly safeTime: number;
+  /** The part by which steps are quicker and pauses between throws shorter. */
+  readonly haste: number;
+  /** The part of their usual sight from which opponents notice the hero. */
+  readonly noticedFrom: number;
+  /** How long grapes on the ground keep rats busy. */
+  readonly lureTime: number;
 }
 
 export const plainPowers: HeroPowers = {
   life: 100,
+  strength: 1,
   strongAgainst: [],
   hiddenFrom: [],
   restPerPoint: 125,
   safeTime: 1300,
+  haste: 0,
+  noticedFrom: 1,
+  lureTime: LURE_TIME,
 };
 
 export interface Fight {
@@ -163,6 +178,8 @@ export interface Fight {
 export type FightEvent =
   | { readonly type: 'opponent-hit'; readonly id: number }
   | { readonly type: 'opponent-gave-up'; readonly opponent: Opponent }
+  /** A toy flew through an opponent who needs a stronger hero. */
+  | { readonly type: 'toy-passed'; readonly needsStrength: number }
   | { readonly type: 'help-called' }
   | { readonly type: 'hero-bumped' }
   | { readonly type: 'hero-tired' }
@@ -172,6 +189,8 @@ const REST_AFTER_BUMP = 900;
 /** Life points taken by a bump or a letter. */
 const BUMP = 20;
 const STRONG_HIT = 20;
+/** The part that each point of strength after the first adds to a toy. */
+const PER_STRENGTH = 0.2;
 
 const LETTER_SPEED = 5 / 1000;
 const LETTER_RANGE = 12;
@@ -291,7 +310,7 @@ export function chooseToy(fight: Fight, toy: ToyId): Fight {
 
 /** Grapes on the ground keep rats busy for a while. Does nothing without grapes in the bag. */
 export function layLure(fight: Fight, hero: Position): Fight {
-  return { ...fight, pantry: dropGrapes(fight.pantry, hero) };
+  return { ...fight, pantry: dropGrapes(fight.pantry, hero, fight.powers.lureTime) };
 }
 
 /**
@@ -318,7 +337,7 @@ export function throwToy(
   return {
     ...fight,
     shots: [...fight.shots, shoot(toy, hero, aim, range)],
-    throwIn: { ...fight.throwIn, [toy]: empty ? load.time : pause },
+    throwIn: { ...fight.throwIn, [toy]: (empty ? load.time : pause) * (1 - fight.powers.haste) },
     thrown: { ...fight.thrown, [toy]: empty ? 0 : thrown },
   };
 }
@@ -442,7 +461,7 @@ function moveOpponent(
   others: readonly Position[],
   map: WalkMap,
   hero: Position,
-  { hiddenFrom }: HeroPowers,
+  { hiddenFrom, noticedFrom }: HeroPowers,
   lure: Lure | undefined,
   delta: number,
 ): Opponent {
@@ -457,7 +476,8 @@ function moveOpponent(
   }
 
   // Somebody who already follows the hero is not fooled any more.
-  const sight = hiddenFrom.includes(kind) && !opponent.alert ? rules.sight / 2 : rules.sight;
+  const unseen = opponent.alert ? 1 : noticedFrom * (hiddenFrom.includes(kind) ? 0.5 : 1);
+  const sight = rules.sight * unseen;
   const bait =
     rules.likesGrapes && lure && exactDistance(from, lure) <= SMELL && hasClearWay(map, from, lure)
       ? lure
@@ -509,10 +529,12 @@ function flyShots(shots: readonly Shot[], map: WalkMap, hero: Position, delta: n
 function hitOpponents(
   opponents: readonly Opponent[],
   shots: readonly Shot[],
-  { strongAgainst }: HeroPowers,
+  { strength, strongAgainst }: HeroPowers,
   events: FightEvent[],
 ): { opponents: Opponent[]; shots: Shot[] } {
   let left = [...opponents];
+  const force = 1 + (strength - 1) * PER_STRENGTH;
+  const needed = ({ kind }: Opponent): number => rulesOf(kind).needsStrength ?? 0;
   const flying = shots.flatMap((shot) => {
     if (shot.kind === 'letter') return [shot];
     const { returns, pierces, splash = 0, dizzy = 0, power } = toyRules(shot.kind);
@@ -520,11 +542,16 @@ function hitOpponents(
       (opponent) => !shot.struck.includes(opponent.id) && touches(shot, opponentPosition(opponent)),
     );
     if (!target) return [shot];
+    if (strength < needed(target)) {
+      events.push({ type: 'toy-passed', needsStrength: needed(target) });
+      return [{ ...shot, struck: [...shot.struck, target.id] }];
+    }
     left = left.flatMap((opponent) => {
       const inSplash = exactDistance(shot, opponentPosition(opponent)) <= splash;
-      if (opponent !== target && !inSplash) return [opponent];
+      if (opponent !== target && (!inSplash || strength < needed(opponent))) return [opponent];
       const easy = opponent.eating && rulesOf(opponent.kind).greedy ? 2 : 1;
-      const hit = power + (strongAgainst.includes(opponent.kind) ? STRONG_HIT : 0);
+      const hit =
+        Math.round(power * force) + (strongAgainst.includes(opponent.kind) ? STRONG_HIT : 0);
       const tired: Opponent = {
         ...opponent,
         life: opponent.life - hit * easy,

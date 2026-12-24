@@ -1,3 +1,4 @@
+import { opponentKinds } from '../core/combat';
 import type { Level, Puzzle } from '../core/puzzle';
 import { currentStep, type QuestState, type QuestStep } from '../core/quest';
 import type { Dialogue, QuestPlace, Resident } from './clock-quest';
@@ -11,6 +12,8 @@ export type CellarStepId = 'cellar-meet' | 'cellar-ghosts' | 'cellar-king' | 'ce
 /** The two halves of the fight in the cellar. Each counts as a puzzle at its door. */
 export const GHOSTS = 'ghosts';
 export const RAT_KING = 'rat-king';
+
+const GHOST_STRENGTH = String(opponentKinds.ghost.needsStrength);
 
 interface CellarStep extends QuestStep {
   readonly id: CellarStepId;
@@ -55,7 +58,7 @@ export const cellarDoor: QuestPlace = {
 
 export const cellarGoals: Record<CellarStepId, string> = {
   'cellar-meet': 'Misja ukończona! Teraz pomocy szuka pan Wit, winiarz.',
-  'cellar-ghosts': 'Zejdź do piwnicy pana Wita i wypędź duchy.',
+  'cellar-ghosts': `Zejdź do piwnicy pana Wita i wypędź duchy. Potrzebna Siła ${GHOST_STRENGTH}.`,
   'cellar-king': 'Ktoś jeszcze chrupie w piwnicy. Sprawdź, kto to!',
   'cellar-ending': 'W piwnicy jest cicho! Powiedz o tym panu Witowi.',
 };
@@ -132,6 +135,7 @@ function witSays(step: Stage, heroName: string): readonly string[] {
     case 'cellar-ghosts':
       return [
         'Klapa do piwnicy jest tuż obok. Duchy nie są złe, ale nikogo nie słuchają.',
+        `Są lekkie jak mgła, więc poczują tylko mocny rzut. Potrzebna jest Siła ${GHOST_STRENGTH}. Statystyki zmienisz pod przyciskiem „Plecak”.`,
         'Celuj w nie zabawkami, aż odpłyną. Gdy zrobi się gorąco, wyjdź schodami.',
       ];
     case 'cellar-king':

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { neighbour, steadyPace } from '../core/movement';
+import { neighbour, quicker, steadyPace } from '../core/movement';
 import { addBoss, continueAfterPuzzle, isBoss } from '../core/boss';
 import { createFight, masksOf, type Opponent } from '../core/combat';
 import { chameleon, fighterColours } from '../core/fighter-art';
@@ -74,7 +74,7 @@ export class RoomScene extends Phaser.Scene {
       look: this.options.look,
       hat: this.options.hat,
       place,
-      pace: steadyPace,
+      pace: quicker(steadyPace, this.options.powers?.haste ?? 0),
     });
     showRoom(this, room, this.hero.sprite);
     const { masksOff, guardsGone, toy, powers, onFightChanged, onFightEvent } = this.options;

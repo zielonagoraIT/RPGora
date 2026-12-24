@@ -39,6 +39,8 @@ export const cellarPlan: RoomPlan = {
 
 export const cellarTexts = {
   guardsGone: 'Duchy odpłynęły! Ale ktoś jeszcze tu chrupie…',
+  tooWeak: (strength: number) =>
+    `Zabawka przeleciała przez ducha! Duchy czują dopiero Siłę ${String(strength)}. Wyjdź schodami i zmień statystyki pod przyciskiem „Plecak”.`,
   helpers: 'Król Szczurów gwiżdże po pomoc!',
   right: 'Dobrze! Królewski płaszcz spadł.',
   wrong: 'To nie to. Król Szczurów poprawia koronę i walczy dalej.',

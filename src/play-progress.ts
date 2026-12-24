@@ -14,9 +14,12 @@ import {
 import { powersOf } from './core/powers';
 import type { SaveGame } from './core/save';
 import { learnedSkills, learnSkill, skillsToChoose, type SkillId } from './core/skills';
+import { pointsLeft, puzzleHelpFrom, statsInUse, type Stats } from './core/stats';
 import type { ToyId } from './core/toys';
 import type { Game } from './game/create-game';
 import { createHeroButton, showHeroWindow } from './ui/hero-window';
+import type { PuzzleHelp } from './ui/puzzle-panel';
+import { showStatsWindow } from './ui/stats-window';
 
 export interface ProgressOptions {
   readonly ui: HTMLElement;
@@ -26,6 +29,8 @@ export interface ProgressOptions {
   /** Stops the city and returns what to call when the window is closed. */
   readonly pause: () => () => void;
   readonly say: (text: string) => void;
+  /** True while an opponent follows the hero. */
+  readonly fighting: () => boolean;
   /** Called when the hero has other toys at hand. */
   readonly onToys: (pockets: readonly ToyId[], inHand: ToyId) => void;
 }
@@ -36,6 +41,10 @@ export interface Progress {
   readonly powers: () => HeroPowers;
   readonly gear: () => Gear;
   readonly toyInHand: () => ToyId;
+  /** What the hero's skills and statistics add to a puzzle. */
+  readonly puzzleHelp: () => PuzzleHelp;
+  /** Shows the statistics to a player whose save is older than they are. */
+  readonly introduceStats: () => void;
   /**
    * Tells about a new level and new things, after the text given here. Called when no window
    * covers the message.
@@ -47,15 +56,19 @@ export interface Progress {
 
 /** Connects the hero's level, skills and backpack with the save, the fights and their window. */
 export function startProgress(options: ProgressOptions): Progress {
-  const { ui, game, save, keep, pause, say, onToys } = options;
+  const { ui, game, save, keep, pause, say, fighting, onToys } = options;
   const chosen = (): readonly SkillId[] => save().skills ?? [];
   const level = (): number => heroLevel(save()).level;
   const skills = (): readonly SkillId[] => learnedSkills(chosen(), level());
-  const waiting = (): number => skillsToChoose(chosen(), level());
+  const stats = (): Stats => statsInUse(save().stats, level());
+  const waiting = () => ({
+    skills: skillsToChoose(chosen(), level()),
+    points: pointsLeft(stats(), level()),
+  });
   const has = (skill: SkillId): boolean => skills().includes(skill);
   const owned = (): readonly ItemId[] => ownedItems(save());
   const gear = (): Gear => gearInUse(save().gear, owned(), pocketCount(save()));
-  const powers = (): HeroPowers => powersOf(skills(), gear());
+  const powers = (): HeroPowers => powersOf(skills(), gear(), stats());
   const toyInHand = (): ToyId => {
     const { toy } = save();
     const { pockets } = gear();
@@ -73,13 +86,30 @@ export function startProgress(options: ProgressOptions): Progress {
     game.dressHero(next.hat);
   };
 
+  const openStats = (onClosed: () => void, news = false): void => {
+    showStatsWindow(ui, {
+      stats: stats(),
+      level: level(),
+      news,
+      onChange: (next) => {
+        keep({ stats: next });
+        open.call(waiting());
+        game.setPowers(powers());
+      },
+      onClosed,
+    });
+  };
+
   const open = createHeroButton(() => {
     showHeroWindow(ui, {
       state: () => ({
         hero: save().hero,
         level: heroLevel(save()),
         skills: skills(),
-        toChoose: waiting(),
+        toChoose: waiting().skills,
+        stats: stats(),
+        statPoints: waiting().points,
+        fighting: fighting(),
         owned: owned(),
         gear: gear(),
         pocketCount: pocketCount(save()),
@@ -87,9 +117,10 @@ export function startProgress(options: ProgressOptions): Progress {
       }),
       onLearn: (skill) => {
         keep({ skills: learnSkill(chosen(), level(), skill) });
-        open.call(waiting() > 0);
+        open.call(waiting());
         game.setPowers(powers());
       },
+      onStats: openStats,
       onToy: take,
       onHat: (hat) => {
         wear(toggleHat(gear(), hat));
@@ -103,10 +134,11 @@ export function startProgress(options: ProgressOptions): Progress {
       onClosed: pause(),
     });
   });
-  open.call(waiting() > 0);
+  open.call(waiting());
 
   const nextNetTip = inTurn(netTips);
   const nextAidTip = inTurn(firstAidTips);
+  let introduced = false;
   let toldLevel = level();
   let toldItems = owned();
   let toldPockets = pocketCount(save());
@@ -117,13 +149,27 @@ export function startProgress(options: ProgressOptions): Progress {
     powers,
     gear,
     toyInHand,
+    puzzleHelp: () => ({ logic: has('logic'), clever: puzzleHelpFrom(stats()) }),
+    introduceStats() {
+      if (save().stats || introduced) return;
+      introduced = true;
+      const resume = pause();
+      openStats(() => {
+        // Kept even without a change, so this window comes only once.
+        keep({ stats: stats() });
+        resume();
+      }, true);
+    },
     announce(first) {
       const news = first ? [first] : [];
       if (level() > toldLevel) {
         toldLevel = level();
-        open.call(waiting() > 0);
+        const now = waiting();
+        open.call(now);
         news.push(heroTexts.newLevel(toldLevel));
-        if (waiting() > 0) news.push(heroTexts.skillWaits);
+        if (now.skills > 0 && now.points > 0) news.push(heroTexts.waits.both);
+        else if (now.skills > 0) news.push(heroTexts.waits.skill);
+        else if (now.points > 0) news.push(heroTexts.waits.point);
       }
       const items = owned().filter((id) => !toldItems.includes(id));
       toldItems = owned();

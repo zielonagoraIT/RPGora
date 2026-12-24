@@ -13,7 +13,7 @@ import type { Game } from './game/create-game';
 import type { FightOptions } from './game/fight-layer';
 import type { RoomOptions } from './game/room-scene';
 import { showDialogue } from './ui/dialogue';
-import { showPuzzle } from './ui/puzzle-panel';
+import { showPuzzle, type PuzzleHelp } from './ui/puzzle-panel';
 
 /** Fights that count as puzzles of a quest. The ghosts and the Rat King share one cellar. */
 const ROOMS = [IMPOSTOR, GHOSTS, RAT_KING] as const;
@@ -52,7 +52,8 @@ export interface RoomsOptions {
   readonly game: Game;
   readonly quest: () => QuestState;
   readonly setQuest: (next: QuestState) => void;
-  readonly hasLogic: () => boolean;
+  /** What the hero's skills and statistics add to a puzzle. */
+  readonly puzzleHelp: () => PuzzleHelp;
   /** How the hero comes in: the look, the hat, the toy and the powers of this moment. */
   readonly outfit: () => Pick<RoomOptions, 'look' | 'hat' | 'toy' | 'powers'>;
   readonly fightListeners: Required<Pick<FightOptions, 'onFightChanged' | 'onFightEvent'>>;
@@ -118,6 +119,7 @@ export function startRooms(options: RoomsOptions): Rooms {
   /** The room itself tells about lost masks and lost fights. */
   function tell(event: FightEvent): void {
     if (event.type === 'food') fightListeners.onFightEvent(event);
+    if (event.type === 'toy-passed') say(cellarTexts.tooWeak(event.needsStrength));
     if (event.type === 'help-called') say(cellarTexts.helpers);
     if (event.type === 'opponent-gave-up' && event.opponent.kind === 'ghost') {
       say(fightTexts.gaveUp.ghost);
@@ -131,7 +133,7 @@ export function startRooms(options: RoomsOptions): Rooms {
     return new Promise((resolve) => {
       let right = false;
       const window = showPuzzle(ui, puzzle, {
-        logic: options.hasLogic(),
+        ...options.puzzleHelp(),
         onSolved: () => {
           right = true;
         },

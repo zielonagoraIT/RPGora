@@ -2,12 +2,15 @@ import { expect, test, type Page } from '@playwright/test';
 import { ratKingPuzzles } from '../../src/content/cellar';
 import { cellarDoor, cellarQuest, winemaker } from '../../src/content/cellar-quest';
 import { clockQuest } from '../../src/content/clock-quest';
+import { statsTexts, statTexts } from '../../src/content/stats';
 import { enterCity } from './city';
 import { answer, readToEnd, talk } from './quest';
 import { walkTo } from './route';
 
 test.use({ trace: { mode: 'retain-on-failure', screenshots: false } });
 
+/** Ghosts need a strong hero. */
+const strong = { strength: 4, endurance: 1, energy: 1, intelligence: 1 };
 const besideWit = { x: winemaker.x, y: winemaker.y + 1, facing: 'up' };
 const besideHatch = { x: cellarDoor.x, y: cellarDoor.y + 1, facing: 'up' };
 
@@ -26,7 +29,7 @@ async function continueAfter(
       const save = JSON.parse(localStorage.getItem('rpgora.save') ?? '{}') as object;
       localStorage.setItem('rpgora.save', JSON.stringify({ ...save, ...changes }));
     },
-    { quest, ...rest },
+    { quest, stats: strong, ...rest },
   );
   await page.reload();
   await page.getByRole('button', { name: 'Graj dalej' }).click();
@@ -100,6 +103,26 @@ test('the whole second quest can be played from the market square to the end', a
   await page.getByRole('button', { name: /^Plecak/ }).click();
   await expect(page.getByRole('button', { name: 'Papierowa korona' })).toBeVisible();
   expect(problems).toEqual([]);
+});
+
+test('a hero who is too weak learns how to get stronger, and gets stronger', async ({ page }) => {
+  const weak = { strength: 3, endurance: 1, energy: 1, intelligence: 1 };
+  await continueAfter(page, 1, { place: besideHatch, stats: weak });
+  await talk(page, cellarDoor.action);
+  await expect(page.locator('#game')).not.toHaveAttribute('data-player');
+  // The ghosts notice the hero from a few steps away.
+  await page.keyboard.press('ArrowUp', { delay: 500 });
+  await page.keyboard.down('Space');
+  await expect(page.getByText('Zabawka przeleciała przez ducha!')).toBeVisible({ timeout: 15_000 });
+  await page.keyboard.up('Space');
+  await page.keyboard.down('ArrowDown');
+  await expect(page.locator('#game')).toHaveAttribute('data-player', /.+/);
+  await page.keyboard.up('ArrowDown');
+
+  await page.getByRole('button', { name: /^Plecak/ }).click();
+  await page.getByRole('button', { name: /^Rozdaj punkty/ }).click();
+  await page.getByRole('button', { name: statsTexts.add(statTexts.strength.name) }).click();
+  await expect(page.getByRole('group', { name: 'Siła' })).toContainText(statsTexts.value(4, 5));
 });
 
 test('the stairs lead out of the cellar at any time', async ({ page }) => {

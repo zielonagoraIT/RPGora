@@ -32,8 +32,8 @@ function openTitle(): void {
     onNewGame: () => {
       confirmReplacing(saved, () => {
         showHeroCreator(ui, {
-          onDone: (hero) => {
-            play({ hero });
+          onDone: (hero, stats) => {
+            play({ hero, stats });
           },
           onBack: openTitle,
         });

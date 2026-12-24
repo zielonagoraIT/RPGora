@@ -35,6 +35,8 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 
 `src/core/hero.ts` lists every choice of look. `src/core/hero-sprite.ts` colours the drawings from `src/core/hero-art.ts` and returns plain pixels, so the same hero appears in the HTML creator and in the Phaser scene. The pixel grids are text, which keeps every hair style in every colour without a file for each combination.
 
+`src/ui/hero-creator.ts` shows three screens: the look, the name and the statistics. A draft keeps the choices, so going back loses nothing.
+
 ## Combat
 
 `src/core/combat.ts` holds all rules of a fight as data and pure functions: `advanceFight` takes the fight, the map, the hero's position and the time that passed, and returns the next state with a list of events. `src/game/fight-layer.ts` draws that state on any map, and `src/ui/fight-panel.ts` shows the hero's life and the button for phones. Where opponents wait and what the messages say is in `src/content/combat.ts`.
@@ -63,7 +65,7 @@ A quest is a list of steps in `src/content`: places to visit in any order, then 
 
 All quests form one list in `src/content/story.ts`, so the save needs one state and a new quest opens when the previous one ends. To add a quest, write its steps, places, goals and dialogues in a file of its own and join them there.
 
-The fight in the tower counts as one puzzle with three parts. `progress` in the save holds how many masks are off, and `src/content/impostor-puzzles.ts` has a puzzle for each. The cellar works the same way, with one step for the ghosts and one for the Rat King, so ghosts once driven out stay out.
+The fight in the tower counts as one puzzle with three parts. `progress` in the save holds how many masks are off, and `src/content/impostor-puzzles.ts` has a puzzle for each. The cellar works the same way, with one step for the ghosts and one for the Rat King, so ghosts once driven out stay out. Ghosts have `needsStrength`: toys of a weaker hero fly through them, and a message tells how to share the points out again.
 
 To change what residents say, edit `src/content/clock-quest.ts` or `src/content/cellar-quest.ts`. Claims about the real city need an entry in [Historical facts](facts.md).
 
@@ -72,6 +74,16 @@ To change what residents say, edit `src/content/clock-quest.ts` or `src/content/
 `src/core/progress.ts` turns points into a level, and `src/content/progress.ts` says what each quest step and postcard is worth. Fights give nothing. The points are not saved, because they follow from the finished steps and the found postcards. Players of older versions therefore have the level they deserve, and nothing can be counted twice. A new quest needs only its rows in the table of points.
 
 Every level after the first gives one skill to choose. The save keeps the chosen ids, and `learnedSkills` allows no more of them than the level does. Logic adds a button to every puzzle, with help worked out from the puzzle itself by `logicHelp`. History adds a question to conversations, with answers in `src/content/history.ts`. Safety on the internet and first aid change a fight through `HeroPowers` in `src/core/combat.ts`, and add advice to its messages.
+
+## Statistics
+
+`src/core/stats.ts` holds strength, endurance, energy and intelligence, each from 1 to 5. The player gets three points at the start and one with every level, so the number of points follows from the level and only the way they are shared out is saved. A new hero can go up to 3 in one statistic. Points can be shared out again for free, except during a fight.
+
+`powersOf` turns statistics, skills and gear into `HeroPowers`, the only thing a fight knows about the hero. Each point after the first makes toys hit 20% harder, adds 10 life, makes steps and throws 5% quicker, or lets opponents notice the hero 5% later and keeps rats busy with grapes for one second longer. From 3 points intelligence also adds help to every puzzle, worked out by `cleverHelp`.
+
+A save without statistics comes from before them. Its hero starts with 1 in each, which is as strong as every hero was then, and `introduceStats` in `src/play-progress.ts` shows the overdue points once.
+
+The same picker, `src/ui/stat-picker.ts`, serves the third screen of hero creation and the window during the game.
 
 ## Backpack
 
