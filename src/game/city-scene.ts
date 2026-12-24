@@ -8,9 +8,10 @@ import {
   type Position,
 } from '../core/city-map';
 import { cityOpponents } from '../content/combat';
+import { cityFood } from '../content/food';
 import { createFight } from '../core/combat';
 import type { HatId } from '../core/gear';
-import { runningPace, steadyPace, type PlayerPlace } from '../core/movement';
+import { energeticPace, runningPace, steadyPace, type PlayerPlace } from '../core/movement';
 import { TILE_SIZE } from '../core/viewport';
 import { followOnMap } from './camera';
 import { FightLayer, type FightOptions } from './fight-layer';
@@ -48,6 +49,7 @@ export class CityScene extends Phaser.Scene {
   private fight!: FightLayer;
   private options!: WalkOptions;
   private fighting = false;
+  private energetic = false;
   private readonly markers = new TargetMarkers();
   private readonly postcards = new PostcardMarkers();
 
@@ -92,13 +94,13 @@ export class CityScene extends Phaser.Scene {
       look,
       hat,
       place,
-      // Opponents could never catch a running hero.
-      pace: (stepsInARow) => (this.fighting ? steadyPace : runningPace)(stepsInARow),
+      pace: (stepsInARow) => this.pace(stepsInARow),
     });
     followOnMap(this, this.map, this.hero.sprite);
-    this.fight = new FightLayer(this, this.map, createFight(cityOpponents, toy, powers), {
+    this.fight = new FightLayer(this, this.map, createFight(cityOpponents, toy, powers, cityFood), {
       onFightChanged: (report) => {
         this.fighting = report.fighting;
+        this.energetic = report.energy > 0;
         onFightChanged?.(report);
       },
       onFightEvent: (event) => {
@@ -114,6 +116,12 @@ export class CityScene extends Phaser.Scene {
     if (this.hero.update(delta)) this.options.onPlayerMoved?.(this.hero.place);
     const { facing } = this.hero.place;
     this.fight.update(this.hero.sprite, { ...this.hero.position, facing }, delta);
+  }
+
+  private pace(stepsInARow: number): number {
+    if (this.energetic) return energeticPace(stepsInARow);
+    // Opponents could never catch a running hero.
+    return (this.fighting ? steadyPace : runningPace)(stepsInARow);
   }
 
   /** Puts the hero somewhere else at once, for example at the end of a shortcut. */

@@ -1,12 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { cityOpponents } from '../../src/content/combat';
+import { cityFood } from '../../src/content/food';
 import { enterCity, playerPosition } from './city';
 import { joystickMiddle, touchScreen } from './touch';
 
-/** Starts with a saved hero standing a few steps from the first opponent of this kind. */
-async function meet(page: Page, kind: 'pigeon' | 'spam'): Promise<void> {
-  const post = cityOpponents.find((opponent) => opponent.kind === kind);
-  if (!post) throw new Error(`There is no ${kind} in the city`);
+/** Starts with a saved hero standing on this tile. */
+async function begin(page: Page, x: number, y: number): Promise<void> {
   await enterCity(page);
   await page.evaluate(
     (place) => {
@@ -14,10 +13,17 @@ async function meet(page: Page, kind: 'pigeon' | 'spam'): Promise<void> {
         localStorage.setItem(key, JSON.stringify({ ...JSON.parse(String(text)), place }));
       }
     },
-    { x: post.x + 4, y: post.y, facing: 'left' },
+    { x, y, facing: 'left' },
   );
   await page.reload();
   await page.getByRole('button', { name: 'Graj dalej' }).click();
+}
+
+/** Starts with a saved hero standing a few steps from the first opponent of this kind. */
+async function meet(page: Page, kind: 'pigeon' | 'spam' | 'rat'): Promise<void> {
+  const post = cityOpponents.find((opponent) => opponent.kind === kind);
+  if (!post) throw new Error(`There is no ${kind} in the city`);
+  await begin(page, post.x + 4, post.y);
   await expect(page.getByRole('img', { name: /^Siły/ })).toBeVisible();
 }
 
@@ -105,4 +111,38 @@ test('one thumb leads the hero while the other holds the bubble button', async (
   await fingers.touch(thumb, { x: stick.x + 35, y: stick.y });
   await expect.poll(async () => (await playerPosition(page)).x).toBeGreaterThan(from.x + 2);
   await fingers.touch();
+});
+
+const foodPlace = (kind: 'candy' | 'grapes') => {
+  const post = cityFood.find((food) => food.kind === kind);
+  if (!post) throw new Error(`There is no ${kind} in the city`);
+  return post;
+};
+
+test('sweets give energy for a moment and cost strength', async ({ page }) => {
+  const { x, y } = foodPlace('candy');
+  await begin(page, x, y);
+  await expect(page.getByRole('status')).toContainText('Cukierek daje energię');
+  await expect(page.getByRole('img', { name: 'Siły: 4 z 5' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Energia' })).toBeVisible();
+  // Both pass: the energy is used up, and strength comes back in peace.
+  await expect(page.getByRole('progressbar', { name: 'Energia' })).toBeHidden({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Bańka!' })).toBeHidden({ timeout: 20_000 });
+});
+
+test('grapes from the ground keep a pack of rats busy', async ({ page }) => {
+  const { x, y } = foodPlace('grapes');
+  await begin(page, x, y);
+  const message = page.getByRole('status');
+  await expect(message).toContainText('Winogrona schowane');
+  const lure = page.getByRole('button', { name: /^Połóż winogrona/ });
+  await page.keyboard.down('ArrowLeft');
+  await expect(lure).toBeVisible({ timeout: 15_000 });
+  await page.keyboard.up('ArrowLeft');
+  if (test.info().project.use.hasTouch) await lure.tap();
+  else await page.keyboard.press('g');
+  await expect(message).toContainText('Szczury mają teraz co innego na głowie');
+  await page.keyboard.down('Space');
+  await expect(message).toContainText('Szczur uciekł', { timeout: 15_000 });
+  await page.keyboard.up('Space');
 });

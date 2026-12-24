@@ -1,0 +1,63 @@
+import type { Drawing } from './drawing';
+import type { FoodKind } from './food';
+
+/** Food lying in the city, in the colours of `fighterColours`. Our own drawings. */
+export const foodArt: Record<FoodKind, Drawing> = {
+  apple: [
+    '......oo..',
+    '.....ollo.',
+    '..oooolo..',
+    '.orrrorroo',
+    'orwrrrrrro',
+    'orwrrrrrRo',
+    'orrrrrrrRo',
+    'orrrrrrRRo',
+    '.orrrrRRo.',
+    '..oooooo..',
+  ],
+  carrot: [
+    '.......olo.',
+    '....ooololo',
+    '...oqqollo.',
+    '..oqqqqooo.',
+    '..oqQqqqo..',
+    '.oqqqqQo...',
+    '.oqQqqo....',
+    'oqqqoo.....',
+    'oqqo.......',
+    'ooo........',
+  ],
+  grapes: [
+    '.....oo...',
+    '..oooollo.',
+    '.opoopolo.',
+    'opwpopwpo.',
+    'oppvoppvo.',
+    '.oopwpoo..',
+    '..oppvo...',
+    '...opwo...',
+    '...opvo...',
+    '....oo....',
+  ],
+  candy: [
+    'oo........oo',
+    'oCo.oooo.oCo',
+    'oCCorwwroCCo',
+    '.oCrrwwrrCo.',
+    '.oCwrrwwrCo.',
+    'oCCowrrwoCCo',
+    'oCo.oooo.oCo',
+    'oo........oo',
+  ],
+  doughnut: [
+    '...ooooo...',
+    '.ooCCCCCoo.',
+    'oCCyCCCbCCo',
+    'oCCCoooCCCo',
+    'oCbCo.oCyCo',
+    'osCCoooCCso',
+    'oSssCCCssSo',
+    '.ooSSSSSoo.',
+    '...ooooo...',
+  ],
+};

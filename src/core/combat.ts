@@ -1,4 +1,14 @@
-import { isWalkable, type WalkMap, type Position } from './city-map';
+import { exactDistance, isWalkable, type WalkMap, type Position } from './city-map';
+import {
+  createPantry,
+  dropGrapes,
+  eat,
+  restPantry,
+  type FoodEvent,
+  type FoodPost,
+  type Lure,
+  type Pantry,
+} from './food';
 import { directionsTowards, neighbour, step, type Facing } from './movement';
 import { FIRST_TOY, TOY_IDS, toyRules, toys, type ToyId } from './toys';
 import { seenAt, standAt, walk, type Walker } from './walker';
@@ -20,11 +30,15 @@ interface KindRules {
   readonly closest: number;
   /** Pause between letters thrown at the hero. Without it the opponent only bumps. */
   readonly letterPause?: number;
+  /** Forgets the hero when grapes lie nearby. */
+  readonly likesGrapes?: true;
 }
 
 export const opponentKinds = {
   pigeon: { strength: 2, stepDuration: 260, sight: 6, roam: 9, closest: 1 },
   spam: { strength: 3, stepDuration: 340, sight: 7, roam: 11, closest: 1 },
+  /** Weak alone, but quick and never alone. */
+  rat: { strength: 1, stepDuration: 210, sight: 7, roam: 10, closest: 1, likesGrapes: true },
   impostor: {
     strength: 8,
     stepDuration: 420,
@@ -110,19 +124,25 @@ export interface Fight {
   readonly thrown: Readonly<Record<ToyId, number>>;
   readonly opponents: readonly Opponent[];
   readonly shots: readonly Shot[];
+  readonly pantry: Pantry;
 }
 
 export type FightEvent =
   | { readonly type: 'opponent-hit'; readonly id: number }
   | { readonly type: 'opponent-gave-up'; readonly opponent: Opponent }
   | { readonly type: 'hero-bumped' }
-  | { readonly type: 'hero-tired' };
+  | { readonly type: 'hero-tired' }
+  | FoodEvent;
 
 const REST_AFTER_BUMP = 900;
 
 const LETTER_SPEED = 5 / 1000;
 const LETTER_RANGE = 12;
 const LETTER_HURRY = 300;
+/** How far rats smell grapes. */
+const SMELL = 9;
+/** With energy the hero gets ready for the next throw this many times sooner. */
+const QUICK_HANDS = 2;
 const HIT_DISTANCE = 0.75;
 const BUMP_DISTANCE = 1.1;
 /** A hero this far away has left, and an opponent stuck behind a corner can go home unseen. */
@@ -162,6 +182,7 @@ export function createFight(
   posts: readonly OpponentPost[],
   toy: ToyId = FIRST_TOY,
   powers: HeroPowers = plainPowers,
+  food: readonly FoodPost[] = [],
 ): Fight {
   return {
     powers,
@@ -173,6 +194,7 @@ export function createFight(
     thrown: forEveryToy(() => 0),
     opponents: posts.map((post, id) => createOpponent(id, post)),
     shots: [],
+    pantry: createPantry(food),
   };
 }
 
@@ -184,6 +206,7 @@ export function restartFight(fight: Fight): Fight {
   return {
     ...createFight([], fight.toy, fight.powers),
     opponents: fight.opponents.map(sendHome),
+    pantry: restPantry(fight.pantry),
   };
 }
 
@@ -195,15 +218,11 @@ export function opponentPosition({ kind, walker }: Opponent): Position {
   return seenAt(walker, opponentKinds[kind].stepDuration);
 }
 
-function distance(a: Position, b: Position): number {
-  return Math.hypot(a.x - b.x, a.y - b.y);
-}
-
 const tileOf = ({ x, y }: Position): Position => ({ x: Math.round(x), y: Math.round(y) });
 
 /** False when a wall or a tree stands between the two. */
 export function hasClearWay(map: WalkMap, from: Position, to: Position): boolean {
-  const samples = Math.ceil(distance(from, to) * 2);
+  const samples = Math.ceil(exactDistance(from, to) * 2);
   for (let i = 1; i < samples; i += 1) {
     const part = i / samples;
     const point = { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
@@ -213,7 +232,7 @@ export function hasClearWay(map: WalkMap, from: Position, to: Position): boolean
 }
 
 function directionTo(from: Position, to: Position): Pick<Shot, 'dx' | 'dy'> {
-  const length = distance(from, to) || 1;
+  const length = exactDistance(from, to) || 1;
   return { dx: (to.x - from.x) / length, dy: (to.y - from.y) / length };
 }
 
@@ -231,6 +250,11 @@ export function chooseToy(fight: Fight, toy: ToyId): Fight {
   return { ...fight, toy };
 }
 
+/** Grapes on the ground keep rats busy for a while. Does nothing without grapes in the bag. */
+export function layLure(fight: Fight, hero: Position): Fight {
+  return { ...fight, pantry: dropGrapes(fight.pantry, hero) };
+}
+
 /**
  * The toy flies at the closest opponent in reach, or straight ahead when there is none.
  * Aiming by hand would be too hard on a phone, so the skill is in moving and timing.
@@ -246,8 +270,8 @@ export function throwToy(
   if (fight.throwIn[toy] > 0 || stillFlying) return fight;
   const [target] = fight.opponents
     .map(opponentPosition)
-    .filter((at) => distance(at, hero) <= range && hasClearWay(map, hero, at))
-    .sort((a, b) => distance(a, hero) - distance(b, hero));
+    .filter((at) => exactDistance(at, hero) <= range && hasClearWay(map, hero, at))
+    .sort((a, b) => exactDistance(a, hero) - exactDistance(b, hero));
   const ahead = FACING_VECTORS[hero.facing];
   const aim = target ?? { x: hero.x + ahead.x, y: hero.y + ahead.y };
   const thrown = fight.thrown[toy] + 1;
@@ -286,6 +310,9 @@ function tick(
   delta: number,
   events: FightEvent[],
 ): Fight {
+  const eater = { strength: fight.heroStrength, fullStrength: fight.powers.strength };
+  const meal = eat(fight.pantry, hero, eater, delta);
+  events.push(...meal.events);
   const moved = moveOpponents(fight, map, hero, delta);
   const letters = moved
     .filter(({ alert, letterIn, kind }) => alert && letterIn <= 0 && rulesOf(kind).letterPause)
@@ -298,22 +325,23 @@ function tick(
     (opponent) =>
       opponent.alert &&
       opponent.rest <= 0 &&
-      distance(opponentPosition(opponent), hero) <= BUMP_DISTANCE,
+      exactDistance(opponentPosition(opponent), hero) <= BUMP_DISTANCE,
   );
 
   const heroSafe = Math.max(0, fight.heroSafe - delta);
   const bumped = heroSafe === 0 && struck.length + bumping.length > 0;
-  const { heroStrength, calm } = recover(fight, hit, delta);
+  const { heroStrength, calm } = recover({ ...fight, heroStrength: meal.strength }, hit, delta);
   const strength = heroStrength - (bumped ? 1 : 0);
   if (bumped) events.push({ type: strength > 0 ? 'hero-bumped' : 'hero-tired' });
 
+  const handsDelta = fight.pantry.energy > 0 ? delta * QUICK_HANDS : delta;
   return {
     powers: fight.powers,
     heroStrength: strength,
     heroSafe: bumped ? fight.powers.safeTime : heroSafe,
     calm,
     toy: fight.toy,
-    throwIn: forEveryToy((toy) => Math.max(0, fight.throwIn[toy] - delta)),
+    throwIn: forEveryToy((toy) => Math.max(0, fight.throwIn[toy] - handsDelta)),
     thrown: fight.thrown,
     opponents: hit.map((opponent) => ({
       ...opponent,
@@ -322,13 +350,15 @@ function tick(
         opponent.letterIn > 0 ? opponent.letterIn : letterPause(opponent.kind, opponent.masksOff),
     })),
     shots: missed.filter((shot) => !struck.includes(shot)),
+    pantry: meal.pantry,
   };
 }
 
-const touches = (shot: Shot, target: Position): boolean => distance(shot, target) <= HIT_DISTANCE;
+const touches = (shot: Shot, target: Position): boolean =>
+  exactDistance(shot, target) <= HIT_DISTANCE;
 
 function moveOpponents(
-  { opponents, powers }: Fight,
+  { opponents, powers, pantry }: Fight,
   map: WalkMap,
   hero: Position,
   delta: number,
@@ -336,7 +366,7 @@ function moveOpponents(
   const moved = [...opponents];
   opponents.forEach((opponent, index) => {
     const others = moved.filter((_, other) => other !== index).map(({ walker }) => walker.place);
-    moved[index] = moveOpponent(opponent, others, map, hero, powers, delta);
+    moved[index] = moveOpponent(opponent, others, map, hero, powers, pantry.lure, delta);
   });
   return moved;
 }
@@ -347,12 +377,13 @@ function moveOpponent(
   map: WalkMap,
   hero: Position,
   { hiddenFrom }: HeroPowers,
+  lure: Lure | undefined,
   delta: number,
 ): Opponent {
   const { kind, home } = opponent;
   const rules = rulesOf(kind);
   const from = opponentPosition(opponent);
-  const away = distance(from, hero);
+  const away = exactDistance(from, hero);
   if (away > OUT_OF_SIGHT) {
     return opponent.walker.place.x === home.x && opponent.walker.place.y === home.y
       ? opponent
@@ -361,11 +392,20 @@ function moveOpponent(
 
   // Somebody who already follows the hero is not fooled any more.
   const sight = hiddenFrom.includes(kind) && !opponent.alert ? rules.sight / 2 : rules.sight;
-  const alert = away <= sight && distance(home, hero) <= rules.roam && hasClearWay(map, from, hero);
+  const bait =
+    rules.likesGrapes && lure && exactDistance(from, lure) <= SMELL && hasClearWay(map, from, lure)
+      ? lure
+      : undefined;
+  const alert =
+    !bait &&
+    away <= sight &&
+    exactDistance(home, hero) <= rules.roam &&
+    hasClearWay(map, from, hero);
   const rest = Math.max(0, opponent.rest - delta);
-  const target = alert ? hero : home;
+  const target = bait ?? (alert ? hero : home);
+  const stopsAt = bait ? 1 : alert ? rules.closest : 0;
   const walker = walk(opponent.walker, delta, rules.stepDuration, (place) => {
-    if (rest > 0 || (alert && distance(place, hero) <= rules.closest)) return place;
+    if (rest > 0 || (stopsAt > 0 && exactDistance(place, target) <= stopsAt)) return place;
     const wanted = directionsTowards(target.x - place.x, target.y - place.y).filter((facing) => {
       const next = neighbour(place, facing);
       return others.every(({ x, y }) => x !== next.x || y !== next.y);
@@ -413,7 +453,7 @@ function hitOpponents(
     );
     if (!target) return [shot];
     left = left.flatMap((opponent) => {
-      const inSplash = distance(shot, opponentPosition(opponent)) <= splash;
+      const inSplash = exactDistance(shot, opponentPosition(opponent)) <= splash;
       if (opponent !== target && !inSplash) return [opponent];
       const tired: Opponent = {
         ...opponent,

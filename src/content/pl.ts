@@ -13,7 +13,8 @@ export const texts = {
   openFile: 'Wczytaj z pliku',
   saveUnreadable:
     'Nie udało się odczytać zapisanej gry. Jeśli masz kopię w pliku, możesz ją wczytać.',
-  status: 'Zegar na ratuszu stanął. Sprawdź dlaczego! Uwaga na gołębie i natrętne wiadomości.',
+  status:
+    'Zegar na ratuszu stanął. Sprawdź dlaczego! Uwaga na gołębie, szczury i natrętne wiadomości.',
   controls:
     'Klawiatura: strzałki lub WASD. Telefon: joystick w rogu albo tam, gdzie położysz palec.',
   fighting:

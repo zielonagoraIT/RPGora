@@ -45,6 +45,12 @@ The hero throws toys. `src/core/toys.ts` holds the numbers that make each one pl
 
 Combat is make-believe: opponents give up and leave, and a hero without strength rests by the town hall, or in front of the tower after a fight inside, with nothing lost. Fights are not saved.
 
+## Food
+
+`src/core/food.ts` holds what lies on the ground, the grapes in the bag, the energy after sweets and the grapes put down for rats. A fight carries it as `pantry`, because food changes strength and rats follow grapes. Like the rest of a fight it is not saved: after a reload the food is simply there again. Places and messages are in `src/content/food.ts`, drawings in `src/core/food-art.ts`.
+
+Fruit and vegetables work only when strength is missing. Sweets make the hero run at once, even in a fight, and halve the pause between throws, for one point of strength. They never take the last one. Food returns after a while, but only when the hero is far away. Any opponent with `likesGrapes` in `src/core/combat.ts` leaves the hero for grapes nearby.
+
 ## Quests
 
 A quest is a list of steps in `src/content`: places to visit in any order, then an optional puzzle. `src/core/quest.ts` works out the current step, where the player should go and which puzzle is waiting. The save keeps the ids of finished steps, so a step added to the end of a quest later is waiting for players who had finished the older version. Never rename or remove a step id.

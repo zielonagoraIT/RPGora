@@ -21,6 +21,9 @@ export const steadyPace: Pace = () => STEP_DURATION_MS;
 export const runningPace: Pace = (stepsInARow) =>
   stepsInARow < STEPS_BEFORE_RUN ? STEP_DURATION_MS : RUN_DURATION_MS;
 
+/** After sweets the hero runs from the first step, also in a fight. */
+export const energeticPace: Pace = () => RUN_DURATION_MS;
+
 const OFFSETS: Readonly<Record<Facing, Position>> = {
   down: { x: 0, y: 1 },
   up: { x: 0, y: -1 },
