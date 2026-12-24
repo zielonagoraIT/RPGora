@@ -36,6 +36,8 @@ export function createGame(parent: HTMLElement): Game {
     scale: { mode: Phaser.Scale.RESIZE },
     // The mouse and two fingers: one leads the hero, the other throws toys.
     input: { activePointers: 2 },
+    // Phaser would otherwise play the first 120 frames in slow motion on a slow computer.
+    fps: { panicMax: 0 },
     scene: [TitleScene, city, TowerScene],
   });
   const enter = (place: (typeof PLACES)[number], options: WalkOptions | TowerOptions): void => {

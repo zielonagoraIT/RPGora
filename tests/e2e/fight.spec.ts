@@ -59,7 +59,9 @@ test.describe('make-believe combat', () => {
       );
       await expect(page.getByRole('button', { name: shout })).toBeVisible();
       await page.keyboard.down('Space');
-      await expect(page.getByRole('status')).toContainText('papierowy samolocik');
+      await expect(page.getByRole('status')).toContainText('papierowy samolocik', {
+        timeout: 15_000,
+      });
       await page.keyboard.up('Space');
 
       // The choice is still there on the next visit.

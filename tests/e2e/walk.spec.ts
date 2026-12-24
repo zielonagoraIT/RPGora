@@ -37,6 +37,21 @@ test.describe('walk through the city', () => {
     expect(await playerPosition(page)).toEqual({ x: 1, y: 33 });
   });
 
+  test('keeps its pace on a computer that draws ten frames a second', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.requestAnimationFrame = (draw) =>
+        window.setTimeout(() => {
+          draw(performance.now());
+        }, 100);
+    });
+    await enterCity(page);
+    await page.keyboard.down('ArrowDown');
+    await page.waitForTimeout(2000);
+    await page.keyboard.up('ArrowDown');
+    // Six tiles a second at first and then ten would give 18; slow motion gave two.
+    expect((await playerPosition(page)).y).toBeGreaterThan(33 + 8);
+  });
+
   test('goes towards a held finger or mouse button', async ({ page }) => {
     await enterCity(page);
     const size = page.viewportSize();
