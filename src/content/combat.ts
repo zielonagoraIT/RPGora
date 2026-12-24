@@ -73,8 +73,10 @@ export const fightTexts = {
   /** Shown only on devices with a keyboard. */
   throwKey: 'spacja',
   toys: 'Czym rzucasz?',
-  strength: (left: number, all: number) => `Siły: ${String(left)} z ${String(all)}`,
-  tired: 'Brak sił! Krótki odpoczynek przy ratuszu i można próbować dalej.',
+  life: 'Życie',
+  /** Shown only on the harder level. Younger players read the bar alone. */
+  lifePoints: (left: number, all: number) => `${String(left)}/${String(all)}`,
+  tired: 'Pora na odpoczynek! Chwila przy ratuszu i można próbować dalej.',
   gaveUp: {
     pigeon: 'Gołąb obraził się i odleciał.',
     rat: 'Pisk! Szczur uciekł w stronę piwnic.',

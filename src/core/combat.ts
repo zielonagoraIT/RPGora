@@ -15,12 +15,14 @@ import { seenAt, standAt, walk, type Walker } from './walker';
 
 /*
  * Make-believe combat. Nobody is hurt: the hero throws toys, and an opponent who runs out of
- * strength gives up and leaves. Distances are in tiles and times in milliseconds.
+ * life points gives up and leaves. Distances are in tiles and times in milliseconds.
+ *
+ * A rested hero has 100 life points, and an ordinary hit or bump takes 20, on both sides.
  */
 
 interface KindRules {
-  /** Hits needed before the opponent gives up. */
-  readonly strength: number;
+  /** Life points. The opponent gives up without them. */
+  readonly life: number;
   readonly stepDuration: number;
   /** How far the opponent sees the hero. */
   readonly sight: number;
@@ -35,12 +37,12 @@ interface KindRules {
 }
 
 export const opponentKinds = {
-  pigeon: { strength: 2, stepDuration: 260, sight: 6, roam: 9, closest: 1 },
-  spam: { strength: 3, stepDuration: 340, sight: 7, roam: 11, closest: 1 },
+  pigeon: { life: 40, stepDuration: 260, sight: 6, roam: 9, closest: 1 },
+  spam: { life: 60, stepDuration: 340, sight: 7, roam: 11, closest: 1 },
   /** Weak alone, but quick and never alone. */
-  rat: { strength: 1, stepDuration: 210, sight: 7, roam: 10, closest: 1, likesGrapes: true },
+  rat: { life: 20, stepDuration: 210, sight: 7, roam: 10, closest: 1, likesGrapes: true },
   impostor: {
-    strength: 8,
+    life: 160,
     stepDuration: 420,
     sight: 30,
     roam: 30,
@@ -65,7 +67,7 @@ export interface Opponent {
   readonly masksOff: number;
   readonly home: Position;
   readonly walker: Walker;
-  readonly strength: number;
+  readonly life: number;
   /** True while the opponent sees the hero and follows. */
   readonly alert: boolean;
   /** Time left before the opponent acts again. */
@@ -89,32 +91,32 @@ export interface Shot extends Position {
 
 /** What a hero brings to a fight, apart from the toy. */
 export interface HeroPowers {
-  /** Strength of a rested hero. */
-  readonly strength: number;
-  /** Every hit takes one more point of strength from these. */
+  /** Life points of a rested hero. */
+  readonly life: number;
+  /** Every hit takes `STRONG_HIT` more life points from these. */
   readonly strongAgainst: readonly OpponentKind[];
   /** These notice the hero only from half as far. */
   readonly hiddenFrom: readonly OpponentKind[];
-  /** Quiet time needed to get back one point of strength. */
+  /** Quiet time needed to get back one life point. */
   readonly restPerPoint: number;
   /** Time after a bump during which nothing can bump the hero again. */
   readonly safeTime: number;
 }
 
 export const plainPowers: HeroPowers = {
-  strength: 5,
+  life: 100,
   strongAgainst: [],
   hiddenFrom: [],
-  restPerPoint: 2500,
+  restPerPoint: 125,
   safeTime: 1300,
 };
 
 export interface Fight {
   readonly powers: HeroPowers;
-  readonly heroStrength: number;
+  readonly heroLife: number;
   /** Time left during which nothing can bump the hero again. */
   readonly heroSafe: number;
-  /** Time without any opponent nearby, counted towards the next point of strength. */
+  /** Time without any opponent nearby, counted towards the next life point. */
   readonly calm: number;
   /** The toy in the hero's hand. */
   readonly toy: ToyId;
@@ -135,6 +137,9 @@ export type FightEvent =
   | FoodEvent;
 
 const REST_AFTER_BUMP = 900;
+/** Life points taken by a bump or a letter. */
+const BUMP = 20;
+const STRONG_HIT = 20;
 
 const LETTER_SPEED = 5 / 1000;
 const LETTER_RANGE = 12;
@@ -168,7 +173,7 @@ export function createOpponent(id: number, { kind, x, y, masksOff = 0 }: Opponen
     masksOff,
     home: { x, y },
     walker: standAt({ x, y, facing: 'down' }),
-    strength: rules.strength,
+    life: rules.life,
     alert: false,
     rest: 0,
     letterIn: letterPause(kind, masksOff),
@@ -186,7 +191,7 @@ export function createFight(
 ): Fight {
   return {
     powers,
-    heroStrength: powers.strength,
+    heroLife: powers.life,
     heroSafe: 0,
     calm: 0,
     toy,
@@ -241,9 +246,9 @@ function shoot(kind: Shot['kind'], from: Position, to: Position, range: number):
   return { kind, x, y, ...directionTo(from, to), range, returning: false, struck: [] };
 }
 
-/** For a hero who has learned something new. More strength comes with rest, not at once. */
+/** For a hero who has learned something new. More life comes with rest, not at once. */
 export function changePowers(fight: Fight, powers: HeroPowers): Fight {
-  return { ...fight, powers, heroStrength: Math.min(fight.heroStrength, powers.strength) };
+  return { ...fight, powers, heroLife: Math.min(fight.heroLife, powers.life) };
 }
 
 export function chooseToy(fight: Fight, toy: ToyId): Fight {
@@ -297,7 +302,7 @@ export function advanceFight(
 ): FightResult {
   const events: FightEvent[] = [];
   let current = fight;
-  for (let left = delta; left > 0 && current.heroStrength > 0; left -= LONGEST_TICK) {
+  for (let left = delta; left > 0 && current.heroLife > 0; left -= LONGEST_TICK) {
     current = tick(current, map, hero, Math.min(left, LONGEST_TICK), events);
   }
   return { fight: current, events };
@@ -310,7 +315,7 @@ function tick(
   delta: number,
   events: FightEvent[],
 ): Fight {
-  const eater = { strength: fight.heroStrength, fullStrength: fight.powers.strength };
+  const eater = { life: fight.heroLife, fullLife: fight.powers.life };
   const meal = eat(fight.pantry, hero, eater, delta);
   events.push(...meal.events);
   const moved = moveOpponents(fight, map, hero, delta);
@@ -330,14 +335,14 @@ function tick(
 
   const heroSafe = Math.max(0, fight.heroSafe - delta);
   const bumped = heroSafe === 0 && struck.length + bumping.length > 0;
-  const { heroStrength, calm } = recover({ ...fight, heroStrength: meal.strength }, hit, delta);
-  const strength = heroStrength - (bumped ? 1 : 0);
-  if (bumped) events.push({ type: strength > 0 ? 'hero-bumped' : 'hero-tired' });
+  const { heroLife, calm } = recover({ ...fight, heroLife: meal.life }, hit, delta);
+  const life = Math.max(0, heroLife - (bumped ? BUMP : 0));
+  if (bumped) events.push({ type: life > 0 ? 'hero-bumped' : 'hero-tired' });
 
   const handsDelta = fight.pantry.energy > 0 ? delta * QUICK_HANDS : delta;
   return {
     powers: fight.powers,
-    heroStrength: strength,
+    heroLife: life,
     heroSafe: bumped ? fight.powers.safeTime : heroSafe,
     calm,
     toy: fight.toy,
@@ -447,7 +452,7 @@ function hitOpponents(
   let left = [...opponents];
   const flying = shots.flatMap((shot) => {
     if (shot.kind === 'letter') return [shot];
-    const { returns, pierces, splash = 0, dizzy = 0, power = 1 } = toyRules(shot.kind);
+    const { returns, pierces, splash = 0, dizzy = 0, power } = toyRules(shot.kind);
     const target = left.find(
       (opponent) => !shot.struck.includes(opponent.id) && touches(shot, opponentPosition(opponent)),
     );
@@ -457,10 +462,10 @@ function hitOpponents(
       if (opponent !== target && !inSplash) return [opponent];
       const tired: Opponent = {
         ...opponent,
-        strength: opponent.strength - power - (strongAgainst.includes(opponent.kind) ? 1 : 0),
+        life: opponent.life - power - (strongAgainst.includes(opponent.kind) ? STRONG_HIT : 0),
         rest: Math.max(opponent.rest, dizzy),
       };
-      if (tired.strength > 0) {
+      if (tired.life > 0) {
         events.push({ type: 'opponent-hit', id: opponent.id });
         return [tired];
       }
@@ -472,17 +477,19 @@ function hitOpponents(
   return { opponents: left, shots: flying };
 }
 
-/** Strength comes back by itself when nobody is around. */
+/** Life comes back by itself when nobody is around. */
 function recover(
-  { heroStrength, calm, powers }: Fight,
+  { heroLife, calm, powers }: Fight,
   opponents: readonly Opponent[],
   delta: number,
-): Pick<Fight, 'heroStrength' | 'calm'> {
-  if (heroStrength >= powers.strength || opponents.some(({ alert }) => alert)) {
-    return { heroStrength, calm: 0 };
+): Pick<Fight, 'heroLife' | 'calm'> {
+  if (heroLife >= powers.life || opponents.some(({ alert }) => alert)) {
+    return { heroLife, calm: 0 };
   }
   const waited = calm + delta;
-  return waited < powers.restPerPoint
-    ? { heroStrength, calm: waited }
-    : { heroStrength: heroStrength + 1, calm: waited - powers.restPerPoint };
+  const points = Math.floor(waited / powers.restPerPoint);
+  return {
+    heroLife: Math.min(powers.life, heroLife + points),
+    calm: waited - points * powers.restPerPoint,
+  };
 }
