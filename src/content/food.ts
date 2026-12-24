@@ -9,7 +9,7 @@ export const cityFood: readonly FoodPost[] = [
   { kind: 'apple', x: 5, y: 39 },
   { kind: 'candy', x: 14, y: 40 },
   { kind: 'grapes', x: -12, y: 33 },
-  { kind: 'grapes', x: -10, y: 38 },
+  { kind: 'grapes', x: -15, y: 38 },
   { kind: 'apple', x: 32, y: 45 },
   { kind: 'carrot', x: 55, y: 48 },
   { kind: 'grapes', x: 73, y: 57 },

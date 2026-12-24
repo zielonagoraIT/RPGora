@@ -11,6 +11,7 @@ import {
   type PuzzleId,
   type QuestPlace,
 } from './content/clock-quest';
+import { chessResidents } from './content/chess';
 import { fightTexts } from './content/combat';
 import { foodMessage, foodTexts } from './content/food';
 import { impostorPuzzles, impostorTale } from './content/impostor-puzzles';
@@ -35,6 +36,7 @@ import { MASKS } from './core/impostor';
 import type { PlayerPlace } from './core/movement';
 import type { SaveGame } from './core/save';
 import type { Game } from './game/create-game';
+import { startChess } from './play-chess';
 import { startPostcards } from './play-postcards';
 import { startProgress } from './play-progress';
 import type { FightOptions } from './game/fight-layer';
@@ -143,12 +145,15 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   /** Where the quest leads comes first, for example the door rather than the board next to it. */
   function nearbyPlace(): QuestPlace | undefined {
     if (!position || menuOpen) return undefined;
-    return placeInReach(targetPlaces(quest()), position) ?? placeInReach(questPlaces, position);
+    return (
+      placeInReach(targetPlaces(quest()), position) ??
+      placeInReach([...questPlaces, ...chessResidents], position)
+    );
   }
 
   function useNearbyPlace(): void {
     const place = nearbyPlace();
-    if (place) talk(place);
+    if (place && !chess.talk(place.id)) talk(place);
   }
 
   /** The city stands still while a window is open. `then` may open the next one. */
@@ -263,6 +268,8 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   });
   menu.showPostcards(cards.count());
 
+  const chess = startChess({ ui, save: () => current, keep, pause: closed });
+
   const fightListeners = {
     onFightChanged: (report) => {
       fight.show(report);
@@ -282,7 +289,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   function enterCity(start?: PlayerPlace): void {
     game.startWalk({
       look: save.hero.look,
-      people: residents,
+      people: [...residents, ...chessResidents],
       ...(start && { start }),
       onPlayerMoved: (place) => {
         position = place;

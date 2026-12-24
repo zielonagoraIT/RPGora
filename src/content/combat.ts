@@ -13,9 +13,9 @@ export const cityOpponents: readonly OpponentPost[] = [
   { kind: 'pigeon', x: 60, y: 59 },
   { kind: 'spam', x: -10, y: 71 },
   // Rats go in packs, away from the usual ways
-  { kind: 'rat', x: -20, y: 38 },
-  { kind: 'rat', x: -22, y: 39 },
-  { kind: 'rat', x: -20, y: 41 },
+  { kind: 'rat', x: -24, y: 38 },
+  { kind: 'rat', x: -26, y: 39 },
+  { kind: 'rat', x: -24, y: 41 },
   { kind: 'rat', x: 81, y: 60 },
   { kind: 'rat', x: 82, y: 62 },
   { kind: 'rat', x: 80, y: 63 },

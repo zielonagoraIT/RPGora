@@ -1,5 +1,6 @@
 import { levelAt, sumPoints, type HeroLevel } from '../core/progress';
 import type { SaveGame } from '../core/save';
+import { chessResidents, TASK_POINTS, WIN_POINTS } from './chess';
 import type { StepId } from './clock-quest';
 import { postcards } from './postcards';
 
@@ -18,6 +19,18 @@ export const postcardPoints: Readonly<Record<string, number>> = Object.fromEntri
   postcards.map(({ id }) => [id, POSTCARD_POINTS]),
 );
 
-export function heroLevel({ quest, postcards: found }: SaveGame): HeroLevel {
-  return levelAt(sumPoints(stepPoints, quest?.done ?? []) + sumPoints(postcardPoints, found ?? []));
+const chessTaskPoints = Object.fromEntries(
+  chessResidents.flatMap(({ tasks }) => tasks.map(({ id }) => [id, TASK_POINTS])),
+);
+const chessWinPoints = Object.fromEntries(
+  chessResidents.map(({ id, level }) => [id, WIN_POINTS[level]]),
+);
+
+export function heroLevel({ quest, postcards: found, chess }: SaveGame): HeroLevel {
+  return levelAt(
+    sumPoints(stepPoints, quest?.done ?? []) +
+      sumPoints(postcardPoints, found ?? []) +
+      sumPoints(chessTaskPoints, chess?.solved ?? []) +
+      sumPoints(chessWinPoints, chess?.won ?? []),
+  );
 }

@@ -263,6 +263,20 @@ function plaque(): Pixels {
   return board.outline(OUTLINE);
 }
 
+/** A stone table with a chessboard on top. Low enough to show who sits behind it. */
+function chessTable(): Pixels {
+  const table = new Pixels(20, 18);
+  table.rect(8, 11, 4, 5, hex('#8d8779')).rect(5, 15, 10, 2, hex('#a39c8c'));
+  table.rect(1, 1, 18, 10, hex('#cfc8b6')).rect(1, 10, 18, 2, hex('#a39c8c'));
+  for (let row = 0; row < 4; row += 1) {
+    for (let column = 0; column < 8; column += 1) {
+      const dark = (row + column) % 2 === 1;
+      table.rect(2 + column * 2, 2 + row * 2, 2, 2, dark ? hex('#7a4a35') : CREAM);
+    }
+  }
+  return table.outline(OUTLINE);
+}
+
 function fountain(): Pixels {
   const board = new Pixels(20, 28);
   const spray = hex('#d8f0fa');
@@ -296,6 +310,7 @@ export function drawSprites(sheet: Pixels): SpriteSheet {
     figure: figure(),
     fountain: fountain(),
     plaque: plaque(),
+    'chess-table': chessTable(),
     bench: take(3, 14),
     bin: take(9, 10),
   };
