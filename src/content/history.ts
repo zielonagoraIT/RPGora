@@ -28,13 +28,60 @@ const answers: Readonly<Record<string, readonly string[]>> = {
   plaque: ['Dawniej całe miasto otaczał mur. Do dziś zostały z niego tylko fragmenty i ta wieża.'],
 };
 
+/** What people add when a hero with the upgraded skill asks for more. */
+const moreAnswers: Readonly<Record<string, readonly string[]>> = {
+  halina: [
+    'Chcesz wiedzieć, jak stare jest nasze miasto? Prawa miejskie dostało prawdopodobnie w 1323 roku.',
+    'Policz, ile to już lat! Ja za każdym razem muszę wziąć kartkę.',
+  ],
+  zofia: [
+    'Winorośl uprawiano tu już w średniowieczu.',
+    'Podobno po wielkim mrozie w 1466 roku książę sprowadził nowe krzewy aż z Austrii, Francji i Węgier.',
+  ],
+  marek: [
+    'Kiedyś do miasta jechało się tylko wozem albo szło pieszo.',
+    'Pierwsze pociągi ruszyły stąd w październiku 1871 roku. Na pociąg dobrze jest mieć sprawny zegar!',
+  ],
+  olek: [
+    'Miasto słynęło kiedyś nie tylko z winogron, ale i z sukna. To gruby, wełniany materiał na płaszcze.',
+    'W 1505 roku król Zygmunt pozwolił sprzedawać je w całej Polsce!',
+  ],
+  wit: [
+    'W 1826 roku trzech wspólników założyło w mieście wytwórnię wina z bąbelkami.',
+    'Ja tam wolę zwykłe winogrona, prosto z krzaka.',
+  ],
+  'cellar-door': [
+    'To mała piwnica. Pewna spółka winiarzy wybudowała w 1829 roku piwnice na trzy tysiące beczek!',
+  ],
+  plaque: [
+    'Mur miał pięć albo sześć metrów wysokości. Do miasta wchodziło się przez Bramę Górną i Bramę Dolną.',
+    'Nowa Brama doszła jako trzecia, razem z tą wieżą.',
+  ],
+};
+
 /** The harder board gives the year in Roman numerals, and somebody who knows history reads them. */
 const ROMAN =
   'Rzymski rok czyta się po kawałku: M to 1000, CD to 400, LXXX to 80, a VII to 7. Teraz dodaj!';
 
 export const askHistory = 'Historia: zapytaj o dawne czasy';
+export const askMoreHistory = 'Historia: zapytaj o coś jeszcze';
 
-export function historyAt(place: string, level: Level): readonly string[] | undefined {
+export interface HistoryQuestion {
+  readonly question: string;
+  readonly lines: readonly string[];
+}
+
+/** What a hero who knows history may ask here, one question after another. */
+export function historyAt(
+  place: string,
+  level: Level,
+  upgraded = false,
+): readonly HistoryQuestion[] {
   const lines = answers[place];
-  return place === 'plaque' && level === 'hard' ? [ROMAN, ...(lines ?? [])] : lines;
+  const more = upgraded ? moreAnswers[place] : undefined;
+  const first = place === 'plaque' && level === 'hard' ? [ROMAN, ...(lines ?? [])] : lines;
+  return [
+    ...(first ? [{ question: askHistory, lines: first }] : []),
+    ...(more ? [{ question: askMoreHistory, lines: more }] : []),
+  ];
 }

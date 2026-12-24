@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- Levels 6 and 7. Each lets the player make one learned skill better: logic helps twice in a puzzle, history has one more question for everyone, messages give up at once and leave new advice, and fruit and vegetables give back half as much life again.
+- Five points for the first win over each kind of opponents. Later wins give nothing, and players who have finished a quest get the points for its fights.
 - The second quest, "Duchy w piwnicy", a few steps from the market square: a winemaker whose grapes disappear at night, ghosts who only feel toys thrown with strength 4, and the Rat King, who cannot resist grapes and whistles for help. It has three puzzles on two levels and a paper crown to win.
 - Four statistics: strength, endurance, energy and intelligence. The player shares out three points at the start and one for every level, and can change them for free. Players of older versions get the points for the levels they already have.
 - Eight little figures of Bacchus to find near the usual ways, and six cards with invented athletes, each with a true fact about their sport.

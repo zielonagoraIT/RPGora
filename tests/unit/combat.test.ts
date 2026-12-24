@@ -212,7 +212,7 @@ describe('the impostor', () => {
 });
 
 describe('the powers of a hero', () => {
-  const strong: HeroPowers = { ...plainPowers, life: 120, strongAgainst: ['spam'] };
+  const strong: HeroPowers = { ...plainPowers, life: 120, extraHit: { spam: 20 } };
   const hitsBeforeGivingUp = (kind: 'pigeon' | 'spam', powers?: HeroPowers): number => {
     const fight = createFight([{ kind, x: 5, y: 5 }], 'bubbles', powers);
     const { events } = play(fight, { x: 9, y: 5 }, 6000, { throwing: true });
@@ -223,6 +223,11 @@ describe('the powers of a hero', () => {
   it('make hits count twice, but only against the right opponents', () => {
     expect(hitsBeforeGivingUp('spam', strong)).toBeLessThan(hitsBeforeGivingUp('spam'));
     expect(hitsBeforeGivingUp('pigeon', strong)).toBe(hitsBeforeGivingUp('pigeon'));
+  });
+
+  it('let an upgraded skill send a message away with one throw', () => {
+    const { extraHit } = powersOf(['net-safety'], {}, plainStats, ['net-safety']);
+    expect(hitsBeforeGivingUp('spam', { ...plainPowers, extraHit })).toBe(0);
   });
 
   it('stay after a lost fight', () => {

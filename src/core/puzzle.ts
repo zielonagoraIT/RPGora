@@ -47,20 +47,33 @@ export function isRightAnswer(puzzle: Puzzle, answer: Answer): boolean {
 }
 
 /** Help from a hero who knows logic: an option that is surely wrong, or a way to check a number. */
-export type LogicHelp = { readonly wrongOption: number } | { readonly lastDigit: string };
+export type LogicHelp =
+  | { readonly wrongOption: number }
+  | { readonly lastDigits: string }
+  | { readonly lessThan: number };
 
-/** The same puzzle always gets the same help, so opening it again reveals nothing more. */
-export function logicHelp(puzzle: Puzzle): LogicHelp {
-  return puzzle.kind === 'number'
-    ? { lastDigit: digitsOf(puzzle.answer).slice(-1) }
-    : { wrongOption: puzzle.options.map(({ right }) => right).lastIndexOf(false) };
+/**
+ * One piece of help, or two after an upgrade. The same puzzle always gets the same help, so opening
+ * it again reveals nothing more.
+ */
+export function logicHelp(puzzle: Puzzle, count = 1): readonly LogicHelp[] {
+  if (puzzle.kind !== 'number') return wrongOptions(puzzle).reverse().slice(0, count);
+  const digits = digitsOf(puzzle.answer);
+  const helps: LogicHelp[] = [{ lastDigits: digits.slice(-1) }];
+  // The last two digits of a short number would be the answer itself, so it gets a limit instead.
+  if (digits.length === 2) helps.push({ lessThan: (Math.floor(Number(digits) / 10) + 1) * 10 });
+  if (digits.length > 2) helps.push({ lastDigits: digits.slice(-2) });
+  return helps.slice(0, count);
 }
 
-/** Help from a clever hero. It never repeats what logic says. */
+/** Help from a clever hero. */
 export type CleverHelp = { readonly wrongOption: number } | { readonly firstDigits: string };
 
-/** Up to `count` pieces of help. A puzzle with few wrong options has fewer. */
-export function cleverHelp(puzzle: Puzzle, count: number): readonly CleverHelp[] {
+/**
+ * Up to `count` pieces of help. A puzzle with few wrong options has fewer. Those that belong to
+ * logic, one or two, are never repeated.
+ */
+export function cleverHelp(puzzle: Puzzle, count: number, logic = 1): readonly CleverHelp[] {
   if (puzzle.kind === 'number') {
     const digits = digitsOf(puzzle.answer);
     // The last digit is left to logic, and to the player.
@@ -69,11 +82,11 @@ export function cleverHelp(puzzle: Puzzle, count: number): readonly CleverHelp[]
       firstDigits: digits.slice(0, index + 1),
     }));
   }
-  return puzzle.options
-    .flatMap(({ right }, wrongOption) => (right ? [] : [{ wrongOption }]))
-    .slice(0, -1)
-    .slice(0, count);
+  return wrongOptions(puzzle).slice(0, -Math.max(1, logic)).slice(0, count);
 }
+
+const wrongOptions = ({ options }: OptionsPuzzle): { readonly wrongOption: number }[] =>
+  options.flatMap(({ right }, wrongOption) => (right ? [] : [{ wrongOption }]));
 
 /** "10:15", "10.15" and "1015" mean the same, and a phone's number keyboard has no colon. */
 function digitsOf(text: string): string {

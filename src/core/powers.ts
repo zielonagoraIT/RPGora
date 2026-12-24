@@ -6,11 +6,18 @@ import { plainStats, type Stats } from './stats';
 /** What each point of a statistic after the first adds. */
 const PER_POINT = { life: 10, haste: 0.05, unseen: 0.05, lureTime: 1000 } as const;
 
+/** Added to every hit by things and skills that work against one kind of opponents. */
+const EXTRA_HIT = 20;
+/** With this much even a plain toy makes a message give up at once. */
+const BEST_EXTRA_HIT = 40;
+const BEST_HEALING = 1.5;
+
 /** What the hero's skills, things and statistics change in a fight. */
 export function powersOf(
   skills: readonly SkillId[],
   { hat, trinket, amulet }: Omit<Gear, 'pockets'> = {},
   stats: Stats = plainStats,
+  upgraded: readonly SkillId[] = [],
 ): HeroPowers {
   const { life, restPerPoint, safeTime, lureTime } = plainPowers;
   const [quicker, cleverer] = [stats.energy - 1, stats.intelligence - 1];
@@ -23,12 +30,15 @@ export function powersOf(
       (skills.includes('first-aid') ? 20 : 0) +
       (hat === 'helmet' ? 20 : 0),
     strength: stats.strength,
-    strongAgainst: kinds(
-      [skills.includes('net-safety'), 'spam'],
-      [amulet === 'feather' || hat === 'paper-crown', 'pigeon'],
-    ),
+    extraHit: {
+      ...(skills.includes('net-safety') && {
+        spam: upgraded.includes('net-safety') ? BEST_EXTRA_HIT : EXTRA_HIT,
+      }),
+      ...((amulet === 'feather' || hat === 'paper-crown') && { pigeon: EXTRA_HIT }),
+    },
     hiddenFrom: kinds([hat === 'postman-cap', 'spam'], [amulet === 'cat-eye', 'rat']),
     restPerPoint: restPerPoint * wreath * amber,
+    healing: upgraded.includes('first-aid') ? BEST_HEALING : plainPowers.healing,
     safeTime: trinket === 'reflector' ? safeTime * 1.7 : safeTime,
     haste: quicker * PER_POINT.haste,
     noticedFrom: 1 - cleverer * PER_POINT.unseen,
