@@ -12,7 +12,7 @@ export interface Look {
 
 /**
  * Buildings people know by sight, by their OpenStreetMap id. Colours follow photographs listed
- * in docs/landmarks.md. Everything else gets an ordinary look in dress.ts.
+ * in docs/city-map.md. Everything else gets an ordinary look in dress.ts.
  */
 export const LANDMARK_LOOKS: Readonly<Record<number, Look>> = {
   // Town hall
@@ -31,15 +31,22 @@ export const LANDMARK_LOOKS: Readonly<Record<number, Look>> = {
 
 /** Parts that rise above the roofs, in metres from the anchor. `y` is where the part stands. */
 export const LANDMARK_PROPS: readonly Prop[] = [
-  { kind: 'town-hall-tower', x: 5, y: -8 },
+  { kind: 'town-hall-tower', x: 7, y: -2 },
+  { kind: 'pediment', x: -3, y: 23 },
   { kind: 'baths-tower', x: 72, y: 73 },
   // The quest reads it; `plaque` in src/content/clock-quest.ts has the same position.
   { kind: 'plaque', x: 66, y: 72 },
   { kind: 'church-tower', x: -39, y: -106 },
-  { kind: 'cathedral-tower', x: 128, y: -78 },
-  { kind: 'theatre-portico', x: 112, y: -208 },
+  { kind: 'cathedral-tower', x: 135, y: -81 },
+  { kind: 'theatre-front', x: 116, y: -209 },
   { kind: 'gable', x: -104, y: -157 },
   { kind: 'gable', x: -98, y: -157 },
   { kind: 'gable', x: -92, y: -160 },
   { kind: 'bacchus', x: 90, y: -176 },
 ];
+
+/**
+ * Tenements around the market square have three storeys, as checked by the project's owner.
+ * OpenStreetMap gives four for many of them. Metres from the anchor.
+ */
+export const THREE_STOREY_CENTRE = { left: -75, top: -85, right: 75, bottom: 85 };

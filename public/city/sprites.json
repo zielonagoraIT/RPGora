@@ -23,93 +23,99 @@
     "width": 68,
     "height": 160
   },
-  "theatre-portico": {
+  "theatre-front": {
     "x": 340,
     "y": 0,
+    "width": 168,
+    "height": 118
+  },
+  "pediment": {
+    "x": 0,
+    "y": 253,
     "width": 100,
-    "height": 68
+    "height": 28
   },
   "gable": {
-    "x": 0,
+    "x": 101,
     "y": 253,
     "width": 84,
     "height": 112
   },
   "bacchus": {
-    "x": 85,
+    "x": 186,
     "y": 253,
     "width": 40,
     "height": 52
   },
   "tree-1": {
-    "x": 126,
+    "x": 227,
     "y": 253,
     "width": 48,
     "height": 58
   },
   "tree-2": {
-    "x": 175,
+    "x": 276,
     "y": 253,
     "width": 48,
     "height": 58
   },
   "tree-3": {
-    "x": 224,
+    "x": 325,
     "y": 253,
     "width": 48,
     "height": 58
   },
   "lamp": {
-    "x": 273,
+    "x": 374,
     "y": 253,
     "width": 28,
     "height": 50
   },
   "planter": {
-    "x": 302,
+    "x": 403,
     "y": 253,
     "width": 18,
     "height": 18
   },
   "parasol-1": {
-    "x": 321,
+    "x": 422,
     "y": 253,
     "width": 36,
     "height": 42
   },
   "parasol-2": {
-    "x": 358,
+    "x": 459,
     "y": 253,
     "width": 36,
     "height": 42
   },
   "figure": {
-    "x": 395,
-    "y": 253,
+    "x": 0,
+    "y": 366,
     "width": 18,
     "height": 24
   },
   "fountain": {
-    "x": 414,
-    "y": 253,
+    "x": 19,
+    "y": 366,
     "width": 20,
     "height": 28
   },
   "plaque": {
-    "x": 435,
-    "y": 253,
+    "x": 40,
+    "y": 366,
     "width": 22,
     "height": 24
   },
   "bench": {
-    "x": 458,
-    "y": 253,
+    "x": 63,
+    "y": 366,
     "width": 16,
     "height": 16
   },
   "bin": {
-    "x": 475,
-    "y": 253,
+    "x": 80,
+    "y": 366,
     "width": 16,
     "height": 16
   }

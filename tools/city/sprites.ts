@@ -124,15 +124,45 @@ function cathedralTower(): Pixels {
   return board.shadeRight(45, 0.85).outline(OUTLINE);
 }
 
-/** The tall square pillars at the theatre entrance, with dark glass behind them. */
-function theatrePortico(): Pixels {
-  const board = new Pixels(100, 68);
-  const stone = hex('#b7b0c0');
-  board.rect(2, 4, 96, 62, hex('#4a4656')).rect(2, 2, 96, 7, shade(stone, 1.15));
-  for (let x = 2; x < 98; x += 22) board.rect(x, 9, 8, 57, stone).rect(x + 6, 9, 2, 57, DARK);
-  for (let x = 12; x < 92; x += 22) {
-    board.rect(x, 12, 10, 24, hex('#6d7f98')).rect(x, 40, 10, 26, hex('#6e3b34'));
+/**
+ * The rounded white front with a pillared entrance. In reality it faces the promenade to the west;
+ * it is turned towards the viewer, who would otherwise see only the roof.
+ */
+function theatreFront(): Pixels {
+  const board = new Pixels(168, 118);
+  const wall = hex('#e6e2e6');
+  const stone = hex('#a9a2b8');
+  board.taper(88, 3, 18, 120, 152, hex('#c8553f')).rect(12, 18, 152, 4, shade(wall, 0.8));
+  board.rect(14, 22, 148, 94, wall);
+  // The rounded corners catch less light.
+  board.rect(14, 22, 5, 94, shade(wall, 0.84)).rect(19, 22, 5, 94, shade(wall, 0.93));
+  board.rect(157, 22, 5, 94, shade(wall, 0.78)).rect(152, 22, 5, 94, shade(wall, 0.88));
+  // The tall slab with a strip of glass at the northern end.
+  board.rect(2, 8, 13, 108, shade(wall, 0.95)).rect(6, 24, 5, 88, SLATE);
+  for (let y = 32; y < 110; y += 9) board.rect(6, y, 5, 1, wall);
+  for (const x of [36, 62, 88, 114, 138]) {
+    board.rect(x, 30, 11, 26, hex('#7a6a5c')).rect(x + 1, 31, 9, 24, SLATE);
+    board.rect(x + 5, 31, 1, 24, hex('#7a6a5c')).rect(x + 1, 42, 9, 1, hex('#7a6a5c'));
   }
+  for (let y = 88; y < 114; y += 5) board.rect(24, y, 126, 1, shade(wall, 0.9));
+  board.rect(28, 92, 14, 24, hex('#6e3b34')).rect(27, 91, 16, 1, stone);
+  board.rect(56, 62, 78, 6, stone).rect(58, 68, 74, 48, hex('#4a4656'));
+  for (let x = 58; x < 132; x += 17) board.rect(x, 68, 6, 48, stone).rect(x + 5, 68, 1, 48, DARK);
+  for (let x = 65; x < 126; x += 17) {
+    board.rect(x, 70, 9, 22, hex('#6d7f98')).rect(x, 95, 9, 21, hex('#6e3b34'));
+  }
+  return board.outline(OUTLINE);
+}
+
+/** The low triangle above the southern wall of the town hall. */
+function pediment(): Pixels {
+  const board = new Pixels(100, 28);
+  board.taper(50, 3, 22, 6, 94, hex('#efe0b9')).rect(3, 22, 94, 4, WHITE);
+  for (let i = 0; i < 20; i += 1) {
+    const reach = Math.round(3 + (i * 44) / 19);
+    board.rect(50 - reach, 3 + i, 4, 2, WHITE).rect(46 + reach, 3 + i, 4, 2, WHITE);
+  }
+  board.ellipse(50, 15, 5, 4, SLATE);
   return board.outline(OUTLINE);
 }
 
@@ -252,7 +282,8 @@ export function drawSprites(sheet: Pixels): SpriteSheet {
     'baths-tower': bathsTower(),
     'church-tower': churchTower(),
     'cathedral-tower': cathedralTower(),
-    'theatre-portico': theatrePortico(),
+    'theatre-front': theatreFront(),
+    pediment: pediment(),
     gable: gable(),
     bacchus: bacchus(),
     'tree-1': tree(hex('#6fae56'), 1),

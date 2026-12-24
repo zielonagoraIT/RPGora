@@ -23,6 +23,7 @@ export type Roof = keyof typeof ROOFS;
 
 export type WallPart =
   | 'plain'
+  | 'cornice'
   | 'window'
   | 'tall-window-top'
   | 'tall-window-base'
@@ -40,6 +41,7 @@ export const SIDE = { north: 1, east: 2, south: 4, west: 8 } as const;
 
 const WALL_PARTS: readonly WallPart[] = [
   'plain',
+  'cornice',
   'window',
   'tall-window-top',
   'tall-window-base',
@@ -93,6 +95,8 @@ function wallTile(wall: Wall, part: WallPart): Pixels {
   const plinth = shade(hex(WALLS[wall]), 0.72);
   if (part.endsWith('base') || part === 'base-window') tile.rect(0, 13, TILE, 3, plinth);
   switch (part) {
+    case 'cornice':
+      return tile.rect(0, 3, TILE, 2, FRAME).rect(0, 5, TILE, 1, plinth);
     case 'window':
       return pane(tile, 5, 4, 7, 8);
     case 'base-window':

@@ -30,14 +30,25 @@ flowchart LR
 
 The drawings follow these photographs from Wikimedia Commons. The photographs themselves are not in the repository.
 
-| Landmark                          | Photograph                                                                                                                                                 | Not certain                                              |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Town hall                         | [1](https://commons.wikimedia.org/wiki/File:Ratusz_w_Zielonej_G%C3%B3rze.jpg), [2](https://commons.wikimedia.org/wiki/File:Zielona_G%C3%B3ra_-_Ratusz.jpg) | Exact place of the tower on the north-eastern side       |
-| Baths Tower ("Hunger Tower")      | [1](https://commons.wikimedia.org/wiki/File:Zielona_G%C3%B3ra_wie%C5%BCa_G%C5%82odowa.jpg)                                                                 | Nothing known                                            |
-| Church of Our Lady of Częstochowa | [1](https://commons.wikimedia.org/wiki/File:Zielona_G%C3%B3ra,_Ko%C5%9Bci%C3%B3%C5%82_Matki_Boskiej_Cz%C4%99stochowskiej.jpg)                              | Tower on the southern arm, inferred from two photographs |
-| Cathedral of St Hedwig            | [1](<https://commons.wikimedia.org/wiki/File:Zielona_G%C3%B3ra,_konkatedra_%C5%9Bw._Jadwigi_(6).jpg>)                                                      | Exact place of the tower                                 |
-| Lubuski Theatre                   | [1](https://commons.wikimedia.org/wiki/File:Al._Niepodleg%C5%82o%C5%9Bci,_budynek_nr_3.jpg)                                                                | The entrance faces the street; here it faces the viewer  |
-| Philharmonic                      | [1](https://commons.wikimedia.org/wiki/File:Zielona_G%C3%B3ra_-_Filharmonia_Zielonog%C3%B3rska_1.jpg)                                                      | Exact places of the gables                               |
-| Bacchus monument                  | None                                                                                                                                                       | Our own design; only the place is real                   |
+| Landmark                          | Photograph                                                                                                                                                 | Not certain                                                     |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Town hall                         | [1](https://commons.wikimedia.org/wiki/File:Ratusz_w_Zielonej_G%C3%B3rze.jpg), [2](https://commons.wikimedia.org/wiki/File:Zielona_G%C3%B3ra_-_Ratusz.jpg) | The front faces west; its triangle is turned towards the viewer |
+| Baths Tower ("Hunger Tower")      | [1](https://commons.wikimedia.org/wiki/File:Zielona_G%C3%B3ra_wie%C5%BCa_G%C5%82odowa.jpg)                                                                 | Nothing known                                                   |
+| Church of Our Lady of Częstochowa | [1](https://commons.wikimedia.org/wiki/File:Zielona_G%C3%B3ra,_Ko%C5%9Bci%C3%B3%C5%82_Matki_Boskiej_Cz%C4%99stochowskiej.jpg)                              | Tower on the southern arm, inferred from two photographs        |
+| Cathedral of St Hedwig            | [1](<https://commons.wikimedia.org/wiki/File:Zielona_G%C3%B3ra,_konkatedra_%C5%9Bw._Jadwigi_(6).jpg>)                                                      | Porches and chapels are simplified                              |
+| Lubuski Theatre                   | [1](https://commons.wikimedia.org/wiki/File:Al._Niepodleg%C5%82o%C5%9Bci,_budynek_nr_3.jpg)                                                                | The entrance faces the street; here it faces the viewer         |
+| Philharmonic                      | [1](https://commons.wikimedia.org/wiki/File:Zielona_G%C3%B3ra_-_Filharmonia_Zielonog%C3%B3rska_1.jpg)                                                      | Exact places of the gables                                      |
+| Bacchus monument                  | None                                                                                                                                                       | Our own design; only the place is real                          |
+
+The towers of the two buildings below stand where measured plans show them:
+
+- Town hall: Kowalski, Lasota and Legendziewicz, [Architectus 1(29), 2011](https://dbc.wroc.pl/Content/112202/download/), figure 5.
+- Cathedral: Legendziewicz, [Architectus 4(60), 2019](https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-941c966e-d637-43db-b734-6ee2161150c2/c/1_Legendziewicz_Sredniowieczna_Architectus_2019_4.pdf), figure 8.
+
+The plans were matched to the OpenStreetMap outlines by eye, so expect an error of two or three metres.
+
+Tenements in the centre have at most three storeys, whatever OpenStreetMap says, because the project's owner checked them. The area is `THREE_STOREY_CENTRE` in `landmarks.ts`.
+
+**Never take anything from Google Maps or Street View.** [Their terms](https://cloud.google.com/maps-platform/terms) (3.2.3) forbid creating content from them, including tracing building outlines.
 
 The name and age of the brick tower are discussed in [Historical facts](facts.md).

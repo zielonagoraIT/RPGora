@@ -1,5 +1,6 @@
 import { encodeRow } from '../../src/core/city-map.ts';
-import { LANDMARK_LOOKS, type Look } from './landmarks.ts';
+import { LANDMARK_LOOKS, THREE_STOREY_CENTRE, type Look } from './landmarks.ts';
+import { REGION } from './osm.ts';
 import type { Building, CityPlan, Terrain } from './plan.ts';
 import {
   SIDE,
@@ -32,7 +33,9 @@ function pick<Item>(items: readonly [Item, ...Item[]], roll: number): Item {
 }
 
 /** OpenStreetMap has no colours for ordinary houses, so they are drawn from the usual ones. */
-function ordinaryLook({ id, levels }: Building): Look {
+function ordinaryLook(building: Building): Look {
+  const { id } = building;
+  const levels = storeys(building);
   const wall = pick<Wall>(
     ['cream', 'cream', 'yellow', 'yellow', 'peach', 'pink', 'mint', 'blue', 'grey', 'white'],
     chance(id, 1),
@@ -42,6 +45,15 @@ function ordinaryLook({ id, levels }: Building): Look {
     wall,
     roof: pick<Roof>(['red', 'red', 'orange', 'orange', 'brown', 'slate'], chance(id, 2)),
   };
+}
+
+/** Storeys to draw. Sheds and houses with fewer than three keep their own number. */
+export function storeys({ levels, minX, maxX, minY, maxY }: Building): number {
+  const x = REGION.left + (minX + maxX) / 2;
+  const y = REGION.top + (minY + maxY) / 2;
+  const { left, top, right, bottom } = THREE_STOREY_CENTRE;
+  const central = x >= left && x <= right && y >= top && y <= bottom;
+  return central ? Math.min(levels, 3) : levels;
 }
 
 export interface Layers {
@@ -133,6 +145,8 @@ export function dressCity(plan: CityPlan, tiles: Tileset): Layers {
       if (floor === visible - 1) return 'tall-window-top';
       return floor === visible - 2 ? 'tall-window-base' : 'plain';
     }
+    // The ground floor is two tiles high, so a door fits. Only one of them has windows.
+    if (floor === 1) return 'cornice';
     if (floor === 0) return hasWindow ? 'base-window' : 'base';
     return hasWindow ? 'window' : 'plain';
   };
@@ -157,7 +171,7 @@ export function dressCity(plan: CityPlan, tiles: Tileset): Layers {
     if (!building) throw new Error(`Building ${String(id)} is not in the plan`);
     const look = LANDMARK_LOOKS[id] ?? ordinaryLook(building);
     const floor = run(x, y, 0, 1);
-    const visible = wallHeight(x, y + floor, look.levels ?? building.levels);
+    const visible = wallHeight(x, y + floor, look.levels ?? storeys(building));
     const outer = sides((nx, ny) => idAt(nx, ny) !== id, x, y);
     if (floor < visible) {
       const part = wallPart(x, y, floor, visible, look);

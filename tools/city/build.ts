@@ -15,7 +15,7 @@ const START: Position = { x: 2, y: 33 };
 const HALF_WIDTHS: Readonly<Record<string, number>> = {
   parasol: 1,
   bacchus: 1,
-  'theatre-portico': 2,
+  'theatre-front': 5,
 };
 const PLANTER_SPACING = 14;
 
