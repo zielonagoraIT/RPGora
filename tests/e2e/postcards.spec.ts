@@ -54,6 +54,20 @@ test('a postcard is collected on the way, kept in the album and saved', async ({
   expect(problems).toEqual([]);
 });
 
+test('a key held for throwing bubbles does not close a new postcard', async ({ page }) => {
+  await nearCard(page);
+  await page.keyboard.down('Space');
+  await page.keyboard.down('ArrowLeft');
+  const keep = page.getByRole('button', { name: 'Do albumu' });
+  await expect(keep).toBeFocused();
+  // Playwright sends a second press of a held key as a repeat, like a real keyboard.
+  await page.keyboard.down('Space');
+  await page.keyboard.up('Space');
+  await expect(keep).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(page.locator('dialog')).toHaveCount(0);
+});
+
 test('the postcard windows fit on small screens', async ({ page }) => {
   await nearCard(page);
   await page.keyboard.down('ArrowLeft');
