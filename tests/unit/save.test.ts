@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import { defaultLook } from '../../src/core/hero';
+import { parseSave, SAVE_VERSION, serialiseSave, type SaveGame } from '../../src/core/save';
+
+const save: SaveGame = {
+  hero: { name: 'Łucja', look: { ...defaultLook, hairStyle: 'long' } },
+  place: { x: -12, y: 40, facing: 'left' },
+};
+
+/** The saved form of `save` with some fields changed. */
+function altered(changes: Record<string, unknown>): string {
+  return JSON.stringify({ ...(JSON.parse(serialiseSave(save)) as object), ...changes });
+}
+
+describe('saving and reading back', () => {
+  it('returns the same game', () => {
+    expect(parseSave(serialiseSave(save))).toEqual({ ok: true, save });
+  });
+
+  it('works before the hero has entered the city', () => {
+    const fresh: SaveGame = { hero: save.hero };
+    expect(parseSave(serialiseSave(fresh))).toEqual({ ok: true, save: fresh });
+  });
+
+  it('still reads a version 1 save written by the first release', () => {
+    const text =
+      '{"game":"rpgora","version":1,' +
+      '"hero":{"name":"Ala","look":{"skin":"honey","hairStyle":"bob","hairColour":"black","top":"red","trousers":"sand"}},' +
+      '"place":{"x":3,"y":-7,"facing":"up"}}';
+    expect(parseSave(text)).toEqual({
+      ok: true,
+      save: {
+        hero: {
+          name: 'Ala',
+          look: {
+            skin: 'honey',
+            hairStyle: 'bob',
+            hairColour: 'black',
+            top: 'red',
+            trousers: 'sand',
+          },
+        },
+        place: { x: 3, y: -7, facing: 'up' },
+      },
+    });
+  });
+});
+
+describe('parseSave with damaged or foreign text', () => {
+  it.each([
+    ['nothing', ''],
+    ['broken JSON', '{"game":"rpgora"'],
+    ['JSON that is not an object', '[1, 2]'],
+    ['null', 'null'],
+    ['a file from another program', '{"game":"chess","version":1}'],
+    ['a save without a version', altered({ version: undefined })],
+    ['a save without a hero', altered({ hero: null })],
+    ['a hero without a name', altered({ hero: { look: defaultLook } })],
+    ['a name with markup', altered({ hero: { name: '<img src=x>', look: defaultLook } })],
+  ])('refuses %s', (_, text) => {
+    expect(parseSave(text)).toEqual({ ok: false, problem: 'not-a-save' });
+  });
+
+  it('says when the save comes from a newer game', () => {
+    expect(parseSave(altered({ version: SAVE_VERSION + 1 }))).toEqual({
+      ok: false,
+      problem: 'newer-version',
+    });
+  });
+
+  it('keeps the hero when the look is damaged', () => {
+    expect(parseSave(altered({ hero: { name: 'Łucja', look: 'none' } }))).toMatchObject({
+      ok: true,
+      save: { hero: { name: 'Łucja', look: defaultLook } },
+    });
+  });
+
+  it.each([
+    ['is not an object', 'rynek'],
+    ['is between tiles', { x: 1.5, y: 2, facing: 'up' }],
+    ['has text for a number', { x: 1, y: '2', facing: 'up' }],
+    ['faces nowhere', { x: 1, y: 2, facing: 'north' }],
+  ])('keeps the hero and drops a place that %s', (_, place) => {
+    expect(parseSave(altered({ place }))).toEqual({ ok: true, save: { hero: save.hero } });
+  });
+});
