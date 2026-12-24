@@ -71,6 +71,7 @@ export function showHeroWindow(root: HTMLElement, options: HeroWindowOptions): v
       onToy: thenDraw(options.onToy, tile),
       onHat: thenDraw(options.onHat, tile),
       onTrinket: thenDraw(options.onTrinket, tile),
+      onAmulet: thenDraw(options.onAmulet, tile),
     });
     // A skill waiting to be chosen comes first, and otherwise the backpack does.
     const sections = state.toChoose > 0 ? [...skills, ...gear] : [...gear, ...skills];
