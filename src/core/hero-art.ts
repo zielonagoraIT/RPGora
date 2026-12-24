@@ -1,3 +1,4 @@
+import type { Drawing } from './drawing';
 import type { HairStyle } from './hero';
 import type { Facing } from './movement';
 
@@ -9,7 +10,6 @@ import type { Facing } from './movement';
  *   o  outline           h H  hair, shaded       p P  trousers, shaded
  *   e  eye   m  mouth    f F  shoe, shaded
  */
-export type Drawing = readonly string[];
 
 /** Facing right is facing left mirrored, so it is not drawn separately. */
 export type DrawnFacing = Exclude<Facing, 'right'>;

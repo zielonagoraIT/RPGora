@@ -1,10 +1,15 @@
 import Phaser from 'phaser';
 import { CityScene, type WalkOptions } from './city-scene';
+import { THROW_EVENT } from './fight-layer';
 import { TitleScene } from './title-scene';
 
 export interface Game {
   /** Leaves the title screen and puts the player in the city. */
   readonly startWalk: (options: WalkOptions) => void;
+  /** Stops the city and everyone in it while the player reads something. */
+  readonly setPaused: (paused: boolean) => void;
+  /** The same as pressing Space. */
+  readonly throwBubble: () => void;
 }
 
 export function createGame(parent: HTMLElement): Game {
@@ -15,10 +20,25 @@ export function createGame(parent: HTMLElement): Game {
     scale: { mode: Phaser.Scale.RESIZE },
     scene: [TitleScene, CityScene],
   });
+  let paused = false;
+  const applyPause = (): void => {
+    const city = game.scene.getScene('city').scene;
+    if (paused) city.pause();
+    else if (city.isPaused()) city.resume();
+  };
   return {
     startWalk: (options) => {
       game.scene.stop('title');
       game.scene.start('city', options);
+      // A scene that is still loading cannot be paused, so an early request waits for it.
+      game.scene.getScene('city').events.once(Phaser.Scenes.Events.CREATE, applyPause);
+    },
+    setPaused: (wanted) => {
+      paused = wanted;
+      if (game.scene.isActive('city') || game.scene.isPaused('city')) applyPause();
+    },
+    throwBubble: () => {
+      game.events.emit(THROW_EVENT);
     },
   };
 }
