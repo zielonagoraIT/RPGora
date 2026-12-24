@@ -36,3 +36,4 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 ### Fixed
 
 - A short press of an arrow key moves the hero on a slow computer too.
+- The game no longer starts in slow motion on a slow computer.
