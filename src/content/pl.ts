@@ -106,6 +106,7 @@ export const fileProblems: Record<SaveProblem, string> = {
 };
 
 export const questTexts = {
+  weakConnection: 'Słaby internet. Miasto jeszcze się wczytuje, poczekaj chwilę.',
   tracker: 'Zadanie',
   direction: (arrow: string, name: string, metres: number) =>
     `${arrow} ${name}, ${String(metres)} m`,
