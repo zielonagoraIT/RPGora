@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { enterCity } from './city';
 import { goTo, readToEnd } from './quest';
 
-const KUBA = [-4, 33] as const;
+const TYMEK = [-4, 33] as const;
 const IRENA = [-12, 32] as const;
 
 /** Continues the game next to a chess player, with this chess progress in the save. */
@@ -41,8 +41,8 @@ const savedChess = (page: Page): Promise<unknown> =>
 test('short tasks teach the pieces one by one', async ({ page }) => {
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
-  await sitDown(page, KUBA);
-  await choose(page, 'Porozmawiaj z Kubą', /Krótkie zadania \(0 z 6\)/);
+  await sitDown(page, TYMEK);
+  await choose(page, 'Porozmawiaj z Tymkiem', /Krótkie zadania \(0 z 6\)/);
   const status = page.getByRole('dialog').getByRole('status');
   await expect(page.getByRole('heading', { name: 'Zadanie 1 z 6: Wieża' })).toBeVisible();
 
@@ -62,14 +62,14 @@ test('short tasks teach the pieces one by one', async ({ page }) => {
   await page.getByRole('button', { name: 'Wrócę później' }).click();
   await expect(page.locator('dialog')).toHaveCount(0);
   expect(await savedChess(page)).toMatchObject({ solved: ['rook'] });
-  await page.getByRole('button', { name: 'Porozmawiaj z Kubą' }).click();
+  await page.getByRole('button', { name: 'Porozmawiaj z Tymkiem' }).click();
   await expect(page.getByRole('button', { name: 'Krótkie zadania (1 z 6)' })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
 test('a pawn becomes a queen of the player’s choice', async ({ page }) => {
-  await sitDown(page, KUBA, { solved: ['rook', 'bishop', 'knight'] });
-  await choose(page, 'Porozmawiaj z Kubą', /Krótkie zadania/);
+  await sitDown(page, TYMEK, { solved: ['rook', 'bishop', 'knight'] });
+  await choose(page, 'Porozmawiaj z Tymkiem', /Krótkie zadania/);
   await move(page, 'b7', 'b8');
   await page.getByRole('button', { name: 'hetman', exact: true }).click();
   await expect(square(page, 'b8')).toHaveAccessibleName('b8, biały hetman');
@@ -89,11 +89,11 @@ test('a task in two moves goes on after the answer, and leads to a game', async 
 });
 
 test('a game is answered, can be taken back and waits in the save', async ({ page }) => {
-  await sitDown(page, KUBA);
-  await choose(page, 'Porozmawiaj z Kubą', /Zagrajmy partię/);
+  await sitDown(page, TYMEK);
+  await choose(page, 'Porozmawiaj z Tymkiem', /Zagrajmy partię/);
   const status = page.getByRole('dialog').getByRole('status');
   await move(page, 'e2', 'e4');
-  await expect(status).toHaveText('Kuba myśli…');
+  await expect(status).toHaveText('Tymek myśli…');
   await expect(status).toHaveText('Twój ruch.');
 
   await page.getByRole('button', { name: 'Podpowiedź' }).click();
@@ -107,7 +107,7 @@ test('a game is answered, can be taken back and waits in the save', async ({ pag
   await expect(page.locator('dialog')).toHaveCount(0);
   await page.reload();
   await page.getByRole('button', { name: 'Graj dalej' }).click();
-  await page.getByRole('button', { name: 'Porozmawiaj z Kubą' }).click();
+  await page.getByRole('button', { name: 'Porozmawiaj z Tymkiem' }).click();
   await page.getByRole('button', { name: 'Dokończmy partię' }).click();
   await expect(square(page, 'd4')).toHaveAccessibleName('d4, biały pionek');
 
@@ -138,7 +138,7 @@ test('a game can be lost, and the last move tried again', async ({ page }) => {
 });
 
 test('the board works with the keyboard alone', async ({ page }) => {
-  await sitDown(page, KUBA);
+  await sitDown(page, TYMEK);
   await page.keyboard.press('e');
   await readToEnd(page);
   await page.getByRole('button', { name: 'Zagrajmy partię' }).press('Enter');

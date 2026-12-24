@@ -102,15 +102,22 @@ describe('parseSave with damaged or foreign text', () => {
     expect(parseSave(altered({ gear: 7 }))).toEqual({ ok: true, save });
   });
 
+  it('finds a chess player again after a change of name', () => {
+    const chess = { solved: [], won: ['kuba'], games: { kuba: ['e2e4'] } };
+    expect(parseSave(altered({ chess }))).toMatchObject({
+      save: { chess: { won: ['tymek'], games: { tymek: ['e2e4'] } } },
+    });
+  });
+
   it('remembers chess, and drops what it cannot read', () => {
-    const chess = { solved: ['rook'], won: ['kuba'], games: { irena: ['e2e4', 'e7e5'] } };
+    const chess = { solved: ['rook'], won: ['tymek'], games: { irena: ['e2e4', 'e7e5'] } };
     expect(parseSave(altered({ chess }))).toMatchObject({ save: { chess } });
-    const strange = { solved: 'all', won: [7], games: { irena: 'e2e4', kuba: [1, 'd2d4'] } };
+    const strange = { solved: 'all', won: [7], games: { irena: 'e2e4', tymek: [1, 'd2d4'] } };
     const parsed = parseSave(altered({ chess: strange }));
     expect(parsed.ok && parsed.save.chess).toEqual({
       solved: [],
       won: [],
-      games: { kuba: ['d2d4'] },
+      games: { tymek: ['d2d4'] },
     });
     expect(parseSave(altered({ chess: { games: null } }))).toMatchObject({
       save: { chess: { games: {} } },
