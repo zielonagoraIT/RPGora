@@ -69,11 +69,19 @@ Every level after the first gives one skill to choose. The save keeps the chosen
 
 ## Backpack
 
-`src/content/items.ts` lists every toy, hat and trinket with the one certain way to win it: a quest step or a number of postcards. There is no chance and nothing to buy. What the hero owns is worked out from the save, like the level, so a thing added later also reaches players who had already done what it takes.
+`src/content/items.ts` lists every toy, hat, trinket and amulet with the one certain way to win it: a quest step, a chest, or a number of postcards or figures. There is no chance and nothing to buy. What the hero owns is worked out from the save, like the level, so a thing added later also reaches players who had already done what it takes.
 
-The save keeps only the gear in use: three toys in the pockets, a hat and a trinket. `gearInUse` in `src/core/gear.ts` leaves out anything the hero does not own. `src/core/powers.ts` adds up what skills and gear change in a fight. A hat is drawn over the hair by `drawHero`, from `src/core/gear-art.ts`. The compass is the only thing that works outside fights: `src/play.ts` shows the way to the nearest missing postcard.
+The save keeps only the gear in use: the toys in the pockets, a hat, a trinket and an amulet. There are three pockets, and four after finding four figures: `pocketCount` works that out from the save. `gearInUse` in `src/core/gear.ts` leaves out anything the hero does not own. `src/core/powers.ts` adds up what skills and gear change in a fight. A hat is drawn over the hair by `drawHero`, from `src/core/gear-art.ts`. The compass is the only thing that works outside fights: `src/play.ts` shows the way to the nearest missing postcard.
 
 `src/play-progress.ts` connects all this with the game. A new level is announced only when no window covers the message.
+
+## Collections, chests and records
+
+`src/content/finds.ts` lists the little figures, the chests with their puzzles, and the sports cards. A figure is picked up by walking past it. A chest waits for a puzzle and names its contents before it is opened: there is no chance in it. The save keeps the ids of found figures and opened chests. Cards, amulets and points follow from them, so nothing is stored twice. `src/core/finds.ts` works with these lists of ids, and with the postcards too.
+
+The figures are our own designs with our own names, because the ones in the real city have authors. The athletes are invented.
+
+`src/core/records.ts` counts the way walked, opponents who gave up, and the longest streak of them without a bump. The records are part of the save and are never sent anywhere. `src/play-finds.ts` connects all this with the windows in `src/ui/collections.ts` and the things drawn on the map by `src/game/ground-markers.ts`.
 
 ## Chess
 

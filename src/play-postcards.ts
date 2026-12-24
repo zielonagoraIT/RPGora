@@ -2,15 +2,15 @@ import { postcards, postcardTexts, type Postcard } from './content/postcards';
 import { questTexts } from './content/pl';
 import type { Position } from './core/city-map';
 import { arrowTowards, distance, placeInReach } from './core/places';
-import { addPostcard, splitPostcards, type FoundPostcards } from './core/postcards';
+import { addFound, splitFound, type Found } from './core/finds';
 import type { Game } from './game/create-game';
 import { showAlbum, showPostcard } from './ui/postcards';
 
 export interface PostcardOptions {
   readonly ui: HTMLElement;
   readonly game: Game;
-  readonly found: FoundPostcards;
-  readonly onFound: (found: FoundPostcards) => void;
+  readonly found: Found;
+  readonly onFound: (found: Found) => void;
   /** Stops the city and returns what to call when the card is closed. */
   readonly pause: () => () => void;
 }
@@ -28,7 +28,7 @@ export interface Postcards {
 export function startPostcards(options: PostcardOptions): Postcards {
   const { ui, game } = options;
   let ids = options.found;
-  const split = () => splitPostcards(postcards, ids);
+  const split = () => splitFound(postcards, ids);
   const count = () => postcardTexts.count(split().found.length, postcards.length);
 
   game.markPostcards(split().missing);
@@ -39,7 +39,7 @@ export function startPostcards(options: PostcardOptions): Postcards {
     collectAt(position) {
       const card = placeInReach(split().missing, position);
       if (!card) return;
-      ids = addPostcard(ids, card.id);
+      ids = addFound(ids, card.id);
       options.onFound(ids);
       game.markPostcards(split().missing);
       showPostcard(ui, card, {

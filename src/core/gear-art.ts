@@ -1,6 +1,6 @@
 import type { Drawing } from './drawing';
 import { fighterColours } from './fighter-art';
-import type { HatId, TrinketId } from './gear';
+import type { AmuletId, HatId, TrinketId } from './gear';
 import type { DrawnFacing } from './hero-art';
 
 /* Hats and trinkets drawn as text, one letter per pixel, like the hero. Our own drawings. */
@@ -8,6 +8,8 @@ import type { DrawnFacing } from './hero-art';
 export const gearColours: Readonly<Record<string, string>> = {
   ...fighterColours,
   L: '#4c6a43', // vine leaves, shaded
+  a: '#f0a030', // amber
+  A: '#c06a1c', // amber, shaded
 };
 
 /** Laid over the hair of a standing hero. Rows left out at the bottom are empty. */
@@ -135,6 +137,56 @@ const reflector: Drawing = [
 ];
 
 export const trinketIcons: Record<TrinketId, Drawing> = { compass, reflector };
+
+/** Each hangs on the same string. */
+const onString = (...charm: string[]): Drawing => [
+  '..M..........M..',
+  '..M..........M..',
+  '...M........M...',
+  '....M......M....',
+  '.....MM..MM.....',
+  '.......MM.......',
+  ...charm,
+];
+
+export const amuletIcons: Record<AmuletId, Drawing> = {
+  'cat-eye': onString(
+    '......oooo......',
+    '....oolllloo....',
+    '...ollloollloo..',
+    '..olllloolllllo.',
+    '..olwllooolllLo.',
+    '..oollloollllLo.',
+    '...ooLLooLLLoo..',
+    '.....oLLLLoo....',
+    '......oooo......',
+    '................',
+  ),
+  feather: onString(
+    '......oooo......',
+    '.....oWwwwo.....',
+    '.....oWwwgo.....',
+    '....oWwowwgo....',
+    '....oWwowggo....',
+    '....oWwowggo....',
+    '....oWwowgGo....',
+    '.....oWoggo.....',
+    '......oooo......',
+    '.......o........',
+  ),
+  amber: onString(
+    '.....oooooo.....',
+    '....oaaaaaao....',
+    '...oawwaaaaao...',
+    '...oawaaaaaaAo..',
+    '...oaaaaoaaaAo..',
+    '...oaaaoooaaAo..',
+    '...oaaaaoaaAAo..',
+    '....oaaaaAAAo...',
+    '.....ooooooo....',
+    '................',
+  ),
+};
 
 /** The front of a hat without the empty rows above and below, for the backpack. */
 export const hatIcon = (hat: HatId): Drawing => hatArt[hat].down.filter((row) => /[^.]/.test(row));
