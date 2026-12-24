@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { decodeCity, isWalkable, type Position } from '../../src/core/city-map';
 import { neighbour, type Facing } from '../../src/core/movement';
 import { buildCity, formatMap } from '../../tools/city/build';
+import { storeys } from '../../tools/city/dress';
 import { Pixels } from '../../tools/city/pixels';
 import { fillPolygon, strokeLine } from '../../tools/city/raster';
 
@@ -45,6 +46,27 @@ describe('drawing shapes on tiles', () => {
       strokeLine(line, 4, visit);
     }).filter((t) => t.startsWith('5,'));
     expect(column).toEqual(['5,0', '5,1', '5,2', '5,3']);
+  });
+});
+
+describe('storeys of a building', () => {
+  // The market square is about 130 tiles right of and 410 tiles below the corner of the map.
+  const at = (levels: number, x: number, y: number) => ({
+    id: 1,
+    levels,
+    minX: x,
+    maxX: x + 10,
+    minY: y,
+    maxY: y + 10,
+  });
+
+  it('are at most three in the centre', () => {
+    expect(storeys(at(5, 150, 410))).toBe(3);
+    expect(storeys(at(1, 150, 410))).toBe(1);
+  });
+
+  it('follow OpenStreetMap elsewhere', () => {
+    expect(storeys(at(5, 330, 40))).toBe(5);
   });
 });
 

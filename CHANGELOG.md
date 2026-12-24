@@ -22,3 +22,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - Unit tests, browser tests and continuous integration.
 - Architecture description and the first decision records.
 - Automatic deployment to rpgora.cowzg.pl when the tests pass on `main`.
+
+### Changed
+
+- Tenements in the centre and the town hall have three storeys.
+- The towers of the town hall and the cathedral stand where measured plans show them.
+- The theatre shows its whole front, and the town hall has its triangular pediment.

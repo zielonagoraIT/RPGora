@@ -51,12 +51,8 @@ export function drawPostcards({ image, frames }: SpriteSheet): Record<PostcardId
   frame(cathedral);
 
   const theatre = view('#4d5f94', '#e9a98f');
-  roof(theatre, 26, 34, 188, 32, hex('#b8484a'));
-  wall(theatre, 20, 66, 200, GROUND - 66, WHITE);
-  windows(theatre, 30, 78, 2, 18, 9, 40);
-  windows(theatre, 184, 78, 2, 18, 9, 40);
-  theatre.draw(sprite('theatre-portico'), 70, GROUND - 66);
-  theatre.draw(sprite('lamp'), 34, 98).draw(sprite('lamp'), 178, 98);
+  theatre.draw(sprite('theatre-front'), 36, GROUND - 118);
+  theatre.draw(sprite('lamp'), 10, 98).draw(sprite('lamp'), 206, 98);
   frame(theatre);
 
   const philharmonic = view('#8fcdea', '#f6ecd0');
