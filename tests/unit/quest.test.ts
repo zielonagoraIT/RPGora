@@ -70,8 +70,15 @@ describe('reading progress from a save', () => {
     expect(parseQuest(JSON.parse(JSON.stringify(state)))).toEqual(state);
   });
 
+  it('keeps progress within a step until the step is finished', () => {
+    const fighting: QuestState = { done: ['meet', 'ask'], visited: [], progress: 2 };
+    expect(parseQuest(JSON.parse(JSON.stringify(fighting)))).toEqual(fighting);
+    expect(solve(plan, fighting, 'code')).not.toHaveProperty('progress');
+  });
+
   it('drops only the damaged parts', () => {
-    expect(parseQuest({ level: 'expert', done: ['meet', 7], visited: 'baker' })).toEqual({
+    const damaged = { level: 'expert', done: ['meet', 7], visited: 'baker', progress: -1 };
+    expect(parseQuest(damaged)).toEqual({
       done: ['meet'],
       visited: [],
     });

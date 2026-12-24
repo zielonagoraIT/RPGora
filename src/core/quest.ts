@@ -24,6 +24,8 @@ export interface QuestState {
   readonly done: readonly string[];
   /** Places already visited in the current step. */
   readonly visited: readonly string[];
+  /** How far the puzzle of the current step has got, when it has several parts. */
+  readonly progress?: number;
 }
 
 export const newQuest: QuestState = { done: [], visited: [] };
@@ -68,18 +70,27 @@ export function solve(plan: QuestPlan, state: QuestState, puzzle: string): Quest
   return finish(state, step);
 }
 
-function finish(state: QuestState, step: QuestStep): QuestState {
-  return { ...state, done: [...state.done, step.id], visited: [] };
+function finish({ level, done }: QuestState, step: QuestStep): QuestState {
+  return { ...(level && { level }), done: [...done, step.id], visited: [] };
 }
 
 /** Reads progress from a save. Anything unreadable is dropped rather than guessed. */
 export function parseQuest(value: unknown): QuestState | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { level, done, visited } = value as Record<string, unknown>;
+  const { level, done, visited, progress } = value as Record<string, unknown>;
   const known = LEVELS.find((id) => id === level);
-  return { ...(known && { level: known }), done: toIds(done), visited: toIds(visited) };
+  return {
+    ...(known && { level: known }),
+    done: toIds(done),
+    visited: toIds(visited),
+    ...(isCount(progress) && { progress }),
+  };
 }
 
 function toIds(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((id) => typeof id === 'string') : [];
+}
+
+function isCount(value: unknown): value is number {
+  return Number.isSafeInteger(value) && Number(value) >= 0;
 }
