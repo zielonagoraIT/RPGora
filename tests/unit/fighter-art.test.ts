@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { paintDrawing, type Drawing } from '../../src/core/drawing';
 import {
+  boomerang,
   bubble,
   chameleon,
+  dart,
   fighterArt,
   fighterColours,
   letter,
   paperPlane,
+  toyIcons,
 } from '../../src/core/fighter-art';
 import { MASKS } from '../../src/core/impostor';
 
 const drawings: Drawing[] = [
   ...Object.values(fighterArt).flat(2),
-  ...[bubble, chameleon, letter, paperPlane],
+  ...Object.values(toyIcons),
+  ...[boomerang, dart, bubble, chameleon, letter, paperPlane],
 ];
 
 describe('fighter drawings', () => {

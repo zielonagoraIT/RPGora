@@ -1,0 +1,38 @@
+/**
+ * What the hero can throw. The numbers are tiles and milliseconds. Each toy suits another way of
+ * playing, and none is simply the best.
+ */
+interface ToyRules {
+  readonly range: number;
+  /** Tiles in a millisecond. */
+  readonly speed: number;
+  /** Pause between two throws. */
+  readonly pause: number;
+  /** Throws before a longer pause for loading. */
+  readonly load?: { readonly size: number; readonly time: number };
+  /** Flies through everyone and comes back, and only then can be thrown again. */
+  readonly returns?: true;
+  /** How long an opponent stands dizzy after a hit. */
+  readonly dizzy?: number;
+}
+
+export const toys = {
+  /** Steady, for those who like to keep pressing. */
+  bubbles: { range: 6, speed: 11 / 1000, pause: 320 },
+  /** For a crowd up close: one throw can hit everyone twice and makes them stop. */
+  boomerang: { range: 5, speed: 10 / 1000, pause: 250, returns: true, dizzy: 700 },
+  /** From afar: reaches opponents before they notice, but then needs loading. */
+  darts: { range: 9, speed: 16 / 1000, pause: 170, load: { size: 4, time: 1300 } },
+} as const satisfies Record<string, ToyRules>;
+
+/** Stored in saves, so never rename or remove one. */
+export type ToyId = keyof typeof toys;
+
+export const TOY_IDS = Object.keys(toys) as ToyId[];
+export const FIRST_TOY: ToyId = 'bubbles';
+
+export const toyRules = (toy: ToyId): ToyRules => toys[toy];
+
+export function parseToy(value: unknown): ToyId | undefined {
+  return TOY_IDS.find((toy) => toy === value);
+}

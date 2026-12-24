@@ -13,7 +13,7 @@ import type { HeroLook } from '../core/hero';
 import type { PlayerPlace } from '../core/movement';
 import { TILE_SIZE } from '../core/viewport';
 import { followOnMap } from './camera';
-import { FightLayer, type FightListeners } from './fight-layer';
+import { FightLayer, type FightOptions } from './fight-layer';
 import { drawPerson, type Person } from './person-sprite';
 import { PostcardMarkers } from './postcard-markers';
 import { TargetMarkers } from './target-markers';
@@ -24,7 +24,7 @@ const TILES = 'city-tiles';
 const SPRITES = 'city-sprites';
 const FRAMES = 'city-frames';
 
-export interface WalkOptions extends FightListeners {
+export interface WalkOptions extends FightOptions {
   readonly look: HeroLook;
   /** Residents, who stand still and cannot be walked through. */
   readonly people?: readonly Person[];
@@ -84,11 +84,11 @@ export class CityScene extends Phaser.Scene {
     this.markers.attach(this);
     this.postcards.attach(this);
 
-    const { start, look, onPlayerMoved, onFightChanged, onFightEvent } = this.options;
+    const { start, look, toy, onPlayerMoved, onFightChanged, onFightEvent } = this.options;
     const place = { ...chooseStart(this.map, start), facing: start?.facing ?? 'down' };
     this.hero = new WalkingHero(this, this.map, look, place);
     followOnMap(this, this.map, this.hero.sprite);
-    this.fight = new FightLayer(this, this.map, createFight(cityOpponents), {
+    this.fight = new FightLayer(this, this.map, createFight(cityOpponents, toy), {
       ...(onFightChanged && { onFightChanged }),
       onFightEvent: (event) => {
         if (event.type === 'hero-tired') this.restAtStart();

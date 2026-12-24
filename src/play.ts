@@ -30,9 +30,10 @@ import {
 import { MASKS } from './core/impostor';
 import type { PlayerPlace } from './core/movement';
 import type { SaveGame } from './core/save';
+import { FIRST_TOY, TOY_IDS } from './core/toys';
 import type { Game } from './game/create-game';
 import { startPostcards } from './play-postcards';
-import type { FightListeners } from './game/fight-layer';
+import type { FightOptions } from './game/fight-layer';
 import { downloadSave } from './storage/save-file';
 import type { SaveStore } from './storage/save-store';
 import { showDialogue } from './ui/dialogue';
@@ -69,7 +70,16 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       guide();
     },
   });
-  const fight = showFightPanel(ui, game.throwBubble);
+  const fight = showFightPanel(ui, {
+    // The hero has every toy for now. A backpack will decide this one day.
+    toys: TOY_IDS,
+    chosen: save.toy ?? FIRST_TOY,
+    onThrow: game.throwToy,
+    onChoose: (toy) => {
+      game.chooseToy(toy);
+      keep({ toy });
+    },
+  });
   const overlay = showQuestOverlay(ui, { onPhone: openPhone, onUse: useNearbyPlace });
 
   const quest = (): QuestState => current.quest ?? newQuest;
@@ -193,7 +203,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       if (event.type === 'opponent-gave-up') fight.say(fightTexts.gaveUp[event.opponent.kind]);
       if (event.type === 'hero-tired') fight.say(fightTexts.tired);
     },
-  } satisfies FightListeners;
+  } satisfies FightOptions;
 
   /** Without a start the hero begins by the town hall. */
   function enterCity(start?: PlayerPlace): void {
@@ -209,6 +219,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         // Lets browser tests see where the player stands; the canvas itself says nothing.
         gameElement.dataset.player = `${String(place.x)},${String(place.y)}`;
       },
+      toy: current.toy,
       ...fightListeners,
     });
   }
@@ -239,6 +250,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         fight.say(towerTexts.lost);
         enterCity();
       },
+      toy: current.toy,
       onFightChanged: fightListeners.onFightChanged,
     });
   }

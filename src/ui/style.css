@@ -279,7 +279,7 @@ input:focus-visible + span {
 /* The throw button takes the bottom right corner of a narrow screen. */
 @media (max-width: 44rem) {
   .use-button {
-    bottom: 12rem;
+    bottom: 15.5rem;
   }
 }
 
@@ -515,6 +515,35 @@ button.quiet {
   -webkit-user-select: none;
 }
 
+.throw span {
+  display: block;
+}
+
+.toys {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.toy {
+  width: 2.75rem;
+  padding: 0;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.toy canvas {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  margin: auto;
+  image-rendering: pixelated;
+}
+
+.toy[aria-pressed='true'] {
+  border-color: #f4ecd8;
+  background: #566079;
+}
+
 .throw small {
   display: none;
   font-weight: normal;
@@ -526,9 +555,10 @@ button.quiet {
   }
 }
 
+/* Below the quest goal, on every screen. */
 .fight-message {
   position: fixed;
-  top: 4.5rem;
+  top: 9rem;
   left: 50%;
   box-sizing: border-box;
   width: max-content;
@@ -543,11 +573,4 @@ button.quiet {
 
 .fight-message:empty {
   display: none;
-}
-
-/* Below the quest goal, which takes more lines on a narrow screen. */
-@media (max-width: 44rem) {
-  .fight-message {
-    top: 9rem;
-  }
 }

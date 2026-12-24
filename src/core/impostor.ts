@@ -7,6 +7,7 @@ import {
   type Fight,
   type Opponent,
 } from './combat';
+import type { ToyId } from './toys';
 
 /*
  * Podszywacz wears three masks. Bubbles only make him pause, and each mask comes off with the
@@ -18,8 +19,8 @@ export const MASKS = 3;
 /** A moment to look around after a puzzle before the fight goes on. */
 const TIME_TO_LOOK = 1500;
 
-export function createImpostorFight(at: Position, masksOff: number): Fight {
-  return createFight([{ kind: 'impostor', masksOff, ...at }]);
+export function createImpostorFight(at: Position, masksOff: number, toy?: ToyId): Fight {
+  return createFight([{ kind: 'impostor', masksOff, ...at }], toy);
 }
 
 /**

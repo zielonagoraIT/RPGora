@@ -41,6 +41,8 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 
 The fight with Podszywacz in the tower uses the same rules. `src/core/impostor.ts` adds the three masks, `src/core/room.ts` reads a room drawn as text, and `src/game/tower-scene.ts` puts them together. The tower knows nothing about the quest: `startTower` takes a function that asks a puzzle and callbacks for a lost mask, a win and a defeat.
 
+The hero throws toys. `src/core/toys.ts` holds the numbers that make each one play differently, and `src/content/combat.ts` holds their names. To add a toy, add its id and numbers there, a drawing in `src/core/fighter-art.ts` and its texts. The scenes know only which toy is in the hero's hand. `src/play.ts` gives the panel the list of toys to choose from, which today is all of them, so a backpack can later hand over a shorter list. The save keeps the last choice.
+
 Combat is make-believe: opponents give up and leave, and a hero without strength rests at the start with nothing lost. Fights are not saved.
 
 ## Quests
