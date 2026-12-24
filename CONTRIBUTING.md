@@ -1,0 +1,15 @@
+# Contributing
+
+1. Branch from `main` and keep the change small enough to review in one sitting.
+2. Write the test with the change. Rules go in `src/core` with unit tests; what the player sees gets a browser test.
+3. Run `npm run check` and `npm run test:e2e`. The first also runs by itself before every push.
+4. Update `CHANGELOG.md` when players or developers would notice the change.
+5. Open a pull request that says what changed and why. It merges when CI is green.
+
+## Conventions
+
+- Code, comments and documentation are in English. Text the player reads is in Polish and lives in `src/content`.
+- Comments explain why, not what.
+- A choice that is expensive to reverse gets a record in `docs/adr`.
+- A historical fact enters the game only with its source. A fact with one source is marked as unconfirmed until a second one supports it.
+- The audience includes eight-year-olds: no blood, no death, no graphic descriptions, no tracking and no personal data sent anywhere.

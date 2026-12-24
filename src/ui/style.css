@@ -1,0 +1,47 @@
+:root {
+  color: #f4ecd8;
+  background: #1d2433;
+  font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+#game,
+#ui {
+  position: fixed;
+  inset: 0;
+}
+
+#ui {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  /* Touches and clicks outside panels belong to the game underneath. */
+  pointer-events: none;
+}
+
+.panel {
+  max-width: 32rem;
+  padding: 1.5rem 2rem;
+  border: 4px solid #d9a441;
+  background: #1d2433;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.5;
+  pointer-events: auto;
+}
+
+.panel h1 {
+  margin: 0;
+  color: #d9a441;
+  font-size: clamp(2.5rem, 12vw, 4rem);
+  line-height: 1.1;
+}
+
+.panel .tagline {
+  font-size: 1.125rem;
+  font-weight: bold;
+}
