@@ -330,6 +330,9 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       look: save.hero.look,
       people: [...residents, ...chessResidents],
       ...(start && { start }),
+      onLoadingAgain: () => {
+        fight.say(questTexts.weakConnection);
+      },
       onPlayerMoved: (place) => {
         const records = countStep(current.records ?? noRecords, position, place);
         position = place;

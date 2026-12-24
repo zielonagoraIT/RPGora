@@ -32,6 +32,9 @@ const TILES = 'city-tiles';
 const SPRITES = 'city-sprites';
 const FRAMES = 'city-frames';
 
+/** A busy server gets this long to rest before the city asks for the missing files again. */
+const RETRY_PAUSE = 2000;
+
 export interface WalkOptions extends FightOptions, Outfit {
   /** Residents, who stand still and cannot be walked through. */
   readonly people?: readonly Person[];
@@ -39,6 +42,8 @@ export interface WalkOptions extends FightOptions, Outfit {
   readonly start?: Position & { readonly facing?: PlayerPlace['facing'] };
   /** Called with the first place and then on every tile the player enters. */
   readonly onPlayerMoved?: (place: PlayerPlace) => void;
+  /** Called each time a file of the city could not be loaded and will be asked for again. */
+  readonly onLoadingAgain?: () => void;
 }
 
 interface Frame {
@@ -84,10 +89,32 @@ export class CityScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.requestFiles();
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => {
+      this.loadAgain();
+    });
+  }
+
+  /** Without all its files the city cannot open. Files that are already here are not asked for. */
+  private requestFiles(): void {
     this.load.json(MAP, 'city/map.json');
     this.load.image(TILES, 'city/tiles.png');
     this.load.image(SPRITES, 'city/sprites.png');
     this.load.json(FRAMES, 'city/sprites.json');
+  }
+
+  /**
+   * Phaser itself tries a lost connection for about three seconds, and an error from the server
+   * not at all. Files waiting in the queue keep the loader from finishing without them.
+   */
+  private loadAgain(): void {
+    const { load } = this;
+    this.requestFiles();
+    load.maxParallelDownloads = 0;
+    window.setTimeout(() => {
+      load.maxParallelDownloads = this.game.config.loaderMaxParallelDownloads;
+    }, RETRY_PAUSE);
+    this.options.onLoadingAgain?.();
   }
 
   create(): void {

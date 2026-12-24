@@ -75,6 +75,10 @@ To change what residents say, edit `src/content/clock-quest.ts` or `src/content/
 
 Every level after the first gives one skill to choose. The save keeps the chosen ids, and `learnedSkills` allows no more of them than the level does. Logic adds a button to every puzzle, with help worked out from the puzzle itself by `logicHelp`. History adds a question to conversations, with answers in `src/content/history.ts`. Safety on the internet and first aid change a fight through `HeroPowers` in `src/core/combat.ts`, and add advice to its messages.
 
+## Weak connections
+
+The city needs four files, and `CityScene` opens only when it has them all. Phaser tries a lost connection again for about three seconds. After that, or after an error from the server, the scene waits two seconds, asks for the missing files again and tells the player, for as long as it takes.
+
 ## Statistics
 
 `src/core/stats.ts` holds strength, endurance, energy and intelligence, each from 1 to 5. The player gets three points at the start and one with every level, so the number of points follows from the level and only the way they are shared out is saved. A new hero can go up to 3 in one statistic. Points can be shared out again for free, except during a fight.

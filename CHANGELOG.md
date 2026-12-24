@@ -39,6 +39,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- On a weak connection the city keeps asking for its missing files and says so, instead of staying empty.
 - Hero creation has three screens: the look, the name and the statistics.
 - The city and the tower are twice as large on a phone. In the tower the view follows the hero when the room does not fit.
 - Hearts are now a life bar, with 100 life points in the rules. The harder level also shows the numbers.
