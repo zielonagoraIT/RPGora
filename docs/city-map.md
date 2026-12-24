@@ -18,6 +18,7 @@ flowchart LR
 | `landmarks.ts` | The look of buildings people know, and the towers above their roofs |
 | `dress.ts`     | Which tile shows it: roof, wall, window, door, shop, kerb           |
 | `tileset.ts`   | How each tile is drawn                                              |
+| `postcards.ts` | The pictures on the postcards, made from the same sprites           |
 | `sprites.ts`   | How things taller than one tile are drawn                           |
 
 ## Common changes
@@ -25,6 +26,7 @@ flowchart LR
 - **A street or building is wrong.** Correct it in [OpenStreetMap](https://www.openstreetmap.org), then run `city:fetch` and `city:build`.
 - **A building should look like the real one.** Add its OpenStreetMap id to `LANDMARK_LOOKS`.
 - **A new district.** Enlarge `REGION` in `osm.ts`, then fetch and build. Never move `ANCHOR`.
+- **A new postcard.** Add it to `src/content/postcards.ts` and draw it under the same id in `postcards.ts`, with its fact in [facts](facts.md).
 
 ## Landmarks and their photographs
 

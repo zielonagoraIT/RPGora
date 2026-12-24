@@ -17,6 +17,7 @@ export interface Game {
   readonly setPaused: (paused: boolean) => void;
   /** The same as pressing Space. */
   readonly throwBubble: () => void;
+  readonly markPostcards: (places: readonly Position[]) => void;
 }
 
 /** Scenes in which the hero walks. Only one of them is on at a time. */
@@ -49,6 +50,9 @@ export function createGame(parent: HTMLElement): Game {
     },
     markTargets: (targets) => {
       city.markTargets(targets);
+    },
+    markPostcards: (places) => {
+      city.markPostcards(places);
     },
     setPaused: (paused) => {
       rememberPause(game, paused);

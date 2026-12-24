@@ -6,6 +6,7 @@ import { LANDMARK_PROPS } from './landmarks.ts';
 import { REGION, type OsmElement } from './osm.ts';
 import { Pixels } from './pixels.ts';
 import { planCity, type CityPlan, type Spot } from './plan.ts';
+import { drawPostcards } from './postcards.ts';
 import { drawSprites, type Frame } from './sprites.ts';
 import { drawTileset } from './tileset.ts';
 
@@ -74,6 +75,7 @@ export interface CityFiles {
   readonly tiles: Pixels;
   readonly sprites: Pixels;
   readonly frames: Readonly<Record<string, Frame>>;
+  readonly postcards: Readonly<Record<string, Pixels>>;
 }
 
 export function buildCity(): CityFiles {
@@ -83,7 +85,8 @@ export function buildCity(): CityFiles {
   const sheet = Pixels.load('art/kenney/rpg-urban-pack.png');
   const plan = planCity(elements);
   const tileset = drawTileset(sheet);
-  const { image, frames } = drawSprites(sheet);
+  const sheetOfSprites = drawSprites(sheet);
+  const { image, frames } = sheetOfSprites;
   const { props, blocked } = placeProps(plan);
   const map: CityFile = {
     ...REGION,
@@ -97,6 +100,7 @@ export function buildCity(): CityFiles {
     tiles: tileset.image,
     sprites: image,
     frames,
+    postcards: drawPostcards(sheetOfSprites),
   };
 }
 
@@ -116,11 +120,14 @@ export function formatMap(map: CityFile): string {
 }
 
 if (import.meta.main) {
-  const { map, tiles, sprites, frames } = buildCity();
-  mkdirSync('public/city', { recursive: true });
+  const { map, tiles, sprites, frames, postcards } = buildCity();
+  mkdirSync('public/city/postcards', { recursive: true });
   writeFileSync('public/city/map.json', formatMap(map));
   writeFileSync('public/city/sprites.json', `${JSON.stringify(frames, null, 2)}\n`);
   tiles.save('public/city/tiles.png');
   sprites.save('public/city/sprites.png');
+  for (const [id, picture] of Object.entries(postcards)) {
+    picture.save(`public/city/postcards/${id}.png`);
+  }
   console.log(`Built ${String(map.width)} × ${String(map.height)} tiles`);
 }

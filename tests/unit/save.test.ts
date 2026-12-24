@@ -6,6 +6,7 @@ const save: SaveGame = {
   hero: { name: 'Łucja', look: { ...defaultLook, hairStyle: 'long' } },
   place: { x: -12, y: 40, facing: 'left' },
   quest: { level: 'hard', done: ['meet'], visited: ['zofia'] },
+  postcards: ['theatre'],
 };
 
 /** The saved form of `save` with some fields changed. */
@@ -84,7 +85,7 @@ describe('parseSave with damaged or foreign text', () => {
   ])('keeps the hero and drops a place that %s', (_, place) => {
     expect(parseSave(altered({ place }))).toEqual({
       ok: true,
-      save: { hero: save.hero, quest: save.quest },
+      save: { hero: save.hero, quest: save.quest, postcards: save.postcards },
     });
   });
 });
