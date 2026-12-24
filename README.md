@@ -6,7 +6,7 @@ RPGóra is a tile-based browser RPG for children aged 8 to 14, set on the real m
 
 ## Status
 
-You can walk through 400 by 540 metres of the old town, from the market square along the promenade to the museum, with a keyboard, a mouse or a finger. You create your own hero, and the game remembers you and your place in the city. Cheeky pigeons and pushy messages get in the way, and soap bubbles, a boomerang and foam darts make them give up. The first quest, about a clock that lost an hour, leads from the market square to an old tower and can be played to the end.
+You can walk through 400 by 540 metres of the old town, from the market square along the promenade to the museum, with a keyboard, a mouse or a joystick on a touch screen. You create your own hero, and the game remembers you and your place in the city. Cheeky pigeons and pushy messages get in the way, and soap bubbles, a boomerang and foam darts make them give up. The first quest, about a clock that lost an hour, leads from the market square to an old tower and can be played to the end.
 
 ## Run it
 

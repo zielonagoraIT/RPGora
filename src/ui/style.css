@@ -10,7 +10,7 @@ body {
 }
 
 #game {
-  /* Holding a finger walks; without this the browser would scroll, zoom or select instead. */
+  /* A finger steers; without this the browser would scroll, zoom or select instead. */
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -307,13 +307,32 @@ input:focus-visible + span {
 
 /*
  * The throw button takes the bottom right corner of a narrow screen. Above it this button would
- * cover the hero on a small phone, and a finger next to the hero could not lead the way.
+ * cover the hero on a small phone.
  */
 @media (max-width: 44rem) {
   .use-button {
     left: max(0.75rem, env(safe-area-inset-left));
     justify-self: start;
     max-width: calc(100vw - 8.25rem);
+  }
+}
+
+/* The joystick has the bottom left corner. This button goes between it and the toys... */
+@media (pointer: coarse) {
+  .use-button {
+    left: auto;
+    justify-self: center;
+    max-width: calc(100vw - 21rem);
+  }
+}
+
+/* ...or above it, when the phone is held upright. */
+@media (pointer: coarse) and (max-width: 30rem) {
+  .use-button {
+    bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 9.75rem);
+    left: max(0.75rem, env(safe-area-inset-left));
+    justify-self: start;
+    max-width: calc(100vw - 10.75rem);
   }
 }
 
@@ -527,6 +546,40 @@ button.quiet {
   display: grid;
   justify-items: center;
   gap: 0.5rem;
+}
+
+.joystick {
+  position: fixed;
+  left: max(0.75rem, env(safe-area-inset-left));
+  /* As high as the throw button on the other side. */
+  bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 1.75rem);
+  display: none;
+  box-sizing: border-box;
+  width: 7.5rem;
+  height: 7.5rem;
+  place-items: center;
+  border: 2px solid #d9a441;
+  border-radius: 50%;
+  background: #1d243399;
+  opacity: 0.75;
+}
+
+.joystick.held {
+  display: grid;
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .joystick {
+    display: grid;
+  }
+}
+
+.knob {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #d9a441;
 }
 
 .strength {

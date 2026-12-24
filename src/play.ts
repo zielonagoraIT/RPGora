@@ -40,6 +40,7 @@ import type { SaveStore } from './storage/save-store';
 import { showDialogue } from './ui/dialogue';
 import { showFightPanel } from './ui/fight-panel';
 import { showGameMenu } from './ui/game-menu';
+import { showJoystick } from './ui/joystick';
 import { showPuzzle } from './ui/puzzle-panel';
 import { showQuestOverlay, type Guidance } from './ui/quest-overlay';
 import { showShortcutButton, showShortcuts } from './ui/shortcuts';
@@ -84,6 +85,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   });
   const overlay = showQuestOverlay(ui, { onPhone: openPhone, onUse: useNearbyPlace });
 
+  const joystick = showJoystick(ui, { surface: gameElement, onSteer: game.steer });
   const shortcuts = showShortcutButton(ui, openShortcuts);
 
   const quest = (): QuestState => current.quest ?? newQuest;
@@ -103,6 +105,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     overlay.guide(guidance(quest(), position));
     overlay.offer(nearbyPlace()?.action);
     shortcuts.hidden = !position || menuOpen;
+    joystick.hidden = menuOpen;
   }
 
   /** Where the quest leads comes first, for example the door rather than the board next to it. */

@@ -19,7 +19,14 @@ function isForPage(target: EventTarget | null): boolean {
   );
 }
 
-/** Turns held keys and a held finger or mouse button into directions to walk in. */
+const STEERING = 'steering';
+
+/** Remembers where the joystick points, best direction first, for whichever scene is on. */
+export const rememberSteering = (game: Phaser.Game, directions: readonly Facing[]): void => {
+  game.registry.set(STEERING, directions);
+};
+
+/** Turns held keys, the joystick and a held mouse button into directions to walk in. */
 export class WalkInput {
   /** Held directions, the most recent first, so a new key wins over one still held. */
   private held: Facing[] = [];
@@ -41,16 +48,19 @@ export class WalkInput {
   }
 
   /** Directions to try, best first, given where the player is drawn in the world. */
-  wanted(player: { readonly x: number; readonly y: number }, tileSize: number): Facing[] {
+  wanted(player: { readonly x: number; readonly y: number }, tileSize: number): readonly Facing[] {
     // On a slow computer a short press can start and end between two frames.
     const { tapped } = this;
     this.tapped = undefined;
     if (this.held.length > 0) return this.held;
     if (tapped) return [tapped];
-    // Phaser also reports presses outside the canvas, and pressing a button must not walk. On a
-    // phone one finger can hold a button while another one leads the hero.
+    const steering = this.scene.registry.get(STEERING) as readonly Facing[] | undefined;
+    if (steering?.length) return steering;
+    // Phaser also reports presses outside the canvas, and pressing a button must not walk. Fingers
+    // are left to the joystick.
     const pointer = this.scene.input.manager.pointers.find(
-      ({ isDown, downElement }) => isDown && downElement === this.scene.game.canvas,
+      ({ isDown, wasTouch, downElement }) =>
+        isDown && !wasTouch && downElement === this.scene.game.canvas,
     );
     if (!pointer) return [];
     const target = pointer.positionToCamera(this.scene.cameras.main) as Phaser.Math.Vector2;

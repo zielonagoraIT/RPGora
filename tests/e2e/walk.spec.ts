@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { enterCity, playerPosition } from './city';
+import { joystickMiddle, touchScreen } from './touch';
 
 test.describe('walk through the city', () => {
   test('goes with the keyboard and stops at the town hall wall', async ({ page }) => {
@@ -52,7 +53,7 @@ test.describe('walk through the city', () => {
     expect((await playerPosition(page)).y).toBeGreaterThan(33 + 8);
   });
 
-  test('goes towards a held finger or mouse button', async ({ page }) => {
+  test('goes towards a held mouse button', async ({ page }) => {
     await enterCity(page);
     const size = page.viewportSize();
     if (!size) throw new Error('The test needs a screen size');
@@ -60,6 +61,58 @@ test.describe('walk through the city', () => {
     await page.mouse.down();
     await expect.poll(async () => (await playerPosition(page)).y).toBeGreaterThan(36);
     await page.mouse.up();
+  });
+
+  test('shows no joystick to a mouse', async ({ page }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'Needs a screen without touch');
+    await enterCity(page);
+    await expect(page.locator('.joystick')).toBeHidden();
+  });
+
+  test.describe('with the joystick', () => {
+    test.skip(({ hasTouch }) => !hasTouch, 'Needs a touch screen');
+
+    test('goes where the knob is pushed and stops when it is let go', async ({ page }) => {
+      await enterCity(page);
+      const { x, y } = await joystickMiddle(page);
+      const fingers = await touchScreen(page);
+      await fingers.touch({ x, y });
+      await page.waitForTimeout(400);
+      expect(await playerPosition(page)).toEqual({ x: 2, y: 33 });
+
+      await fingers.touch({ x, y: y + 35 });
+      await expect.poll(async () => (await playerPosition(page)).y).toBeGreaterThan(36);
+      await fingers.touch({ x: x + 35, y });
+      await expect.poll(async () => (await playerPosition(page)).x).toBeGreaterThan(4);
+
+      await fingers.touch();
+      // The step that has begun still ends.
+      await page.waitForTimeout(400);
+      const stopped = await playerPosition(page);
+      await page.waitForTimeout(400);
+      expect(await playerPosition(page)).toEqual(stopped);
+    });
+
+    test('works under a finger put down anywhere on the map', async ({ page }) => {
+      await enterCity(page);
+      const resting = await joystickMiddle(page);
+      const fingers = await touchScreen(page);
+      // Above the hero: only the way the finger moves counts, not the place it points at.
+      await fingers.touch({ x: 300, y: 300 });
+      expect(await joystickMiddle(page)).toEqual({ x: 300, y: 300 });
+      await fingers.touch({ x: 300, y: 335 });
+      await expect.poll(async () => (await playerPosition(page)).y).toBeGreaterThan(36);
+      await fingers.touch();
+      expect(await joystickMiddle(page)).toEqual(resting);
+    });
+
+    test('steps aside for the menu', async ({ page }) => {
+      await enterCity(page);
+      await page.getByRole('button', { name: 'Menu' }).tap();
+      await expect(page.locator('.joystick')).toBeHidden();
+      await page.getByRole('button', { name: 'Wróć do gry' }).tap();
+      await expect(page.locator('.joystick')).toBeVisible();
+    });
   });
 
   test('keeps the map credit visible', async ({ page }) => {
