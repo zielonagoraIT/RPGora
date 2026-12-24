@@ -233,6 +233,156 @@ input:focus-visible + span {
   text-align: center;
 }
 
+.tracker {
+  position: fixed;
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: max(0.75rem, env(safe-area-inset-left));
+  box-sizing: border-box;
+  /* Leaves room for the menu button on the other side. */
+  max-width: min(24rem, calc(100vw - 7.5rem));
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #d9a441;
+  background: #1d2433e6;
+  line-height: 1.35;
+}
+
+.tracker p {
+  margin: 0;
+}
+
+.tracker button {
+  margin-top: 0.5rem;
+  pointer-events: auto;
+}
+
+.use-button {
+  position: fixed;
+  bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100vw - 2rem);
+  pointer-events: auto;
+}
+
+.use-button kbd {
+  margin-left: 0.75rem;
+  padding: 0 0.4rem;
+  border: 2px solid currentcolor;
+  font: inherit;
+}
+
+/* Touch screens have no keys to hint at. */
+@media (hover: none) {
+  .use-button kbd {
+    display: none;
+  }
+}
+
+dialog.panel {
+  width: calc(100vw - 2rem);
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: #0008;
+}
+
+.speaker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.panel h2.speaker {
+  font-size: 1.25rem;
+}
+
+.line {
+  /* Keeps the button in one place when lines differ in length. */
+  min-height: 6em;
+  font-size: 1.125rem;
+}
+
+.actions > .hint {
+  flex-basis: 100%;
+}
+
+.puzzle h3 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.notes {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.notes:empty {
+  display: none;
+}
+
+.answers {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.answers label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid #566079;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.answers label:has(:checked) {
+  border-color: #d9a441;
+  background: #2b3550;
+}
+
+.answers input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: #d9a441;
+}
+
+.number-field {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  margin: 0.75rem 0;
+}
+
+.number-field input {
+  box-sizing: border-box;
+  width: 9rem;
+  min-height: 2.75rem;
+  border: 2px solid #d9a441;
+  background: #f4ecd8;
+  color: #1d2433;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.quiet {
+  margin-top: 0.75rem;
+  border-color: transparent;
+  background: none;
+  text-decoration: underline;
+}
+
 @media (min-width: 44rem) {
   .creator {
     grid-template-columns: auto 1fr;

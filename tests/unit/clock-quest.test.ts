@@ -1,0 +1,120 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import {
+  clockQuest,
+  dialogueAt,
+  PHONE,
+  puzzles,
+  questPlaces,
+  residents,
+} from '../../src/content/clock-quest';
+import { decodeCity, isWalkable, withObstacles, type CityFile } from '../../src/core/city-map';
+import type { Position } from '../../src/core/city-map';
+import { neighbour, type Facing } from '../../src/core/movement';
+import { placeInReach } from '../../src/core/places';
+import { isRightAnswer, LEVELS } from '../../src/core/puzzle';
+import type { QuestState } from '../../src/core/quest';
+
+const city = decodeCity(JSON.parse(readFileSync('public/city/map.json', 'utf8')) as CityFile);
+
+describe('the places of the clock quest', () => {
+  it('has residents standing on free tiles', () => {
+    expect(residents.filter((resident) => !isWalkable(city, resident))).toEqual([]);
+  });
+
+  it('has the board where the city shows it', () => {
+    const board = city.props.find(({ kind }) => kind === 'plaque');
+    expect(questPlaces.find(({ id }) => id === 'plaque')).toMatchObject({
+      x: board?.x,
+      y: board?.y,
+    });
+  });
+
+  it('can reach every place on foot, with the residents in the way', () => {
+    const map = withObstacles(city, residents);
+    const used = new Set<string>();
+    const seen = new Set<string>();
+    const queue: Position[] = [map.start];
+    for (let position = queue.pop(); position; position = queue.pop()) {
+      const key = `${String(position.x)},${String(position.y)}`;
+      if (seen.has(key) || !isWalkable(map, position)) continue;
+      seen.add(key);
+      const place = placeInReach(questPlaces, position);
+      if (place) used.add(place.id);
+      for (const facing of ['up', 'down', 'left', 'right'] satisfies Facing[]) {
+        queue.push(neighbour(position, facing));
+      }
+    }
+    expect([...used].sort()).toEqual(questPlaces.map(({ id }) => id).sort());
+  });
+
+  it('sends the player only to places that exist', () => {
+    const known = [PHONE, ...questPlaces.map(({ id }) => id)];
+    const used = clockQuest.flatMap(({ visits, puzzle }) => [
+      ...visits,
+      ...(puzzle ? [puzzle.at] : []),
+    ]);
+    expect(used.filter((id) => !known.includes(id))).toEqual([]);
+  });
+});
+
+describe('the texts of the clock quest', () => {
+  it('has something to say at every place and stage, on both levels', () => {
+    const states = LEVELS.flatMap((level) =>
+      [...clockQuest.keys(), clockQuest.length].map((count): QuestState => ({
+        level,
+        done: clockQuest.slice(0, count).map(({ id }) => id),
+        visited: [],
+      })),
+    );
+    for (const place of questPlaces) {
+      for (const state of states) {
+        const { lines } = dialogueAt(place, state, 'Łucja');
+        expect(lines.length, place.id).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe.each(LEVELS)('the %s puzzles', (level) => {
+  const all = Object.values(puzzles).map((versions) => versions[level]);
+
+  it('have hints and an explanation', () => {
+    for (const { title, hints, explanation } of all) {
+      expect(hints.length, title).toBeGreaterThanOrEqual(2);
+      expect(explanation.length, title).toBeGreaterThan(0);
+    }
+  });
+
+  it('have one right option when one is asked for, and wrong ones to choose from', () => {
+    for (const puzzle of all) {
+      if (puzzle.kind === 'number') continue;
+      const right = puzzle.options.filter((option) => option.right).length;
+      if (puzzle.kind === 'one') expect(right, puzzle.title).toBe(1);
+      expect(right, puzzle.title).toBeGreaterThan(0);
+      expect(right, puzzle.title).toBeLessThan(puzzle.options.length);
+    }
+  });
+});
+
+describe('the clock arithmetic', () => {
+  const minutes = (hours: number, rest: number): number => hours * 60 + rest;
+  const stopped = minutes(10, 15);
+
+  it('agrees for every honest witness', () => {
+    // Easy: a watch 15 minutes fast, a watch 10 minutes slow.
+    expect(minutes(10, 30) - 15).toBe(stopped);
+    expect(minutes(10, 5) + 10).toBe(stopped);
+    // Hard: a watch that showed 8:50 at 9:00, a round of 25 and 30 minutes, a clock an hour ahead.
+    expect(minutes(10, 5) + (minutes(9, 0) - minutes(8, 50))).toBe(stopped);
+    expect(minutes(9, 20) + 25 + 30).toBe(stopped);
+    expect(minutes(11, 15) - 60).toBe(stopped);
+  });
+
+  it('is the answer the puzzles accept', () => {
+    expect(isRightAnswer(puzzles.time.hard, '10:15')).toBe(true);
+    const { easy } = puzzles.time;
+    if (easy.kind !== 'one') throw new Error('The easy version offers options');
+    expect(easy.options.find(({ right }) => right)?.text).toBe('10:15');
+  });
+});

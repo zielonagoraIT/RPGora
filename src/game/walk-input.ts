@@ -12,8 +12,11 @@ const KEYS: Readonly<Record<string, Facing>> = {
   KeyD: 'right',
 };
 
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && target.matches('input, textarea, select');
+/** Keys pressed in a text field or a dialog belong to it, for example arrows between options. */
+function isForPage(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement && target.closest('input, textarea, select, dialog') !== null
+  );
 }
 
 /** Turns held keys and a held finger or mouse button into directions to walk in. */
@@ -49,7 +52,8 @@ export class WalkInput {
 
   private readonly press = (event: KeyboardEvent): void => {
     const facing = KEYS[event.code];
-    if (!facing || isTyping(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!facing || isForPage(event.target) || event.ctrlKey || event.metaKey || event.altKey)
+      return;
     event.preventDefault();
     if (!event.repeat) this.held = [facing, ...this.held.filter((other) => other !== facing)];
   };

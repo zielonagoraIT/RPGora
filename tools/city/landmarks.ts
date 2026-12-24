@@ -33,6 +33,8 @@ export const LANDMARK_LOOKS: Readonly<Record<number, Look>> = {
 export const LANDMARK_PROPS: readonly Prop[] = [
   { kind: 'town-hall-tower', x: 5, y: -8 },
   { kind: 'baths-tower', x: 72, y: 73 },
+  // The quest reads it; `plaque` in src/content/clock-quest.ts has the same position.
+  { kind: 'plaque', x: 66, y: 72 },
   { kind: 'church-tower', x: -39, y: -106 },
   { kind: 'cathedral-tower', x: 128, y: -78 },
   { kind: 'theatre-portico', x: 112, y: -208 },

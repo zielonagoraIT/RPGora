@@ -95,14 +95,20 @@
     "width": 20,
     "height": 28
   },
-  "bench": {
+  "plaque": {
     "x": 435,
+    "y": 253,
+    "width": 22,
+    "height": 24
+  },
+  "bench": {
+    "x": 458,
     "y": 253,
     "width": 16,
     "height": 16
   },
   "bin": {
-    "x": 452,
+    "x": 475,
     "y": 253,
     "width": 16,
     "height": 16

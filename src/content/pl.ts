@@ -13,7 +13,7 @@ export const texts = {
   openFile: 'Wczytaj z pliku',
   saveUnreadable:
     'Nie udało się odczytać zapisanej gry. Jeśli masz kopię w pliku, możesz ją wczytać.',
-  status: 'Na razie możesz pospacerować po Starym Rynku i deptaku.',
+  status: 'Zegar na ratuszu stanął. Ktoś musi sprawdzić dlaczego!',
   controls: 'Klawiatura: strzałki lub WASD. Telefon: przytrzymaj palec tam, dokąd chcesz iść.',
   mapSource: 'Mapa: © autorzy OpenStreetMap',
 } as const;
@@ -98,3 +98,26 @@ export const fileProblems: Record<SaveProblem, string> = {
   'not-a-save': 'To nie jest zapis RPGóry albo plik jest uszkodzony.',
   'newer-version': 'Ten zapis pochodzi z nowszej wersji gry. Odśwież stronę i spróbuj jeszcze raz.',
 };
+
+export const questTexts = {
+  tracker: 'Zadanie',
+  direction: (arrow: string, name: string, metres: number) =>
+    `${arrow} ${name}, ${String(metres)} m`,
+  phone: 'Otwórz telefon',
+  next: 'Dalej',
+  finish: 'Zamknij',
+} as const;
+
+export const puzzleTexts = {
+  notes: 'Notatki',
+  check: 'Sprawdź',
+  hint: 'Podpowiedź',
+  leave: 'Wrócę później',
+  solved: 'Dobrze!',
+  wrong: 'Jeszcze nie. Spróbuj inaczej albo weź podpowiedź.',
+  empty: 'Najpierw podaj odpowiedź.',
+  switchTo: {
+    easy: 'Zmień zagadki na łatwiejsze',
+    hard: 'Zmień zagadki na trudniejsze',
+  },
+} as const;

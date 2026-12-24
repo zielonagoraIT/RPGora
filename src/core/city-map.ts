@@ -94,3 +94,13 @@ export function isWalkable(map: CityMap, { x, y }: Position): boolean {
 export function chooseStart(map: CityMap, wanted?: Position): Position {
   return wanted && isWalkable(map, wanted) ? { x: wanted.x, y: wanted.y } : map.start;
 }
+
+/** The same map with more tiles nobody can enter, for example where residents stand. */
+export function withObstacles(map: CityMap, obstacles: readonly Position[]): CityMap {
+  const blocked = map.blocked.map((row) => [...row]);
+  for (const { x, y } of obstacles) {
+    const row = blocked[y - map.top];
+    if (row && x - map.left in row) row[x - map.left] = 1;
+  }
+  return { ...map, blocked };
+}

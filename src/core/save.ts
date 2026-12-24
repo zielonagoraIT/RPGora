@@ -1,11 +1,14 @@
 import { findNameProblem, tidyName, toLook, type Hero } from './hero';
 import { FACINGS, type PlayerPlace } from './movement';
+import { parseQuest, type QuestState } from './quest';
 
 /** Everything worth keeping between two visits. */
 export interface SaveGame {
   readonly hero: Hero;
   /** Missing until the hero has entered the city. */
   readonly place?: PlayerPlace;
+  /** Missing in saves from before the first quest. */
+  readonly quest?: QuestState;
 }
 
 export type SaveProblem = 'not-a-save' | 'newer-version';
@@ -38,7 +41,8 @@ export function parseSave(text: string): ParsedSave {
   const hero = parseHero(data.hero);
   if (!hero) return failure('not-a-save');
   const place = parsePlace(data.place);
-  return { ok: true, save: place ? { hero, place } : { hero } };
+  const quest = parseQuest(data.quest);
+  return { ok: true, save: { hero, ...(place && { place }), ...(quest && { quest }) } };
 }
 
 function failure(problem: SaveProblem): ParsedSave {
