@@ -3,6 +3,7 @@ import { decodeCity } from '../../src/core/city-map';
 import {
   directionsTowards,
   quicker,
+  ridingPace,
   runningPace,
   steadyPace,
   step,
@@ -66,6 +67,11 @@ describe('pace', () => {
     expect(runningPace(2)).toBe(steadyPace(2));
     expect(runningPace(3)).toBeLessThan(steadyPace(3));
     expect(runningPace(50)).toBe(runningPace(3));
+  });
+
+  it('is the quickest on the scooter, after the same careful start', () => {
+    expect(ridingPace(0)).toBe(steadyPace(0));
+    expect(ridingPace(3)).toBeLessThan(runningPace(3));
   });
 
   it('stays the same where there is no room to run', () => {

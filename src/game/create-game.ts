@@ -34,8 +34,13 @@ export interface Game {
   readonly markFinds: (things: readonly GroundThing[]) => void;
   /** Puts another hat on the hero in the city, or takes it off. */
   readonly dressHero: (hat: HatId | undefined) => void;
-  /** Moves the hero within the city. Does nothing when the hero is elsewhere. */
-  readonly moveHero: (to: Position) => void;
+  /**
+   * Moves the hero within the district. Does nothing when the hero is not in the city. `bus` is
+   * where the bus stands that brought the hero.
+   */
+  readonly moveHero: (to: Position, bus?: Position) => void;
+  /** Puts the hero in the city on the scooter, or back on foot. */
+  readonly ride: (riding: boolean) => void;
 }
 
 /** Scenes in which the hero walks. Only one of them is on at a time. */
@@ -79,8 +84,11 @@ export function createGame(parent: HTMLElement): Game {
     markFinds: (things) => {
       city.markFinds(things);
     },
-    moveHero: (to) => {
-      if (game.scene.isActive('city')) city.moveHero(to);
+    moveHero: (to, bus) => {
+      if (game.scene.isActive('city')) city.moveHero(to, bus);
+    },
+    ride: (riding) => {
+      if (isOn('city')) city.ride(riding);
     },
     dressHero: (hat) => {
       if (isOn('city')) city.dressHero(hat);

@@ -15,11 +15,18 @@ export function createShortcutButton(onOpen: () => void): HTMLButtonElement {
   return open;
 }
 
+export interface ShortcutTexts {
+  readonly heading: string;
+  readonly hint: string;
+  readonly close: string;
+}
+
 /** The places the hero can go to at once. Choosing one also closes the window. */
 export function showShortcuts(
   root: HTMLElement,
   shortcuts: readonly Shortcut[],
   onClosed: () => void,
+  texts: ShortcutTexts = shortcutTexts,
 ): void {
   const dialog = openDialog(root, onClosed);
   const list = element('ul', { className: 'shortcuts' });
@@ -32,16 +39,16 @@ export function showShortcuts(
     list.append(element('li', {}, go));
   }
   const close = button(
-    shortcutTexts.close,
+    texts.close,
     () => {
       dialog.close();
     },
     'primary',
   );
   dialog.append(
-    element('h2', { text: shortcutTexts.heading }),
+    element('h2', { text: texts.heading }),
     list,
-    element('p', { className: 'hint', text: shortcutTexts.hint }),
+    element('p', { className: 'hint', text: texts.hint }),
     element('div', { className: 'actions' }, close),
   );
   close.focus();

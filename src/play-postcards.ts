@@ -1,7 +1,7 @@
 import { postcards, postcardTexts, type Postcard } from './content/postcards';
-import { questTexts } from './content/pl';
+import { wayTo } from './content/ways';
 import type { Position } from './core/city-map';
-import { arrowTowards, distance, placeInReach } from './core/places';
+import { placeInReach } from './core/places';
 import { addFound, splitFound, type Found } from './core/finds';
 import type { Game } from './game/create-game';
 import { showAlbum, showPostcard } from './ui/postcards';
@@ -54,7 +54,7 @@ export function startPostcards(options: PostcardOptions): Postcards {
         found,
         missing: missing.map((card) => ({
           card,
-          way: position && questTexts.way(arrowTowards(position, card), distance(position, card)),
+          way: position && wayTo(position, card),
         })),
       });
     },

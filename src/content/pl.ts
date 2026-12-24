@@ -16,7 +16,7 @@ export const texts = {
   status:
     'Zegar na ratuszu stanął. Sprawdź dlaczego! Uwaga na gołębie, szczury i natrętne wiadomości.',
   controls:
-    'Klawiatura: strzałki lub WASD. Telefon: joystick w rogu albo tam, gdzie położysz palec.',
+    'Klawiatura: strzałki lub WASD. Telefon: joystick w rogu albo tam, gdzie położysz palec. Hulajnoga: przycisk z obrazkiem albo klawisz H. Do innej dzielnicy jeździ autobus.',
   fighting:
     'Zaczepia Cię gołąb albo wiadomość? Rzucaj zabawkami: spacja albo okrągły przycisk. Zabawkę zmienisz klawiszami z cyframi albo małymi przyciskami.',
   mapSource: 'Mapa: © autorzy OpenStreetMap',
@@ -111,6 +111,7 @@ export const questTexts = {
   direction: (arrow: string, name: string, metres: number) =>
     `${arrow} ${name}, ${String(metres)} m`,
   way: (arrow: string, metres: number) => `${arrow} ${String(metres)} m`,
+  byBus: (district: string) => `autobusem na ${district}`,
   phone: 'Otwórz telefon',
   next: 'Dalej',
   finish: 'Zamknij',

@@ -23,6 +23,12 @@ export const cityFood: readonly FoodPost[] = [
   { kind: 'candy', x: 24, y: -10 },
   { kind: 'grapes', x: -20, y: -36 },
   { kind: 'apple', x: -10, y: -34 },
+  // Wine Hill
+  { kind: 'grapes', x: 503, y: 124 },
+  { kind: 'grapes', x: 478, y: 85 },
+  { kind: 'apple', x: 541, y: 66 },
+  { kind: 'carrot', x: 459, y: 48 },
+  { kind: 'candy', x: 530, y: 5 },
 ];
 
 const eaten: Record<FoodKind, string> = {

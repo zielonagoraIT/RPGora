@@ -33,7 +33,7 @@ export class WalkingHero {
     this.map = map;
     this.pace = pace;
     this.stepDuration = pace(0);
-    this.sprite = createPlayer(scene, look, hat);
+    this.sprite = createPlayer(scene, look, { hat });
     this.input = new WalkInput(scene);
     this.walker = standAt(place);
     this.draw();

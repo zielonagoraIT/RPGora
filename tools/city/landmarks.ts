@@ -1,3 +1,4 @@
+import { busStops } from '../../src/content/bus.ts';
 import type { Prop } from '../../src/core/city-map.ts';
 import type { Roof, Wall } from './tileset.ts';
 
@@ -15,6 +16,8 @@ export interface Look {
  * in docs/city-map.md. Everything else gets an ordinary look in dress.ts.
  */
 export const LANDMARK_LOOKS: Readonly<Record<number, Look>> = {
+  // Palm house. Glass above low plastered walls
+  252049873: { wall: 'cream', roof: 'glass', windows: 'tall', levels: 2 },
   // Town hall
   251224507: { wall: 'cream', roof: 'orange', windows: 'plain', levels: 3 },
   // Baths Tower, popularly the Hunger Tower. The sprite covers it.
@@ -48,6 +51,10 @@ export const LANDMARK_PROPS: readonly Prop[] = [
   { kind: 'gable', x: -98, y: -157 },
   { kind: 'gable', x: -92, y: -160 },
   { kind: 'bacchus', x: 90, y: -176 },
+  // The old cottage in front of the glass. It faces south-west; here it faces the viewer.
+  { kind: 'palm-house-glass', x: 564, y: 43 },
+  { kind: 'palm-house-cottage', x: 553, y: 48 },
+  ...busStops.map(({ x, y }) => ({ kind: 'bus-stop', x, y: y - 1 })),
 ];
 
 /**

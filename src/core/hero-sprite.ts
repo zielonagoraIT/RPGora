@@ -4,6 +4,7 @@ import { gearColours, hatArt } from './gear-art';
 import type { HeroLook } from './hero';
 import { bodyArt, hairArt } from './hero-art';
 import type { Facing } from './movement';
+import { scooterArt, scooterColours } from './scooter-art';
 import { TILE_SIZE } from './viewport';
 
 /** Width and height of one frame in pixels, the same as one map tile. */
@@ -12,6 +13,12 @@ export const HERO_FRAME_SIZE = TILE_SIZE;
 /** Standing still, then the left and the right step. */
 export const HERO_STEPS = [0, 1, 2] as const;
 export type HeroStep = (typeof HERO_STEPS)[number];
+
+/** What the hero wears and rides. */
+export interface HeroExtras {
+  readonly hat?: HatId | undefined;
+  readonly scooter?: boolean | undefined;
+}
 
 interface Shades {
   readonly main: string;
@@ -78,7 +85,7 @@ export function drawHero(
   look: HeroLook,
   facing: Facing,
   step: HeroStep = 0,
-  hat?: HatId,
+  { hat, scooter = false }: HeroExtras = {},
 ): Uint8ClampedArray<ArrayBuffer> {
   const pixels = new Uint8ClampedArray(HERO_FRAME_SIZE * HERO_FRAME_SIZE * 4);
   const mirrored = facing === 'right';
@@ -96,11 +103,16 @@ export function drawHero(
   };
 
   // The body rises by one pixel with every step, and what is on the head has to follow it.
-  const lift = step === 0 ? 0 : -1;
+  // On a scooter the hero stands still.
+  const pose = scooter ? 0 : step;
+  const lift = pose === 0 ? 0 : -1;
   const colours = paintBox(look);
-  paint(bodyArt[drawnFacing][step], 0, colours);
+  paint(bodyArt[drawnFacing][pose], 0, colours);
   paint(hairArt[look.hairStyle][drawnFacing], lift, colours);
-  if (hat) paint(hatArt[hat][drawnFacing], lift, toPaintBox(gearColours));
+  // Nobody rides without a helmet, whatever hat is on.
+  const worn = scooter ? 'helmet' : hat;
+  if (worn) paint(hatArt[worn][drawnFacing], lift, toPaintBox(gearColours));
+  if (scooter) paint(scooterArt[drawnFacing], 0, toPaintBox(scooterColours));
   return pixels;
 }
 

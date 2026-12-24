@@ -4,52 +4,56 @@ Every claim about the real world that the player reads, with its sources. A fact
 
 The pages about 8080 were read as search extracts, because they refuse automated visits. The pages about sports were also read as search extracts, except those on Wikipedia.
 
-| Fact in the game                                                                | Sources                                          | State                            |
-| ------------------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------- |
-| The brick tower at plac Pocztowy is Wieża Łazienna (Baths Tower)                | [NID], [Wikipedia], [Info]                       | Confirmed, spelling varies       |
-| It was built in 1487                                                            | [NID], [Info], [City plan]                       | Confirmed, but disputed          |
-| Some give 1479–1480 instead                                                     | [Wikipedia]                                      | Shown as a dispute               |
-| It is 35 m high                                                                 | [NID], [Info], [City plan]                       | Confirmed                        |
-| It strengthened the New Gate (Nowa Brama)                                       | [NID], [Info]                                    | Confirmed                        |
-| Its name comes from a bathhouse that stood nearby                               | [NID], [Wikipedia]                               | Confirmed                        |
-| Many people call it Wieża Głodowa (Hunger Tower)                                | [NID], [Info], [City plan]                       | Confirmed                        |
-| According to some, the Hunger Tower was another tower, now gone                 | [Wikipedia], [OpenStreetMap]                     | Shown as an opinion              |
-| A suspicious text message can be forwarded free of charge to 8080               | [gov.pl], [TVN24]                                | Confirmed                        |
-| The town hall tower is 54 m high                                                | [NID town hall], [Wikipedia town hall]           | Confirmed                        |
-| The church of Our Lady has a timber frame filled with brick                     | [NID church], [LOT]                              | Confirmed                        |
-| Its tower was added in the 19th century                                         | [NID church], [LOT]                              | Confirmed, NID says 1828         |
-| The cathedral tower collapsed in 1776 and damaged the church                    | [NID cathedral], [German Wikipedia]              | Confirmed                        |
-| Rebuilding took four years                                                      | [NID cathedral], [German Wikipedia]              | Confirmed                        |
-| The theatre opened on 1 April 1931 with "Madame Butterfly"                      | [Carthalia], [Wikipedia monuments]               | Confirmed                        |
-| The orchestra gave its first concert in May 1956                                | [Lubuskie], [Wikipedia philharmonic]             | Confirmed, the day varies        |
-| The town hall burned many times in the 16th and 17th centuries                  | [NID town hall], [Wikipedia town hall]           | Confirmed                        |
-| Its walls were plastered after the fire of 1651                                 | [NID town hall], [Wikipedia town hall]           | Confirmed                        |
-| A greenhouse for palms was built on Wine Hill in 1961                           | [Info palm house], [In Your Pocket]              | Confirmed                        |
-| It stands next to a winemaker's cottage from 1818                               | [In Your Pocket], [Palm house study]             | Confirmed                        |
-| A clock and a small bell were in the town hall tower in 1613–1615               | [Architectus]                                    | Unconfirmed, one source          |
-| There are over 60 little Bacchuses, the first ones from 2010                    | [eBilet], [Lubuskie Bacchus]                     | Confirmed, 2010 by one source    |
-| Only fragments of the town walls and the tower are left                         | [NID]                                            | Unconfirmed, one source          |
-| A cold compress helps a bruise                                                  | [Police first aid]                               | Confirmed                        |
-| 112 is the emergency number                                                     | [MSWiA]                                          | Confirmed                        |
-| The cellars under the town hall held a tavern in the 17th century               | [Architectus], [Tanie loty]                      | Confirmed, wine by the second    |
-| Many historic wine cellars survive; over a dozen open in spring                 | [Lubuskie cellars], [Lubuskie list]              | Confirmed by the organiser       |
-| Most of them are closed on other days                                           | [Lubuskie cellars], [Lubuskie list]              | Confirmed by the organiser       |
-| Underground the temperature hardly changes through the year                     | [Wikipedia wine cellar]                          | Unconfirmed, one source          |
-| Four riders do four laps in a speedway heat                                     | [Speedway rules], [Wikipedia speedway]           | Confirmed                        |
-| A basketball ring is 3.05 m above the floor                                     | [Decathlon], [GKToday]                           | Confirmed                        |
-| A marathon is 42.195 km long                                                    | [Olympics marathon], [Wikipedia marathon]        | Confirmed                        |
-| An Olympic swimming pool is 50 m long                                           | [Wikipedia pool]                                 | Unconfirmed, one source          |
-| Six volleyball players are on the court and rotate after winning the serve back | [KFUPM volleyball], [Wikipedia volleyball]       | Confirmed                        |
-| A table tennis game goes to 11 points, with a lead of two after 10:10           | [Olympics table tennis], [Table Tennis Victoria] | Confirmed                        |
-| The town probably got its rights in 1323                                        | [Wikipedia], [Wikipedia town]                    | Confirmed, shown as probable     |
-| Grapes were grown here in the Middle Ages                                       | [Wikipedia], [Wikipedia town]                    | Confirmed                        |
-| After a frost in 1466 the duke brought vines from Austria, France and Hungary   | [Wikipedia]                                      | Unconfirmed, one source          |
-| The railway reached the town in October 1871                                    | [Wikipedia], [Wikipedia town]                    | Confirmed, month by the first    |
-| In 1505 King Sigismund let the town's cloth be sold all over Poland             | [Wikipedia], [Wikipedia town]                    | Confirmed                        |
-| Three partners founded a sparkling wine company in 1826                         | [Wikipedia], [Dzieje]                            | Confirmed, partners by the first |
-| Winemakers built cellars for 3000 barrels in 1829                               | [Wikipedia]                                      | Unconfirmed, one source          |
-| The town walls were 5 to 6 m high                                               | [NID]                                            | Unconfirmed, one source          |
-| The Upper and Lower Gates came first, and the New Gate was the third            | [NID], [Wikipedia]                               | Confirmed                        |
+| Fact in the game                                                                | Sources                                                        | State                            |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------- |
+| The brick tower at plac Pocztowy is Wieża Łazienna (Baths Tower)                | [NID], [Wikipedia], [Info]                                     | Confirmed, spelling varies       |
+| It was built in 1487                                                            | [NID], [Info], [City plan]                                     | Confirmed, but disputed          |
+| Some give 1479–1480 instead                                                     | [Wikipedia]                                                    | Shown as a dispute               |
+| It is 35 m high                                                                 | [NID], [Info], [City plan]                                     | Confirmed                        |
+| It strengthened the New Gate (Nowa Brama)                                       | [NID], [Info]                                                  | Confirmed                        |
+| Its name comes from a bathhouse that stood nearby                               | [NID], [Wikipedia]                                             | Confirmed                        |
+| Many people call it Wieża Głodowa (Hunger Tower)                                | [NID], [Info], [City plan]                                     | Confirmed                        |
+| According to some, the Hunger Tower was another tower, now gone                 | [Wikipedia], [OpenStreetMap]                                   | Shown as an opinion              |
+| A suspicious text message can be forwarded free of charge to 8080               | [gov.pl], [TVN24]                                              | Confirmed                        |
+| The town hall tower is 54 m high                                                | [NID town hall], [Wikipedia town hall]                         | Confirmed                        |
+| The church of Our Lady has a timber frame filled with brick                     | [NID church], [LOT]                                            | Confirmed                        |
+| Its tower was added in the 19th century                                         | [NID church], [LOT]                                            | Confirmed, NID says 1828         |
+| The cathedral tower collapsed in 1776 and damaged the church                    | [NID cathedral], [German Wikipedia]                            | Confirmed                        |
+| Rebuilding took four years                                                      | [NID cathedral], [German Wikipedia]                            | Confirmed                        |
+| The theatre opened on 1 April 1931 with "Madame Butterfly"                      | [Carthalia], [Wikipedia monuments]                             | Confirmed                        |
+| The orchestra gave its first concert in May 1956                                | [Lubuskie], [Wikipedia philharmonic]                           | Confirmed, the day varies        |
+| The town hall burned many times in the 16th and 17th centuries                  | [NID town hall], [Wikipedia town hall]                         | Confirmed                        |
+| Its walls were plastered after the fire of 1651                                 | [NID town hall], [Wikipedia town hall]                         | Confirmed                        |
+| A greenhouse for palms was built on Wine Hill in 1961                           | [Info palm house], [In Your Pocket]                            | Confirmed                        |
+| It stands next to a winemaker's cottage from 1818                               | [In Your Pocket], [Palm house study]                           | Confirmed                        |
+| The cottage was built in 1818 by the winemaker August Grempler                  | [Dzieje palm house], [Wikipedia palm house]                    | Confirmed                        |
+| A date palm grew through the glass roof of the palm house                       | [Dzieje palm house], [Wikipedia palm house]                    | Confirmed                        |
+| Today's palm house was finished in 2008                                         | [Dzieje palm house], [Wikipedia palm house], [Info palm house] | Confirmed                        |
+| Vines grow on the slopes around the palm house                                  | [Wikipedia palm house], [OpenStreetMap vineyard]               | Confirmed                        |
+| A clock and a small bell were in the town hall tower in 1613–1615               | [Architectus]                                                  | Unconfirmed, one source          |
+| There are over 60 little Bacchuses, the first ones from 2010                    | [eBilet], [Lubuskie Bacchus]                                   | Confirmed, 2010 by one source    |
+| Only fragments of the town walls and the tower are left                         | [NID]                                                          | Unconfirmed, one source          |
+| A cold compress helps a bruise                                                  | [Police first aid]                                             | Confirmed                        |
+| 112 is the emergency number                                                     | [MSWiA]                                                        | Confirmed                        |
+| The cellars under the town hall held a tavern in the 17th century               | [Architectus], [Tanie loty]                                    | Confirmed, wine by the second    |
+| Many historic wine cellars survive; over a dozen open in spring                 | [Lubuskie cellars], [Lubuskie list]                            | Confirmed by the organiser       |
+| Most of them are closed on other days                                           | [Lubuskie cellars], [Lubuskie list]                            | Confirmed by the organiser       |
+| Underground the temperature hardly changes through the year                     | [Wikipedia wine cellar]                                        | Unconfirmed, one source          |
+| Four riders do four laps in a speedway heat                                     | [Speedway rules], [Wikipedia speedway]                         | Confirmed                        |
+| A basketball ring is 3.05 m above the floor                                     | [Decathlon], [GKToday]                                         | Confirmed                        |
+| A marathon is 42.195 km long                                                    | [Olympics marathon], [Wikipedia marathon]                      | Confirmed                        |
+| An Olympic swimming pool is 50 m long                                           | [Wikipedia pool]                                               | Unconfirmed, one source          |
+| Six volleyball players are on the court and rotate after winning the serve back | [KFUPM volleyball], [Wikipedia volleyball]                     | Confirmed                        |
+| A table tennis game goes to 11 points, with a lead of two after 10:10           | [Olympics table tennis], [Table Tennis Victoria]               | Confirmed                        |
+| The town probably got its rights in 1323                                        | [Wikipedia], [Wikipedia town]                                  | Confirmed, shown as probable     |
+| Grapes were grown here in the Middle Ages                                       | [Wikipedia], [Wikipedia town]                                  | Confirmed                        |
+| After a frost in 1466 the duke brought vines from Austria, France and Hungary   | [Wikipedia]                                                    | Unconfirmed, one source          |
+| The railway reached the town in October 1871                                    | [Wikipedia], [Wikipedia town]                                  | Confirmed, month by the first    |
+| In 1505 King Sigismund let the town's cloth be sold all over Poland             | [Wikipedia], [Wikipedia town]                                  | Confirmed                        |
+| Three partners founded a sparkling wine company in 1826                         | [Wikipedia], [Dzieje]                                          | Confirmed, partners by the first |
+| Winemakers built cellars for 3000 barrels in 1829                               | [Wikipedia]                                                    | Unconfirmed, one source          |
+| The town walls were 5 to 6 m high                                               | [NID]                                                          | Unconfirmed, one source          |
+| The Upper and Lower Gates came first, and the New Gate was the third            | [NID], [Wikipedia]                                             | Confirmed                        |
 
 [Wikipedia town]: https://en.wikipedia.org/wiki/Zielona_G%C3%B3ra
 [Dzieje]: https://dzieje.pl/node/26140
@@ -72,6 +76,9 @@ The pages about 8080 were read as search extracts, because they refuse automated
 [eBilet]: https://www.ebilet.pl/now/zielona-gora-co-warto-zobaczyc-w-najwiekszym-miescie-wojewodztwa-lubuskiego/
 [Lubuskie Bacchus]: https://lubuskie.pl/wiadomosci/22849/zielona-gora-ma-nowego-bachusika-cemesiusz-zdrovikus-zagoscil-na.pdf
 [Info palm house]: https://infoturystyka.pl/warto-zobaczyc/1065,palmiarnia-w-zielonej-gorze.html
+[Dzieje palm house]: https://dzieje.pl/node/72932
+[Wikipedia palm house]: https://pl.wikipedia.org/wiki/Palmiarnia_w_Zielonej_G%C3%B3rze
+[OpenStreetMap vineyard]: https://www.openstreetmap.org/way/385036750
 [In Your Pocket]: https://www.inyourpocket.com/zielona-gora-palm-house_168905v
 [Palm house study]: https://www.zbc.uz.zgora.pl//Content/59197/1_bielenis_domy.pdf
 [Police first aid]: https://mazowiecka.policja.gov.pl/download/271/85476/PoradnikPIERWSZAPOMOCwWakacje2020.pdf
@@ -104,4 +111,4 @@ The sentence that people without a view of the clock listened to the bell is our
 
 ## Invented
 
-The residents, the chess tables on the market square, the stopped clock, the year 1852 that it shows at the end, Podszywacz, the inside of the tower, the missing little Bacchus, the figures to collect, the chests, the athletes on the cards and the lock in the tower door are fiction. So are Pan Wit, his cellar, its hatch on the square, the ghosts and the Rat King: the hatch does not mark any real cellar. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.
+The residents, the chess tables on the market square, the stopped clock, the year 1852 that it shows at the end, Podszywacz, the inside of the tower, the missing little Bacchus, the figures to collect, the chests, the athletes on the cards and the lock in the tower door are fiction. So are Pani Klara and the bus: the stops are real, but the line that joins them, its yellow colour and the ride without a ticket are ours. So are Pan Wit, his cellar, its hatch on the square, the ghosts and the Rat King: the hatch does not mark any real cellar. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.

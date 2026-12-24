@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { decodeCity, isWalkable, type Position } from '../../src/core/city-map';
-import { neighbour, type Facing } from '../../src/core/movement';
+import { oldTown } from '../../src/content/districts';
+import { decodeCity, type CityFile, type Position } from '../../src/core/city-map';
 import { buildCity, formatMap } from '../../tools/city/build';
 import { storeys } from '../../tools/city/dress';
 import { Pixels } from '../../tools/city/pixels';
 import { fillPolygon, strokeLine } from '../../tools/city/raster';
+import { reachableIn, tileKey } from './reachable';
 
 const tilesOf = (draw: (visit: (x: number, y: number) => void) => void): string[] => {
   const tiles: string[] = [];
@@ -61,21 +62,23 @@ describe('storeys of a building', () => {
   });
 
   it('are at most three in the centre', () => {
-    expect(storeys(at(5, 150, 410))).toBe(3);
-    expect(storeys(at(1, 150, 410))).toBe(1);
+    expect(storeys(at(5, 150, 410), oldTown)).toBe(3);
+    expect(storeys(at(1, 150, 410), oldTown)).toBe(1);
   });
 
   it('follow OpenStreetMap elsewhere', () => {
-    expect(storeys(at(5, 330, 40))).toBe(5);
+    expect(storeys(at(5, 330, 40), oldTown)).toBe(5);
   });
 });
 
 describe('the city in the repository', () => {
   const built = buildCity();
-  const map = decodeCity(built.map);
+  const maps: readonly (readonly [string, CityFile])[] = Object.entries(built.maps);
 
   it('is what the builder makes from the data (run `npm run city:build` after a change)', () => {
-    expect(formatMap(built.map) === readFileSync('public/city/map.json', 'utf8')).toBe(true);
+    for (const [id, map] of maps) {
+      expect(formatMap(map) === readFileSync(`public/city/${id}.json`, 'utf8'), id).toBe(true);
+    }
     expect(JSON.parse(readFileSync('public/city/sprites.json', 'utf8'))).toEqual(built.frames);
     for (const name of ['tiles', 'sprites'] as const) {
       const saved = Pixels.load(`public/city/${name}.png`);
@@ -87,32 +90,35 @@ describe('the city in the repository', () => {
     }
   });
 
-  it('has a picture for every prop', () => {
-    const missing = map.props.filter(({ kind }) => !built.frames[kind]);
-    expect(missing).toEqual([]);
+  it.each(maps)('has a picture for every prop in %s', (_, map) => {
+    expect(map.props.filter(({ kind }) => !built.frames[kind])).toEqual([]);
   });
 
-  it('lets the player walk from the start to every landmark', () => {
-    const reached = new Set<string>();
-    const queue: Position[] = [map.start];
-    const key = ({ x, y }: Position) => `${String(x)},${String(y)}`;
-    for (let position = queue.pop(); position; position = queue.pop()) {
-      if (reached.has(key(position)) || !isWalkable(map, position)) continue;
-      reached.add(key(position));
-      for (const facing of ['up', 'down', 'left', 'right'] satisfies Facing[]) {
-        queue.push(neighbour(position, facing));
-      }
-    }
-    for (const [name, place] of Object.entries({
-      'Bacchus monument': { x: 90, y: -174 },
-      'Baths Tower': { x: 71, y: 64 },
-      'church square': { x: -70, y: -120 },
-      cathedral: { x: 130, y: -54 },
-      theatre: { x: 105, y: -207 },
-      philharmonic: { x: -80, y: -150 },
-      museum: { x: 205, y: -365 },
-    })) {
-      expect(reached, name).toContain(key(place));
+  it.each([
+    {
+      id: 'old-town',
+      places: {
+        'Bacchus monument': { x: 90, y: -174 },
+        'Baths Tower': { x: 71, y: 64 },
+        'church square': { x: -70, y: -120 },
+        cathedral: { x: 130, y: -54 },
+        theatre: { x: 105, y: -207 },
+        philharmonic: { x: -80, y: -150 },
+        museum: { x: 205, y: -365 },
+      },
+    },
+    {
+      id: 'wine-hill',
+      places: {
+        'palm house': { x: 546, y: 50 },
+        'path between the vines': { x: 478, y: 85 },
+        'northern park': { x: 470, y: -10 },
+      },
+    },
+  ] as const)('lets the player walk from the start to every landmark of $id', ({ id, places }) => {
+    const reached = reachableIn(decodeCity(built.maps[id]));
+    for (const [name, place] of Object.entries<Position>(places)) {
+      expect(reached, name).toContain(tileKey(place));
     }
   });
 });

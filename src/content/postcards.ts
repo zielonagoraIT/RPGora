@@ -5,7 +5,13 @@ import type { Place } from '../core/places';
  * every picture is drawn by tools/city/postcards.ts under the same id.
  */
 export type PostcardId =
-  'town-hall' | 'baths-tower' | 'timber-church' | 'cathedral' | 'theatre' | 'philharmonic';
+  | 'town-hall'
+  | 'baths-tower'
+  | 'timber-church'
+  | 'cathedral'
+  | 'theatre'
+  | 'philharmonic'
+  | 'palm-house';
 
 export interface Postcard extends Place {
   readonly id: PostcardId;
@@ -64,6 +70,14 @@ export const postcards: readonly Postcard[] = [
     x: -100,
     y: -154,
   },
+  {
+    id: 'palm-house',
+    name: 'Palmiarnia',
+    picture: 'Biały domek z pomarańczowym dachem, a za nim szklany budynek pełen palm',
+    fact: 'Palma daktylowa urosła tu tak wysoka, że przebiła szklany dach! Dzisiejszą Palmiarnię ukończono w 2008 roku.',
+    x: 546,
+    y: 50,
+  },
 ];
 
 export const postcardTexts = {
@@ -71,7 +85,8 @@ export const postcardTexts = {
   newShortcut: 'Od teraz prowadzi tu skrót.',
   count: (found: number, all: number) => `Pocztówki: ${String(found)} z ${String(all)}`,
   allFound: 'Masz już wszystkie. Brawo!',
-  albumHint: 'Pocztówki czekają przy zabytkach. Strzałka pokazuje, w którą stronę iść.',
+  albumHint:
+    'Pocztówki czekają przy zabytkach, jedna w innej dzielnicy. Strzałka pokazuje, w którą stronę iść.',
   missing: 'Jeszcze nieodkryta',
   keep: 'Do albumu',
   back: 'Wróć do albumu',

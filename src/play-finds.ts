@@ -8,10 +8,10 @@ import {
   type SportsCard,
 } from './content/finds';
 import { itemTexts } from './content/items';
-import { questTexts } from './content/pl';
+import { wayTo as wayBetween } from './content/ways';
 import type { Position } from './core/city-map';
 import { addFound, splitFound } from './core/finds';
-import { arrowTowards, distance, placeInReach } from './core/places';
+import { placeInReach } from './core/places';
 import type { Level } from './core/puzzle';
 import { noRecords } from './core/records';
 import type { SaveGame } from './core/save';
@@ -111,7 +111,7 @@ export function startFinds(options: FindOptions): Finds {
     },
     openCollections(position) {
       const wayTo = (place: Position): string | undefined =>
-        position && questTexts.way(arrowTowards(position, place), distance(position, place));
+        position && wayBetween(position, place);
       showCollections(ui, {
         figures: figures.map((figure) => ({
           figure,

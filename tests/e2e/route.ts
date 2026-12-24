@@ -7,7 +7,7 @@ import { decodeCity, isWalkable, type CityFile, type Position } from '../../src/
 import { FACINGS, neighbour, type Facing } from '../../src/core/movement';
 import { playerPosition } from './city';
 
-const map = decodeCity(JSON.parse(readFileSync('public/city/map.json', 'utf8')) as CityFile);
+const map = decodeCity(JSON.parse(readFileSync('public/city/old-town.json', 'utf8')) as CityFile);
 const KEYS: Readonly<Record<Facing, string>> = {
   down: 'ArrowDown',
   up: 'ArrowUp',

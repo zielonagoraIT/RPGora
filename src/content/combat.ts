@@ -27,6 +27,13 @@ export const cityOpponents: readonly OpponentPost[] = [
   { kind: 'pigeon', x: 20, y: -14 },
   { kind: 'spam', x: 19, y: -45 },
   { kind: 'pigeon', x: 66, y: 3 },
+  // Wine Hill
+  { kind: 'rat', x: 515, y: 128 },
+  { kind: 'rat', x: 513, y: 130 },
+  { kind: 'rat', x: 516, y: 131 },
+  { kind: 'pigeon', x: 489, y: 98 },
+  { kind: 'pigeon', x: 590, y: 60 },
+  { kind: 'spam', x: 470, y: -10 },
 ];
 
 export interface ToyTexts {
@@ -76,7 +83,7 @@ export const fightTexts = {
   life: 'Życie',
   /** Shown only on the harder level. Younger players read the bar alone. */
   lifePoints: (left: number, all: number) => `${String(left)}/${String(all)}`,
-  tired: 'Pora na odpoczynek! Chwila przy ratuszu i można próbować dalej.',
+  tired: 'Pora na odpoczynek! Chwila przerwy i można próbować dalej.',
   firstWin: (points: number) => `Pierwsza taka wygrana: ${String(points)} punktów!`,
   gaveUp: {
     pigeon: 'Gołąb obraził się i odleciał.',

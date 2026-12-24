@@ -1,25 +1,21 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { questPlaces, residents } from '../../src/content/clock-quest';
+import { busStops } from '../../src/content/bus';
+import { districts, oldTown } from '../../src/content/districts';
+import { questPlaces as clockPlaces } from '../../src/content/clock-quest';
+import { gardener } from '../../src/content/gardener';
 import { cityOpponents } from '../../src/content/combat';
 import { cityFood } from '../../src/content/food';
 import { chessResidents } from '../../src/content/chess';
 import { chests, figures, findTexts } from '../../src/content/finds';
 import { postcards } from '../../src/content/postcards';
 import { marketSquare } from '../../src/content/shortcuts';
-import {
-  decodeCity,
-  isWalkable,
-  withObstacles,
-  type CityFile,
-  type Position,
-} from '../../src/core/city-map';
-import { neighbour, type Facing } from '../../src/core/movement';
 import { distance } from '../../src/core/places';
 import { addFound, CARD_IDS, FIGURE_IDS, parseFound, splitFound } from '../../src/core/finds';
 import { chestArt, cardArt, figureArt, findColours } from '../../src/core/find-art';
 import { isRightAnswer, LEVELS } from '../../src/core/puzzle';
 import { reachable, tileKey } from './reachable';
+
+const questPlaces = [...clockPlaces, gardener];
 
 describe('collecting things', () => {
   it('keeps every thing once, in the order found', () => {
@@ -40,27 +36,16 @@ describe('collecting things', () => {
 });
 
 describe('the postcards in the city', () => {
-  const file = JSON.parse(readFileSync('public/city/map.json', 'utf8')) as CityFile;
-  const map = withObstacles(decodeCity(file), residents);
-
-  it('can all be reached on foot', () => {
-    const key = ({ x, y }: Position) => `${String(x)},${String(y)}`;
-    const reached = new Set<string>();
-    const queue: Position[] = [map.start];
-    for (let position = queue.pop(); position; position = queue.pop()) {
-      if (reached.has(key(position)) || !isWalkable(map, position)) continue;
-      reached.add(key(position));
-      for (const facing of ['up', 'down', 'left', 'right'] satisfies Facing[]) {
-        queue.push(neighbour(position, facing));
-      }
-    }
-    expect(postcards.filter((card) => !reached.has(key(card)))).toEqual([]);
+  it('can all be reached on foot from the start of their district', () => {
+    const tiles = reachable();
+    expect(postcards.filter((card) => !tiles.has(tileKey(card)))).toEqual([]);
   });
 
   it('lie away from the start, the quest and the opponents', () => {
     for (const card of postcards) {
       // Further than a hero reaches to use a place, so a card never opens over a conversation.
-      const crowded = [map.start, ...questPlaces, ...cityOpponents].filter(
+      const starts = districts.map(({ start }) => start);
+      const crowded = [...starts, ...busStops, ...questPlaces, ...cityOpponents].filter(
         (place) => distance(card, place) < 8,
       );
       expect(crowded, card.id).toEqual([]);
@@ -133,6 +118,5 @@ it('a long way is told in kilometres', () => {
 });
 
 it('the first shortcut leads to where the hero starts', () => {
-  const { start } = JSON.parse(readFileSync('public/city/map.json', 'utf8')) as CityFile;
-  expect(marketSquare).toMatchObject(start);
+  expect(marketSquare).toMatchObject(oldTown.start);
 });
