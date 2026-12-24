@@ -1,9 +1,17 @@
-import type { HatId, ItemId, TrinketId } from '../core/gear';
+import { splitFound } from '../core/finds';
+import {
+  MORE_POCKETS,
+  POCKETS,
+  type AmuletId,
+  type HatId,
+  type ItemId,
+  type TrinketId,
+} from '../core/gear';
 import type { SaveGame } from '../core/save';
-import { splitPostcards } from '../core/postcards';
 import type { ToyId } from '../core/toys';
 import type { StepId } from './clock-quest';
 import { toyTexts } from './combat';
+import { chests, figures, type ChestId } from './finds';
 import { postcards } from './postcards';
 
 /**
@@ -12,7 +20,11 @@ import { postcards } from './postcards';
  * done what it takes.
  */
 type Source =
-  'start' | { readonly step: StepId; readonly hint: string } | { readonly postcards: number };
+  | 'start'
+  | { readonly step: StepId; readonly hint: string }
+  | { readonly chest: ChestId; readonly hint: string }
+  | { readonly postcards: number }
+  | { readonly figures: number };
 
 const sources: Record<ItemId, Source> = {
   bubbles: 'start',
@@ -29,17 +41,34 @@ const sources: Record<ItemId, Source> = {
   compass: { postcards: 1 },
   helmet: { postcards: 3 },
   giant: { postcards: 6 },
+  'cat-eye': { chest: 'chest-west', hint: 'Leży w skrzynce szczurów, na zachód od rynku.' },
+  feather: { chest: 'chest-north', hint: 'Leży w skrzynce gołębi, na północ od ratusza.' },
+  amber: { figures: 8 },
 };
 
-export function ownedItems({ quest, postcards: found = [] }: SaveGame): readonly ItemId[] {
-  const cards = splitPostcards(postcards, found).found.length;
+/** Things found, without those from another version of the game. */
+const foundFigures = ({ figures: found = [] }: SaveGame): number =>
+  splitFound(figures, found).found.length;
+
+export function ownedItems(save: SaveGame): readonly ItemId[] {
+  const { quest, postcards: found = [] } = save;
+  const cards = splitFound(postcards, found).found.length;
+  const opened = splitFound(chests, save.chests ?? []).found.map(({ id }) => id);
   return (Object.keys(sources) as ItemId[]).filter((id) => {
     const source = sources[id];
     if (source === 'start') return true;
     if ('postcards' in source) return cards >= source.postcards;
+    if ('figures' in source) return foundFigures(save) >= source.figures;
+    if ('chest' in source) return opened.includes(source.chest);
     return quest?.done.includes(source.step) ?? false;
   });
 }
+
+const FIGURES_FOR_POCKET = 4;
+
+/** How many toys fit in the backpack. */
+export const pocketCount = (save: SaveGame): number =>
+  foundFigures(save) >= FIGURES_FOR_POCKET ? MORE_POCKETS : POCKETS;
 
 const cardsNeeded: Readonly<Record<number, string>> = {
   1: 'Znajdź pierwszą pocztówkę.',
@@ -51,7 +80,9 @@ const cardsNeeded: Readonly<Record<number, string>> = {
 export function howToGet(id: ItemId): string {
   const source = sources[id];
   if (source === 'start') return '';
-  return 'hint' in source ? source.hint : (cardsNeeded[source.postcards] ?? '');
+  if ('hint' in source) return source.hint;
+  if ('figures' in source) return gearTexts.figuresNeeded(source.figures);
+  return cardsNeeded[source.postcards] ?? '';
 }
 
 interface ItemTexts {
@@ -59,7 +90,7 @@ interface ItemTexts {
   readonly description: string;
 }
 
-const wearableTexts: Record<HatId | TrinketId, ItemTexts> = {
+const wearableTexts: Record<HatId | TrinketId | AmuletId, ItemTexts> = {
   'postman-cap': {
     name: 'Czapka listonosza',
     description: 'Natrętne wiadomości zauważają Cię dopiero z bliska.',
@@ -74,6 +105,9 @@ const wearableTexts: Record<HatId | TrinketId, ItemTexts> = {
     name: 'Odblask',
     description: 'Widać Cię z daleka. Po zaczepce dłużej masz spokój.',
   },
+  'cat-eye': { name: 'Kocie oko', description: 'Szczury zauważają Cię dopiero z bliska.' },
+  feather: { name: 'Gołębie piórko', description: 'Gołębie szybciej dają za wygraną.' },
+  amber: { name: 'Kropla bursztynu', description: 'Życie wraca szybciej, także z wiankiem.' },
 };
 
 export const itemTexts: Record<ItemId, ItemTexts> = {
@@ -82,10 +116,14 @@ export const itemTexts: Record<ItemId, ItemTexts> = {
 };
 
 export const gearTexts = {
-  toys: 'Zabawki w trzech kieszeniach',
+  toys: (pockets: number) => `Zabawki, kieszenie: ${String(pockets)}`,
+  biggerBackpack: `Znajdź ${String(FIGURES_FOR_POCKET)} bachusiki, a plecak urośnie o czwartą kieszeń.`,
+  newPocket: 'Plecak urósł! Ma teraz cztery kieszenie na zabawki.',
+  figuresNeeded: (count: number) => `Znajdź wszystkie bachusiki, jest ich ${String(count)}.`,
   toysHint: 'Wybrana zabawka zajmie miejsce tej, którą masz w ręce.',
   hats: 'Na głowę',
   trinkets: 'Przy plecaku',
+  amulets: 'Amulet na szyję',
   inHand: 'W ręce',
   inPocket: 'W kieszeni',
   worn: 'Założone',

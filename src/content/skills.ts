@@ -33,7 +33,7 @@ export const heroTexts = {
     next === undefined
       ? `Punkty: ${String(points)}. To najwyższy poziom!`
       : `Punkty: ${String(points)}. Następny poziom od ${String(next)}.`,
-  pointsHint: 'Punkty dają misje, zagadki i pocztówki.',
+  pointsHint: 'Punkty dają misje, zagadki, pocztówki, bachusiki i skrzynki.',
   skills: 'Umiejętności',
   choose: 'Wybierz nową umiejętność. Z czasem zdobędziesz wszystkie.',
   nextSkill: 'Nową umiejętność wybierzesz na następnym poziomie.',

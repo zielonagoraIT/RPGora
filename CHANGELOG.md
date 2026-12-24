@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- Eight little figures of Bacchus to find near the usual ways, and six cards with invented athletes, each with a true fact about their sport.
+- Five chests opened with a puzzle on two levels. A chest says what is inside before it is opened, and it never changes.
+- Three amulets with one use each, and a fourth pocket for a toy after four figures.
+- Records of the way walked, opponents chased away and the best streak. They stay in the player's own save.
 - Packs of rats, quick but easily discouraged, and grapes that keep them busy for a moment.
 - Food in the city: fruit and vegetables give life back, sweets give ten seconds of energy and cost some life.
 - Chess with two residents at stone tables on the market square: Tymek plays on the easy level and Pani Irena on the hard one. Eleven short tasks teach the pieces and checkmate, and a whole game has hints, moves to take back and a place in the save.

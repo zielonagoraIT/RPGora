@@ -6,6 +6,7 @@ import type { HatId } from '../core/gear';
 import type { ToyId } from '../core/toys';
 import { CHOOSE_EVENT, LURE_EVENT, POWERS_EVENT, THROW_EVENT } from './fight-layer';
 import type { Facing } from '../core/movement';
+import type { GroundThing } from './ground-markers';
 import { isGamePaused, rememberPause } from './pause';
 import { TitleScene } from './title-scene';
 import { TowerScene, type TowerOptions } from './tower-scene';
@@ -30,6 +31,7 @@ export interface Game {
   /** For a hero who has learned something during the walk. */
   readonly setPowers: (powers: HeroPowers) => void;
   readonly markPostcards: (places: readonly Position[]) => void;
+  readonly markFinds: (things: readonly GroundThing[]) => void;
   /** Puts another hat on the hero in the city, or takes it off. */
   readonly dressHero: (hat: HatId | undefined) => void;
   /** Moves the hero within the city. Does nothing when the hero is elsewhere. */
@@ -73,6 +75,9 @@ export function createGame(parent: HTMLElement): Game {
     },
     markPostcards: (places) => {
       city.markPostcards(places);
+    },
+    markFinds: (things) => {
+      city.markFinds(things);
     },
     moveHero: (to) => {
       if (game.scene.isActive('city')) city.moveHero(to);

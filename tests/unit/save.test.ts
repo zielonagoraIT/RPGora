@@ -125,6 +125,26 @@ describe('parseSave with damaged or foreign text', () => {
     expect(parseSave(altered({ chess: 7 }))).toEqual({ ok: true, save });
   });
 
+  it('remembers finds and records, and drops what it cannot read', () => {
+    const finds = {
+      figures: ['kite'],
+      chests: ['chest-west'],
+      records: { steps: 1200, chased: 7, bestStreak: 3 },
+    };
+    expect(parseSave(altered(finds))).toMatchObject({ save: finds });
+    const strange = {
+      figures: 'all',
+      chests: [7, 'chest-west'],
+      records: { steps: -4, chased: 'x' },
+    };
+    const parsed = parseSave(altered(strange));
+    expect(parsed.ok && parsed.save).toEqual({
+      ...save,
+      chests: ['chest-west'],
+      records: { steps: 0, chased: 0, bestStreak: 0 },
+    });
+  });
+
   it.each([
     ['is not an object', 'rynek'],
     ['is between tiles', { x: 1.5, y: 2, facing: 'up' }],
