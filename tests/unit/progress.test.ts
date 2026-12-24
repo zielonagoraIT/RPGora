@@ -1,13 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { clockQuest } from '../../src/content/clock-quest';
 import { historyAt } from '../../src/content/history';
+import { chessResidents } from '../../src/content/chess';
+import { chests, figures } from '../../src/content/finds';
 import { postcards } from '../../src/content/postcards';
-import { heroLevel, stepPoints } from '../../src/content/progress';
+import { beatenKinds, FIRST_WIN_POINTS, heroLevel, stepPoints } from '../../src/content/progress';
 import { questPlaces, story } from '../../src/content/story';
+import { opponentKinds } from '../../src/core/combat';
 import { defaultLook } from '../../src/core/hero';
 import { levelAt, sumPoints } from '../../src/core/progress';
 import type { SaveGame } from '../../src/core/save';
-import { learnedSkills, learnSkill, SKILL_IDS, skillsToChoose } from '../../src/core/skills';
+import {
+  learnedSkills,
+  learnSkill,
+  SKILL_IDS,
+  skillsToChoose,
+  upgradedSkills,
+  upgradeSkill,
+  upgradesToChoose,
+} from '../../src/core/skills';
 
 const steps = clockQuest.map(({ id }) => id);
 const cards = postcards.map(({ id }) => id);
@@ -22,10 +33,11 @@ describe('levels', () => {
     expect(levelAt(0)).toEqual({ level: 1, points: 0, next: 40 });
     expect(levelAt(39).level).toBe(1);
     expect(levelAt(40).level).toBe(2);
+    expect([419, 420, 559, 560].map((points) => levelAt(points).level)).toEqual([5, 6, 6, 7]);
   });
 
   it('end at the highest one', () => {
-    expect(levelAt(100_000)).toEqual({ level: 5, points: 100_000 });
+    expect(levelAt(100_000)).toEqual({ level: 7, points: 100_000 });
   });
 
   it('count every id once and ignore unknown ones', () => {
@@ -53,14 +65,48 @@ describe('the level of a saved hero', () => {
     expect(worth(steps.length, story.length)).toBe(200);
   });
 
+  it('counts the first win over each kind, and nothing twice', () => {
+    const { hero } = saved([], []);
+    expect(heroLevel({ hero, beaten: ['pigeon'] }).points).toBe(FIRST_WIN_POINTS);
+    expect(heroLevel({ hero, beaten: ['pigeon', 'pigeon', 'dragon'] }).points).toBe(
+      FIRST_WIN_POINTS,
+    );
+  });
+
+  it('believes that a finished fight of a quest was won, also in an older save', () => {
+    const save = { ...saved(['impostor', 'cellar-ghosts'], []), beaten: ['rat', 'ghost'] };
+    expect(beatenKinds(save)).toEqual(['rat', 'ghost', 'impostor']);
+    expect(beatenKinds(saved(['constructor'], []))).toEqual([]);
+  });
+
+  it('reaches the highest one without everything the city has to offer', () => {
+    const everything: SaveGame = {
+      ...saved(
+        story.map(({ id }) => id),
+        cards,
+      ),
+      figures: figures.map(({ id }) => id),
+      chests: chests.map(({ id }) => id),
+      beaten: Object.keys(opponentKinds),
+      chess: {
+        solved: chessResidents.flatMap(({ tasks }) => tasks.map(({ id }) => id)),
+        won: chessResidents.map(({ id }) => id),
+        games: {},
+      },
+    };
+    const { points } = heroLevel(everything);
+    expect(levelAt(Math.floor(points * 0.85)).next).toBeUndefined();
+  });
+
   it('counts figures and opened chests', () => {
     const { hero } = saved([], []);
     expect(heroLevel({ hero, figures: ['kite', 'snail'], chests: ['chest-west'] }).points).toBe(20);
   });
 
-  it('reaches every skill with what the city offers today', () => {
+  it('reaches every skill but no upgrade with one quest and the postcards', () => {
     const { level } = heroLevel(saved(steps, cards));
     expect(skillsToChoose([], level)).toBe(SKILL_IDS.length);
+    expect(upgradesToChoose([], SKILL_IDS, level)).toBe(0);
   });
 });
 
@@ -83,14 +129,48 @@ describe('skills', () => {
   });
 });
 
+describe('upgrades', () => {
+  it('come after all the skills, one with each level', () => {
+    expect([5, 6, 7].map((level) => upgradesToChoose([], SKILL_IDS, level))).toEqual([0, 1, 2]);
+    expect(upgradesToChoose([], ['logic'], 7)).toBe(0);
+    expect(upgradesToChoose(['logic'], SKILL_IDS, 6)).toBe(0);
+  });
+
+  it('are chosen once for a skill', () => {
+    expect(upgradeSkill([], SKILL_IDS, 5, 'logic')).toEqual([]);
+    expect(upgradeSkill([], SKILL_IDS, 7, 'logic')).toEqual(['logic']);
+    expect(upgradeSkill(['logic'], SKILL_IDS, 7, 'logic')).toEqual(['logic']);
+    expect(upgradeSkill(['logic'], SKILL_IDS, 7, 'history')).toEqual(['logic', 'history']);
+    expect(upgradeSkill(['logic'], SKILL_IDS, 6, 'history')).toEqual(['logic']);
+  });
+
+  it('in an edited save count only for learned skills and up to the level', () => {
+    expect(upgradedSkills(SKILL_IDS, SKILL_IDS, 6)).toEqual(['logic']);
+    expect(upgradedSkills(['history'], ['logic'], 7)).toEqual([]);
+    expect(upgradedSkills(SKILL_IDS, SKILL_IDS, 4)).toEqual([]);
+  });
+});
+
 describe('questions about history', () => {
+  const linesAt = (place: string, level: 'easy' | 'hard') =>
+    historyAt(place, level)
+      .flatMap(({ lines }) => lines)
+      .join();
+
   it('have answers at nearly every place, and none where there is nothing to ask', () => {
-    const silent = questPlaces.filter(({ id }) => !historyAt(id, 'easy'));
+    const silent = questPlaces.filter(({ id }) => historyAt(id, 'easy').length === 0);
     expect(silent.map(({ id }) => id)).toEqual(['tower-door']);
   });
 
+  it('get a second one at the same places after the upgrade', () => {
+    for (const { id } of questPlaces) {
+      const before = historyAt(id, 'easy');
+      expect(historyAt(id, 'easy', true)).toHaveLength(before.length * 2);
+    }
+  });
+
   it('help with the Roman year only where the board shows one', () => {
-    expect(historyAt('plaque', 'hard')?.join()).toContain('CD to 400');
-    expect(historyAt('plaque', 'easy')?.join()).not.toContain('CD to 400');
+    expect(linesAt('plaque', 'hard')).toContain('CD to 400');
+    expect(linesAt('plaque', 'easy')).not.toContain('CD to 400');
   });
 });

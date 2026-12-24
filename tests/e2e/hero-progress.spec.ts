@@ -35,7 +35,8 @@ test('a player of an older version finds the earned level and chooses skills', a
     .click();
   const window = page.getByRole('dialog');
   await expect(window.getByRole('heading', { name: 'Poziom 4' })).toBeVisible();
-  await expect(window).toContainText('Punkty: 200. Następny poziom od 300.');
+  // 200 for the quest and 5 for the win over the impostor in it
+  await expect(window).toContainText('Punkty: 205. Następny poziom od 300.');
 
   for (const skill of ['Logika', 'Historia', 'Pierwsza pomoc']) {
     await window.getByRole('button', { name: skill }).click();
@@ -129,6 +130,98 @@ test('history adds a question to a conversation', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Historia: zapytaj' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Zamknij' }).click();
   await expect(page.locator('dialog')).toHaveCount(0);
+});
+
+const ALL_SKILLS = ['logic', 'history', 'net-safety', 'first-aid'];
+const CELLAR = ['cellar-meet', 'cellar-ghosts', 'cellar-king', 'cellar-ending'];
+
+test('level 6 makes one skill better, and the choice stays', async ({ page }) => {
+  // Two quests, one postcard and the three wins inside them
+  const save = { skills: ALL_SKILLS, postcards: ['town-hall'], ...besideHalina };
+  await continueWith(page, [...FINISHED, ...CELLAR], save);
+  await page
+    .getByRole('button', { name: 'Plecak, ulepszenie do wybrania, punkty do rozdania' })
+    .click();
+  const window = page.getByRole('dialog');
+  await expect(window.getByRole('heading', { name: 'Poziom 6' })).toBeVisible();
+  await expect(window).toContainText('Punkty: 435. Następny poziom od 560.');
+  await window.getByRole('button', { name: 'Historia' }).click();
+  await expect(window.getByText('Ulepszona')).toHaveCount(1);
+  await expect(window.getByText('Masz ją')).toHaveCount(3);
+  await expect(window.getByRole('button', { name: 'Logika' })).toHaveCount(0);
+  await window.getByRole('button', { name: 'Wróć do gry' }).click();
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Graj dalej' }).click();
+  await expect(page.getByRole('button', { name: 'Plecak, punkty do rozdania' })).toBeVisible();
+  // The first question about history is followed by another one.
+  await page.getByRole('button', { name: 'Porozmawiaj z panią Haliną' }).click();
+  await page.getByRole('button', { name: 'Historia: zapytaj o dawne czasy' }).click();
+  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Historia: zapytaj o coś jeszcze' }).click();
+  await expect(page.getByText('w 1323 roku')).toBeVisible();
+  await page.getByRole('button', { name: 'Dalej' }).click();
+  await expect(page.getByRole('button', { name: 'Historia: zapytaj' })).toHaveCount(0);
+});
+
+test('upgraded logic helps twice in one puzzle', async ({ page }) => {
+  // Enough points for level 6 while the first quest still waits for an answer
+  await continueWith(page, ['meet', 'witnesses', ...CELLAR], {
+    skills: ALL_SKILLS,
+    upgrades: ['logic'],
+    postcards: [
+      'town-hall',
+      'baths-tower',
+      'timber-church',
+      'cathedral',
+      'theatre',
+      'philharmonic',
+    ],
+    figures: [
+      'kite',
+      'umbrella',
+      'nightcap',
+      'ice-cream',
+      'snail',
+      'balloon-seller',
+      'cactus',
+      'paper-hat',
+    ],
+    chests: ['chest-west'],
+  });
+  await page.getByRole('button', { name: 'Otwórz telefon' }).click();
+  const logic = page.getByRole('button', { name: 'Logika' });
+  await logic.click();
+  await expect(page.getByLabel('Zegar na wieży nie działa.')).toBeDisabled();
+  await expect(page.getByLabel('Dzień dobry!')).toBeEnabled();
+  await logic.click();
+  await expect(page.getByLabel('Dzień dobry!')).toBeDisabled();
+  await expect(logic).toBeDisabled();
+});
+
+test('the first win over an opponent may bring a new level, the next one gives nothing', async ({
+  page,
+}) => {
+  const spot = { place: { x: -2, y: 45, facing: 'left' } };
+  // 35 points: the first quest has begun, and five figures are found.
+  await continueWith(page, ['meet'], {
+    ...spot,
+    figures: ['kite', 'umbrella', 'nightcap', 'ice-cream', 'snail'],
+  });
+  const message = page.getByRole('status');
+  await page.keyboard.down('Space');
+  await expect(message).toContainText('Pierwsza taka wygrana: 5 punktów! Poziom 2!', {
+    timeout: 15_000,
+  });
+  await page.keyboard.up('Space');
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Graj dalej' }).click();
+  await expect(page.locator('#game')).toHaveAttribute('data-player', /.+/);
+  await page.keyboard.down('Space');
+  await expect(message).toContainText('Gołąb obraził się', { timeout: 15_000 });
+  await expect(message).not.toContainText('Pierwsza taka wygrana');
+  await page.keyboard.up('Space');
 });
 
 test('first aid makes the life bar longer', async ({ page }) => {

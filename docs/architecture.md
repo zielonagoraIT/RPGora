@@ -71,9 +71,9 @@ To change what residents say, edit `src/content/clock-quest.ts` or `src/content/
 
 ## Levels and skills
 
-`src/core/progress.ts` turns points into a level, and `src/content/progress.ts` says what each quest step and postcard is worth. Fights give nothing. The points are not saved, because they follow from the finished steps and the found postcards. Players of older versions therefore have the level they deserve, and nothing can be counted twice. A new quest needs only its rows in the table of points.
+`src/core/progress.ts` turns points into a level, and `src/content/progress.ts` says what each quest step, postcard and other discovery is worth. The first win over each kind of opponents gives a few points, and later ones give nothing. The points are not saved, because they follow from the finished steps, the found things and the list of beaten kinds. Bosses and ghosts are missing from that list in older saves, so `beatenKinds` also takes the finished steps as a proof. Players of older versions therefore have the level they deserve, and nothing can be counted twice. A new quest needs only its rows in the table of points. A test keeps the highest level within 85% of all points in the game.
 
-Every level after the first gives one skill to choose. The save keeps the chosen ids, and `learnedSkills` allows no more of them than the level does. Logic adds a button to every puzzle, with help worked out from the puzzle itself by `logicHelp`. History adds a question to conversations, with answers in `src/content/history.ts`. Safety on the internet and first aid change a fight through `HeroPowers` in `src/core/combat.ts`, and add advice to its messages.
+Levels 2 to 5 give one skill each to choose, and later ones an upgrade of a learned skill. The save keeps the chosen ids, and `learnedSkills` allows no more of them than the level does. `upgradedSkills` does the same for upgrades. Logic adds a button to every puzzle, with help worked out from the puzzle itself by `logicHelp`, and the upgrade gives a second piece of help. History adds a question to conversations, or two after the upgrade, with answers in `src/content/history.ts`. Safety on the internet and first aid change a fight through `HeroPowers` in `src/core/combat.ts`, and add advice to its messages.
 
 ## Weak connections
 

@@ -12,8 +12,8 @@ import { button, element, notice } from './dom';
 
 /** Extra help, on top of the hints that everyone gets. */
 export interface PuzzleHelp {
-  /** Adds the button for a hero who knows logic. */
-  readonly logic?: boolean;
+  /** Pieces of help from the skill of logic. */
+  readonly logic?: number;
   /** Pieces of help from the hero's intelligence. */
   readonly clever?: number;
 }
@@ -46,7 +46,7 @@ export function showPuzzle(
   puzzle: Puzzle,
   options: PuzzleOptions,
 ): PuzzleWindow {
-  const { onSolved, onWrong, logic, clever = 0, otherLevel, onClosed } = options;
+  const { onSolved, onWrong, logic = 0, clever = 0, otherLevel, onClosed } = options;
   const dialog = openDialog(root, onClosed);
   const field = puzzle.kind === 'number' ? numberField(puzzle.label) : optionsField(puzzle);
   const message = notice();
@@ -63,23 +63,34 @@ export function showPuzzle(
     hintButton.disabled = hintsShown >= puzzle.hints.length;
     if (hint) showHint(hint);
   });
-  const logicButton = button(puzzleTexts.logic, () => {
-    logicButton.disabled = true;
-    const help = logicHelp(puzzle);
-    if ('lastDigit' in help) {
-      showHint(puzzleTexts.logicDigit(help.lastDigit));
-    } else {
+  /** Gives its help piece by piece. Missing when there is none for this puzzle. */
+  const helpButton = <Help>(
+    label: string,
+    helps: readonly Help[],
+    give: (help: Help) => void,
+  ): HTMLButtonElement[] => {
+    if (helps.length === 0) return [];
+    let given = 0;
+    const help = button(label, () => {
+      const next = helps[given++];
+      help.disabled = given >= helps.length;
+      if (next !== undefined) give(next);
+    });
+    return [help];
+  };
+  const logicButton = helpButton(puzzleTexts.logic, logicHelp(puzzle, logic), (help) => {
+    if ('wrongOption' in help) {
       field.ruleOut?.(help.wrongOption);
       showHint(puzzleTexts.logicOption);
+    } else {
+      showHint(
+        'lessThan' in help
+          ? puzzleTexts.logicLimit(help.lessThan)
+          : puzzleTexts.logicDigits(help.lastDigits),
+      );
     }
   });
-
-  const cleverHelps = cleverHelp(puzzle, clever);
-  let cleverShown = 0;
-  const cleverButton = button(puzzleTexts.clever, () => {
-    const help = cleverHelps[cleverShown++];
-    cleverButton.disabled = cleverShown >= cleverHelps.length;
-    if (!help) return;
+  const cleverButton = helpButton(puzzleTexts.clever, cleverHelp(puzzle, clever, logic), (help) => {
     if ('firstDigits' in help) {
       showHint(puzzleTexts.cleverDigits(help.firstDigits));
     } else {
@@ -106,13 +117,7 @@ export function showPuzzle(
     element(
       'div',
       { className: 'actions' },
-      ...[
-        check,
-        hintButton,
-        ...(logic ? [logicButton] : []),
-        ...(cleverHelps.length > 0 ? [cleverButton] : []),
-        leave,
-      ],
+      ...[check, hintButton, ...logicButton, ...cleverButton, leave],
     ),
   );
   if (otherLevel) {

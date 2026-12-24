@@ -84,6 +84,7 @@ export const fightTexts = {
   /** Shown only on the harder level. Younger players read the bar alone. */
   lifePoints: (left: number, all: number) => `${String(left)}/${String(all)}`,
   tired: 'Pora na odpoczynek! Chwila przerwy i można próbować dalej.',
+  firstWin: (points: number) => `Pierwsza taka wygrana: ${String(points)} punktów!`,
   gaveUp: {
     pigeon: 'Gołąb obraził się i odleciał.',
     rat: 'Pisk! Szczur uciekł w stronę piwnic.',

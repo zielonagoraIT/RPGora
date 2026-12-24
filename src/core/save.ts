@@ -28,6 +28,10 @@ export interface SaveGame {
   readonly toy?: ToyId;
   /** In the order of choosing. Missing until the first one is chosen. */
   readonly skills?: readonly SkillId[];
+  /** Skills made better, in the order of choosing. Missing until the first one. */
+  readonly upgrades?: readonly SkillId[];
+  /** Kinds of opponents who gave up at least once. Missing until the first one. */
+  readonly beaten?: Found;
   /** What the hero carries and wears. Missing until the player changes it. */
   readonly gear?: Gear;
   /** Missing until the first task or game of chess. */
@@ -73,6 +77,8 @@ export function parseSave(text: string): ParsedSave {
   const records = parseRecords(data.records);
   const toy = parseToy(data.toy);
   const skills = parseSkills(data.skills);
+  const upgrades = parseSkills(data.upgrades);
+  const beaten = parseFound(data.beaten);
   const gear = parseGear(data.gear);
   const chess = parseChess(data.chess);
   const stats = parseStats(data.stats);
@@ -88,6 +94,8 @@ export function parseSave(text: string): ParsedSave {
       ...(records && { records }),
       ...(toy && { toy }),
       ...(skills && { skills }),
+      ...(upgrades && { upgrades }),
+      ...(beaten && { beaten }),
       ...(gear && { gear }),
       ...(chess && { chess }),
       ...(stats && { stats }),

@@ -19,6 +19,15 @@ describe('saving and reading back', () => {
     expect(parseSave(serialiseSave(save))).toEqual({ ok: true, save });
   });
 
+  it('keeps upgrades and beaten opponents, and drops what cannot be read', () => {
+    const later: SaveGame = { ...save, upgrades: ['history'], beaten: ['pigeon', 'rat'] };
+    expect(parseSave(serialiseSave(later))).toEqual({ ok: true, save: later });
+    expect(parseSave(altered({ upgrades: ['flying', 'logic'], beaten: 'all' }))).toEqual({
+      ok: true,
+      save: { ...save, upgrades: ['logic'] },
+    });
+  });
+
   it('works before the hero has entered the city', () => {
     const fresh: SaveGame = { hero: save.hero };
     expect(parseSave(serialiseSave(fresh))).toEqual({ ok: true, save: fresh });

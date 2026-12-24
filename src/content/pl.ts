@@ -123,7 +123,11 @@ export const puzzleTexts = {
   hint: 'Podpowiedź',
   logic: 'Logika',
   logicOption: 'Logika: jedna z odpowiedzi na pewno odpada.',
-  logicDigit: (digit: string) => `Logika: sprawdź wynik. Ostatnia cyfra to ${digit}.`,
+  logicDigits: (digits: string) =>
+    digits.length > 1
+      ? `Logika: sprawdź wynik. Ostatnie dwie cyfry to ${digits}.`
+      : `Logika: sprawdź wynik. Ostatnia cyfra to ${digits}.`,
+  logicLimit: (limit: number) => `Logika: wynik jest mniejszy niż ${String(limit)}.`,
   clever: 'Inteligencja',
   cleverOption: 'Inteligencja: tę odpowiedź też można odrzucić.',
   cleverDigits: (digits: string) => `Inteligencja: wynik zaczyna się od ${digits}.`,

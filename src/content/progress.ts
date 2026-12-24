@@ -1,3 +1,5 @@
+import type { OpponentKind } from '../core/combat';
+import { addFound, type Found } from '../core/finds';
 import { levelAt, sumPoints, type HeroLevel } from '../core/progress';
 import type { SaveGame } from '../core/save';
 import { chessResidents, TASK_POINTS, WIN_POINTS } from './chess';
@@ -34,6 +36,33 @@ const chessWinPoints = Object.fromEntries(
   chessResidents.map(({ id, level }) => [id, WIN_POINTS[level]]),
 );
 
+/** For the first win over each kind of opponents. Later ones give nothing. */
+export const FIRST_WIN_POINTS = 5;
+const firstWinPoints: Readonly<Record<OpponentKind, number>> = {
+  pigeon: FIRST_WIN_POINTS,
+  spam: FIRST_WIN_POINTS,
+  rat: FIRST_WIN_POINTS,
+  impostor: FIRST_WIN_POINTS,
+  ghost: FIRST_WIN_POINTS,
+  'rat-king': FIRST_WIN_POINTS,
+};
+
+/** Steps that nobody finishes without this win, so they prove it in older saves too. */
+const provenWins: Partial<Record<StepId, OpponentKind>> = {
+  impostor: 'impostor',
+  'cellar-ghosts': 'ghost',
+  'cellar-king': 'rat-king',
+};
+
+/** Kinds of opponents who have given up at least once. */
+export function beatenKinds({ beaten = [], quest }: SaveGame): Found {
+  const wins: Readonly<Record<string, OpponentKind>> = provenWins;
+  return (quest?.done ?? []).reduce((kinds, step) => {
+    const kind = Object.hasOwn(wins, step) ? wins[step] : undefined;
+    return kind ? addFound(kinds, kind) : kinds;
+  }, beaten);
+}
+
 export function heroLevel(save: SaveGame): HeroLevel {
   const { quest, postcards: found, chess } = save;
   return levelAt(
@@ -41,6 +70,7 @@ export function heroLevel(save: SaveGame): HeroLevel {
       sumPoints(postcardPoints, found ?? []) +
       sumPoints(figurePoints, save.figures ?? []) +
       sumPoints(chestPoints, save.chests ?? []) +
+      sumPoints(firstWinPoints, beatenKinds(save)) +
       sumPoints(chessTaskPoints, chess?.solved ?? []) +
       sumPoints(chessWinPoints, chess?.won ?? []),
   );

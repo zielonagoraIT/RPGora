@@ -10,10 +10,16 @@ import { gearSection, type GearChoices, type GearState } from './gear-section';
 import { createHeroPortrait } from './hero-portrait';
 import { statBoxes } from './stat-picker';
 
+export interface Waiting {
+  readonly skills: number;
+  readonly upgrades: number;
+  readonly points: number;
+}
+
 export interface HeroButton {
   readonly element: HTMLButtonElement;
-  /** Shows how many skills and points are waiting for the player. */
-  call(waiting: { readonly skills: number; readonly points: number }): void;
+  /** Shows how many skills, upgrades and points are waiting for the player. */
+  call(waiting: Waiting): void;
 }
 
 export function createHeroButton(onOpen: () => void): HeroButton {
@@ -21,11 +27,12 @@ export function createHeroButton(onOpen: () => void): HeroButton {
   open.hidden = true;
   return {
     element: open,
-    call({ skills, points }) {
-      open.classList.toggle('calling', skills > 0 || points > 0);
+    call({ skills, upgrades, points }) {
+      open.classList.toggle('calling', skills > 0 || upgrades > 0 || points > 0);
       const label = [
         heroTexts.open,
         ...(skills > 0 ? [heroTexts.skillWaiting] : []),
+        ...(upgrades > 0 ? [heroTexts.upgradeWaiting] : []),
         ...(points > 0 ? [heroTexts.pointsWaiting] : []),
       ];
       open.setAttribute('aria-label', label.join(', '));
@@ -39,6 +46,9 @@ export interface HeroState extends GearState {
   readonly skills: readonly SkillId[];
   /** How many skills the player may choose now. */
   readonly toChoose: number;
+  readonly upgraded: readonly SkillId[];
+  /** How many skills the player may upgrade now. */
+  readonly toUpgrade: number;
   readonly stats: Stats;
   /** Points waiting to be shared out. */
   readonly statPoints: number;
@@ -50,6 +60,7 @@ export interface HeroWindowOptions extends GearChoices {
   /** Asked again after every choice. */
   readonly state: () => HeroState;
   readonly onLearn: (skill: SkillId) => void;
+  readonly onUpgrade: (skill: SkillId) => void;
   /** Opens the window with the statistics and calls back when it is closed. */
   readonly onStats: (closed: () => void) => void;
   readonly onClosed: () => void;
@@ -78,6 +89,7 @@ export function showHeroWindow(root: HTMLElement, options: HeroWindowOptions): v
     const skills = skillSection(
       state,
       thenDraw(options.onLearn, () => close),
+      thenDraw(options.onUpgrade, () => close),
     );
     // After a change the focus goes back to the same thing.
     const tile = (id: string) =>
@@ -89,7 +101,8 @@ export function showHeroWindow(root: HTMLElement, options: HeroWindowOptions): v
       onAmulet: thenDraw(options.onAmulet, tile),
     });
     // A skill waiting to be chosen comes first, and otherwise the backpack does.
-    const sections = state.toChoose > 0 ? [...skills, ...gear] : [...gear, ...skills];
+    const sections =
+      state.toChoose + state.toUpgrade > 0 ? [...skills, ...gear] : [...gear, ...skills];
     const stats = statsSection(state, () => {
       options.onStats(() => {
         draw();
@@ -153,33 +166,55 @@ function statsSection(
 }
 
 function skillSection(
-  { skills, toChoose }: HeroState,
+  { skills, toChoose, upgraded, toUpgrade, level }: HeroState,
   onLearn: (skill: SkillId) => void,
+  onUpgrade: (skill: SkillId) => void,
 ): HTMLElement[] {
   const list = element('ul', { className: 'things' });
   for (const id of SKILL_IDS) {
-    const { name, description } = skillTexts[id];
+    const { name, description, upgrade } = skillTexts[id];
+    const learned = skills.includes(id);
+    const better = upgraded.includes(id);
+    const canUpgrade = learned && !better && toUpgrade > 0;
     const texts = [
       element('strong', { text: name }),
       element('span', { className: 'hint', text: description }),
     ];
-    const learned = skills.includes(id);
-    if (learned) texts.push(element('span', { className: 'owned', text: heroTexts.learned }));
-    const choice =
-      !learned && toChoose > 0
-        ? button('', () => {
-            onLearn(id);
-          })
-        : element('div', { className: learned ? 'have' : 'missing' });
+    if (better || canUpgrade) {
+      texts.push(element('span', { className: 'hint', text: heroTexts.upgrade(upgrade) }));
+    }
+    if (learned) {
+      const state = better ? heroTexts.upgraded : heroTexts.learned;
+      texts.push(element('span', { className: 'owned', text: state }));
+    }
+    const choose = !learned && toChoose > 0 ? onLearn : canUpgrade ? onUpgrade : undefined;
+    const choice = choose
+      ? button('', () => {
+          choose(id);
+        })
+      : element('div', { className: learned ? 'have' : 'missing' });
     choice.append(...texts);
     list.append(element('li', {}, choice));
   }
-  const allLearned = skills.length === SKILL_IDS.length;
-  const hint =
-    toChoose > 0 ? heroTexts.choose : allLearned ? heroTexts.allSkills : heroTexts.nextSkill;
+  const waiting = toChoose + toUpgrade > 0;
   return [
     element('h3', { text: heroTexts.skills }),
-    element('p', { className: toChoose > 0 ? 'tagline' : 'hint', text: hint }),
+    element('p', {
+      className: waiting ? 'tagline' : 'hint',
+      text: skillHint({ skills, toChoose, toUpgrade, level }),
+    }),
     list,
   ];
+}
+
+function skillHint({
+  skills,
+  toChoose,
+  toUpgrade,
+  level,
+}: Pick<HeroState, 'skills' | 'toChoose' | 'toUpgrade' | 'level'>): string {
+  if (toChoose > 0) return heroTexts.choose;
+  if (toUpgrade > 0) return heroTexts.chooseUpgrade;
+  if (skills.length < SKILL_IDS.length) return heroTexts.nextSkill;
+  return level.next === undefined ? heroTexts.allSkills : heroTexts.nextUpgrade;
 }

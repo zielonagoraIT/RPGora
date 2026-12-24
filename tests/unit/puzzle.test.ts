@@ -32,16 +32,27 @@ describe('isRightAnswer', () => {
 });
 
 describe('logicHelp', () => {
-  it('points at a wrong option', () => {
-    expect(logicHelp({ ...text, kind: 'one', options: [bad, bad, good] })).toEqual({
-      wrongOption: 1,
-    });
+  const number = (answer: string): Puzzle => ({ ...text, kind: 'number', label: '', answer });
+
+  it('points at a wrong option, and at another one after the upgrade', () => {
+    const puzzle: Puzzle = { ...text, kind: 'one', options: [bad, bad, good] };
+    expect(logicHelp(puzzle)).toEqual([{ wrongOption: 1 }]);
+    expect(logicHelp(puzzle, 2)).toEqual([{ wrongOption: 1 }, { wrongOption: 0 }]);
   });
 
-  it('gives the last digit of a number', () => {
-    expect(logicHelp({ ...text, kind: 'number', label: '', answer: '10:15' })).toEqual({
-      lastDigit: '5',
-    });
+  it('gives the last digit of a number, and then the last two', () => {
+    expect(logicHelp(number('10:15'))).toEqual([{ lastDigits: '5' }]);
+    expect(logicHelp(number('10:15'), 2)).toEqual([{ lastDigits: '5' }, { lastDigits: '15' }]);
+  });
+
+  it('never gives the whole of a two-digit number, only a limit', () => {
+    expect(logicHelp(number('42'), 2)).toEqual([{ lastDigits: '2' }, { lessThan: 50 }]);
+    expect(logicHelp(number('40'), 2)).toEqual([{ lastDigits: '0' }, { lessThan: 50 }]);
+    expect(logicHelp(number('4'), 2)).toEqual([{ lastDigits: '4' }]);
+  });
+
+  it('gives nothing without the skill', () => {
+    expect(logicHelp(number('42'), 0)).toEqual([]);
   });
 });
 
@@ -51,7 +62,13 @@ describe('cleverHelp', () => {
     expect(cleverHelp(puzzle, 0)).toEqual([]);
     expect(cleverHelp(puzzle, 1)).toEqual([{ wrongOption: 0 }]);
     expect(cleverHelp(puzzle, 9)).toEqual([{ wrongOption: 0 }, { wrongOption: 2 }]);
-    expect(logicHelp(puzzle)).toEqual({ wrongOption: 3 });
+    expect(logicHelp(puzzle)).toEqual([{ wrongOption: 3 }]);
+  });
+
+  it('leaves both options that upgraded logic crosses out', () => {
+    const puzzle: Puzzle = { ...text, kind: 'one', options: [bad, good, bad, bad] };
+    expect(cleverHelp(puzzle, 2, 2)).toEqual([{ wrongOption: 0 }]);
+    expect(logicHelp(puzzle, 2)).toEqual([{ wrongOption: 3 }, { wrongOption: 2 }]);
   });
 
   it('gives the first digits of a number, but never all of them', () => {
