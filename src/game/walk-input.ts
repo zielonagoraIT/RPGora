@@ -12,8 +12,11 @@ const KEYS: Readonly<Record<string, Facing>> = {
   KeyD: 'right',
 };
 
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && target.matches('input, textarea, select');
+/** Keys pressed in a text field or a dialog belong to it, for example arrows between options. */
+function isForPage(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement && target.closest('input, textarea, select, dialog') !== null
+  );
 }
 
 /** Turns held keys and a held finger or mouse button into directions to walk in. */
@@ -39,7 +42,8 @@ export class WalkInput {
   wanted(player: { readonly x: number; readonly y: number }, tileSize: number): Facing[] {
     if (this.held.length > 0) return this.held;
     const pointer = this.scene.input.activePointer;
-    if (!pointer.isDown) return [];
+    // Phaser also reports presses outside the canvas, and pressing a button must not walk.
+    if (!pointer.isDown || pointer.downElement !== this.scene.game.canvas) return [];
     const target = pointer.positionToCamera(this.scene.cameras.main) as Phaser.Math.Vector2;
     return directionsTowards(
       (target.x - player.x) / tileSize,
@@ -49,10 +53,11 @@ export class WalkInput {
 
   private readonly press = (event: KeyboardEvent): void => {
     const facing = KEYS[event.code];
-    if (!facing || this.scene.scene.isPaused() || isTyping(event.target)) return;
+    if (!facing || this.scene.scene.isPaused() || isForPage(event.target)) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
-    if (!event.repeat) this.held = [facing, ...this.held.filter((other) => other !== facing)];
+    // Repeats count too: a key held while a window closes sends nothing else afterwards.
+    if (!this.held.includes(facing)) this.held = [facing, ...this.held];
   };
 
   private readonly release = (event: KeyboardEvent): void => {

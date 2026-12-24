@@ -1,0 +1,68 @@
+import { questTexts } from '../content/pl';
+import { button, element } from './dom';
+
+export interface Guidance {
+  readonly goal: string;
+  /** Which way to go, for example "↗ Pani Zofia, 45 m". */
+  readonly direction?: string | undefined;
+  readonly showPhone: boolean;
+}
+
+export interface QuestOverlay {
+  guide(guidance: Guidance): void;
+  /** Offers to use a nearby place, or hides the offer. */
+  offer(action: string | undefined): void;
+}
+
+export interface QuestOverlayOptions {
+  readonly onPhone: () => void;
+  readonly onUse: () => void;
+}
+
+/** What is on the screen while walking: the goal at the top and the talk button at the bottom. */
+export function showQuestOverlay(
+  root: HTMLElement,
+  { onPhone, onUse }: QuestOverlayOptions,
+): QuestOverlay {
+  const goal = element('p');
+  const direction = element('p', { className: 'hint' });
+  const phone = button(questTexts.phone, onPhone, 'primary');
+  const tracker = element('section', { className: 'tracker' }, goal, direction, phone);
+  tracker.setAttribute('aria-label', questTexts.tracker);
+
+  const action = element('span');
+  const use = button('', onUse, 'primary use-button');
+  use.append(action, element('kbd', { text: 'E' }));
+  use.setAttribute('aria-keyshortcuts', 'E');
+  use.hidden = true;
+  window.addEventListener('keydown', (event) => {
+    if (use.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    // Enter on a focused button already presses that button.
+    const pressed = event.code === 'KeyE' || (event.code === 'Enter' && !isButton(event.target));
+    if (!pressed || isInDialog(event.target)) return;
+    event.preventDefault();
+    onUse();
+  });
+
+  root.append(tracker, use);
+  return {
+    guide(guidance) {
+      goal.textContent = guidance.goal;
+      direction.textContent = guidance.direction ?? '';
+      direction.hidden = !guidance.direction;
+      phone.hidden = !guidance.showPhone;
+    },
+    offer(text) {
+      use.hidden = !text;
+      if (text) action.textContent = text;
+    },
+  };
+}
+
+function isButton(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && target.closest('button, a') !== null;
+}
+
+function isInDialog(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && target.closest('dialog, input') !== null;
+}

@@ -33,6 +33,7 @@ The game is written by [Claude Code](https://claude.com/claude-code), an AI codi
 
 - [Architecture](docs/architecture.md): the layers and how the rules between them are enforced
 - [The city map](docs/city-map.md): how OpenStreetMap becomes tiles, and how to add a district
+- [Historical facts](docs/facts.md): what the game says about the real city, and the sources
 - [Decisions](docs/adr): what was chosen, why, and what it costs
 - [Contributing](CONTRIBUTING.md): how a change gets in
 - [Changelog](CHANGELOG.md)

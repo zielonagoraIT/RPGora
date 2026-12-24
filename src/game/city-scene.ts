@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import {
   chooseStart,
   decodeCity,
+  withObstacles,
   type CityFile,
   type CityMap,
   type Position,
@@ -13,6 +14,8 @@ import type { PlayerPlace } from '../core/movement';
 import { TILE_SIZE } from '../core/viewport';
 import { followOnMap } from './camera';
 import { FightLayer, type FightListeners } from './fight-layer';
+import { drawPerson, type Person } from './person-sprite';
+import { TargetMarkers } from './target-markers';
 import { WalkingHero } from './walking-hero';
 
 const MAP = 'city-map';
@@ -22,6 +25,8 @@ const FRAMES = 'city-frames';
 
 export interface WalkOptions extends FightListeners {
   readonly look: HeroLook;
+  /** Residents, who stand still and cannot be walked through. */
+  readonly people?: readonly Person[];
   /** Where to begin. Ignored when nobody can stand there. */
   readonly start?: Position & { readonly facing?: PlayerPlace['facing'] };
   /** Called with the first place and then on every tile the player enters. */
@@ -41,6 +46,7 @@ export class CityScene extends Phaser.Scene {
   private hero!: WalkingHero;
   private fight!: FightLayer;
   private options!: WalkOptions;
+  private readonly markers = new TargetMarkers();
 
   constructor() {
     super('city');
@@ -48,6 +54,11 @@ export class CityScene extends Phaser.Scene {
 
   init(options: WalkOptions): void {
     this.options = options;
+  }
+
+  /** Points at these tiles with a bobbing arrow. Can be called before the city has loaded. */
+  markTargets(targets: readonly Position[]): void {
+    this.markers.show(targets);
   }
 
   preload(): void {
@@ -58,9 +69,12 @@ export class CityScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.map = decodeCity(this.cache.json.get(MAP) as CityFile);
+    const { people = [] } = this.options;
+    this.map = withObstacles(decodeCity(this.cache.json.get(MAP) as CityFile), people);
     this.drawGround();
     this.drawProps();
+    for (const person of people) drawPerson(this, person);
+    this.markers.attach(this);
 
     const { start, look, onPlayerMoved, onFightChanged, onFightEvent } = this.options;
     const place = { ...chooseStart(this.map, start), facing: start?.facing ?? 'down' };

@@ -87,8 +87,10 @@ function bathsTower(): Pixels {
   ] as const) {
     arch(board, x, y, 6, 14, DARK);
   }
-  board.rect(44, 178, 18, 26, shade(brick, 0.6));
-  arch(board, 46, 180, 14, 24, hex('#5a3a2c'));
+  // At the left end, because another building stands right in front of the rest of this wall.
+  board.rect(7, 178, 16, 26, shade(brick, 0.6));
+  arch(board, 9, 180, 12, 24, hex('#5a3a2c'));
+  board.rect(17, 192, 2, 2, GOLD);
   board.taper(58, 48, 66, 44, 112, SLATE).rect(3, 65, 110, 3, shade(SLATE, 1.3));
   lantern(board, 58, 30, 32, 19, SLATE);
   board.taper(58, 20, 30, 8, 36, COPPER).taper(58, 8, 20, 2, 7, COPPER);
@@ -222,6 +224,15 @@ function figure(): Pixels {
   return board.outline(OUTLINE);
 }
 
+/** An information board on two posts. */
+function plaque(): Pixels {
+  const board = new Pixels(22, 24);
+  board.rect(4, 14, 2, 9, hex('#6e4530')).rect(16, 14, 2, 9, hex('#6e4530'));
+  board.rect(1, 2, 20, 13, hex('#8a5a3c')).rect(3, 4, 16, 9, CREAM);
+  for (const y of [5, 7, 9, 11]) board.rect(5, y, y === 11 ? 7 : 12, 1, DARK);
+  return board.outline(OUTLINE);
+}
+
 function fountain(): Pixels {
   const board = new Pixels(20, 28);
   const spray = hex('#d8f0fa');
@@ -253,6 +264,7 @@ export function drawSprites(sheet: Pixels): SpriteSheet {
     'parasol-2': parasol(hex('#4f9a70')),
     figure: figure(),
     fountain: fountain(),
+    plaque: plaque(),
     bench: take(3, 14),
     bin: take(9, 10),
   };

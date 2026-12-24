@@ -1,0 +1,85 @@
+import { LEVELS, type Level } from './puzzle';
+
+/**
+ * One step of a quest: first visit every listed place, in any order, then solve the puzzle.
+ * A place is a resident, a thing in the city, or something the hero carries.
+ */
+export interface QuestStep {
+  readonly id: string;
+  readonly visits: readonly string[];
+  readonly puzzle?: { readonly id: string; readonly at: string };
+}
+
+type PuzzleIn<Step extends QuestStep> = NonNullable<Step['puzzle']>['id'];
+
+export type QuestPlan = readonly QuestStep[];
+
+/**
+ * Finished steps are kept by id. A step added to the end of a quest in a later release is
+ * therefore waiting for players who had already finished the older version.
+ */
+export interface QuestState {
+  /** Missing until the player has chosen. */
+  readonly level?: Level;
+  readonly done: readonly string[];
+  /** Places already visited in the current step. */
+  readonly visited: readonly string[];
+}
+
+export const newQuest: QuestState = { done: [], visited: [] };
+
+/** The first unfinished step, or nothing when the quest is over. */
+export function currentStep<Step extends QuestStep>(
+  plan: readonly Step[],
+  state: QuestState,
+): Step | undefined {
+  return plan.find(({ id }) => !state.done.includes(id));
+}
+
+/** Where the player should go now. */
+export function targets(plan: QuestPlan, state: QuestState): readonly string[] {
+  const step = currentStep(plan, state);
+  if (!step) return [];
+  const left = step.visits.filter((place) => !state.visited.includes(place));
+  return left.length === 0 && step.puzzle ? [step.puzzle.at] : left;
+}
+
+/** The puzzle waiting at this place, once everything before it is done. */
+export function puzzleAt<Step extends QuestStep>(
+  plan: readonly Step[],
+  state: QuestState,
+  place: string,
+): PuzzleIn<Step> | undefined {
+  const puzzle = currentStep(plan, state)?.puzzle;
+  return puzzle?.at === place && targets(plan, state).includes(place) ? puzzle.id : undefined;
+}
+
+export function visit(plan: QuestPlan, state: QuestState, place: string): QuestState {
+  const step = currentStep(plan, state);
+  if (!step?.visits.includes(place) || state.visited.includes(place)) return state;
+  const next = { ...state, visited: [...state.visited, place] };
+  const finished = !step.puzzle && targets(plan, next).length === 0;
+  return finished ? finish(next, step) : next;
+}
+
+export function solve(plan: QuestPlan, state: QuestState, puzzle: string): QuestState {
+  const step = currentStep(plan, state);
+  if (step?.puzzle?.id !== puzzle || puzzleAt(plan, state, step.puzzle.at) !== puzzle) return state;
+  return finish(state, step);
+}
+
+function finish(state: QuestState, step: QuestStep): QuestState {
+  return { ...state, done: [...state.done, step.id], visited: [] };
+}
+
+/** Reads progress from a save. Anything unreadable is dropped rather than guessed. */
+export function parseQuest(value: unknown): QuestState | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { level, done, visited } = value as Record<string, unknown>;
+  const known = LEVELS.find((id) => id === level);
+  return { ...(known && { level: known }), done: toIds(done), visited: toIds(visited) };
+}
+
+function toIds(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((id) => typeof id === 'string') : [];
+}

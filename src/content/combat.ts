@@ -2,7 +2,7 @@ import type { OpponentKind, OpponentPost } from '../core/combat';
 
 /**
  * Where opponents wait in today's city. They stay clear of the start by the town hall, where the
- * hero rests after a lost fight.
+ * hero rests after a lost fight, and of the places used by the quest.
  */
 export const cityOpponents: readonly OpponentPost[] = [
   // South of the market square, on the way to the tower
@@ -10,7 +10,6 @@ export const cityOpponents: readonly OpponentPost[] = [
   { kind: 'pigeon', x: 21, y: 43 },
   { kind: 'spam', x: 44, y: 48 },
   { kind: 'pigeon', x: 60, y: 59 },
-  { kind: 'spam', x: 64, y: 67 },
   { kind: 'spam', x: -10, y: 71 },
   // North, along the promenade
   { kind: 'pigeon', x: -17, y: -4 },

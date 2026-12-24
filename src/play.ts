@@ -1,0 +1,207 @@
+import {
+  clockQuest,
+  dialogueAt,
+  goals,
+  levelTexts,
+  PHONE,
+  puzzles,
+  questPlaces,
+  residents,
+  type PuzzleId,
+  type QuestPlace,
+} from './content/clock-quest';
+import { fightTexts } from './content/combat';
+import { questTexts } from './content/pl';
+import type { Position } from './core/city-map';
+import { arrowTowards, distance, nearest, placeInReach } from './core/places';
+import { LEVELS, type Level } from './core/puzzle';
+import {
+  currentStep,
+  newQuest,
+  puzzleAt,
+  solve,
+  targets,
+  visit,
+  type QuestState,
+} from './core/quest';
+import type { SaveGame } from './core/save';
+import type { Game } from './game/create-game';
+import { downloadSave } from './storage/save-file';
+import type { SaveStore } from './storage/save-store';
+import { showDialogue } from './ui/dialogue';
+import { showFightPanel } from './ui/fight-panel';
+import { showGameMenu } from './ui/game-menu';
+import { showPuzzle } from './ui/puzzle-panel';
+import { showQuestOverlay, type Guidance } from './ui/quest-overlay';
+
+export interface PlayOptions {
+  readonly save: SaveGame;
+  readonly saves: SaveStore;
+  readonly game: Game;
+  readonly gameElement: HTMLElement;
+  readonly ui: HTMLElement;
+}
+
+/** Connects the city, the quest, the windows and the save while a hero is being played. */
+export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): void {
+  let current = save;
+  let position: Position | undefined;
+  let menuOpen = false;
+
+  const menu = showGameMenu(ui, {
+    hero: save.hero,
+    onBackup: () => {
+      downloadSave(current, new Date());
+    },
+    onToggle: (open) => {
+      menuOpen = open;
+      game.setPaused(open);
+      guide();
+    },
+  });
+  const fight = showFightPanel(ui, game.throwBubble);
+  const overlay = showQuestOverlay(ui, { onPhone: openPhone, onUse: useNearbyPlace });
+
+  const quest = (): QuestState => current.quest ?? newQuest;
+
+  function keep(changes: Partial<SaveGame>): void {
+    current = { ...current, ...changes };
+    menu.showSaved(saves.store(current));
+  }
+
+  function setQuest(next: QuestState): void {
+    keep({ quest: next });
+    game.markTargets(targetPlaces(next));
+    guide();
+  }
+
+  function guide(): void {
+    overlay.guide(guidance(quest(), position));
+    overlay.offer(nearbyPlace()?.action);
+  }
+
+  /** Where the quest leads comes first, for example the door rather than the board next to it. */
+  function nearbyPlace(): QuestPlace | undefined {
+    if (!position || menuOpen) return undefined;
+    return placeInReach(targetPlaces(quest()), position) ?? placeInReach(questPlaces, position);
+  }
+
+  function useNearbyPlace(): void {
+    const place = nearbyPlace();
+    if (place) talk(place);
+  }
+
+  /** The city stands still while a window is open. `then` may open the next one. */
+  function closed(then?: () => void): () => void {
+    game.setPaused(true);
+    return () => {
+      game.setPaused(false);
+      then?.();
+    };
+  }
+
+  function talk(place: QuestPlace): void {
+    const { hero } = current;
+    const choosesLevel =
+      currentStep(clockQuest, quest())?.id === 'meet' &&
+      targets(clockQuest, quest()).includes(place.id);
+    let read = false;
+    showDialogue(ui, dialogueAt(place, quest(), hero.name), {
+      look: residents.find(({ id }) => id === place.id)?.look,
+      ...(choosesLevel && {
+        ending: {
+          question: levelTexts.question,
+          choices: LEVELS.map((level) => ({
+            text: levelTexts[level],
+            onChoose: () => {
+              setQuest({ ...quest(), level });
+            },
+          })),
+        },
+      }),
+      onRead: () => {
+        read = true;
+        setQuest(visit(clockQuest, quest(), place.id));
+      },
+      onClosed: closed(() => {
+        const puzzle = puzzleAt(clockQuest, quest(), place.id);
+        if (read && puzzle) ask(puzzle, place);
+      }),
+    });
+  }
+
+  function openPhone(): void {
+    const puzzle = puzzleAt(clockQuest, quest(), PHONE);
+    if (puzzle && !menuOpen) ask(puzzle);
+  }
+
+  function ask(id: PuzzleId, place?: QuestPlace): void {
+    const level = quest().level ?? 'easy';
+    const other: Level = level === 'easy' ? 'hard' : 'easy';
+    let next: (() => void) | undefined;
+    showPuzzle(ui, puzzles[id][level], {
+      onSolved: () => {
+        setQuest(solve(clockQuest, quest(), id));
+        // Solving one thing leads straight to the next: the message, or what is behind the door.
+        next = () => {
+          if (puzzleAt(clockQuest, quest(), PHONE)) openPhone();
+          else if (place && !currentStep(clockQuest, quest())) talk(place);
+        };
+      },
+      otherLevel: {
+        level: other,
+        onSwitch: () => {
+          setQuest({ ...quest(), level: other });
+          next = () => {
+            ask(id, place);
+          };
+        },
+      },
+      onClosed: closed(() => next?.()),
+    });
+  }
+
+  // Saved before the city has loaded, so a slow connection cannot cost the player a new hero.
+  setQuest(quest());
+  game.startWalk({
+    look: save.hero.look,
+    people: residents,
+    ...(save.place && { start: save.place }),
+    onPlayerMoved: (place) => {
+      position = place;
+      keep({ place });
+      guide();
+      // Lets browser tests see where the player stands; the canvas itself says nothing.
+      gameElement.dataset.player = `${String(place.x)},${String(place.y)}`;
+    },
+    onFightChanged: (report) => {
+      fight.show(report);
+    },
+    onFightEvent: (event) => {
+      if (event.type === 'opponent-gave-up') fight.say(fightTexts.gaveUp[event.opponent.kind]);
+      if (event.type === 'hero-tired') fight.say(fightTexts.tired);
+    },
+  });
+}
+
+function targetPlaces(quest: QuestState): readonly QuestPlace[] {
+  const wanted = targets(clockQuest, quest);
+  return questPlaces.filter(({ id }) => wanted.includes(id));
+}
+
+function guidance(quest: QuestState, position: Position | undefined): Guidance {
+  const step = currentStep(clockQuest, quest);
+  const place = position && nearest(targetPlaces(quest), position);
+  return {
+    goal: goals[step?.id ?? 'finished'],
+    direction:
+      position && place
+        ? questTexts.direction(
+            arrowTowards(position, place),
+            place.shortName,
+            distance(position, place),
+          )
+        : undefined,
+    showPhone: targets(clockQuest, quest).includes(PHONE),
+  };
+}

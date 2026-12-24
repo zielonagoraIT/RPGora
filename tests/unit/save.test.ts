@@ -5,6 +5,7 @@ import { parseSave, SAVE_VERSION, serialiseSave, type SaveGame } from '../../src
 const save: SaveGame = {
   hero: { name: 'Łucja', look: { ...defaultLook, hairStyle: 'long' } },
   place: { x: -12, y: 40, facing: 'left' },
+  quest: { level: 'hard', done: ['meet'], visited: ['zofia'] },
 };
 
 /** The saved form of `save` with some fields changed. */
@@ -81,6 +82,9 @@ describe('parseSave with damaged or foreign text', () => {
     ['has text for a number', { x: 1, y: '2', facing: 'up' }],
     ['faces nowhere', { x: 1, y: 2, facing: 'north' }],
   ])('keeps the hero and drops a place that %s', (_, place) => {
-    expect(parseSave(altered({ place }))).toEqual({ ok: true, save: { hero: save.hero } });
+    expect(parseSave(altered({ place }))).toEqual({
+      ok: true,
+      save: { hero: save.hero, quest: save.quest },
+    });
   });
 });

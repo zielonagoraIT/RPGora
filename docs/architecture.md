@@ -6,7 +6,7 @@ RPGóra is a static website. There is no server code, database or account system
 
 ```mermaid
 flowchart TD
-  main[src/main.ts<br>starts everything] --> game[src/game<br>Phaser scenes]
+  main[src/main.ts, src/play.ts<br>start and connect everything] --> game[src/game<br>Phaser scenes]
   main --> ui[src/ui<br>HTML panels]
   main --> storage[src/storage<br>saves and files]
   game --> core[src/core<br>game rules]
@@ -20,7 +20,7 @@ flowchart TD
 | Layer         | Responsibility                                     | Must not use                      |
 | ------------- | -------------------------------------------------- | --------------------------------- |
 | `src/core`    | Rules and calculations as plain functions and data | Phaser, the browser, other layers |
-| `src/content` | Texts, and later quests and dialogues              | Phaser, `game`, `ui`              |
+| `src/content` | Texts, quests, dialogues and puzzles               | Phaser, `game`, `ui`              |
 | `src/ui`      | Text panels and menus in HTML                      | Phaser, `game`                    |
 | `src/storage` | Keeping saves in the browser and in files          | Phaser, `game`, `ui`, `content`   |
 | `src/game`    | Drawing the city, input, sound                     | `ui`                              |
@@ -29,7 +29,7 @@ flowchart TD
 
 The split keeps combat, puzzles and saving testable in milliseconds without opening a browser. It also means a new quest is new content, not new engine code.
 
-`src/main.ts` is the only place that knows all the layers. It passes saves and events between them, so the city scene never touches storage and a panel never touches the scene.
+`src/main.ts` and `src/play.ts` are the only places that know all the layers: the first opens the title screen, the second runs the game once a hero is chosen. They pass saves and events between them, so the city scene never touches storage and a panel never touches the scene.
 
 ## Hero
 
@@ -40,6 +40,14 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 `src/core/combat.ts` holds all rules of a fight as data and pure functions: `advanceFight` takes the fight, the map, the hero's position and the time that passed, and returns the next state with a list of events. `src/game/fight-layer.ts` draws that state on any map, and `src/ui/fight-panel.ts` shows the hero's strength and the button for phones. Where opponents wait and what the messages say is in `src/content/combat.ts`.
 
 Combat is make-believe: opponents give up and leave, and a hero without strength rests at the start with nothing lost. Fights are not saved.
+
+## Quests
+
+A quest is a list of steps in `src/content`: places to visit in any order, then an optional puzzle. `src/core/quest.ts` works out the current step, where the player should go and which puzzle is waiting. The save keeps the ids of finished steps, so a step added to the end of a quest later is waiting for players who had finished the older version. Never rename or remove a step id.
+
+`src/core/puzzle.ts` knows three kinds of puzzle: pick one, mark all that apply, and type a number. Every puzzle has an easy version (ages 8 to 10) and a hard one (11 to 14). `src/ui/puzzle-panel.ts` can show any of them. A wrong answer costs nothing, and hints are free.
+
+To change what residents say, edit `src/content/clock-quest.ts`. Claims about the real city need an entry in [Historical facts](facts.md).
 
 ## Saves
 
