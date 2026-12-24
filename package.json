@@ -6,7 +6,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "dev": "vite",
@@ -19,6 +19,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "city:fetch": "node tools/city/fetch.ts",
+    "city:build": "node tools/city/build.ts",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage",
     "prepare": "git config core.hooksPath .githooks || true"
   },
@@ -29,9 +31,11 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
+    "@types/pngjs": "6.0.5",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
+    "pngjs": "7.0.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",

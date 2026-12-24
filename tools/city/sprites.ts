@@ -1,0 +1,281 @@
+import { hex, Pixels, shade, type Colour } from './pixels.ts';
+import { OUTLINE } from './tileset.ts';
+
+/** Where a sprite lies in the sheet. Its bottom centre stands on the bottom of its tile. */
+export interface Frame {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+const CREAM = hex('#ead9b0');
+const SLATE = hex('#4b5160');
+const COPPER = hex('#7fb39a');
+const DARK = hex('#3a3340');
+const WHITE = hex('#f2eee6');
+const BRONZE = hex('#8a6a48');
+const GOLD = hex('#e8c050');
+
+/** A window with a round top. */
+function arch(board: Pixels, x: number, y: number, width: number, height: number, colour: Colour) {
+  board.rect(x, y + 1, width, height - 1, colour).rect(x + 1, y, width - 2, 1, colour);
+}
+
+function clock(board: Pixels, cx: number, cy: number, radius: number): void {
+  board
+    .ellipse(cx, cy, radius + 1, radius + 1, SLATE)
+    .ellipse(cx, cy, radius, radius, WHITE)
+    .rect(cx, cy - radius + 2, 1, radius - 1, DARK)
+    .rect(cx, cy, radius - 2, 1, DARK);
+}
+
+/** One storey of an open lantern: a roof, dark openings between posts, and a balcony. */
+function lantern(
+  board: Pixels,
+  cx: number,
+  top: number,
+  width: number,
+  height: number,
+  colour: Colour,
+) {
+  const left = cx - Math.floor(width / 2);
+  board.rect(left, top, width, height, colour);
+  const gap = Math.max(3, Math.floor(width / 4));
+  for (let x = left + 2; x + gap - 1 <= left + width - 2; x += gap + 1) {
+    arch(board, x, top + 2, gap - 1, height - 4, DARK);
+  }
+  board.rect(left - 2, top + height - 1, width + 4, 2, shade(colour, 1.35));
+}
+
+/** Octagonal cream shaft with a clock under a tall dark helmet of stacked lanterns. */
+function townHallTower(): Pixels {
+  const board = new Pixels(84, 252);
+  board.rect(8, 188, 68, 62, CREAM).rect(6, 184, 72, 5, shade(CREAM, 1.08));
+  board.rect(14, 104, 56, 82, CREAM).rect(11, 101, 62, 4, shade(CREAM, 1.1));
+  for (const y of [198, 222]) for (const x of [20, 40, 58]) arch(board, x, y, 6, 12, SLATE);
+  for (const x of [22, 34, 46, 58]) arch(board, x, 138, 5, 40, shade(CREAM, 0.78));
+  board.rect(28, 104, 1, 80, shade(CREAM, 0.85)).rect(56, 104, 1, 80, shade(CREAM, 0.75));
+  clock(board, 42, 119, 10);
+  board.taper(42, 86, 100, 40, 66, SLATE).rect(9, 99, 66, 2, shade(SLATE, 1.4));
+  lantern(board, 42, 70, 38, 17, SLATE);
+  board.taper(42, 60, 70, 24, 42, SLATE);
+  lantern(board, 42, 45, 24, 15, SLATE);
+  board.taper(42, 35, 45, 10, 28, shade(SLATE, 1.1));
+  lantern(board, 42, 25, 12, 10, COPPER);
+  board.taper(42, 10, 25, 2, 14, COPPER).rect(42, 3, 1, 8, GOLD).rect(43, 3, 4, 2, GOLD);
+  return board.shadeRight(57, 0.82).outline(OUTLINE);
+}
+
+/** Rough red brick, few openings, and a small green spire on a dark hood. */
+function bathsTower(): Pixels {
+  const board = new Pixels(116, 206);
+  const brick = hex('#9c5540');
+  board.rect(6, 66, 104, 138, brick);
+  for (let y = 68; y < 204; y += 4) {
+    board.rect(6, y, 104, 1, shade(brick, 0.86));
+    for (let x = 6 + ((y / 4) % 2) * 5; x < 108; x += 10) {
+      board.rect(x, y + 1, 1, 3, shade(brick, 0.86));
+      if ((x * 13 + y * 7) % 11 < 3) board.rect(x + 1, y + 1, 8, 3, shade(brick, 1.15));
+      if ((x * 5 + y * 11) % 13 < 2) board.rect(x + 1, y + 1, 8, 3, shade(brick, 0.75));
+    }
+  }
+  for (const [x, y] of [
+    [34, 84],
+    [78, 104],
+    [36, 132],
+  ] as const) {
+    arch(board, x, y, 6, 14, DARK);
+  }
+  board.rect(44, 178, 18, 26, shade(brick, 0.6));
+  arch(board, 46, 180, 14, 24, hex('#5a3a2c'));
+  board.taper(58, 48, 66, 44, 112, SLATE).rect(3, 65, 110, 3, shade(SLATE, 1.3));
+  lantern(board, 58, 30, 32, 19, SLATE);
+  board.taper(58, 20, 30, 8, 36, COPPER).taper(58, 8, 20, 2, 7, COPPER);
+  board.rect(58, 2, 1, 7, GOLD);
+  return board.shadeRight(76, 0.8).outline(OUTLINE);
+}
+
+function churchTower(): Pixels {
+  const board = new Pixels(68, 190);
+  board.rect(6, 92, 56, 96, WHITE).rect(4, 90, 60, 3, shade(WHITE, 0.85));
+  board.rect(12, 56, 44, 34, WHITE).rect(9, 53, 50, 4, shade(WHITE, 0.88));
+  arch(board, 29, 62, 11, 22, DARK);
+  clock(board, 34, 106, 7);
+  for (const y of [126, 154]) arch(board, 30, y, 9, 16, SLATE);
+  board.taper(34, 12, 53, 2, 42, hex('#5f9488')).rect(34, 3, 1, 10, GOLD).rect(32, 6, 5, 1, GOLD);
+  return board.shadeRight(45, 0.85).outline(OUTLINE);
+}
+
+function cathedralTower(): Pixels {
+  const board = new Pixels(68, 160);
+  const dome = hex('#8791a5');
+  board.rect(7, 66, 54, 92, WHITE).rect(3, 62, 62, 5, shade(WHITE, 0.86));
+  for (const x of [15, 46]) board.rect(x, 68, 4, 88, shade(WHITE, 0.9));
+  arch(board, 27, 78, 14, 28, DARK);
+  board.rect(27, 90, 14, 1, WHITE);
+  arch(board, 29, 124, 10, 18, SLATE);
+  board.ellipse(34, 50, 22, 17, dome).rect(10, 58, 48, 4, shade(dome, 0.85));
+  board.ellipse(27, 44, 6, 6, shade(dome, 1.2));
+  lantern(board, 34, 22, 14, 12, dome);
+  board.taper(34, 13, 22, 3, 16, dome).rect(34, 3, 1, 11, GOLD).rect(32, 6, 5, 1, GOLD);
+  return board.shadeRight(45, 0.85).outline(OUTLINE);
+}
+
+/** The tall square pillars at the theatre entrance, with dark glass behind them. */
+function theatrePortico(): Pixels {
+  const board = new Pixels(100, 68);
+  const stone = hex('#b7b0c0');
+  board.rect(2, 4, 96, 62, hex('#4a4656')).rect(2, 2, 96, 7, shade(stone, 1.15));
+  for (let x = 2; x < 98; x += 22) board.rect(x, 9, 8, 57, stone).rect(x + 6, 9, 2, 57, DARK);
+  for (let x = 12; x < 92; x += 22) {
+    board.rect(x, 12, 10, 24, hex('#6d7f98')).rect(x, 40, 10, 26, hex('#6e3b34'));
+  }
+  return board.outline(OUTLINE);
+}
+
+/** One of the three pointed white gables of the philharmonic. */
+function gable(): Pixels {
+  const board = new Pixels(84, 112);
+  board.taper(42, 6, 52, 3, 74, WHITE).rect(5, 52, 74, 58, hex('#cfcac2'));
+  board.rect(5, 50, 74, 3, WHITE);
+  for (const x of [17, 37, 57]) {
+    board.rect(x - 1, 58, 11, 48, hex('#6e3f38'));
+    for (const y of [60, 84]) board.rect(x, y, 9, 18, WHITE).rect(x + 1, y + 1, 7, 16, SLATE);
+  }
+  board.rect(37, 28, 9, 14, DARK).rect(38, 29, 7, 12, hex('#a9c9dc'));
+  return board.outline(OUTLINE);
+}
+
+/** Our own cheerful Bacchus with a cup, not a copy of the sculptor's work. */
+function bacchus(): Pixels {
+  const board = new Pixels(40, 52);
+  board.rect(6, 38, 28, 12, hex('#b9b2ab')).rect(4, 47, 32, 4, hex('#9a949c'));
+  board.ellipse(20, 30, 9, 10, BRONZE).ellipse(18, 27, 5, 5, shade(BRONZE, 1.2));
+  board.ellipse(20, 15, 6, 6, shade(BRONZE, 1.1)).rect(16, 18, 9, 5, shade(BRONZE, 0.8));
+  board.rect(13, 8, 15, 4, hex('#6c8a5c')).ellipse(13, 12, 2, 3, hex('#7b5a94'));
+  board.ellipse(28, 12, 2, 3, hex('#7b5a94')).rect(28, 18, 3, 9, BRONZE);
+  board.rect(27, 12, 6, 5, GOLD).rect(29, 17, 2, 3, GOLD);
+  board.rect(17, 14, 2, 2, DARK).rect(22, 14, 2, 2, DARK);
+  return board.outline(OUTLINE);
+}
+
+function tree(crown: Colour, seed: number): Pixels {
+  const board = new Pixels(48, 58);
+  board.rect(21, 40, 6, 17, hex('#7a5540')).rect(25, 40, 2, 17, hex('#5c3f34'));
+  const puffs = [
+    [24, 22, 17, 15],
+    [13, 29, 10, 10],
+    [35, 28, 10, 11],
+    [24, 34, 13, 9],
+  ] as const;
+  for (const [x, y, rx, ry] of puffs) board.ellipse(x, y + 2, rx, ry, shade(crown, 0.78));
+  for (const [x, y, rx, ry] of puffs) board.ellipse(x - 1, y - 1, rx - 2, ry - 2, crown);
+  for (let i = 0; i < 16; i += 1) {
+    const x = 9 + ((i * 17 + seed * 5) % 28);
+    const y = 10 + ((i * 11 + seed * 3) % 26);
+    if (board.get(x, y)[0] === crown[0]) board.rect(x, y, 3, 2, shade(crown, 1.18));
+  }
+  return board.outline(OUTLINE);
+}
+
+/** Black cast-iron lamp with two lights, as on the promenade. */
+function lamp(): Pixels {
+  const board = new Pixels(28, 50);
+  const iron = hex('#38343f');
+  board.rect(13, 14, 2, 34, iron).rect(11, 44, 6, 5, iron).rect(5, 17, 18, 2, iron);
+  for (const x of [2, 19]) {
+    board
+      .rect(x, 7, 7, 9, hex('#f5dc8c'))
+      .rect(x - 1, 5, 9, 2, iron)
+      .rect(x + 2, 3, 3, 2, iron);
+    board.rect(x + 3, 7, 1, 9, iron);
+  }
+  board.ellipse(14, 25, 4, 3, hex('#d8506a')).rect(11, 26, 7, 1, hex('#5fa64f'));
+  return board.outline(OUTLINE);
+}
+
+function planter(): Pixels {
+  const board = new Pixels(18, 18);
+  board.rect(1, 9, 16, 8, hex('#5a4038')).rect(1, 9, 16, 1, hex('#80604f'));
+  board.rect(2, 5, 14, 4, hex('#4f9450'));
+  for (const x of [2, 6, 10, 13]) board.rect(x, 3 + (x % 3), 3, 3, hex('#dc4a5e'));
+  return board.outline(OUTLINE);
+}
+
+function parasol(cloth: Colour): Pixels {
+  const board = new Pixels(36, 42);
+  board.rect(17, 14, 2, 24, hex('#8b7466')).rect(9, 28, 18, 3, hex('#a8785a'));
+  board.rect(11, 31, 2, 7, hex('#6e4530')).rect(23, 31, 2, 7, hex('#6e4530'));
+  board.taper(18, 3, 16, 4, 32, cloth).taper(18, 3, 16, 2, 11, WHITE);
+  for (let x = 2; x < 34; x += 6) board.rect(x, 16, 4, 2, cloth);
+  return board.outline(OUTLINE);
+}
+
+/** A small bronze imp with a barrel, standing in for the city's Bacchus figures. */
+function figure(): Pixels {
+  const board = new Pixels(18, 24);
+  board.rect(3, 18, 12, 5, hex('#a9a3ab')).rect(6, 10, 6, 8, BRONZE);
+  board.ellipse(8.5, 7, 3.5, 3.5, shade(BRONZE, 1.2)).rect(5, 2, 8, 2, hex('#6c8a5c'));
+  board.rect(11, 12, 4, 5, shade(BRONZE, 0.75)).rect(11, 14, 4, 1, GOLD);
+  board.rect(7, 7, 1, 1, DARK).rect(10, 7, 1, 1, DARK);
+  return board.outline(OUTLINE);
+}
+
+function fountain(): Pixels {
+  const board = new Pixels(20, 28);
+  const spray = hex('#d8f0fa');
+  board.rect(9, 4, 2, 20, spray).rect(5, 8, 2, 12, spray).rect(13, 8, 2, 12, spray);
+  return board.rect(6, 5, 8, 2, spray).ellipse(10, 24, 7, 2, spray);
+}
+
+export interface SpriteSheet {
+  readonly image: Pixels;
+  readonly frames: Readonly<Record<string, Frame>>;
+}
+
+export function drawSprites(sheet: Pixels): SpriteSheet {
+  const take = (column: number, row: number) => sheet.crop(column * 16, row * 16, 16, 16);
+  const sprites: Record<string, Pixels> = {
+    'town-hall-tower': townHallTower(),
+    'baths-tower': bathsTower(),
+    'church-tower': churchTower(),
+    'cathedral-tower': cathedralTower(),
+    'theatre-portico': theatrePortico(),
+    gable: gable(),
+    bacchus: bacchus(),
+    'tree-1': tree(hex('#6fae56'), 1),
+    'tree-2': tree(hex('#86b951'), 2),
+    'tree-3': tree(hex('#5a9c5c'), 3),
+    lamp: lamp(),
+    planter: planter(),
+    'parasol-1': parasol(hex('#d85a55')),
+    'parasol-2': parasol(hex('#4f9a70')),
+    figure: figure(),
+    fountain: fountain(),
+    bench: take(3, 14),
+    bin: take(9, 10),
+  };
+  const names = Object.keys(sprites);
+  const width = 512;
+  const frames: Record<string, Frame> = {};
+  let [x, y, rowHeight] = [0, 0, 0];
+  for (const name of names) {
+    const sprite = sprites[name];
+    if (!sprite) continue;
+    if (x + sprite.width > width) {
+      x = 0;
+      y += rowHeight + 1;
+      rowHeight = 0;
+    }
+    frames[name] = { x, y, width: sprite.width, height: sprite.height };
+    x += sprite.width + 1;
+    rowHeight = Math.max(rowHeight, sprite.height);
+  }
+  const image = new Pixels(width, y + rowHeight);
+  for (const name of names) {
+    const [sprite, frame] = [sprites[name], frames[name]];
+    if (sprite && frame) image.draw(sprite, frame.x, frame.y);
+  }
+  return { image, frames };
+}
