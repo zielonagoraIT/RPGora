@@ -40,4 +40,4 @@ The drawings follow these photographs from Wikimedia Commons. The photographs th
 | Philharmonic                      | [1](https://commons.wikimedia.org/wiki/File:Zielona_G%C3%B3ra_-_Filharmonia_Zielonog%C3%B3rska_1.jpg)                                                      | Exact places of the gables                               |
 | Bacchus monument                  | None                                                                                                                                                       | Our own design; only the place is real                   |
 
-OpenStreetMap calls the brick tower "Wieża Łaziebna" (Baths Tower) and notes that the popular name "Wieża Głodowa" (Hunger Tower) is a mistake. Check this before a quest names it.
+The name and age of the brick tower are discussed in [Historical facts](facts.md).

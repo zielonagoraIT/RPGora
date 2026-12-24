@@ -52,10 +52,11 @@ export class WalkInput {
 
   private readonly press = (event: KeyboardEvent): void => {
     const facing = KEYS[event.code];
-    if (!facing || isForPage(event.target) || event.ctrlKey || event.metaKey || event.altKey)
-      return;
+    if (!facing || this.scene.scene.isPaused() || isForPage(event.target)) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
-    if (!event.repeat) this.held = [facing, ...this.held.filter((other) => other !== facing)];
+    // Repeats count too: a key held while a window closes sends nothing else afterwards.
+    if (!this.held.includes(facing)) this.held = [facing, ...this.held];
   };
 
   private readonly release = (event: KeyboardEvent): void => {

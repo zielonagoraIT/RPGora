@@ -10,6 +10,7 @@ import {
   type PuzzleId,
   type QuestPlace,
 } from './content/clock-quest';
+import { fightTexts } from './content/combat';
 import { questTexts } from './content/pl';
 import type { Position } from './core/city-map';
 import { arrowTowards, distance, nearest, placeInReach } from './core/places';
@@ -28,6 +29,7 @@ import type { Game } from './game/create-game';
 import { downloadSave } from './storage/save-file';
 import type { SaveStore } from './storage/save-store';
 import { showDialogue } from './ui/dialogue';
+import { showFightPanel } from './ui/fight-panel';
 import { showGameMenu } from './ui/game-menu';
 import { showPuzzle } from './ui/puzzle-panel';
 import { showQuestOverlay, type Guidance } from './ui/quest-overlay';
@@ -44,13 +46,20 @@ export interface PlayOptions {
 export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): void {
   let current = save;
   let position: Position | undefined;
+  let menuOpen = false;
 
   const menu = showGameMenu(ui, {
     hero: save.hero,
     onBackup: () => {
       downloadSave(current, new Date());
     },
+    onToggle: (open) => {
+      menuOpen = open;
+      game.setPaused(open);
+      guide();
+    },
   });
+  const fight = showFightPanel(ui, game.throwBubble);
   const overlay = showQuestOverlay(ui, { onPhone: openPhone, onUse: useNearbyPlace });
 
   const quest = (): QuestState => current.quest ?? newQuest;
@@ -68,11 +77,17 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 
   function guide(): void {
     overlay.guide(guidance(quest(), position));
-    overlay.offer(position && placeInReach(questPlaces, position)?.action);
+    overlay.offer(nearbyPlace()?.action);
+  }
+
+  /** Where the quest leads comes first, for example the door rather than the board next to it. */
+  function nearbyPlace(): QuestPlace | undefined {
+    if (!position || menuOpen) return undefined;
+    return placeInReach(targetPlaces(quest()), position) ?? placeInReach(questPlaces, position);
   }
 
   function useNearbyPlace(): void {
-    const place = position && placeInReach(questPlaces, position);
+    const place = nearbyPlace();
     if (place) talk(place);
   }
 
@@ -117,7 +132,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 
   function openPhone(): void {
     const puzzle = puzzleAt(clockQuest, quest(), PHONE);
-    if (puzzle) ask(puzzle);
+    if (puzzle && !menuOpen) ask(puzzle);
   }
 
   function ask(id: PuzzleId, place?: QuestPlace): void {
@@ -159,6 +174,13 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       // Lets browser tests see where the player stands; the canvas itself says nothing.
       gameElement.dataset.player = `${String(place.x)},${String(place.y)}`;
     },
+    onFightChanged: (report) => {
+      fight.show(report);
+    },
+    onFightEvent: (event) => {
+      if (event.type === 'opponent-gave-up') fight.say(fightTexts.gaveUp[event.opponent.kind]);
+      if (event.type === 'hero-tired') fight.say(fightTexts.tired);
+    },
   });
 }
 
@@ -174,7 +196,11 @@ function guidance(quest: QuestState, position: Position | undefined): Guidance {
     goal: goals[step?.id ?? 'finished'],
     direction:
       position && place
-        ? questTexts.direction(arrowTowards(position, place), place.name, distance(position, place))
+        ? questTexts.direction(
+            arrowTowards(position, place),
+            place.shortName,
+            distance(position, place),
+          )
         : undefined,
     showPhone: targets(clockQuest, quest).includes(PHONE),
   };

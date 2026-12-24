@@ -32,6 +32,8 @@ export const clockQuest: readonly ClockStep[] = [
 
 export interface QuestPlace extends Place {
   readonly name: string;
+  /** For the line that shows the way, which has little room on a phone. */
+  readonly shortName: string;
   /** What the button says when the hero is close enough. */
   readonly action: string;
 }
@@ -44,6 +46,7 @@ export const residents: readonly Resident[] = [
   {
     id: 'halina',
     name: 'Pani Halina, zegarmistrzyni',
+    shortName: 'Pani Halina',
     action: 'Porozmawiaj z panią Haliną',
     x: 3,
     y: 29,
@@ -58,9 +61,10 @@ export const residents: readonly Resident[] = [
   {
     id: 'zofia',
     name: 'Pani Zofia, kwiaciarka',
+    shortName: 'Pani Zofia',
     action: 'Porozmawiaj z panią Zofią',
-    x: -17,
-    y: 9,
+    x: -18,
+    y: 12,
     look: {
       skin: 'peach',
       hairStyle: 'long',
@@ -72,6 +76,7 @@ export const residents: readonly Resident[] = [
   {
     id: 'marek',
     name: 'Pan Marek, listonosz',
+    shortName: 'Pan Marek',
     action: 'Porozmawiaj z panem Markiem',
     x: -6,
     y: -42,
@@ -86,9 +91,10 @@ export const residents: readonly Resident[] = [
   {
     id: 'olek',
     name: 'Olek z hulajnogą',
+    shortName: 'Olek',
     action: 'Porozmawiaj z Olkiem',
     x: 17,
-    y: -2,
+    y: 4,
     look: {
       skin: 'peach',
       hairStyle: 'fringe',
@@ -101,8 +107,22 @@ export const residents: readonly Resident[] = [
 
 const things: readonly QuestPlace[] = [
   // The board and the door themselves are drawn by tools/city.
-  { id: 'plaque', name: 'Tablica przy wieży', action: 'Przeczytaj tablicę', x: 66, y: 72 },
-  { id: 'tower-door', name: 'Drzwi wieży', action: 'Podejdź do drzwi', x: 69, y: 73 },
+  {
+    id: 'plaque',
+    name: 'Tablica przy wieży',
+    shortName: 'Tablica',
+    action: 'Przeczytaj tablicę',
+    x: 66,
+    y: 72,
+  },
+  {
+    id: 'tower-door',
+    name: 'Drzwi wieży',
+    shortName: 'Drzwi wieży',
+    action: 'Podejdź do drzwi',
+    x: 69,
+    y: 73,
+  },
 ];
 
 export const questPlaces: readonly QuestPlace[] = [...residents, ...things];
@@ -111,7 +131,7 @@ export const goals: Record<StepId | 'finished', string> = {
   meet: 'Zegar na ratuszu stanął! Porozmawiaj z zegarmistrzynią.',
   witnesses: 'Ustal, o której stanął zegar.',
   message: 'Sprawdź nową wiadomość w telefonie.',
-  lock: 'Znajdź ceglaną wieżę i otwórz jej drzwi. Rok budowy podaje tablica.',
+  lock: 'Otwórz drzwi ceglanej wieży. Najpierw przeczytaj tablicę.',
   finished: 'Drzwi wieży są otwarte. Ciąg dalszy nastąpi!',
 };
 
@@ -260,13 +280,13 @@ export const puzzles: Record<PuzzleId, Record<Level, Puzzle>> = {
         { text: 'Odpowiedz w ciągu 5 minut, inaczej zablokujemy Ci telefon.', right: true },
         { text: 'Potwierdź swoje hasło, a naprawimy zegar.', right: true },
         { text: 'Za pomoc czeka nagroda: 1000 zł.', right: true },
-        { text: 'Zaloguj się: ratusz.konto-pomoc.example', right: true },
+        { text: 'Zaloguj się: ratusz.kontopomoc.example', right: true },
         { text: 'Nie mów o tym nikomu dorosłemu.', right: true },
       ],
       hints: [
         'Oszust straszy, kusi, pogania i każe trzymać rzecz w tajemnicy.',
         'Prawdziwe zdania służą oszustowi do zdobycia zaufania. Same w sobie nic nie zdradzają.',
-        'W adresie najważniejszy jest wyraz tuż przed końcówką. Tu jest to „konto-pomoc”, a nie „ratusz”. Razem jest 5 śladów.',
+        'W adresie najważniejszy jest wyraz tuż przed końcówką. Tu jest to „kontopomoc”, a nie „ratusz”. Razem jest 5 śladów.',
       ],
       explanation: MESSAGE_EXPLANATION,
     },

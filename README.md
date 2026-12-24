@@ -6,7 +6,7 @@ RPGóra is a tile-based browser RPG for children aged 8 to 14, set on the real m
 
 ## Status
 
-You can walk through 400 by 540 metres of the old town, from the market square along the promenade to the museum, with a keyboard, a mouse or a finger. You create your own hero, and the game remembers you and your place in the city. There are no quests yet; the first one comes next.
+You can walk through 400 by 540 metres of the old town, from the market square along the promenade to the museum, with a keyboard, a mouse or a finger. You create your own hero, and the game remembers you and your place in the city. Cheeky pigeons and pushy messages get in the way, and soap bubbles make them give up. There are no quests yet; the first one comes next.
 
 ## Run it
 
@@ -33,6 +33,7 @@ The game is written by [Claude Code](https://claude.com/claude-code), an AI codi
 
 - [Architecture](docs/architecture.md): the layers and how the rules between them are enforced
 - [The city map](docs/city-map.md): how OpenStreetMap becomes tiles, and how to add a district
+- [Historical facts](docs/facts.md): what the game says about the real city, and the sources
 - [Decisions](docs/adr): what was chosen, why, and what it costs
 - [Contributing](CONTRIBUTING.md): how a change gets in
 - [Changelog](CHANGELOG.md)

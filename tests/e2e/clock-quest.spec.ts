@@ -48,11 +48,11 @@ async function meet(page: Page, level: string): Promise<void> {
 }
 
 async function hearWitnesses(page: Page): Promise<void> {
-  await goTo(page, -17, 11);
+  await goTo(page, -18, 14);
   await talk(page, 'Porozmawiaj z panią Zofią');
   await goTo(page, -6, -40);
   await talk(page, 'Porozmawiaj z panem Markiem');
-  await goTo(page, 17, 0);
+  await goTo(page, 17, 6);
   await talk(page, 'Porozmawiaj z Olkiem');
   await goTo(page, ...HALINA);
   await talk(page, 'Porozmawiaj z panią Haliną');
@@ -111,7 +111,7 @@ test.describe('the clock quest', () => {
     await page.getByLabel('Godzina i minuty').fill('1015');
     await page.getByRole('button', { name: 'Sprawdź' }).click();
     await page.getByRole('button', { name: 'Dalej' }).click();
-    await answer(page, ['5 minut', 'Potwierdź swoje hasło', '1000 zł', 'konto-pomoc', 'dorosłemu']);
+    await answer(page, ['5 minut', 'Potwierdź swoje hasło', '1000 zł', 'kontopomoc', 'dorosłemu']);
     await page.getByRole('button', { name: 'Dalej' }).click();
 
     await goTo(page, 66, 74);
@@ -144,7 +144,8 @@ test.describe('the clock quest', () => {
     expect(await playerPosition(page)).toEqual({ x: HALINA[0], y: HALINA[1] });
 
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog')).toBeHidden();
+    // The city wakes up when the window has left the page, not when it stops being visible.
+    await expect(page.locator('dialog')).toHaveCount(0);
     await page.keyboard.down('ArrowLeft');
     await expect.poll(async () => (await playerPosition(page)).x).toBeLessThan(HALINA[0]);
     await page.keyboard.up('ArrowLeft');

@@ -8,10 +8,11 @@ import {
   questPlaces,
   residents,
 } from '../../src/content/clock-quest';
+import { cityOpponents } from '../../src/content/combat';
 import { decodeCity, isWalkable, withObstacles, type CityFile } from '../../src/core/city-map';
 import type { Position } from '../../src/core/city-map';
 import { neighbour, type Facing } from '../../src/core/movement';
-import { placeInReach } from '../../src/core/places';
+import { distance, placeInReach } from '../../src/core/places';
 import { isRightAnswer, LEVELS } from '../../src/core/puzzle';
 import type { QuestState } from '../../src/core/quest';
 
@@ -46,6 +47,13 @@ describe('the places of the clock quest', () => {
       }
     }
     expect([...used].sort()).toEqual(questPlaces.map(({ id }) => id).sort());
+  });
+
+  it('keeps opponents out of sight of every place', () => {
+    for (const place of questPlaces) {
+      const near = cityOpponents.filter((opponent) => distance(place, opponent) < 14);
+      expect(near, place.id).toEqual([]);
+    }
   });
 
   it('sends the player only to places that exist', () => {

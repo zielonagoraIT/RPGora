@@ -276,6 +276,19 @@ input:focus-visible + span {
   }
 }
 
+/* The throw button takes the bottom right corner of a narrow screen. */
+@media (max-width: 44rem) {
+  .use-button {
+    bottom: 12rem;
+  }
+}
+
+.play > .panel {
+  /* Above the goal and the buttons. */
+  position: relative;
+  z-index: 1;
+}
+
 dialog.panel {
   width: calc(100vw - 2rem);
   color: inherit;
@@ -426,4 +439,71 @@ button.quiet {
   color: #f4ecd8;
   background: #1d2433cc;
   font-size: 0.75rem;
+}
+
+.fight {
+  position: fixed;
+  right: max(0.75rem, env(safe-area-inset-right));
+  /* Above the map credit. */
+  bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 1.75rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.strength {
+  padding: 0 0.5rem;
+  color: #ff8d7a;
+  background: #1d2433cc;
+  font-size: 1.5rem;
+  letter-spacing: 0.1em;
+}
+
+.throw {
+  width: 6rem;
+  height: 6rem;
+  padding: 0;
+  border-radius: 50%;
+  pointer-events: auto;
+  /* Quick taps must not zoom the page or select the text. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.throw small {
+  display: none;
+  font-weight: normal;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .throw small {
+    display: block;
+  }
+}
+
+.fight-message {
+  position: fixed;
+  top: 4.5rem;
+  left: 50%;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: #1d2433;
+  text-align: center;
+  text-wrap: balance;
+  transform: translateX(-50%);
+}
+
+.fight-message:empty {
+  display: none;
+}
+
+/* Below the quest goal, which takes more lines on a narrow screen. */
+@media (max-width: 44rem) {
+  .fight-message {
+    top: 9rem;
+  }
 }
