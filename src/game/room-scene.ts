@@ -76,7 +76,7 @@ export class RoomScene extends Phaser.Scene {
       place,
       pace: steadyPace,
     });
-    showRoom(this, room);
+    showRoom(this, room, this.hero.sprite);
     const { masksOff, guardsGone, toy, powers, onFightChanged, onFightEvent } = this.options;
     const guards = guardsGone ? [] : plan.guards;
     const boss = { ...plan.boss, masksOff };

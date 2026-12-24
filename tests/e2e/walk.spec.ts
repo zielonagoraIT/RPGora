@@ -1,6 +1,19 @@
 import { expect, test } from '@playwright/test';
+import { PNG } from 'pngjs';
 import { enterCity, playerPosition } from './city';
 import { joystickMiddle, touchScreen } from './touch';
+
+/** Tells whether the picture consists of pairs of equal columns, as it does at zoom 2. */
+function hasDoubledColumns({ width, height, data }: PNG): boolean {
+  const pixels = Array.from({ length: width * height }, (_, index) => data.readUInt32BE(4 * index));
+  return [0, 1].some((first) =>
+    pixels.every((pixel, index) => {
+      const column = index % width;
+      const startsPair = column % 2 === first && column + 1 < width;
+      return !startsPair || pixel === pixels[index + 1];
+    }),
+  );
+}
 
 test.describe('walk through the city', () => {
   test('goes with the keyboard and stops at the town hall wall', async ({ page }) => {
@@ -118,5 +131,19 @@ test.describe('walk through the city', () => {
   test('keeps the map credit visible', async ({ page }) => {
     await enterCity(page);
     await expect(page.getByRole('link', { name: /OpenStreetMap/ })).toBeInViewport();
+  });
+});
+
+test.describe('the city on a phone', () => {
+  // The size left by the address bar, at a density that keeps every pixel of the canvas countable.
+  test.use({ viewport: { width: 412, height: 800 }, deviceScaleFactor: 1 });
+
+  test('is drawn twice as large as its pictures', async ({ page }) => {
+    await enterCity(page);
+    // The part of the map around the hero that no panel covers.
+    const clip = { x: 0, y: 300, width: 412, height: 160 };
+    await expect
+      .poll(async () => hasDoubledColumns(PNG.sync.read(await page.screenshot({ clip }))))
+      .toBe(true);
   });
 });
