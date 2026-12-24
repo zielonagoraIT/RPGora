@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { Position } from '../core/city-map';
 import { CityScene, type WalkOptions } from './city-scene';
 import type { HeroPowers } from '../core/combat';
+import type { HatId } from '../core/gear';
 import type { ToyId } from '../core/toys';
 import { CHOOSE_EVENT, POWERS_EVENT, THROW_EVENT } from './fight-layer';
 import type { Facing } from '../core/movement';
@@ -27,6 +28,8 @@ export interface Game {
   /** For a hero who has learned something during the walk. */
   readonly setPowers: (powers: HeroPowers) => void;
   readonly markPostcards: (places: readonly Position[]) => void;
+  /** Puts another hat on the hero in the city, or takes it off. */
+  readonly dressHero: (hat: HatId | undefined) => void;
   /** Moves the hero within the city. Does nothing when the hero is elsewhere. */
   readonly moveHero: (to: Position) => void;
 }
@@ -54,6 +57,8 @@ export function createGame(parent: HTMLElement): Game {
       if (isGamePaused(game)) scene.scene.pause();
     });
   };
+  const isOn = (place: (typeof PLACES)[number]): boolean =>
+    game.scene.isActive(place) || game.scene.isPaused(place);
   return {
     startWalk: (options) => {
       enter('city', options);
@@ -69,6 +74,9 @@ export function createGame(parent: HTMLElement): Game {
     },
     moveHero: (to) => {
       if (game.scene.isActive('city')) city.moveHero(to);
+    },
+    dressHero: (hat) => {
+      if (isOn('city')) city.dressHero(hat);
     },
     setPaused: (paused) => {
       rememberPause(game, paused);

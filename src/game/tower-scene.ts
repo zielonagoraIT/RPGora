@@ -3,7 +3,6 @@ import { impostorPost, towerRoom } from '../content/tower';
 import { neighbour, steadyPace } from '../core/movement';
 import type { Opponent } from '../core/combat';
 import { chameleon, fighterColours } from '../core/fighter-art';
-import type { HeroLook } from '../core/hero';
 import { continueAfterPuzzle, createImpostorFight, MASKS } from '../core/impostor';
 import { findTile, readRoom, type Room, type RoomTile } from '../core/room';
 import { barrel, roomArt, roomColours } from '../core/room-art';
@@ -12,7 +11,7 @@ import { showRoom } from './camera';
 import { FightLayer, type FightOptions } from './fight-layer';
 import { addDrawing } from './fight-textures';
 import { isGamePaused } from './pause';
-import { WalkingHero } from './walking-hero';
+import { WalkingHero, type Outfit } from './walking-hero';
 
 const CHAMELEON = 'chameleon';
 const BARREL = 'room-barrel-front';
@@ -22,8 +21,7 @@ const TIME_TO_LEAVE = { won: 3200, lost: 900 };
 
 const roomTexture = (tile: RoomTile): string => `room-${tile}`;
 
-export interface TowerOptions extends FightOptions {
-  readonly look: HeroLook;
+export interface TowerOptions extends FightOptions, Outfit {
   /** 0 to 2: how many masks came off during earlier visits. */
   readonly masksOff: number;
   /**
@@ -61,6 +59,7 @@ export class TowerScene extends Phaser.Scene {
     const place = { ...neighbour(findTile(room, 'door'), 'up'), facing: 'up' } as const;
     this.hero = new WalkingHero(this, room, {
       look: this.options.look,
+      hat: this.options.hat,
       place,
       pace: steadyPace,
     });

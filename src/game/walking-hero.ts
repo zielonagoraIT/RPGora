@@ -1,11 +1,18 @@
 import type Phaser from 'phaser';
 import type { WalkMap, Position } from '../core/city-map';
+import type { HatId } from '../core/gear';
 import type { HeroLook } from '../core/hero';
 import { step, type Pace, type PlayerPlace } from '../core/movement';
 import { TILE_SIZE } from '../core/viewport';
 import { seenAt, standAt, walk, type Walker } from '../core/walker';
 import { createPlayer, showPlayer } from './player-sprite';
 import { WalkInput } from './walk-input';
+
+/** How the hero looks today. */
+export interface Outfit {
+  readonly look: HeroLook;
+  readonly hat?: HatId | undefined;
+}
 
 /** The hero on any map, steered by the player: the city, or the inside of a building. */
 export class WalkingHero {
@@ -21,12 +28,12 @@ export class WalkingHero {
   constructor(
     scene: Phaser.Scene,
     map: WalkMap,
-    { look, place, pace }: { look: HeroLook; place: PlayerPlace; pace: Pace },
+    { look, hat, place, pace }: Outfit & { place: PlayerPlace; pace: Pace },
   ) {
     this.map = map;
     this.pace = pace;
     this.stepDuration = pace(0);
-    this.sprite = createPlayer(scene, look);
+    this.sprite = createPlayer(scene, look, hat);
     this.input = new WalkInput(scene);
     this.walker = standAt(place);
     this.draw();

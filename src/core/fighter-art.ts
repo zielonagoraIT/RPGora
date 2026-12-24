@@ -26,6 +26,7 @@ export const fighterColours: Readonly<Record<string, string>> = {
   b: '#4a86c5', // blue
   m: '#9aa3b5', // metal
   M: '#6f788c', // metal, shaded
+  B: '#33628f', // blue, shaded
   l: '#6c8a5c', // vine leaves
   p: '#7b5a94', // grapes
   c: '#8fd8f2', // bubble
@@ -257,6 +258,58 @@ export const boomerang: Drawing = [
 /** A dart of soft foam with a round tip, flying left. */
 export const dart: Drawing = ['.ooo.....', 'ouuuoooo.', 'ouuuqqqqo', 'oUUuQQQQo', '.ooooooo.'];
 
+/** Nearly as tall as the hero. */
+export const giantBubble: Drawing = [
+  '.......bbbb.......',
+  '....bbbccccbbb....',
+  '...bbccc..cccbb...',
+  '..bbcw.......cbb..',
+  '.bbcwww.......cbb.',
+  '.bcwwww........Cb.',
+  '.bc.ww.........Cb.',
+  'bcc............CCb',
+  'bc..............Cb',
+  'bc..............Cb',
+  'bcc............CCb',
+  '.bc............Cb.',
+  '.bc............Cb.',
+  '.bbc..........Cbb.',
+  '..bbc........Cbb..',
+  '...bbCCC..CCCbb...',
+  '....bbbCCCCbbb....',
+  '.......bbbb.......',
+];
+
+/** Full of water, with the knot at the bottom. */
+export const balloon: Drawing = [
+  '....oooo....',
+  '..oobbbboo..',
+  '.obbwwbbbbo.',
+  '.obwwbbbbbo.',
+  'obbwbbbbbbbo',
+  'obbbbbbbbbBo',
+  'obbbbbbbbBBo',
+  '.obbbbbbBBo.',
+  '.oBbbbBBBBo.',
+  '..ooBBBBoo..',
+  '....oBBo....',
+  '.....oo.....',
+  '....obbo....',
+  '....oooo....',
+];
+
+/** A flying disc seen a little from above. */
+export const disc: Drawing = [
+  '....oooooo....',
+  '..ooqqqqqqoo..',
+  '.oqqwwwwwqqqo.',
+  'oqqwqqqqqqqqqo',
+  'oQqqqqyyqqqqQo',
+  '.oQQqqqqqqQQo.',
+  '..ooQQQQQQoo..',
+  '....oooooo....',
+];
+
 /** A big bright toy that nobody could take for anything else. */
 const launcher: Drawing = [
   '................',
@@ -278,7 +331,14 @@ const launcher: Drawing = [
 ];
 
 /** Pictures for the buttons that change the toy. */
-export const toyIcons: Record<ToyId, Drawing> = { bubbles: bubble, boomerang, darts: launcher };
+export const toyIcons: Record<ToyId, Drawing> = {
+  bubbles: bubble,
+  boomerang,
+  darts: launcher,
+  balloon,
+  disc,
+  giant: giantBubble,
+};
 
 export const letter: Drawing = ['ooooooo', 'oWwwwWo', 'owWWWwo', 'owwrwwo', 'ooooooo'];
 

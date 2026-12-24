@@ -2,11 +2,14 @@ import type Phaser from 'phaser';
 import type { Opponent, OpponentKind, Shot } from '../core/combat';
 import { paintDrawing, type Drawing } from '../core/drawing';
 import {
+  balloon,
   boomerang,
   bubble,
   dart,
+  disc,
   fighterArt,
   fighterColours,
+  giantBubble,
   letter,
   paperPlane,
 } from '../core/fighter-art';
@@ -44,7 +47,15 @@ export function createFightTextures(scene: Phaser.Scene): void {
       });
     });
   }
-  const shots: Record<Shot['kind'], Drawing> = { bubbles: bubble, boomerang, darts: dart, letter };
+  const shots: Record<Shot['kind'], Drawing> = {
+    bubbles: bubble,
+    boomerang,
+    darts: dart,
+    balloon,
+    disc,
+    giant: giantBubble,
+    letter,
+  };
   for (const kind of Object.keys(shots) as Shot['kind'][]) {
     addDrawing(scene, shotTexture(kind), shots[kind]);
   }

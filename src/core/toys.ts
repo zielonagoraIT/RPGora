@@ -14,6 +14,12 @@ interface ToyRules {
   readonly returns?: true;
   /** How long an opponent stands dizzy after a hit. */
   readonly dizzy?: number;
+  /** Strength taken by one hit, when it is more than one. */
+  readonly power?: number;
+  /** Bursts and also hits everyone this close. */
+  readonly splash?: number;
+  /** Flies on through everyone it hits. */
+  readonly pierces?: true;
 }
 
 export const toys = {
@@ -23,6 +29,12 @@ export const toys = {
   boomerang: { range: 5, speed: 10 / 1000, pause: 250, returns: true, dizzy: 700 },
   /** From afar: reaches opponents before they notice, but then needs loading. */
   darts: { range: 9, speed: 16 / 1000, pause: 170, load: { size: 4, time: 1300 } },
+  /** For a crowd, thrown from a safe place: one burst reaches everyone nearby. */
+  balloon: { range: 6, speed: 9 / 1000, pause: 700, splash: 2.5 },
+  /** For opponents standing in a line. */
+  disc: { range: 9, speed: 13 / 1000, pause: 800, power: 2, pierces: true },
+  /** Slow and easy to miss with, but one hit is worth three. */
+  giant: { range: 6, speed: 6 / 1000, pause: 1000, power: 3 },
 } as const satisfies Record<string, ToyRules>;
 
 /** Stored in saves, so never rename or remove one. */

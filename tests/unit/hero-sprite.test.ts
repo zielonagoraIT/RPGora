@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultLook, lookOptions, type LookPart } from '../../src/core/hero';
 import { bodyArt, hairArt } from '../../src/core/hero-art';
 import { drawHero, HERO_FRAME_SIZE, HERO_STEPS, swatches } from '../../src/core/hero-sprite';
+import { HAT_IDS } from '../../src/core/gear';
 import { FACINGS } from '../../src/core/movement';
 
 /** One text row per pixel row, with '.' for transparent and '#' for painted. */
@@ -56,6 +57,23 @@ describe('drawHero', () => {
       expect(new Set(frames).size).toBe(frames.length);
     },
   );
+});
+
+describe('hats', () => {
+  it.each(FACINGS)('look different from each other and from none when facing %s', (facing) => {
+    const frames = [undefined, ...HAT_IDS].map((hat) =>
+      drawHero(defaultLook, facing, 0, hat).join(),
+    );
+    expect(new Set(frames).size).toBe(HAT_IDS.length + 1);
+  });
+
+  it('rise with the head in every step', () => {
+    const top = (step: 0 | 1): number =>
+      silhouette(drawHero(defaultLook, 'down', step, 'helmet')).findIndex((row) =>
+        row.includes('#'),
+      );
+    expect(top(1)).toBe(top(0) - 1);
+  });
 });
 
 describe('swatches', () => {
