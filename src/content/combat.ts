@@ -1,4 +1,5 @@
 import type { OpponentKind, OpponentPost } from '../core/combat';
+import type { ToyId } from '../core/toys';
 
 /**
  * Where opponents wait in today's city. They stay clear of the start by the town hall, where the
@@ -18,10 +19,35 @@ export const cityOpponents: readonly OpponentPost[] = [
   { kind: 'pigeon', x: 66, y: 3 },
 ];
 
+export interface ToyTexts {
+  readonly name: string;
+  /** What the round button says. */
+  readonly shout: string;
+  readonly description: string;
+}
+
+export const toyTexts: Record<ToyId, ToyTexts> = {
+  bubbles: {
+    name: 'Bańki mydlane',
+    shout: 'Bańka!',
+    description: 'Lecą jedna za drugą.',
+  },
+  boomerang: {
+    name: 'Bumerang',
+    shout: 'Bumerang!',
+    description: 'Trafia wszystkich po drodze, zawraca i kręci im w głowach.',
+  },
+  darts: {
+    name: 'Piankowiec',
+    shout: 'Pianka!',
+    description: 'Strzela daleko miękkimi strzałkami. Po czterech trzeba chwilę poczekać.',
+  },
+};
+
 export const fightTexts = {
-  throwBubble: 'Bańka!',
   /** Shown only on devices with a keyboard. */
   throwKey: 'spacja',
+  toys: 'Czym rzucasz?',
   strength: (left: number, all: number) => `Siły: ${String(left)} z ${String(all)}`,
   tired: 'Brak sił! Krótki odpoczynek przy ratuszu i można próbować dalej.',
   gaveUp: {

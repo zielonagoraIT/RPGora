@@ -1,8 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { impostorPuzzles } from '../../src/content/impostor-puzzles';
 import { enterCity } from './city';
-import { answer, HALINA, talk, use } from './quest';
+import { answer, HALINA, readToEnd, takeShortcut, talk, use } from './quest';
 import { walkTo } from './route';
+
+// Recording a film of several minutes slows a small machine down. Steps and pages are still kept.
+test.use({ trace: { mode: 'retain-on-failure', screenshots: false } });
 
 /** Dodges, throws bubbles and answers the puzzles until all three masks are off. */
 async function defeatImpostor(page: Page): Promise<void> {
@@ -65,14 +68,14 @@ test('the whole first quest can be played from the title screen to the end', asy
   await page.getByLabel('Rok').fill('1487');
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Dalej' }).click();
-  const next = page.getByRole('dialog').getByRole('button', { name: 'Dalej' });
-  while (await next.isVisible()) await next.click();
+  await readToEnd(page);
   await page.getByRole('button', { name: 'Zamknij' }).click();
 
   await defeatImpostor(page);
   await page.keyboard.press('Escape');
   await expect(task).toContainText('Zegar ruszył!');
 
+  await takeShortcut(page, 'Stary Rynek');
   await walkTo(page, ...HALINA);
   await use(page, 'Porozmawiaj z panią Haliną');
   await expect(page.getByText('znowu będę potrzebować Twojej pomocy')).toBeVisible();

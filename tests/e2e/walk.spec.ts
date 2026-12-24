@@ -11,7 +11,8 @@ test.describe('walk through the city', () => {
     await enterCity(page);
 
     await page.keyboard.down('ArrowLeft');
-    await expect.poll(async () => (await playerPosition(page)).x).toBeLessThan(-1);
+    await expect.poll(async () => (await playerPosition(page)).x).toBeLessThan(1);
+    // Released early: a few tiles further a tree would stop the hero instead of the wall.
     await page.keyboard.up('ArrowLeft');
 
     await page.keyboard.down('KeyW');
@@ -21,6 +22,19 @@ test.describe('walk through the city', () => {
     await page.keyboard.up('KeyW');
     expect((await playerPosition(page)).y).toBeGreaterThan(26);
     expect(problems).toEqual([]);
+  });
+
+  test('takes one step for a key let go at once', async ({ page }) => {
+    await enterCity(page);
+    await page.evaluate(() => {
+      // Both in the same moment, as when a slow computer draws no frame in between.
+      for (const type of ['keydown', 'keyup']) {
+        document.body.dispatchEvent(new KeyboardEvent(type, { code: 'ArrowLeft', bubbles: true }));
+      }
+    });
+    await expect.poll(() => playerPosition(page)).toEqual({ x: 1, y: 33 });
+    await page.waitForTimeout(500);
+    expect(await playerPosition(page)).toEqual({ x: 1, y: 33 });
   });
 
   test('goes towards a held finger or mouse button', async ({ page }) => {

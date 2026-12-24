@@ -7,8 +7,19 @@ export interface PlayerPlace extends Position {
   readonly facing: Facing;
 }
 
-/** Six metres a second is a run. At a real walking pace the promenade would take five minutes. */
+/** Six metres a second: slow enough to stop on a chosen tile and to dodge in a fight. */
 export const STEP_DURATION_MS = 1000 / 6;
+/** The streets have their real length, so a longer way is covered at ten metres a second. */
+const RUN_DURATION_MS = 1000 / 10;
+const STEPS_BEFORE_RUN = 3;
+
+/** How long the next step takes after this many steps without a stop. */
+export type Pace = (stepsInARow: number) => number;
+
+export const steadyPace: Pace = () => STEP_DURATION_MS;
+
+export const runningPace: Pace = (stepsInARow) =>
+  stepsInARow < STEPS_BEFORE_RUN ? STEP_DURATION_MS : RUN_DURATION_MS;
 
 const OFFSETS: Readonly<Record<Facing, Position>> = {
   down: { x: 0, y: 1 },

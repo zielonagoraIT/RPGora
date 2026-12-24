@@ -77,6 +77,11 @@ describe('parseSave with damaged or foreign text', () => {
     });
   });
 
+  it('remembers the toy, and forgets one it does not know', () => {
+    expect(parseSave(altered({ toy: 'boomerang' }))).toMatchObject({ save: { toy: 'boomerang' } });
+    expect(parseSave(altered({ toy: 'cannon' }))).toEqual({ ok: true, save });
+  });
+
   it.each([
     ['is not an object', 'rynek'],
     ['is between tiles', { x: 1.5, y: 2, facing: 'up' }],

@@ -1,5 +1,6 @@
 import type { OpponentKind } from './combat';
 import type { Drawing } from './drawing';
+import type { ToyId } from './toys';
 
 /*
  * Opponents drawn as text, one letter per pixel, like the hero. Our own drawings.
@@ -29,6 +30,10 @@ export const fighterColours: Readonly<Record<string, string>> = {
   p: '#7b5a94', // grapes
   c: '#8fd8f2', // bubble
   C: '#e8a6dc', // rainbow on the bubble
+  q: '#f28c38', // foam and toy plastic
+  Q: '#c9652a', // foam, shaded
+  u: '#3fb6a8', // the other plastic of the toy launcher
+  U: '#2c8a80', // the same, shaded
 };
 
 export type FighterFrames = readonly [Drawing, Drawing];
@@ -235,6 +240,45 @@ export const bubble: Drawing = [
   '..bcCCCb..',
   '...bbbb...',
 ];
+
+export const boomerang: Drawing = [
+  '.oooo.....',
+  'orrrroo...',
+  'orwrrrro..',
+  '.ooorrrro.',
+  '....oyrrro',
+  '.....orrro',
+  '.....orrro',
+  '.....owrro',
+  '.....orrro',
+  '......ooo.',
+];
+
+/** A dart of soft foam with a round tip, flying left. */
+export const dart: Drawing = ['.ooo.....', 'ouuuoooo.', 'ouuuqqqqo', 'oUUuQQQQo', '.ooooooo.'];
+
+/** A big bright toy that nobody could take for anything else. */
+const launcher: Drawing = [
+  '................',
+  '................',
+  '......ooooo.....',
+  '.ooo.oqqqqqo....',
+  'ouuuooooooooooo.',
+  'ouuuyyyyyyyyyyyo',
+  'oUUuYYYYYYYYYYYo',
+  '.oooqqqqqqqqqoo.',
+  '...oqwwqwwqqqo..',
+  '...oQQQQQQQQQo..',
+  '....oooooouuuo..',
+  '.........ouuUo..',
+  '.........ouuUo..',
+  '..........ooo...',
+  '................',
+  '................',
+];
+
+/** Pictures for the buttons that change the toy. */
+export const toyIcons: Record<ToyId, Drawing> = { bubbles: bubble, boomerang, darts: launcher };
 
 export const letter: Drawing = ['ooooooo', 'oWwwwWo', 'owWWWwo', 'owwrwwo', 'ooooooo'];
 

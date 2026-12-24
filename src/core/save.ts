@@ -2,6 +2,7 @@ import { findNameProblem, tidyName, toLook, type Hero } from './hero';
 import { FACINGS, type PlayerPlace } from './movement';
 import { parsePostcards, type FoundPostcards } from './postcards';
 import { parseQuest, type QuestState } from './quest';
+import { parseToy, type ToyId } from './toys';
 
 /** Everything worth keeping between two visits. */
 export interface SaveGame {
@@ -12,6 +13,8 @@ export interface SaveGame {
   readonly quest?: QuestState;
   /** Missing in saves from before the postcards. */
   readonly postcards?: FoundPostcards;
+  /** The toy in the hero's hand. Missing until the player changes it. */
+  readonly toy?: ToyId;
 }
 
 export type SaveProblem = 'not-a-save' | 'newer-version';
@@ -46,6 +49,7 @@ export function parseSave(text: string): ParsedSave {
   const place = parsePlace(data.place);
   const quest = parseQuest(data.quest);
   const postcards = parsePostcards(data.postcards);
+  const toy = parseToy(data.toy);
   return {
     ok: true,
     save: {
@@ -53,6 +57,7 @@ export function parseSave(text: string): ParsedSave {
       ...(place && { place }),
       ...(quest && { quest }),
       ...(postcards && { postcards }),
+      ...(toy && { toy }),
     },
   };
 }

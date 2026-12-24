@@ -41,7 +41,9 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 
 The fight with Podszywacz in the tower uses the same rules. `src/core/impostor.ts` adds the three masks, `src/core/room.ts` reads a room drawn as text, and `src/game/tower-scene.ts` puts them together. The tower knows nothing about the quest: `startTower` takes a function that asks a puzzle and callbacks for a lost mask, a win and a defeat.
 
-Combat is make-believe: opponents give up and leave, and a hero without strength rests at the start with nothing lost. Fights are not saved.
+The hero throws toys. `src/core/toys.ts` holds the numbers that make each one play differently, and `src/content/combat.ts` holds their names. To add a toy, add its id and numbers there, a drawing in `src/core/fighter-art.ts` and its texts. The scenes know only which toy is in the hero's hand. `src/play.ts` gives the panel the list of toys to choose from, which today is all of them, so a backpack can later hand over a shorter list. The save keeps the last choice.
+
+Combat is make-believe: opponents give up and leave, and a hero without strength rests by the town hall, or in front of the tower after a fight inside, with nothing lost. Fights are not saved.
 
 ## Quests
 
@@ -52,6 +54,12 @@ A quest is a list of steps in `src/content`: places to visit in any order, then 
 The fight in the tower counts as one puzzle with three parts. `progress` in the save holds how many masks are off, and `src/content/impostor-puzzles.ts` has a puzzle for each.
 
 To change what residents say, edit `src/content/clock-quest.ts`. Claims about the real city need an entry in [Historical facts](facts.md).
+
+## Getting around
+
+Streets have their real length, so walking has to be quick. `runningPace` in `src/core/movement.ts` speeds the hero up after three steps in a row; the first steps stay slow enough to stop on a chosen tile, and `steadyPace` applies in the tower and whenever an opponent has noticed the hero, so that running does not end every fight.
+
+The shortcut button leads to the market square and to every landmark whose postcard the hero has. The list comes from the postcards in the save, so shortcuts need nothing saved of their own.
 
 ## Saves
 
@@ -74,6 +82,6 @@ The city is a file of tiles built ahead of time from OpenStreetMap by `tools/cit
 | Unit    | Vitest     | `src/core` and the save store with a coverage threshold, and the city builder |
 | Browser | Playwright | The production build at desktop and phone sizes, in Chromium                  |
 
-`tests/e2e/whole-quest.spec.ts` plays the first quest from the title screen to the end with the keyboard, including the walk between places and the fight. It takes over a minute, so it runs only at desktop size. Shorter tests cover the same steps on a phone.
+`tests/e2e/whole-quest.spec.ts` plays the first quest from the title screen to the end with the keyboard, including the walk between places and the fight. It takes over a minute, so it runs only at desktop size. Shorter tests cover the same steps on a phone. On GitHub it has a machine of its own, next to the one for the other browser tests.
 
 Safari and Firefox are not covered automatically yet.

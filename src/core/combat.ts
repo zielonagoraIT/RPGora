@@ -1,14 +1,15 @@
 import { isWalkable, type WalkMap, type Position } from './city-map';
 import { directionsTowards, neighbour, step, type Facing } from './movement';
+import { FIRST_TOY, toyRules, toys, type ToyId } from './toys';
 import { seenAt, standAt, walk, type Walker } from './walker';
 
 /*
- * Make-believe combat. Nobody is hurt: the hero throws soap bubbles, and an opponent who runs
- * out of strength gives up and leaves. Distances are in tiles and times in milliseconds.
+ * Make-believe combat. Nobody is hurt: the hero throws toys, and an opponent who runs out of
+ * strength gives up and leaves. Distances are in tiles and times in milliseconds.
  */
 
 interface KindRules {
-  /** Bubbles needed before the opponent gives up. */
+  /** Hits needed before the opponent gives up. */
   readonly strength: number;
   readonly stepDuration: number;
   /** How far the opponent sees the hero. */
@@ -60,12 +61,16 @@ export interface Opponent {
 }
 
 export interface Shot extends Position {
-  readonly by: 'hero' | 'opponent';
+  readonly kind: ToyId | 'letter';
   /** Direction, one tile long. */
   readonly dx: number;
   readonly dy: number;
   /** Tiles left to fly. */
   readonly range: number;
+  /** True for a boomerang on its way back to the hero. */
+  readonly returning: boolean;
+  /** Opponents already hit since the throw or the turn, by id. */
+  readonly struck: readonly number[];
 }
 
 export interface Fight {
@@ -74,8 +79,12 @@ export interface Fight {
   readonly heroSafe: number;
   /** Time without any opponent nearby, counted towards the next point of strength. */
   readonly calm: number;
-  /** Time left before the next bubble. */
-  readonly bubbleIn: number;
+  /** The toy in the hero's hand. */
+  readonly toy: ToyId;
+  /** Time left before each toy can be thrown. Kept apart, so changing toys never saves time. */
+  readonly throwIn: Readonly<Record<ToyId, number>>;
+  /** Throws since the last loading, for toys that need it. */
+  readonly thrown: Readonly<Record<ToyId, number>>;
   readonly opponents: readonly Opponent[];
   readonly shots: readonly Shot[];
 }
@@ -91,16 +100,14 @@ const HERO_SAFE_TIME = 1300;
 const REST_AFTER_BUMP = 900;
 const CALM_PER_POINT = 2500;
 
-const BUBBLE_PAUSE = 320;
-const BUBBLE_RANGE = 6;
-const SPEED: Readonly<Record<Shot['by'], number>> = { hero: 11 / 1000, opponent: 5 / 1000 };
+const LETTER_SPEED = 5 / 1000;
 const LETTER_RANGE = 12;
 const LETTER_HURRY = 300;
 const HIT_DISTANCE = 0.75;
 const BUMP_DISTANCE = 1.1;
 /** A hero this far away has left, and an opponent stuck behind a corner can go home unseen. */
 const OUT_OF_SIGHT = 30;
-/** Longer frames are split, so a fast bubble cannot jump over anyone. */
+/** Longer frames are split, so a fast dart cannot jump over anyone. */
 const LONGEST_TICK = 40;
 
 const FACING_VECTORS: Readonly<Record<Facing, Position>> = {
@@ -128,12 +135,20 @@ export function createOpponent(id: number, { kind, x, y, masksOff = 0 }: Opponen
   };
 }
 
-export function createFight(posts: readonly OpponentPost[]): Fight {
+const forEveryToy = (value: number): Record<ToyId, number> => ({
+  bubbles: value,
+  boomerang: value,
+  darts: value,
+});
+
+export function createFight(posts: readonly OpponentPost[], toy: ToyId = FIRST_TOY): Fight {
   return {
     heroStrength: HERO_STRENGTH,
     heroSafe: 0,
     calm: 0,
-    bubbleIn: 0,
+    toy,
+    throwIn: forEveryToy(0),
+    thrown: forEveryToy(0),
     opponents: posts.map((post, id) => createOpponent(id, post)),
     shots: [],
   };
@@ -145,7 +160,7 @@ const sendHome = ({ id, kind, masksOff, home }: Opponent): Opponent =>
 /** After a lost fight: the hero is rested, and those who had not given up are back at home. */
 export function restartFight(fight: Fight): Fight {
   return {
-    ...createFight([]),
+    ...createFight([], fight.toy),
     opponents: fight.opponents.map(sendHome),
   };
 }
@@ -175,30 +190,47 @@ export function hasClearWay(map: WalkMap, from: Position, to: Position): boolean
   return true;
 }
 
-function shoot(by: Shot['by'], from: Position, to: Position, range: number): Shot {
+function directionTo(from: Position, to: Position): Pick<Shot, 'dx' | 'dy'> {
   const length = distance(from, to) || 1;
-  const [dx, dy] = [(to.x - from.x) / length, (to.y - from.y) / length];
-  return { by, x: from.x, y: from.y, dx, dy, range };
+  return { dx: (to.x - from.x) / length, dy: (to.y - from.y) / length };
+}
+
+function shoot(kind: Shot['kind'], from: Position, to: Position, range: number): Shot {
+  const { x, y } = from;
+  return { kind, x, y, ...directionTo(from, to), range, returning: false, struck: [] };
+}
+
+export function chooseToy(fight: Fight, toy: ToyId): Fight {
+  return { ...fight, toy };
 }
 
 /**
- * The bubble flies at the closest opponent in reach, or straight ahead when there is none.
+ * The toy flies at the closest opponent in reach, or straight ahead when there is none.
  * Aiming by hand would be too hard on a phone, so the skill is in moving and timing.
  */
-export function throwBubble(
+export function throwToy(
   fight: Fight,
   map: WalkMap,
   hero: Position & { readonly facing: Facing },
 ): Fight {
-  if (fight.bubbleIn > 0) return fight;
+  const { toy } = fight;
+  const { range, pause, load, returns } = toyRules(toy);
+  const stillFlying = returns && fight.shots.some(({ kind }) => kind === toy);
+  if (fight.throwIn[toy] > 0 || stillFlying) return fight;
   const [target] = fight.opponents
     .map(opponentPosition)
-    .filter((at) => distance(at, hero) <= BUBBLE_RANGE && hasClearWay(map, hero, at))
+    .filter((at) => distance(at, hero) <= range && hasClearWay(map, hero, at))
     .sort((a, b) => distance(a, hero) - distance(b, hero));
   const ahead = FACING_VECTORS[hero.facing];
   const aim = target ?? { x: hero.x + ahead.x, y: hero.y + ahead.y };
-  const bubble = shoot('hero', hero, aim, BUBBLE_RANGE);
-  return { ...fight, bubbleIn: BUBBLE_PAUSE, shots: [...fight.shots, bubble] };
+  const thrown = fight.thrown[toy] + 1;
+  const empty = load !== undefined && thrown >= load.size;
+  return {
+    ...fight,
+    shots: [...fight.shots, shoot(toy, hero, aim, range)],
+    throwIn: { ...fight.throwIn, [toy]: empty ? load.time : pause },
+    thrown: { ...fight.thrown, [toy]: empty ? 0 : thrown },
+  };
 }
 
 export interface FightResult {
@@ -230,11 +262,11 @@ function tick(
   const moved = moveOpponents(fight.opponents, map, hero, delta);
   const letters = moved
     .filter(({ alert, letterIn, kind }) => alert && letterIn <= 0 && rulesOf(kind).letterPause)
-    .map((opponent) => shoot('opponent', opponentPosition(opponent), hero, LETTER_RANGE));
-  const flying = flyShots([...fight.shots, ...letters], map, delta);
+    .map((opponent) => shoot('letter', opponentPosition(opponent), hero, LETTER_RANGE));
+  const flying = flyShots([...fight.shots, ...letters], map, hero, delta);
 
-  const { opponents: hit, shots: missed } = popBubbles(moved, flying, events);
-  const struck = missed.filter((shot) => shot.by === 'opponent' && touches(shot, hero));
+  const { opponents: hit, shots: missed } = hitOpponents(moved, flying, events);
+  const struck = missed.filter((shot) => shot.kind === 'letter' && touches(shot, hero));
   const bumping = hit.filter(
     (opponent) =>
       opponent.alert &&
@@ -252,7 +284,13 @@ function tick(
     heroStrength: strength,
     heroSafe: bumped ? HERO_SAFE_TIME : heroSafe,
     calm,
-    bubbleIn: Math.max(0, fight.bubbleIn - delta),
+    toy: fight.toy,
+    throwIn: {
+      bubbles: Math.max(0, fight.throwIn.bubbles - delta),
+      boomerang: Math.max(0, fight.throwIn.boomerang - delta),
+      darts: Math.max(0, fight.throwIn.darts - delta),
+    },
+    thrown: fight.thrown,
     opponents: hit.map((opponent) => ({
       ...opponent,
       rest: bumped && bumping.includes(opponent) ? REST_AFTER_BUMP : opponent.rest,
@@ -312,32 +350,46 @@ function moveOpponent(
   return { ...opponent, walker, alert, rest, letterIn };
 }
 
-function flyShots(shots: readonly Shot[], map: WalkMap, delta: number): Shot[] {
-  return shots
-    .map((shot) => {
-      const flown = SPEED[shot.by] * delta;
-      return {
-        ...shot,
-        x: shot.x + shot.dx * flown,
-        y: shot.y + shot.dy * flown,
-        range: shot.range - flown,
-      };
-    })
-    .filter((shot) => shot.range > 0 && isWalkable(map, tileOf(shot)));
+const speedOf = ({ kind }: Shot): number => (kind === 'letter' ? LETTER_SPEED : toys[kind].speed);
+
+function flyShots(shots: readonly Shot[], map: WalkMap, hero: Position, delta: number): Shot[] {
+  return shots.flatMap((shot) => {
+    const flown = speedOf(shot) * delta;
+    // On the way back it follows the hero, above walls, so it can never be lost.
+    const { dx, dy } = shot.returning ? directionTo(shot, hero) : shot;
+    const next: Shot = {
+      ...shot,
+      ...{ dx, dy },
+      x: shot.x + dx * flown,
+      y: shot.y + dy * flown,
+      range: shot.range - flown,
+    };
+    if (shot.returning) return touches(next, hero) ? [] : [next];
+    if (next.range > 0 && isWalkable(map, tileOf(next))) return [next];
+    const comesBack = shot.kind !== 'letter' && toyRules(shot.kind).returns;
+    return comesBack ? [{ ...shot, returning: true, struck: [] }] : [];
+  });
 }
 
-/** Each bubble tires at most one opponent. */
-function popBubbles(
+/** A toy tires the first opponent it meets and is gone, unless it is one that comes back. */
+function hitOpponents(
   opponents: readonly Opponent[],
   shots: readonly Shot[],
   events: FightEvent[],
 ): { opponents: Opponent[]; shots: Shot[] } {
   let left = [...opponents];
-  const missed = shots.filter((shot) => {
-    if (shot.by !== 'hero') return true;
-    const target = left.find((opponent) => touches(shot, opponentPosition(opponent)));
-    if (!target) return true;
-    const tired = { ...target, strength: target.strength - 1 };
+  const flying = shots.flatMap((shot) => {
+    if (shot.kind === 'letter') return [shot];
+    const { returns, dizzy = 0 } = toyRules(shot.kind);
+    const target = left.find(
+      (opponent) => !shot.struck.includes(opponent.id) && touches(shot, opponentPosition(opponent)),
+    );
+    if (!target) return [shot];
+    const tired: Opponent = {
+      ...target,
+      strength: target.strength - 1,
+      rest: Math.max(target.rest, dizzy),
+    };
     if (tired.strength > 0) {
       left = left.map((opponent) => (opponent === target ? tired : opponent));
       events.push({ type: 'opponent-hit', id: target.id });
@@ -345,9 +397,9 @@ function popBubbles(
       left = left.filter((opponent) => opponent !== target);
       events.push({ type: 'opponent-gave-up', opponent: tired });
     }
-    return false;
+    return returns ? [{ ...shot, struck: [...shot.struck, target.id] }] : [];
   });
-  return { opponents: left, shots: missed };
+  return { opponents: left, shots: flying };
 }
 
 /** Strength comes back by itself when nobody is around. */

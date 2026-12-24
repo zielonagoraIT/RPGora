@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { decodeCity } from '../../src/core/city-map';
-import { directionsTowards, step, type PlayerPlace } from '../../src/core/movement';
+import {
+  directionsTowards,
+  runningPace,
+  steadyPace,
+  step,
+  type PlayerPlace,
+} from '../../src/core/movement';
 
 /** An open square with a wall at 1, 0. */
 const map = decodeCity({
@@ -49,5 +55,18 @@ describe('directionsTowards', () => {
     { dx: 0.3, dy: -0.3, expected: [] },
   ])('goes $expected for $dx, $dy', ({ dx, dy, expected }) => {
     expect(directionsTowards(dx, dy)).toEqual(expected);
+  });
+});
+
+describe('pace', () => {
+  it('starts slowly enough to stop on a chosen tile, then turns into a run', () => {
+    expect(runningPace(0)).toBe(steadyPace(0));
+    expect(runningPace(2)).toBe(steadyPace(2));
+    expect(runningPace(3)).toBeLessThan(steadyPace(3));
+    expect(runningPace(50)).toBe(runningPace(3));
+  });
+
+  it('stays the same where there is no room to run', () => {
+    expect(steadyPace(50)).toBe(steadyPace(0));
   });
 });

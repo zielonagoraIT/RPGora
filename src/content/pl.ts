@@ -15,7 +15,8 @@ export const texts = {
     'Nie udało się odczytać zapisanej gry. Jeśli masz kopię w pliku, możesz ją wczytać.',
   status: 'Zegar na ratuszu stanął. Sprawdź dlaczego! Uwaga na gołębie i natrętne wiadomości.',
   controls: 'Klawiatura: strzałki lub WASD. Telefon: przytrzymaj palec tam, dokąd chcesz iść.',
-  fighting: 'Zaczepia Cię gołąb albo wiadomość? Rzucaj bańkami: spacja albo okrągły przycisk.',
+  fighting:
+    'Zaczepia Cię gołąb albo wiadomość? Rzucaj zabawkami: spacja albo okrągły przycisk. Zabawkę zmienisz klawiszami 1, 2, 3 albo małymi przyciskami.',
   mapSource: 'Mapa: © autorzy OpenStreetMap',
 } as const;
 
@@ -104,6 +105,7 @@ export const questTexts = {
   tracker: 'Zadanie',
   direction: (arrow: string, name: string, metres: number) =>
     `${arrow} ${name}, ${String(metres)} m`,
+  way: (arrow: string, metres: number) => `${arrow} ${String(metres)} m`,
   phone: 'Otwórz telefon',
   next: 'Dalej',
   finish: 'Zamknij',

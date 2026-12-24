@@ -9,7 +9,7 @@ import {
   opponentKinds,
   opponentPosition,
   restartFight,
-  throwBubble,
+  throwToy,
   type Fight,
   type FightEvent,
 } from '../../src/core/combat';
@@ -27,7 +27,7 @@ function play(
   const events: FightEvent[] = [];
   let current = fight;
   for (let passed = 0; passed < time; passed += 16) {
-    if (throwing) current = throwBubble(current, map, { ...hero, facing: 'left' });
+    if (throwing) current = throwToy(current, map, { ...hero, facing: 'left' });
     const result = advanceFight(current, map, hero, 16);
     current = result.fight;
     events.push(...result.events);
@@ -115,28 +115,28 @@ describe('bubbles', () => {
 
   it('need a moment between throws', () => {
     const hero = { x: 10, y: 5, facing: 'up' } as const;
-    const once = throwBubble(createFight([]), field, hero);
-    expect(throwBubble(once, field, hero)).toBe(once);
+    const once = throwToy(createFight([]), field, hero);
+    expect(throwToy(once, field, hero)).toBe(once);
   });
 
   it('fly straight ahead when nobody is near', () => {
-    const { shots } = throwBubble(createFight([]), field, { x: 10, y: 5, facing: 'up' });
+    const { shots } = throwToy(createFight([]), field, { x: 10, y: 5, facing: 'up' });
     expect(shots).toMatchObject([{ dx: 0, dy: -1 }]);
   });
 
   it('pop on walls and after a few tiles', () => {
     const hero = { x: 0, y: 0, facing: 'right' } as const;
     const map = drawMap(['..#.....']);
-    const thrown = throwBubble(createFight([]), map, hero);
+    const thrown = throwToy(createFight([]), map, hero);
     expect(advanceFight(thrown, map, hero, 400).fight.shots).toEqual([]);
-    const open = throwBubble(createFight([]), field, hero);
+    const open = throwToy(createFight([]), field, hero);
     expect(advanceFight(open, field, hero, 400).fight.shots).toHaveLength(1);
     expect(advanceFight(open, field, hero, 700).fight.shots).toEqual([]);
   });
 
   it('do not jump over anyone in one long frame', () => {
     const hero = { x: 10, y: 5, facing: 'left' } as const;
-    const thrown = throwBubble(createFight([{ kind: 'pigeon', x: 7, y: 5 }]), field, hero);
+    const thrown = throwToy(createFight([{ kind: 'pigeon', x: 7, y: 5 }]), field, hero);
     const { events } = advanceFight(thrown, field, hero, 500);
     expect(events).toContainEqual({ type: 'opponent-hit', id: 0 });
   });

@@ -1,6 +1,9 @@
-import { fightTexts } from '../content/combat';
+import { fightTexts, toyTexts } from '../content/combat';
 import { HERO_STRENGTH } from '../core/combat';
+import { fighterColours, toyIcons } from '../core/fighter-art';
+import type { ToyId } from '../core/toys';
 import { button, element } from './dom';
+import { createPicture } from './drawing-picture';
 
 export interface FightPanel {
   /** The panel hides when nobody is around and the hero is rested. */
@@ -9,42 +12,94 @@ export interface FightPanel {
   say(text: string): void;
 }
 
+export interface FightPanelOptions {
+  /** The toys the hero has, in the order of their keys. */
+  readonly toys: readonly ToyId[];
+  readonly chosen: ToyId;
+  readonly onThrow: () => void;
+  readonly onChoose: (toy: ToyId) => void;
+}
+
 const MESSAGE_TIME = 4000;
 
-/** The hero's strength, the button for throwing bubbles, and short messages about the fight. */
-export function showFightPanel(root: HTMLElement, onThrow: () => void): FightPanel {
+/** The hero's strength, the buttons for throwing and changing toys, and short messages. */
+export function showFightPanel(root: HTMLElement, options: FightPanelOptions): FightPanel {
+  const { toys, onThrow, onChoose } = options;
   const dots = element('span', { className: 'strength' });
   dots.setAttribute('role', 'img');
-  const throwing = button(fightTexts.throwBubble, () => undefined, 'primary throw');
-  // A click would come too late, and never while another finger is steering the hero.
-  throwing.addEventListener('pointerdown', (event) => {
-    event.preventDefault();
-    onThrow();
-  });
-  throwing.addEventListener('keydown', ({ key }) => {
-    if (key === 'Enter') onThrow();
-  });
-  throwing.append(element('small', { text: fightTexts.throwKey }));
+  const shout = element('span');
+  const throwing = button('', () => undefined, 'primary throw');
+  onPress(throwing, onThrow);
+  throwing.append(shout, element('small', { text: fightTexts.throwKey }));
 
-  const controls = element('div', { className: 'fight' }, dots, throwing);
+  const choices = toys.map((toy, index) => {
+    const choice = button('', () => undefined, 'toy');
+    choice.append(createPicture(toyIcons[toy], fighterColours));
+    choice.setAttribute('aria-label', toyTexts[toy].name);
+    choice.setAttribute('aria-keyshortcuts', String(index + 1));
+    choice.title = toyTexts[toy].name;
+    onPress(choice, () => {
+      choose(toy);
+    });
+    return choice;
+  });
+  const picker = element('div', { className: 'toys' }, ...choices);
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', fightTexts.toys);
+
+  const controls = element('div', { className: 'fight' }, dots, picker, throwing);
   controls.hidden = true;
   const message = element('p', { className: 'fight-message' });
   message.setAttribute('role', 'status');
   root.append(controls, message);
 
+  const mark = (chosen: ToyId): void => {
+    shout.textContent = toyTexts[chosen].shout;
+    choices.forEach((choice, index) => {
+      choice.setAttribute('aria-pressed', String(toys[index] === chosen));
+    });
+  };
+  const choose = (toy: ToyId): void => {
+    mark(toy);
+    say(`${toyTexts[toy].name}. ${toyTexts[toy].description}`);
+    onChoose(toy);
+  };
+  mark(options.chosen);
+  window.addEventListener('keydown', (event) => {
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target instanceof Element && event.target.closest('input, dialog')) return;
+    const toy = toys[Number(/^(?:Digit|Numpad)(\d)$/.exec(event.code)?.[1] ?? 0) - 1];
+    if (toy) choose(toy);
+  });
+
   let timer: number | undefined;
+  function say(text: string): void {
+    message.textContent = text;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      message.textContent = '';
+    }, MESSAGE_TIME);
+  }
   return {
     show({ fighting, strength }) {
       controls.hidden = !fighting && strength >= HERO_STRENGTH;
       dots.textContent = '♥'.repeat(strength) + '♡'.repeat(HERO_STRENGTH - strength);
       dots.setAttribute('aria-label', fightTexts.strength(strength, HERO_STRENGTH));
     },
-    say(text) {
-      message.textContent = text;
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        message.textContent = '';
-      }, MESSAGE_TIME);
-    },
+    say,
   };
+}
+
+/**
+ * A click would come too late, and never while another finger is steering the hero, so these
+ * buttons react to the first touch.
+ */
+function onPress(target: HTMLButtonElement, action: () => void): void {
+  target.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    action();
+  });
+  target.addEventListener('keydown', ({ key }) => {
+    if (key === 'Enter') action();
+  });
 }

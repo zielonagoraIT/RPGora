@@ -1,10 +1,18 @@
 import type Phaser from 'phaser';
-import type { Opponent, OpponentKind } from '../core/combat';
+import type { Opponent, OpponentKind, Shot } from '../core/combat';
 import { paintDrawing, type Drawing } from '../core/drawing';
-import { bubble, fighterArt, fighterColours, letter, paperPlane } from '../core/fighter-art';
+import {
+  boomerang,
+  bubble,
+  dart,
+  fighterArt,
+  fighterColours,
+  letter,
+  paperPlane,
+} from '../core/fighter-art';
 
-export const BUBBLE = 'fight-bubble';
-export const LETTER = 'fight-letter';
+/** What flies, by the kind of shot. */
+export const shotTexture = (kind: Shot['kind']): string => `shot-${kind}`;
 export const PAPER_PLANE = 'fight-paper-plane';
 
 /** The texture of one of the two frames of an opponent. */
@@ -36,7 +44,9 @@ export function createFightTextures(scene: Phaser.Scene): void {
       });
     });
   }
-  addDrawing(scene, BUBBLE, bubble);
-  addDrawing(scene, LETTER, letter);
+  const shots: Record<Shot['kind'], Drawing> = { bubbles: bubble, boomerang, darts: dart, letter };
+  for (const kind of Object.keys(shots) as Shot['kind'][]) {
+    addDrawing(scene, shotTexture(kind), shots[kind]);
+  }
   addDrawing(scene, PAPER_PLANE, paperPlane);
 }

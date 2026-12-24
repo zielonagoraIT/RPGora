@@ -25,7 +25,7 @@ async function standAtDoor(page: Page, progress: number): Promise<void> {
 test.describe('the door of the tower', () => {
   test.slow();
 
-  test('leads to Podszywacz, and a lost fight ends by the town hall', async ({ page }) => {
+  test('leads to Podszywacz, and a lost fight ends in front of the door', async ({ page }) => {
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(error.message));
     await standAtDoor(page, 0);
@@ -33,7 +33,9 @@ test.describe('the door of the tower', () => {
     await expect(page.getByRole('button', { name: 'Podejdź do drzwi' })).toBeHidden();
 
     // Nobody defends the hero, so strength runs out.
-    await expect(page.locator('#game')).toHaveAttribute('data-player', '2,33', { timeout: 40_000 });
+    await expect(page.locator('#game')).toHaveAttribute('data-player', '68,74', {
+      timeout: 40_000,
+    });
     await expect(page.getByRole('region', { name: 'Zadanie' })).toContainText('zdejmij maski');
     expect(problems).toEqual([]);
   });

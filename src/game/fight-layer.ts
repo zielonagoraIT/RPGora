@@ -2,21 +2,25 @@ import Phaser from 'phaser';
 import type { WalkMap, Position } from '../core/city-map';
 import {
   advanceFight,
+  chooseToy,
   isFighting,
   opponentKinds,
   opponentPosition,
   restartFight,
-  throwBubble,
+  throwToy,
   type Fight,
   type FightEvent,
   type Opponent,
+  type Shot,
 } from '../core/combat';
 import type { Facing } from '../core/movement';
+import type { ToyId } from '../core/toys';
 import { TILE_SIZE } from '../core/viewport';
-import { BUBBLE, createFightTextures, fighterTexture, LETTER, PAPER_PLANE } from './fight-textures';
+import { createFightTextures, fighterTexture, PAPER_PLANE, shotTexture } from './fight-textures';
 
 /** Sent through the game's own events by the button on the screen, see `create-game.ts`. */
-export const THROW_EVENT = 'throw-bubble';
+export const THROW_EVENT = 'throw-toy';
+export const CHOOSE_EVENT = 'choose-toy';
 
 /** What the panel outside the canvas shows. */
 export interface FightReport {
@@ -24,7 +28,9 @@ export interface FightReport {
   readonly strength: number;
 }
 
-export interface FightListeners {
+export interface FightOptions {
+  /** The toy the hero comes with. */
+  readonly toy?: ToyId | undefined;
   /** Called at the start and whenever the report changes. */
   readonly onFightChanged?: (report: FightReport) => void;
   readonly onFightEvent?: (event: FightEvent) => void;
@@ -43,7 +49,7 @@ export class FightLayer {
   private fight: Fight;
   private readonly scene: Phaser.Scene;
   private readonly map: WalkMap;
-  private readonly listeners: FightListeners;
+  private readonly listeners: FightOptions;
   private readonly sprites = new Map<number, Phaser.GameObjects.Image>();
   private readonly shots: Phaser.GameObjects.Image[] = [];
   private readonly bars: Phaser.GameObjects.Graphics;
@@ -51,7 +57,7 @@ export class FightLayer {
   private wantsThrow = false;
   private spaceHeld = false;
 
-  constructor(scene: Phaser.Scene, map: WalkMap, fight: Fight, listeners: FightListeners) {
+  constructor(scene: Phaser.Scene, map: WalkMap, fight: Fight, listeners: FightOptions) {
     this.scene = scene;
     this.map = map;
     this.fight = fight;
@@ -65,7 +71,7 @@ export class FightLayer {
 
   update(hero: Phaser.GameObjects.Sprite, at: Position & { facing: Facing }, delta: number): void {
     if (this.wantsThrow || this.spaceHeld) {
-      this.fight = throwBubble(this.fight, this.map, at);
+      this.fight = throwToy(this.fight, this.map, at);
       this.wantsThrow = false;
     }
     const { fight, events } = advanceFight(this.fight, this.map, at, delta);
@@ -182,9 +188,10 @@ export class FightLayer {
   private drawShots(): void {
     this.fight.shots.forEach((shot, index) => {
       const { x, y } = centreOf(shot);
-      this.shots[index] ??= this.scene.add.image(0, 0, BUBBLE);
+      this.shots[index] ??= this.scene.add.image(0, 0, shotTexture(shot.kind));
       this.shots[index]
-        .setTexture(shot.by === 'hero' ? BUBBLE : LETTER)
+        .setTexture(shotTexture(shot.kind))
+        .setRotation(this.turnOf(shot))
         .setPosition(x, y - CHEST)
         .setDepth(y)
         .setVisible(true);
@@ -192,7 +199,16 @@ export class FightLayer {
     for (const unused of this.shots.slice(this.fight.shots.length)) unused.setVisible(false);
   }
 
+  private turnOf({ kind, dx, dy }: Shot): number {
+    if (kind === 'boomerang') return this.scene.time.now / 60;
+    // Drawn flying left.
+    return kind === 'darts' ? Math.atan2(-dy, -dx) : 0;
+  }
+
   private listen(): void {
+    const choose = (toy: ToyId): void => {
+      this.fight = chooseToy(this.fight, toy);
+    };
     const order = (): void => {
       this.wantsThrow = !this.scene.scene.isPaused();
     };
@@ -212,11 +228,13 @@ export class FightLayer {
       this.spaceHeld = false;
     };
     this.scene.game.events.on(THROW_EVENT, order);
+    this.scene.game.events.on(CHOOSE_EVENT, choose);
     window.addEventListener('keydown', press);
     window.addEventListener('keyup', release);
     window.addEventListener('blur', releaseAll);
     this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scene.game.events.off(THROW_EVENT, order);
+      this.scene.game.events.off(CHOOSE_EVENT, choose);
       window.removeEventListener('keydown', press);
       window.removeEventListener('keyup', release);
       window.removeEventListener('blur', releaseAll);

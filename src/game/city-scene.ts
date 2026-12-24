@@ -10,10 +10,10 @@ import {
 import { cityOpponents } from '../content/combat';
 import { createFight } from '../core/combat';
 import type { HeroLook } from '../core/hero';
-import type { PlayerPlace } from '../core/movement';
+import { runningPace, steadyPace, type PlayerPlace } from '../core/movement';
 import { TILE_SIZE } from '../core/viewport';
 import { followOnMap } from './camera';
-import { FightLayer, type FightListeners } from './fight-layer';
+import { FightLayer, type FightOptions } from './fight-layer';
 import { drawPerson, type Person } from './person-sprite';
 import { PostcardMarkers } from './postcard-markers';
 import { TargetMarkers } from './target-markers';
@@ -24,7 +24,7 @@ const TILES = 'city-tiles';
 const SPRITES = 'city-sprites';
 const FRAMES = 'city-frames';
 
-export interface WalkOptions extends FightListeners {
+export interface WalkOptions extends FightOptions {
   readonly look: HeroLook;
   /** Residents, who stand still and cannot be walked through. */
   readonly people?: readonly Person[];
@@ -47,6 +47,7 @@ export class CityScene extends Phaser.Scene {
   private hero!: WalkingHero;
   private fight!: FightLayer;
   private options!: WalkOptions;
+  private fighting = false;
   private readonly markers = new TargetMarkers();
   private readonly postcards = new PostcardMarkers();
 
@@ -84,14 +85,23 @@ export class CityScene extends Phaser.Scene {
     this.markers.attach(this);
     this.postcards.attach(this);
 
-    const { start, look, onPlayerMoved, onFightChanged, onFightEvent } = this.options;
+    const { start, look, toy, onPlayerMoved, onFightChanged, onFightEvent } = this.options;
     const place = { ...chooseStart(this.map, start), facing: start?.facing ?? 'down' };
-    this.hero = new WalkingHero(this, this.map, look, place);
+    this.hero = new WalkingHero(this, this.map, {
+      look,
+      place,
+      // Opponents could never catch a running hero.
+      pace: (stepsInARow) => (this.fighting ? steadyPace : runningPace)(stepsInARow),
+    });
     followOnMap(this, this.map, this.hero.sprite);
-    this.fight = new FightLayer(this, this.map, createFight(cityOpponents), {
-      ...(onFightChanged && { onFightChanged }),
+    this.fight = new FightLayer(this, this.map, createFight(cityOpponents, toy), {
+      onFightChanged: (report) => {
+        this.fighting = report.fighting;
+        onFightChanged?.(report);
+      },
       onFightEvent: (event) => {
-        if (event.type === 'hero-tired') this.restAtStart();
+        // A lost fight costs nothing but the walk back.
+        if (event.type === 'hero-tired') this.moveHero(this.map.start);
         onFightEvent?.(event);
       },
     });
@@ -104,9 +114,9 @@ export class CityScene extends Phaser.Scene {
     this.fight.update(this.hero.sprite, { ...this.hero.position, facing }, delta);
   }
 
-  /** A lost fight costs nothing but the walk back. */
-  private restAtStart(): void {
-    this.hero.moveTo({ ...this.map.start, facing: 'down' });
+  /** Puts the hero somewhere else at once, for example at the end of a shortcut. */
+  moveHero(to: Position): void {
+    this.hero.moveTo({ ...chooseStart(this.map, to), facing: 'down' });
     this.cameras.main.fadeIn(900);
     this.options.onPlayerMoved?.(this.hero.place);
   }

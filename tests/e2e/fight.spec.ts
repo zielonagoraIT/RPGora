@@ -45,6 +45,29 @@ test.describe('make-believe combat', () => {
     }).toPass({ timeout: 15_000 });
   });
 
+  for (const [key, name, shout] of [
+    ['2', 'Bumerang', 'Bumerang!'],
+    ['3', 'Piankowiec', 'Pianka!'],
+  ] as const) {
+    test(`can be won with another toy: ${name}`, async ({ page }) => {
+      await meet(page, 'spam');
+      if (test.info().project.use.hasTouch) await page.getByRole('button', { name }).tap();
+      else await page.keyboard.press(key);
+      await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await expect(page.getByRole('button', { name: shout })).toBeVisible();
+      await page.keyboard.down('Space');
+      await expect(page.getByRole('status')).toContainText('papierowy samolocik');
+      await page.keyboard.up('Space');
+
+      // The choice is still there on the next visit.
+      const saved = await page.evaluate(() => localStorage.getItem('rpgora.save'));
+      expect(saved).toContain(key === '2' ? '"toy": "boomerang"' : '"toy": "darts"');
+    });
+  }
+
   test('sends a tired hero to rest by the town hall', async ({ page }) => {
     await meet(page, 'pigeon');
     await expect(page.getByRole('status')).toContainText('Brak sił!', { timeout: 20_000 });

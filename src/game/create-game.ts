@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import type { Position } from '../core/city-map';
 import { CityScene, type WalkOptions } from './city-scene';
-import { THROW_EVENT } from './fight-layer';
+import type { ToyId } from '../core/toys';
+import { CHOOSE_EVENT, THROW_EVENT } from './fight-layer';
 import { isGamePaused, rememberPause } from './pause';
 import { TitleScene } from './title-scene';
 import { TowerScene, type TowerOptions } from './tower-scene';
@@ -16,8 +17,11 @@ export interface Game {
   /** Stops the scene and everyone in it while the player reads something. */
   readonly setPaused: (paused: boolean) => void;
   /** The same as pressing Space. */
-  readonly throwBubble: () => void;
+  readonly throwToy: () => void;
+  readonly chooseToy: (toy: ToyId) => void;
   readonly markPostcards: (places: readonly Position[]) => void;
+  /** Moves the hero within the city. Does nothing when the hero is elsewhere. */
+  readonly moveHero: (to: Position) => void;
 }
 
 /** Scenes in which the hero walks. Only one of them is on at a time. */
@@ -30,7 +34,7 @@ export function createGame(parent: HTMLElement): Game {
     pixelArt: true,
     backgroundColor: '#1d2433',
     scale: { mode: Phaser.Scale.RESIZE },
-    // The mouse and two fingers: one leads the hero, the other throws bubbles.
+    // The mouse and two fingers: one leads the hero, the other throws toys.
     input: { activePointers: 2 },
     scene: [TitleScene, city, TowerScene],
   });
@@ -56,6 +60,9 @@ export function createGame(parent: HTMLElement): Game {
     markPostcards: (places) => {
       city.markPostcards(places);
     },
+    moveHero: (to) => {
+      if (game.scene.isActive('city')) city.moveHero(to);
+    },
     setPaused: (paused) => {
       rememberPause(game, paused);
       for (const place of PLACES) {
@@ -63,8 +70,11 @@ export function createGame(parent: HTMLElement): Game {
         if (!paused && game.scene.isPaused(place)) game.scene.resume(place);
       }
     },
-    throwBubble: () => {
+    throwToy: () => {
       game.events.emit(THROW_EVENT);
+    },
+    chooseToy: (toy) => {
+      game.events.emit(CHOOSE_EVENT, toy);
     },
   };
 }

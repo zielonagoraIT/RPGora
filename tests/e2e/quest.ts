@@ -20,11 +20,22 @@ export async function goTo(page: Page, x: number, y: number): Promise<void> {
   await expect(page.locator('#game')).toHaveAttribute('data-player', `${String(x)},${String(y)}`);
 }
 
+/** Reads a conversation to its last line, which has another button than "Dalej". */
+export async function readToEnd(page: Page): Promise<void> {
+  const buttons = page.getByRole('dialog').getByRole('button');
+  const next = buttons.filter({ hasText: 'Dalej' });
+  for (;;) {
+    // One window can close a moment before the next one opens.
+    await buttons.first().waitFor();
+    if (!(await next.isVisible())) return;
+    await next.click();
+  }
+}
+
 /** Uses the place next to the hero and reads to the last line. */
 export async function use(page: Page, action: string): Promise<void> {
   await page.getByRole('button', { name: action }).click();
-  const next = page.getByRole('dialog').getByRole('button', { name: 'Dalej' });
-  while (await next.isVisible()) await next.click();
+  await readToEnd(page);
 }
 
 export async function talk(page: Page, action: string): Promise<void> {
@@ -38,3 +49,9 @@ export async function answer(page: Page, options: readonly string[]): Promise<vo
 }
 
 export const HALINA = [3, 31] as const;
+
+export async function takeShortcut(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: 'Skróty' }).click();
+  await page.getByRole('dialog').getByRole('button', { name }).click();
+  await expect(page.locator('dialog')).toHaveCount(0);
+}

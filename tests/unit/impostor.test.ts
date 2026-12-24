@@ -3,7 +3,7 @@ import {
   advanceFight,
   HERO_STRENGTH,
   opponentKinds,
-  throwBubble,
+  throwToy,
   type Fight,
   type Opponent,
 } from '../../src/core/combat';
@@ -13,12 +13,12 @@ import { openMap } from './open-map';
 const room = openMap(20, 10);
 const hero = { x: 10, y: 8, facing: 'up' } as const;
 
-/** Throws bubbles until the impostor pauses for a puzzle. */
+/** Throws toys until the impostor pauses for a puzzle. */
 function tire(fight: Fight): { fight: Fight; paused: Opponent; bubbles: number } {
   let current = fight;
   let bubbles = 0;
   for (let frame = 0; frame < 2000; frame += 1) {
-    const thrown = throwBubble(current, room, hero);
+    const thrown = throwToy(current, room, hero);
     if (thrown !== current) bubbles += 1;
     const result = advanceFight(thrown, room, hero, 16);
     // The hero never tires here: these tests are about the masks.
