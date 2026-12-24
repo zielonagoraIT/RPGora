@@ -11,7 +11,8 @@ test.describe('walk through the city', () => {
     await enterCity(page);
 
     await page.keyboard.down('ArrowLeft');
-    await expect.poll(async () => (await playerPosition(page)).x).toBeLessThan(-1);
+    await expect.poll(async () => (await playerPosition(page)).x).toBeLessThan(1);
+    // Released early: a few tiles further a tree would stop the hero instead of the wall.
     await page.keyboard.up('ArrowLeft');
 
     await page.keyboard.down('KeyW');

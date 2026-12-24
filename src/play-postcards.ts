@@ -1,4 +1,5 @@
-import { postcards, postcardTexts } from './content/postcards';
+import { postcards, postcardTexts, type Postcard } from './content/postcards';
+import { questTexts } from './content/pl';
 import type { Position } from './core/city-map';
 import { arrowTowards, distance, placeInReach } from './core/places';
 import { addPostcard, splitPostcards, type FoundPostcards } from './core/postcards';
@@ -19,6 +20,7 @@ export interface Postcards {
   readonly collectAt: (position: Position) => void;
   readonly openAlbum: (position: Position | undefined) => void;
   readonly count: () => string;
+  readonly found: () => readonly Postcard[];
 }
 
 /** Connects the cards lying in the city, the windows that show them and the save. */
@@ -31,6 +33,7 @@ export function startPostcards(options: PostcardOptions): Postcards {
   game.markPostcards(split().missing);
   return {
     count,
+    found: () => split().found,
     collectAt(position) {
       const card = placeInReach(split().missing, position);
       if (!card) return;
@@ -38,7 +41,7 @@ export function startPostcards(options: PostcardOptions): Postcards {
       options.onFound(ids);
       game.markPostcards(split().missing);
       showPostcard(ui, card, {
-        note: `${postcardTexts.newCard} ${count()}`,
+        note: `${postcardTexts.newCard} ${count()}. ${postcardTexts.newShortcut}`,
         button: postcardTexts.keep,
         onClosed: options.pause(),
       });
@@ -49,8 +52,7 @@ export function startPostcards(options: PostcardOptions): Postcards {
         found,
         missing: missing.map((card) => ({
           card,
-          way:
-            position && postcardTexts.way(arrowTowards(position, card), distance(position, card)),
+          way: position && questTexts.way(arrowTowards(position, card), distance(position, card)),
         })),
       });
     },

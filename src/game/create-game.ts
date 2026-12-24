@@ -20,6 +20,8 @@ export interface Game {
   readonly throwToy: () => void;
   readonly chooseToy: (toy: ToyId) => void;
   readonly markPostcards: (places: readonly Position[]) => void;
+  /** Moves the hero within the city. Does nothing when the hero is elsewhere. */
+  readonly moveHero: (to: Position) => void;
 }
 
 /** Scenes in which the hero walks. Only one of them is on at a time. */
@@ -57,6 +59,9 @@ export function createGame(parent: HTMLElement): Game {
     },
     markPostcards: (places) => {
       city.markPostcards(places);
+    },
+    moveHero: (to) => {
+      if (game.scene.isActive('city')) city.moveHero(to);
     },
     setPaused: (paused) => {
       rememberPause(game, paused);

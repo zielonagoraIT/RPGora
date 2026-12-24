@@ -14,6 +14,7 @@ import {
 import { fightTexts } from './content/combat';
 import { impostorPuzzles, impostorTale } from './content/impostor-puzzles';
 import { questTexts } from './content/pl';
+import { marketSquare } from './content/shortcuts';
 import { towerTexts } from './content/tower';
 import type { Position } from './core/city-map';
 import { arrowTowards, distance, nearest, placeInReach } from './core/places';
@@ -41,6 +42,7 @@ import { showFightPanel } from './ui/fight-panel';
 import { showGameMenu } from './ui/game-menu';
 import { showPuzzle } from './ui/puzzle-panel';
 import { showQuestOverlay, type Guidance } from './ui/quest-overlay';
+import { showShortcutButton, showShortcuts } from './ui/shortcuts';
 
 export interface PlayOptions {
   readonly save: SaveGame;
@@ -82,6 +84,8 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   });
   const overlay = showQuestOverlay(ui, { onPhone: openPhone, onUse: useNearbyPlace });
 
+  const shortcuts = showShortcutButton(ui, openShortcuts);
+
   const quest = (): QuestState => current.quest ?? newQuest;
 
   function keep(changes: Partial<SaveGame>): void {
@@ -98,6 +102,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   function guide(): void {
     overlay.guide(guidance(quest(), position));
     overlay.offer(nearbyPlace()?.action);
+    shortcuts.hidden = !position || menuOpen;
   }
 
   /** Where the quest leads comes first, for example the door rather than the board next to it. */
@@ -150,6 +155,27 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         else ask(puzzle, place);
       }),
     });
+  }
+
+  /** A postcard proves that the hero has been there on foot, so it also opens the shortcut. */
+  function openShortcuts(): void {
+    const from = position;
+    if (!from) return;
+    let chosen: Position | undefined;
+    const places = [marketSquare, ...cards.found()].map((place) => ({
+      name: place.name,
+      way: questTexts.way(arrowTowards(from, place), distance(from, place)),
+      onChoose: () => {
+        chosen = place;
+      },
+    }));
+    showShortcuts(
+      ui,
+      places,
+      closed(() => {
+        if (chosen) game.moveHero(chosen);
+      }),
+    );
   }
 
   function openPhone(): void {
@@ -248,7 +274,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       },
       onLost: () => {
         fight.say(towerTexts.lost);
-        enterCity();
+        enterCity(current.place);
       },
       toy: current.toy,
       onFightChanged: fightListeners.onFightChanged,
