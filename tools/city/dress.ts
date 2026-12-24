@@ -12,8 +12,8 @@ import {
   type WallPart,
 } from './tileset.ts';
 
-/** The roof gets at least this share of a building, so it still looks like one from above. */
-const LARGEST_WALL_SHARE = 0.55;
+/** Walls take at most this share of a building, so it still looks like one from above. */
+const LARGEST_WALL_SHARE = 0.67;
 /** A house this close to a pedestrian street has shops on the ground floor. */
 const SHOP_DISTANCE = 6;
 
