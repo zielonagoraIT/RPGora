@@ -15,21 +15,21 @@ export const busStops: readonly BusStop[] = [
     name: 'Konkatedra',
     shortName: 'Przystanek',
     action: 'Poczekaj na autobus',
-    ...{ x: 174, y: -56, bus: { x: 181, y: -54 } },
+    ...{ x: 174, y: -56, bus: { x: 179, y: -49 } },
   },
   {
     id: 'bus-drzewna',
     name: 'Drzewna',
     shortName: 'Przystanek',
     action: 'Poczekaj na autobus',
-    ...{ x: 202, y: 66, bus: { x: 194, y: 67 } },
+    ...{ x: 202, y: 66, bus: { x: 198, y: 61 } },
   },
   {
     id: 'bus-palm-house',
     name: 'Palmiarnia',
     shortName: 'Przystanek',
     action: 'Poczekaj na autobus',
-    ...{ x: 528, y: 168, bus: { x: 519, y: 169 } },
+    ...{ x: 528, y: 168, bus: { x: 523, y: 173 } },
   },
 ];
 

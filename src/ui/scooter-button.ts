@@ -3,6 +3,8 @@ import { scooterArt, scooterColours } from '../core/scooter-art';
 import { createPicture } from './drawing-picture';
 import { button } from './dom';
 
+const FIRST_ROW = 9;
+
 /** Gets on the scooter and off it, also with a key. */
 export function createScooterButton(onToggle: (riding: boolean) => void): HTMLButtonElement {
   let riding = false;
@@ -12,7 +14,9 @@ export function createScooterButton(onToggle: (riding: boolean) => void): HTMLBu
     onToggle(riding);
   };
   const ride = button('', toggle, 'scooter-button');
-  ride.append(createPicture(scooterArt.left, scooterColours));
+  // Without the empty rows above, where the rider is.
+  const drawing = scooterArt.left.slice(FIRST_ROW);
+  ride.append(createPicture(drawing, scooterColours));
   ride.title = `${scooterTexts.button} (${scooterTexts.key})`;
   ride.setAttribute('aria-label', scooterTexts.button);
   ride.setAttribute('aria-pressed', 'false');

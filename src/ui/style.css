@@ -367,15 +367,17 @@ input:focus-visible + span {
 
 .city-buttons .scooter-button {
   padding: 0;
+  /* Light, because the tyres are dark. */
+  background: #f4ecd8;
 }
 
 .scooter-button canvas {
   width: 2rem;
-  height: 2rem;
+  height: 0.875rem;
   image-rendering: pixelated;
 }
 
-.scooter-button[aria-pressed='true'] {
+.city-buttons .scooter-button[aria-pressed='true'] {
   background: #d9a441;
 }
 
@@ -1221,6 +1223,10 @@ dialog.chess {
 @media (max-width: 44rem) and (min-height: 28.01rem) {
   .fight-message {
     top: 10.75rem;
+    /* Beside the scooter button. */
+    left: 1rem;
+    max-width: calc(100vw - 5.25rem);
+    transform: none;
   }
 }
 
