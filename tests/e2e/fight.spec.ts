@@ -31,11 +31,11 @@ const valueOf = (bar: Locator): Promise<number> =>
   bar.evaluate((element) => (element as HTMLProgressElement).value);
 
 test.describe('make-believe combat', () => {
-  test('keeps the toys within reach during a quiet walk', async ({ page }) => {
+  test('keeps the toys and the life bar on the screen during a quiet walk', async ({ page }) => {
     await enterCity(page);
     await expect(page.getByRole('button', { name: 'Bańka!' })).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole('button', { name: 'Bumerang' })).toBeInViewport({ ratio: 1 });
-    await expect(page.getByRole('progressbar', { name: /^Życie/ })).toBeHidden();
+    await expect(page.getByRole('progressbar', { name: /^Życie/ })).toBeInViewport({ ratio: 1 });
   });
 
   test('ends with a pigeon flying away from bubbles', async ({ page }) => {
@@ -45,8 +45,10 @@ test.describe('make-believe combat', () => {
       'Gołąb obraził się i odleciał. Pierwsza taka wygrana: 5 punktów!',
     );
     await page.keyboard.up('Space');
-    // Life comes back in peace, and then only the toys stay on the screen.
-    await expect(page.getByRole('progressbar', { name: /^Życie/ })).toBeHidden({ timeout: 15_000 });
+    // Life comes back in peace.
+    await expect(page.getByRole('progressbar', { name: /^Życie/ })).toHaveJSProperty('value', 100, {
+      timeout: 15_000,
+    });
   });
 
   test('works with the button on the screen', async ({ page }) => {
@@ -135,5 +137,5 @@ test('sweets give energy for a moment and cost life', async ({ page }) => {
   await expect(page.getByRole('progressbar', { name: 'Przypływ energii' })).toBeHidden({
     timeout: 20_000,
   });
-  await expect(life).toBeHidden({ timeout: 20_000 });
+  await expect(life).toHaveJSProperty('value', 100, { timeout: 20_000 });
 });
