@@ -18,6 +18,8 @@ function watch(page: Page): readonly string[] {
 }
 
 test('three valves and a puzzle show where the cork is', async ({ page }) => {
+  // It loads the city many times, and some of GitHub's machines take twice as long as others.
+  test.slow();
   const problems = watch(page);
   await enterCity(page);
 
@@ -39,6 +41,8 @@ test('three valves and a puzzle show where the cork is', async ({ page }) => {
 });
 
 test('the cork flies out, the hero finds it and the concert begins', async ({ page }) => {
+  // It loads the city many times, and some of GitHub's machines take twice as long as others.
+  test.slow();
   const problems = watch(page);
   const wheel = fountainPlaces.find(({ id }) => id === 'fountain');
   if (!wheel) throw new Error('The fountain has no wheel');

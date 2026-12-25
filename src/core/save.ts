@@ -22,6 +22,8 @@ export interface SaveGame {
   readonly figures?: Found;
   /** Opened chests. Missing until the first one is opened. */
   readonly chests?: Found;
+  /** Little scenes on the street where the hero has helped. Missing until the first one. */
+  readonly helped?: Found;
   /** Missing in saves from before the records. */
   readonly records?: Records;
   /** The toy in the hero's hand. Missing until the player changes it. */
@@ -74,6 +76,7 @@ export function parseSave(text: string): ParsedSave {
   const postcards = parseFound(data.postcards);
   const figures = parseFound(data.figures);
   const chests = parseFound(data.chests);
+  const helped = parseFound(data.helped);
   const records = parseRecords(data.records);
   const toy = parseToy(data.toy);
   const skills = parseSkills(data.skills);
@@ -91,6 +94,7 @@ export function parseSave(text: string): ParsedSave {
       ...(postcards && { postcards }),
       ...(figures && { figures }),
       ...(chests && { chests }),
+      ...(helped && { helped }),
       ...(records && { records }),
       ...(toy && { toy }),
       ...(skills && { skills }),
