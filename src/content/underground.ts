@@ -141,7 +141,7 @@ export const chestKey = (id: CellarId): string => keyOf(id, 'c');
 export const pieceKey = (id: CellarId): string => keyOf(id, 'm');
 
 const PULL = 'Pociągnij dźwignię';
-const PASSWORD = 'Porozmawiaj z drzwiami na hasło';
+const PASSWORD = 'Podaj hasło';
 export const fixtureActions: Record<FixtureSign, string> = {
   1: PULL,
   2: PULL,
