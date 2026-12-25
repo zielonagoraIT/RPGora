@@ -7,7 +7,7 @@ import { button, element } from './dom';
 import { createPicture } from './drawing-picture';
 
 export interface FightPanel {
-  /** The panel hides when nobody is around and the hero is rested and calm. */
+  /** The toys stay on the screen. The bars hide when nobody is around and the hero is rested. */
   show(state: {
     readonly fighting: boolean;
     readonly life: number;
@@ -46,6 +46,7 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
   const points = element('span');
   points.hidden = true;
   const life = element('label', { className: 'life', text: fightTexts.life }, points, lifeBar);
+  life.hidden = true;
   const shout = element('span');
   const throwing = button('', () => undefined, 'primary throw');
   onPress(throwing, onThrow);
@@ -75,7 +76,6 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
   picker.setAttribute('aria-label', fightTexts.toys);
 
   const controls = element('div', { className: 'fight' }, life, energy, lure, picker, throwing);
-  controls.hidden = true;
   const message = element('p', { className: 'fight-message' });
   message.setAttribute('role', 'status');
   root.append(controls, message);
@@ -94,7 +94,7 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
   window.addEventListener('keydown', (event) => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof Element && event.target.closest('input, dialog')) return;
-    if (event.code === 'KeyG' && !controls.hidden) lay();
+    if (event.code === 'KeyG') lay();
     const toy = toys[Number(/^(?:Digit|Numpad)(\d)$/.exec(event.code)?.[1] ?? 0) - 1];
     if (toy) choose(toy);
   });
@@ -125,10 +125,11 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
       mark(chosen);
     },
     show({ fighting, life: left, fullLife, energy: tenths, grapes, canLure }) {
-      controls.hidden = !fighting && left >= fullLife && tenths === 0;
+      const quiet = !fighting && left >= fullLife && tenths === 0;
+      life.hidden = quiet;
       energy.hidden = tenths === 0;
       energyBar.value = tenths;
-      lure.hidden = grapes === 0;
+      lure.hidden = quiet || grapes === 0;
       lure.disabled = !canLure;
       lure.setAttribute('aria-label', foodTexts.grapes(grapes));
       bunches.textContent = `×${String(grapes)}`;
