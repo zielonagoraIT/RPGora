@@ -20,6 +20,14 @@ import {
   type PigeonPuzzleId,
   type PigeonStepId,
 } from './pigeon-quest';
+import {
+  leverDialogueAt,
+  leverGoals,
+  leverPlaces,
+  leverQuest,
+  guide,
+  type LeverStepId,
+} from './lever-cellar';
 import type { Level, Puzzle } from '../core/puzzle';
 import {
   currentStep,
@@ -54,7 +62,7 @@ import {
   type StepId as ClockStepId,
 } from './clock-quest';
 
-export type QuestId = 'clock' | 'cellar' | 'pigeons' | 'fountain';
+export type QuestId = 'clock' | 'cellar' | 'pigeons' | 'fountain' | 'levers';
 
 /**
  * Every quest is open from the beginning, and all of them share one state in the save. Ids of
@@ -65,12 +73,19 @@ export const quests = [
   { id: 'cellar', name: 'Duchy w piwnicy', steps: cellarQuest },
   { id: 'pigeons', name: 'Gołębie kontra precle', steps: pigeonQuest },
   { id: 'fountain', name: 'Fontanna bez wody', steps: fountainQuest },
+  { id: 'levers', name: 'Stukanie pod brukiem', steps: leverQuest },
 ] as const satisfies readonly { id: QuestId; name: string; steps: QuestPlan }[];
 
 /** The steps of all quests. */
-export const story = [...clockQuest, ...cellarQuest, ...pigeonQuest, ...fountainQuest];
+export const story = [
+  ...clockQuest,
+  ...cellarQuest,
+  ...pigeonQuest,
+  ...fountainQuest,
+  ...leverQuest,
+];
 type StoryStep = (typeof story)[number];
-export type StepId = ClockStepId | CellarStepId | PigeonStepId | FountainStepId;
+export type StepId = ClockStepId | CellarStepId | PigeonStepId | FountainStepId | LeverStepId;
 export type PuzzleId = ClockPuzzleId | 'grapes' | PigeonPuzzleId | FountainPuzzleId;
 
 export const residents: readonly Resident[] = [
@@ -79,6 +94,7 @@ export const residents: readonly Resident[] = [
   gardener,
   baker,
   flautist,
+  guide,
 ];
 export const questPlaces: readonly QuestPlace[] = [
   ...clockPlaces,
@@ -87,6 +103,7 @@ export const questPlaces: readonly QuestPlace[] = [
   gardener,
   baker,
   ...fountainPlaces,
+  ...leverPlaces,
 ];
 
 export const puzzles: Record<PuzzleId, Record<Level, Puzzle>> = {
@@ -96,11 +113,15 @@ export const puzzles: Record<PuzzleId, Record<Level, Puzzle>> = {
   ...fountainPuzzles,
 };
 
+/** False for goals reached elsewhere, such as a fight in a room or a find in a cellar. */
+export const isPuzzle = (id: string): id is PuzzleId => Object.hasOwn(puzzles, id);
+
 const goals: Record<StepId, string> = {
   ...clockGoals,
   ...cellarGoals,
   ...pigeonGoals,
   ...fountainGoals,
+  ...leverGoals,
 };
 
 const stepsOf = (quest: QuestId): readonly StoryStep[] =>
@@ -162,6 +183,7 @@ export function dialogueAt(place: QuestPlace, state: QuestState, heroName: strin
   if (place.id === gardener.id) return gardenerDialogue(heroName);
   if (place.id === baker.id) return pigeonDialogueAt(state, heroName);
   if (fountainPlaces.includes(place)) return fountainDialogueAt(place, state, heroName);
+  if (leverPlaces.includes(place)) return leverDialogueAt(place, state, heroName);
   const inCellarQuest = place.id === winemaker.id || place.id === cellarDoor.id;
   return (inCellarQuest ? cellarDialogueAt : clockDialogueAt)(place, state, heroName);
 }

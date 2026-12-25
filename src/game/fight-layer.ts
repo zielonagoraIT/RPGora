@@ -271,7 +271,7 @@ export class FightLayer {
   }
 
   private turnOf({ kind, dx, dy }: Shot): number {
-    if (kind === 'boomerang') return this.scene.time.now / 60;
+    if (kind === 'boomerang' || kind === 'yoyo') return this.scene.time.now / 60;
     // Drawn flying left.
     return kind === 'darts' ? Math.atan2(-dy, -dx) : 0;
   }

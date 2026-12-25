@@ -6,7 +6,7 @@ export interface Place extends Position {
 }
 
 /** How many tiles away the hero can use a place. Two forgives a finger stopping a step early. */
-const REACH = 2;
+export const REACH = 2;
 
 const ARROWS = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'] as const;
 export type Arrow = (typeof ARROWS)[number];

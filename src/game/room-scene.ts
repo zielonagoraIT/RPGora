@@ -3,18 +3,15 @@ import { neighbour, quicker, steadyPace } from '../core/movement';
 import { addBoss, continueAfterPuzzle, isBoss } from '../core/boss';
 import { createFight, masksOf, type Opponent } from '../core/combat';
 import { chameleon, fighterColours } from '../core/fighter-art';
-import { findTile, readRoom, type Room, type RoomPlan, type RoomTile } from '../core/room';
-import { barrel, roomArt, roomColours } from '../core/room-art';
-import { TILE_SIZE } from '../core/viewport';
+import { findTile, readRoom, type Room, type RoomPlan } from '../core/room';
 import { showRoom } from './camera';
 import { FightLayer, type FightOptions } from './fight-layer';
 import { addDrawing, fighterTexture } from './fight-textures';
 import { isGamePaused } from './pause';
+import { drawRoom } from './room-drawing';
 import { WalkingHero, type Outfit } from './walking-hero';
 
 const CHAMELEON = 'chameleon';
-const BARREL = 'room-barrel-front';
-const FLOOR_DEPTH = Number.MIN_SAFE_INTEGER;
 /** Long enough to see who was under the masks, or to notice that life has run out. */
 const TIME_TO_LEAVE = { won: 3200, lost: 900 };
 /** Quiet between the last guard and the boss. */
@@ -22,8 +19,6 @@ const TIME_BEFORE_BOSS = 1800;
 
 const entranceOf = (room: Room) =>
   findTile(room, room.tiles.flat().includes('stairs') ? 'stairs' : 'door');
-
-const roomTexture = (tile: RoomTile): string => `room-${tile}`;
 
 export interface RoomOptions extends FightOptions, Outfit {
   readonly plan: RoomPlan;
@@ -68,7 +63,8 @@ export class RoomScene extends Phaser.Scene {
     const { plan } = this.options;
     this.room = readRoom(plan.rows);
     const { room } = this;
-    this.drawRoom(room);
+    addDrawing(this, CHAMELEON, chameleon, fighterColours);
+    drawRoom(this, room);
     const place = { ...neighbour(entranceOf(room), 'up'), facing: 'up' } as const;
     this.hero = new WalkingHero(this, room, {
       look: this.options.look,
@@ -154,26 +150,6 @@ export class RoomScene extends Phaser.Scene {
     this.time.delayedCall(time, () => {
       if (result === 'won') this.options.onWon();
       else this.options.onLost();
-    });
-  }
-
-  private drawRoom({ tiles }: Room): void {
-    addDrawing(this, CHAMELEON, chameleon, fighterColours);
-    addDrawing(this, BARREL, barrel, roomColours);
-    for (const [tile, drawing] of Object.entries(roomArt)) {
-      addDrawing(this, roomTexture(tile as RoomTile), drawing, roomColours);
-    }
-    tiles.forEach((row, y) => {
-      row.forEach((tile, x) => {
-        if (tile === 'nothing') return;
-        const [left, top] = [x * TILE_SIZE, y * TILE_SIZE];
-        this.add.image(left, top, roomTexture(tile)).setOrigin(0).setDepth(FLOOR_DEPTH);
-        if (tile !== 'barrel') return;
-        this.add
-          .image(left, top, BARREL)
-          .setOrigin(0)
-          .setDepth(top + TILE_SIZE);
-      });
     });
   }
 }

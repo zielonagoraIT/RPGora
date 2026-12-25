@@ -243,6 +243,18 @@ export const amuletIcons: Record<AmuletId, Drawing> = {
     '....oSSSSSSo....',
     '.....oooooo.....',
   ),
+  horseshoe: onString(
+    '....ooo..ooo....',
+    '...ommo..ommo...',
+    '..omwo....ommo..',
+    '..ommo....omMo..',
+    '..omoo....oomo..',
+    '..ommo....omMo..',
+    '..ommmoooommMo..',
+    '...ommommomMo...',
+    '....oMMMMMMo....',
+    '.....oooooo.....',
+  ),
 };
 
 /** The front of a hat without the empty rows above and below, for the backpack. */

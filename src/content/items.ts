@@ -13,6 +13,7 @@ import { toyTexts } from './combat';
 import { chests, figures, type ChestId } from './finds';
 import { postcards } from './postcards';
 import type { StepId } from './story';
+import { chestKey, type CellarId } from './underground';
 
 /**
  * How each thing is won. Everything has one certain way to get it: no chance, no payments. What
@@ -23,6 +24,7 @@ type Source =
   | 'start'
   | { readonly step: StepId; readonly hint: string }
   | { readonly chest: ChestId; readonly hint: string }
+  | { readonly cellar: CellarId; readonly hint: string }
   | { readonly postcards: number }
   | { readonly figures: number };
 
@@ -47,6 +49,8 @@ const sources: Record<ItemId, Source> = {
   'cat-eye': { chest: 'chest-west', hint: 'Leży w skrzynce szczurów, na zachód od rynku.' },
   feather: { chest: 'chest-north', hint: 'Leży w skrzynce gołębi, na północ od ratusza.' },
   amber: { figures: 8 },
+  yoyo: { step: 'levers-ending', hint: 'Pani Bogna da Ci je za kawałek planu podziemi.' },
+  horseshoe: { cellar: 'levers', hint: 'Leży w ukrytym pokoju w piwnicy z dźwigniami.' },
 };
 
 /** Things found, without those from another version of the game. */
@@ -62,6 +66,7 @@ export function ownedItems(save: SaveGame): readonly ItemId[] {
     if (source === 'start') return true;
     if ('postcards' in source) return cards >= source.postcards;
     if ('figures' in source) return foundFigures(save) >= source.figures;
+    if ('cellar' in source) return save.underground?.includes(chestKey(source.cellar)) ?? false;
     if ('chest' in source) return opened.includes(source.chest);
     return quest?.done.includes(source.step) ?? false;
   });
@@ -116,6 +121,7 @@ const wearableTexts: Record<HatId | TrinketId | AmuletId, ItemTexts> = {
   feather: { name: 'Gołębie piórko', description: 'Gołębie szybciej dają za wygraną.' },
   whistle: { name: 'Gwizdek Gruchacza', description: 'Gołębie zauważają Cię dopiero z bliska.' },
   cork: { name: 'Korek na sznurku', description: 'Korek nie tonie: pasek życia jest dłuższy.' },
+  horseshoe: { name: 'Stara podkowa', description: 'Kroki i rzuty są trochę szybsze.' },
   amber: { name: 'Kropla bursztynu', description: 'Życie wraca szybciej, także z wiankiem.' },
 };
 

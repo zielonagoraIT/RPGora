@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- The first cellar to explore, below a hatch by the promenade, with the fifth quest, "Stukanie pod brukiem": levers that open and close coloured gates, two different sets of them for the two levels, rats, and a hidden room behind a cracked wall. A yo-yo and a horseshoe to win. What has been opened stays open, and the collections show the pieces of the plan and the secrets still to find.
 - Fourteen little scenes on the market square and the promenade: a dog and a cleaning robot to catch, a busker with riddles, a lost backpack, an ice cream seller, a tourist, a girl with chalk and a man with suspicious messages. They come up near the way the hero is going, each gives points once, and after all of them they start again.
 - The third quest, "Gołębie kontra precle", by the Bacchus monument: three flocks of pigeons to chase away from a pretzel stall, their chief who coos for help, and two puzzles on two levels. It ends with what really keeps pigeons away. A whistle to win.
 - The fourth quest, "Fontanna bez wody", on the square by the philharmonic: three valves to check, two puzzles on two levels, and a giant cork that flies over the square. The fountain runs from then on. A cork amulet to win.

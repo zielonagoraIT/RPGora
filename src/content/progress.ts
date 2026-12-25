@@ -6,6 +6,7 @@ import { chessResidents, TASK_POINTS, WIN_POINTS } from './chess';
 import { chests, figures } from './finds';
 import { postcards } from './postcards';
 import type { StepId } from './story';
+import { cellars, chestKey } from './underground';
 import { HELP_POINTS, streetScenes } from './street';
 
 /** What each finished step is worth. A puzzle gives more than a talk. */
@@ -29,6 +30,9 @@ export const stepPoints: Record<StepId, number> = {
   'fountain-cork': 40,
   'fountain-catch': 20,
   'fountain-ending': 40,
+  'levers-meet': 10,
+  'levers-plan': 60,
+  'levers-ending': 30,
 };
 
 const POSTCARD_POINTS = 20;
@@ -40,6 +44,9 @@ const figurePoints = Object.fromEntries(figures.map(({ id }) => [id, 5]));
 const chestPoints = Object.fromEntries(chests.map(({ id }) => [id, 10]));
 
 const helpPoints = Object.fromEntries(streetScenes.map(({ id }) => [id, HELP_POINTS]));
+
+/** For the chest behind the cracked wall of each cellar. */
+const secretPoints = Object.fromEntries(cellars.map(({ id }) => [chestKey(id), 15]));
 
 const chessTaskPoints = Object.fromEntries(
   chessResidents.flatMap(({ tasks }) => tasks.map(({ id }) => [id, TASK_POINTS])),
@@ -85,6 +92,7 @@ export function heroLevel(save: SaveGame): HeroLevel {
       sumPoints(postcardPoints, found ?? []) +
       sumPoints(figurePoints, save.figures ?? []) +
       sumPoints(chestPoints, save.chests ?? []) +
+      sumPoints(secretPoints, save.underground ?? []) +
       sumPoints(helpPoints, save.helped ?? []) +
       sumPoints(firstWinPoints, beatenKinds(save)) +
       sumPoints(chessTaskPoints, chess?.solved ?? []) +
