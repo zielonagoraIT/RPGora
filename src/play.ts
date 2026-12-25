@@ -394,6 +394,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     hint: (text) => {
       fight.hint(text);
     },
+    onFinished: guide,
     puzzleHelp: progress.puzzleHelp,
     onLevel: (level) => {
       setQuest({ ...quest(), level });

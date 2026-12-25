@@ -20,6 +20,8 @@ export interface StreetOptions {
   readonly announce: (text: string) => void;
   /** Says this only when nothing more important is on the screen. */
   readonly hint: (text: string) => void;
+  /** Called when a scene has ended, so nobody offers to begin it again. */
+  readonly onFinished: () => void;
   readonly puzzleHelp: () => PuzzleHelp;
   /** Called when the player prefers the other version of the puzzles. */
   readonly onLevel: (level: Level) => void;
@@ -71,6 +73,7 @@ export function startStreet(options: StreetOptions): StreetLife {
     const text = textOf(id);
     if (!text || !active().some((scene) => scene.id === id)) return;
     change(finishScene(street, id));
+    options.onFinished();
     const before = save().helped ?? [];
     const helped = addFound(before, id);
     if (helped === before) {

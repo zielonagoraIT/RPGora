@@ -61,8 +61,11 @@ test('a busker calls the hero, asks a riddle and is thankful once', async ({ pag
 test('a runaway dog is caught after three escapes', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The rules are the same, and the keyboard steers the hero more exactly.');
   await meet(page, 'dog');
-  const status = page.getByRole('status');
+  // An empty message is hidden, and reading it by its role would wait for the next one.
+  const status = page.locator('.fight-message');
   let held: string | undefined;
+  let stuck = 0;
+  let last = { x: 0, y: 0 };
   const hold = async (key: string | undefined): Promise<void> => {
     if (key === held) return;
     if (held) await page.keyboard.up(held);
@@ -77,8 +80,15 @@ test('a runaway dog is caught after three escapes', async ({ page, isMobile }) =
       .map(Number);
     const hero = await playerPosition(page);
     const [dx, dy] = [x - hero.x, y - hero.y];
-    if (Math.abs(dx) > Math.abs(dy)) await hold(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
-    else if (dy !== 0) await hold(dy > 0 ? 'ArrowDown' : 'ArrowUp');
+    stuck = hero.x === last.x && hero.y === last.y ? stuck + 1 : 0;
+    last = hero;
+    // Something stands in the straight way, such as a flower box, so the other one gets a try.
+    const goesAround = stuck % 20 > 10;
+    if (Math.abs(dx) > Math.abs(dy) !== goesAround) {
+      await hold(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+    } else {
+      await hold(dy > 0 ? 'ArrowDown' : 'ArrowUp');
+    }
     expect(await status.textContent()).toContain('Kluska złapana!');
   }).toPass({ intervals: [30], timeout: 25_000 });
   await hold(undefined);
