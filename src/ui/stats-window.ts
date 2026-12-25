@@ -23,7 +23,7 @@ export function showStatsWindow(root: HTMLElement, options: StatsWindowOptions):
     element('h2', { text: statsTexts.heading }),
     ...(options.news ? [element('p', { text: statsTexts.news })] : []),
     createStatPicker(options),
-    element('p', { className: 'hint', text: statsTexts.freeChange }),
+    element('p', { className: 'hint', text: statsTexts.forGood }),
     element('div', { className: 'actions' }, done),
   );
   dialog.setAttribute('aria-label', statsTexts.heading);

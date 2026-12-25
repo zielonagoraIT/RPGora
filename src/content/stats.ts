@@ -25,11 +25,13 @@ export const statsTexts = {
   take: (name: string) => `${name}: zabierz punkt`,
   shareOut: 'Rozdaj za mnie',
   startAgain: 'Zacznij od nowa',
+  /** Takes back only the points given since the window was opened. */
+  undo: 'Cofnij',
   limitAtStart: 'Na początku można dojść do 3. Wyżej od poziomu 2.',
-  freeChange: 'Punkty możesz w każdej chwili rozdać inaczej, za darmo.',
+  forGood:
+    'Rozdane punkty zostają na stałe. Od nowa rozdasz je tylko u trenerki Jagody na Starym Rynku.',
   give: (points: number) => `Rozdaj punkty: ${String(points)}`,
-  change: 'Zmień statystyki',
-  notInFight: 'W czasie walki nie da się zmieniać statystyk.',
+  notInFight: 'W czasie walki nie da się rozdawać punktów.',
   news: 'Nowość w grze! Twój bohater ma teraz cztery statystyki. Za zdobyte poziomy czekają punkty.',
   done: 'Gotowe',
 } as const;

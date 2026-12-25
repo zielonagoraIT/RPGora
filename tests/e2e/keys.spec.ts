@@ -2,14 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 import { keyHatch, locksmith, strongPassword } from '../../src/content/key-cellar';
 import { leverHatch } from '../../src/content/lever-cellar';
 import { cellarDoor } from '../../src/content/cellar-quest';
-import { hold, press, startWith } from './cellars';
+import { expectMessage, hold, press, startWith } from './cellars';
 import { answer, talk } from './quest';
 
 const below = ({ x, y }: { x: number; y: number }) => ({ x, y: y + 1, facing: 'up' });
 /** Endurance, because the test does not look where the opponents are. */
 const stats = { strength: 1, endurance: 4, energy: 1, intelligence: 1 };
 const task = (page: Page) => page.getByRole('region', { name: 'Zadanie' });
-const message = (page: Page) => page.getByRole('status');
 const game = (page: Page) => page.locator('#game');
 
 test('the cellar with keys gives up its plan and its secret', async ({ page }) => {
@@ -28,24 +27,24 @@ test('the cellar with keys gives up its plan and its secret', async ({ page }) =
   await hold(page, 'ArrowLeft', { x: 9 });
   await hold(page, 'ArrowUp', { y: 10 });
   await press(page, 'R');
-  await expect(message(page)).toContainText('Potrzebny czerwony klucz');
+  await expectMessage(page, 'Potrzebny czerwony klucz');
   await hold(page, 'ArrowRight', { x: 11 });
   await press(page, 'r');
   await hold(page, 'ArrowLeft', { x: 8 });
   await press(page, 'R');
-  await expect(message(page)).toContainText('Drzwi otwarte');
+  await expectMessage(page, 'Drzwi otwarte');
   await hold(page, 'ArrowLeft', { x: 3 });
   await press(page, '2');
-  await expect(message(page)).toContainText('biała krata się otwiera');
+  await expectMessage(page, 'biała krata się otwiera');
 
   await hold(page, 'ArrowRight', { x: 19 });
   await press(page, 'g');
   await hold(page, 'ArrowUp', { y: 6 });
   await press(page, 'S');
-  await expect(message(page)).toContainText('ukryty pokój');
+  await expectMessage(page, 'ukryty pokój');
   await hold(page, 'ArrowUp', { y: 3 });
   await press(page, 'c');
-  await expect(message(page)).toContainText('Kufer otwarty');
+  await expectMessage(page, 'Kufer otwarty');
 
   await hold(page, 'ArrowDown', { y: 10 });
   await hold(page, 'ArrowLeft', { x: 3 });
@@ -94,7 +93,7 @@ test('the corridor leads from one cellar to another part of the city', async ({ 
     easy.options.filter(({ right }) => right).map(({ text }) => text),
   );
   await page.getByRole('button', { name: 'Dalej' }).click();
-  await expect(message(page)).toContainText('stare przejście');
+  await expectMessage(page, 'stare przejście');
   await hold(page, 'ArrowRight', { x: 13 });
   await page.keyboard.down('ArrowUp');
   await expect(game(page)).toHaveAttribute('data-cellar', 'corridor');
@@ -110,7 +109,7 @@ test('the corridor leads from one cellar to another part of the city', async ({ 
   await hold(page, 'ArrowLeft', { x: 3 });
   // Pan Leon has not opened his cellar yet, so its door is barred from the other side.
   await press(page, 'B');
-  await expect(message(page)).toContainText('zaryglował');
+  await expectMessage(page, 'zaryglował');
   await hold(page, 'ArrowRight', { x: 10 });
   await hold(page, 'ArrowUp', { y: 7 });
   await hold(page, 'ArrowRight', { x: 18 });
