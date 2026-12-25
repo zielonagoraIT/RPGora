@@ -6,6 +6,7 @@ import { chessResidents, TASK_POINTS, WIN_POINTS } from './chess';
 import { chests, figures } from './finds';
 import { postcards } from './postcards';
 import type { StepId } from './story';
+import { HELP_POINTS, streetScenes } from './street';
 
 /** What each finished step is worth. A puzzle gives more than a talk. */
 export const stepPoints: Record<StepId, number> = {
@@ -37,6 +38,8 @@ export const postcardPoints: Readonly<Record<string, number>> = Object.fromEntri
 
 const figurePoints = Object.fromEntries(figures.map(({ id }) => [id, 5]));
 const chestPoints = Object.fromEntries(chests.map(({ id }) => [id, 10]));
+
+const helpPoints = Object.fromEntries(streetScenes.map(({ id }) => [id, HELP_POINTS]));
 
 const chessTaskPoints = Object.fromEntries(
   chessResidents.flatMap(({ tasks }) => tasks.map(({ id }) => [id, TASK_POINTS])),
@@ -82,6 +85,7 @@ export function heroLevel(save: SaveGame): HeroLevel {
       sumPoints(postcardPoints, found ?? []) +
       sumPoints(figurePoints, save.figures ?? []) +
       sumPoints(chestPoints, save.chests ?? []) +
+      sumPoints(helpPoints, save.helped ?? []) +
       sumPoints(firstWinPoints, beatenKinds(save)) +
       sumPoints(chessTaskPoints, chess?.solved ?? []) +
       sumPoints(chessWinPoints, chess?.won ?? []),

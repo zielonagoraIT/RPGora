@@ -8,6 +8,7 @@ import { chessResidents } from '../../src/content/chess';
 import { chests, figures } from '../../src/content/finds';
 import { postcards } from '../../src/content/postcards';
 import { beatenKinds, FIRST_WIN_POINTS, heroLevel, stepPoints } from '../../src/content/progress';
+import { streetScenes } from '../../src/content/street';
 import { questPlaces, story, type StepId } from '../../src/content/story';
 import { opponentKinds } from '../../src/core/combat';
 import { defaultLook } from '../../src/core/hero';
@@ -90,6 +91,7 @@ describe('the level of a saved hero', () => {
       ),
       figures: figures.map(({ id }) => id),
       chests: chests.map(({ id }) => id),
+      helped: streetScenes.map(({ id }) => id),
       beaten: Object.keys(opponentKinds),
       chess: {
         solved: chessResidents.flatMap(({ tasks }) => tasks.map(({ id }) => id)),

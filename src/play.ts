@@ -42,6 +42,7 @@ import { startFlocks } from './play-flocks';
 import { startPostcards } from './play-postcards';
 import { startProgress } from './play-progress';
 import { isRoom, startRooms } from './play-rooms';
+import { startStreet } from './play-street';
 import type { FightOptions } from './game/fight-layer';
 import { downloadSave } from './storage/save-file';
 import type { SaveStore } from './storage/save-store';
@@ -185,6 +186,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       ...chessResidents,
       ...busStops,
       ...finds.closedChests(),
+      ...street.places(),
     ];
     const wanted = (chosenMission(current)?.places ?? []).map(({ id }) => id);
     return (
@@ -199,8 +201,12 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     const place = nearbyPlace();
     const stop = busStops.find(({ id }) => id === place?.id);
     if (stop) waitForBus(stop);
-    else if (place && !chess.talk(place.id) && !finds.openChest(place.id)) talk(place);
+    else if (place && !isHandledElsewhere(place.id)) talk(place);
   }
+
+  /** Chess, chests and scenes on the street open windows of their own. */
+  const isHandledElsewhere = (id: string): boolean =>
+    chess.talk(id) || finds.openChest(id) || street.begin(id);
 
   /** The city stands still while a window is open. `then` may open the next one. */
   function closed(then?: () => void): () => void {
@@ -319,6 +325,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   /** Until the hero is in the city again, nothing on the screen may speak of a place there. */
   function leaveCity(): void {
     position = undefined;
+    street.clear();
     guide();
     delete gameElement.dataset.player;
   }
@@ -384,6 +391,23 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   });
   menu.showCollections(finds.count());
 
+  const street = startStreet({
+    ui,
+    game,
+    save: () => current,
+    keep,
+    pause: closed,
+    announce: progress.announce,
+    hint: (text) => {
+      fight.hint(text);
+    },
+    onFinished: guide,
+    puzzleHelp: progress.puzzleHelp,
+    onLevel: (level) => {
+      setQuest({ ...quest(), level });
+    },
+  });
+
   let streak = 0;
   /** Counts what happened in a fight, and returns the news when it beats the best streak. */
   function countRecords(event: FightEvent): string | undefined {
@@ -443,6 +467,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         const records = countStep(current.records ?? noRecords, position, place);
         position = place;
         keep({ place, records });
+        street.walkedTo(place, nextStop(chosenMission(current)?.places ?? [], place));
         guide();
         cards.collectAt(place);
         progress.introduceStats();

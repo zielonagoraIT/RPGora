@@ -22,6 +22,8 @@ export interface FightPanel {
   showNumbers(shown: boolean): void;
   /** Shows a message for a moment. */
   say(text: string): void;
+  /** Shows a message only when there is no other. */
+  hint(text: string): void;
 }
 
 export interface FightPanelOptions {
@@ -142,6 +144,9 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
       points.hidden = !shown;
     },
     say,
+    hint(text) {
+      if (!message.textContent) say(text);
+    },
   };
 }
 
