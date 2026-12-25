@@ -1,22 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { barrelHatch, cooper } from '../../src/content/barrel-cellar';
 import { undergroundTexts } from '../../src/content/underground';
-import { expectMessage, hold, press, startWith } from './cellars';
+import { expectMessage, go, press, startWith } from './cellars';
 import { talk } from './quest';
 
 /** Endurance, because the test does not look where the rats are. */
 const stats = { strength: 1, endurance: 4, energy: 1, intelligence: 1 };
-
-/** Walks, or leans on a barrel, until the hero is in each of these columns and rows in turn. */
-async function go(page: Page, ...ways: readonly ({ x: number } | { y: number })[]): Promise<void> {
-  for (const way of ways) {
-    const [x = 0, y = 0] = ((await page.locator('#game').getAttribute('data-underground')) ?? '')
-      .split(',')
-      .map(Number);
-    if ('x' in way) await hold(page, way.x < x ? 'ArrowLeft' : 'ArrowRight', way);
-    else await hold(page, way.y < y ? 'ArrowUp' : 'ArrowDown', way);
-  }
-}
 
 test('barrels on their plates open the way to the plan', async ({ page }) => {
   test.setTimeout(120_000);

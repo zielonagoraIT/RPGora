@@ -1,6 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { guide, leverHatch, leverQuest } from '../../src/content/lever-cellar';
-import { cellarsWithSecrets, undergroundTexts } from '../../src/content/underground';
+import {
+  cellarsWithPieces,
+  cellarsWithSecrets,
+  undergroundTexts,
+} from '../../src/content/underground';
 import { continueWith, expectMessage, hold, press, startWith } from './cellars';
 import { readToEnd, talk } from './quest';
 
@@ -65,7 +69,9 @@ test('the cellar with levers gives up its plan and its secret', async ({ page })
   const all = cellarsWithSecrets.length;
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('button', { name: /^Kolekcje/ }).click();
-  await expect(page.getByRole('dialog')).toContainText(undergroundTexts.pieces(1, all));
+  await expect(page.getByRole('dialog')).toContainText(
+    undergroundTexts.pieces(1, cellarsWithPieces.length),
+  );
   await expect(page.getByRole('dialog')).toContainText(undergroundTexts.secrets(1, all));
   expect(problems).toEqual([]);
 });

@@ -1,3 +1,4 @@
+import { whispers } from './content/treasury';
 import { solvePuzzle } from './content/story';
 import {
   fixtureActions,
@@ -15,7 +16,7 @@ import type { Position } from './core/city-map';
 import { lanternRadius } from './core/light';
 import { placeInReach } from './core/places';
 import type { Facing, PlayerPlace } from './core/movement';
-import type { Level } from './core/puzzle';
+import type { Level, Puzzle } from './core/puzzle';
 import type { QuestState } from './core/quest';
 import type { SaveGame } from './core/save';
 import {
@@ -24,9 +25,11 @@ import {
   fixturesOf,
   GLOW,
   haveBarrelsMoved,
+  isAsking,
   isKeyDoor,
   isLamp,
   isPassage,
+  isWhisper,
   LAMPS,
   openGates,
   pushBarrel,
@@ -126,18 +129,33 @@ export function startUnderground(options: UndergroundPlay): Underground {
       say(!after.includes(id) ? texts.needsKey(id) : texts.unlocked);
     } else if (id === 'r' || id === 'g' || id === 'u') say(texts.key);
     else if (id === 'S') say(texts.crack);
-    else if (id === GLOW) announce(texts.glow(cellar.letter));
+    else if (id === GLOW) announce(texts.glow(cellar.letter ?? ''));
     else if (isLamp(id)) {
       say(LAMPS.every((lamp) => after.includes(lamp)) ? texts.allLit : texts.lit);
     } else if (id === 'c') announce(texts.chest);
     else if (id === 'm') {
       if (cellar.piece) setQuest(solvePuzzle(quest(), cellar.piece));
-      announce(texts.piece);
+      announce(cellar.isTreasury ? texts.treasureTaken : texts.piece);
     } else {
       const mechanism = cellar.plan.mechanism[level()];
       say(gatesMoved(openGates(mechanism, before), openGates(mechanism, after)));
     }
     options.onMoved();
+  }
+
+  function ask(puzzle: Record<Level, Puzzle>, onRight: () => void): void {
+    let right = false;
+    showPuzzle(ui, puzzle[level()], {
+      ...options.puzzleHelp(),
+      onSolved: () => {
+        right = true;
+      },
+      onClosed: pause(() => {
+        if (!right) return;
+        onRight();
+        options.onMoved();
+      }),
+    });
   }
 
   /** A door with a password opens on both sides at once. */
@@ -147,20 +165,15 @@ export function startUnderground(options: UndergroundPlay): Underground {
       say(texts.barred(to));
       return;
     }
-    let right = false;
-    showPuzzle(ui, puzzle[level()], {
-      ...options.puzzleHelp(),
-      onSolved: () => {
-        right = true;
-      },
-      onClosed: pause(() => {
-        if (!right) return;
-        keepUsed(to, other);
-        keepUsed(cellar, sign);
-        say(texts.password);
-        options.onMoved();
-      }),
+    ask(puzzle, () => {
+      keepUsed(to, other);
+      keepUsed(cellar, sign);
+      say(texts.password);
     });
+  }
+
+  function read(speaker: string, lines: readonly string[]): void {
+    showDialogue(ui, { speaker, lines }, { onClosed: pause() });
   }
 
   function goTo(cellar: Cellar, by: typeof STAIRS | Passage): void {
@@ -217,6 +230,7 @@ export function startUnderground(options: UndergroundPlay): Underground {
     },
     action() {
       const fixture = inReach();
+      if (fixture?.id === 'm' && inside?.isTreasury) return texts.treasure;
       if (fixture) return fixtureActions[fixture.id];
       return inside && haveBarrelsMoved(usedNow(inside)) ? texts.startAgain : undefined;
     },
@@ -224,11 +238,14 @@ export function startUnderground(options: UndergroundPlay): Underground {
       if (!inside) return false;
       const fixture = inReach();
       if (fixture?.id === 'n') {
-        showDialogue(
-          ui,
-          { speaker: texts.note, lines: inside.note[level()] },
-          { onClosed: pause() },
-        );
+        read(texts.note, inside.note[level()]);
+      } else if (fixture && isWhisper(fixture.id)) read(texts.whisper, whispers[fixture.id]);
+      else if (fixture && isAsking(fixture.id) && inside.questions) {
+        const [cellar, id] = [inside, fixture.id];
+        ask(inside.questions[id], () => {
+          keepUsed(cellar, id);
+          say(id === 'M' ? texts.vaultOpen : texts.ghostGone);
+        });
       } else if (fixture && isPassage(fixture.id)) askAt(inside, fixture.id);
       else if (fixture) apply(inside, fixture.id);
       else if (haveBarrelsMoved(usedNow(inside))) startAgain(inside);

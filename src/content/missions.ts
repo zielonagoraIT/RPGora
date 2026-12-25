@@ -45,6 +45,7 @@ const QUEST_DONE: Record<QuestId, string> = {
   fountain: 'Fontanna przy filharmonii znowu tryska.',
   levers: 'Kawałek planu z piwnicy z dźwigniami odnaleziony.',
   dark: 'W ciemnej piwnicy znowu świecą lampy.',
+  treasure: 'Duch kupca ma spokój, a kronika czytelników.',
   barrels: 'Każda beczka stoi na swojej płycie.',
   keys: 'Kawałek planu z piwnicy z kluczami odnaleziony.',
 };

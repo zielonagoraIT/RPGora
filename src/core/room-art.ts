@@ -32,6 +32,7 @@ export const wallColours = {
   brick: {},
   clay: { r: '#a8823f', R: '#8a6830', h: '#c29a55' },
   soot: { r: '#6d5a72', R: '#59495f', h: '#83708a' },
+  wine: { r: '#7a4a63', R: '#633a50', h: '#935f7b' },
   moss: { r: '#5f8060', R: '#4d6a4f', h: '#76987a' },
   slate: { r: '#5f7480', R: '#4c5f6b', h: '#74909c' },
 } as const satisfies Record<string, Readonly<Record<string, string>>>;
@@ -170,6 +171,36 @@ const plate: Drawing = floor.map((row, y) => {
 
 /** The hoops of a barrel that can be pushed are painted, and change colour when it is in place. */
 const hooped = (paint: string): Drawing => barrel.map((row) => row.replaceAll('m', paint));
+
+/** A little hole in the bricks, with sound waves around it. */
+const whisperingBrick: Drawing = brick.map((row, y) => {
+  const part = ['.x...x.', 'x.ooo.x', 'x.ooo.x', 'x.ooo.x', '.x...x.'][y - 5];
+  if (part === undefined) return row;
+  return Array.from(row, (sign, x) => {
+    const over = part[x - 4] ?? '.';
+    return over === '.' ? sign : over.replace('x', 'w');
+  }).join('');
+});
+
+/** The ghost of the legend: round, polite and in a very good hat. */
+const merchant: Drawing = [
+  '.....oooooo.....',
+  '....otttttto....',
+  '....otttttto....',
+  '....o444444o....',
+  '..oooooooooooo..',
+  '..owwwwwwwwwwo..',
+  '.owwoowwwoowwwo.',
+  '.owwoowwwoowwwo.',
+  '.owwwwwwwwwwwwo.',
+  '.owwwoowoowwwwo.',
+  '.owwwwoowwwwwwo.',
+  'owwwwwwwwwwwwwwo',
+  'owowwwwwwwwwwowo',
+  '.o.owwwwwwwwo.o.',
+  '...owowwowwo....',
+  '....o.oo.oo.....',
+];
 
 /** A mark on the bricks, seven pixels wide. It is brighter until somebody reads it. */
 const mark = ['...x...', '.x.x.x.', '..xxx..', 'xxxxxxx', '..xxx..', '.x.x.x.', '...x...'];
@@ -433,6 +464,9 @@ export const roomArt: Partial<Record<RoomTile, Drawing>> = {
   'glowing-sign': signWith('6'),
   'read-sign': signWith('2'),
   'password-door': passwordDoor,
+  'whispering-wall': whisperingBrick,
+  // Golden, so that it looks like something worth opening.
+  'vault-door': passwordDoor.map((row) => row.replaceAll('m', '4')),
   passage,
 };
 export const floorArt = floor;
@@ -455,6 +489,7 @@ export const standingArt: Partial<Record<RoomTile, Standing>> = {
   'open-chest': standing(chestArt.open, findColours),
   'loose-barrel': standing(hooped('4')),
   'placed-barrel': standing(hooped('2')),
+  merchant: standing(merchant),
   lamp: standing(lampStand),
   'lit-lamp': standing(flame),
   'open-door': standing(doorFrame),

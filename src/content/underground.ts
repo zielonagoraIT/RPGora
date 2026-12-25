@@ -4,6 +4,7 @@ import type { QuestState } from '../core/quest';
 import type { Walls } from '../core/room-art';
 import {
   GLOW,
+  type AskingSign,
   type CellarPlan,
   type FixtureSign,
   type Gate,
@@ -25,6 +26,15 @@ import {
   safePassword,
   strongPassword,
 } from './key-cellar';
+import {
+  hasWholePlan,
+  leakedPassword,
+  TREASURE,
+  treasureHatch,
+  treasury,
+  treasuryNote,
+  treasuryQuestions,
+} from './treasury';
 import { leverCellar, leverHatch, leverNote, LEVERS_PLAN } from './lever-cellar';
 import type { StepId } from './story';
 
@@ -33,7 +43,7 @@ import type { StepId } from './story';
  * here. The ids are stored in saves, so never rename or remove one.
  */
 
-export type CellarId = 'levers' | 'keys' | 'dark' | 'barrels' | 'corridor';
+export type CellarId = 'levers' | 'keys' | 'dark' | 'barrels' | 'treasury' | 'corridor';
 
 export interface Cellar {
   readonly id: CellarId;
@@ -43,13 +53,17 @@ export interface Cellar {
   readonly opensAfter: StepId;
   readonly plan: CellarPlan;
   readonly walls: Walls;
-  /** The puzzle of the quest that is solved by taking the piece of the plan, if there is one. */
+  /** The puzzle of the quest solved by taking the piece of the plan, or the treasure itself. */
   readonly piece?: string;
   /** Only the lantern gives light there, and the lamps once they are lit. */
   readonly dark?: true;
   /** What the glowing sign says. Together they are the password to the treasury. */
-  readonly letter: string;
+  readonly letter?: string;
   readonly note: Record<Level, readonly string[]>;
+  /** Opens only with every piece of the plan, and has the treasure in place of one. */
+  readonly isTreasury?: true;
+  /** What its door and its ghost ask. */
+  readonly questions?: Record<AskingSign, Record<Level, Puzzle>>;
 }
 
 export const cellars: readonly Cellar[] = [
@@ -99,6 +113,19 @@ export const cellars: readonly Cellar[] = [
     note: barrelNote,
   },
   {
+    id: 'treasury',
+    name: 'Skarbiec kupca',
+    hatch: treasureHatch,
+    opensAfter: 'treasure-meet',
+    plan: treasury,
+    walls: 'wine',
+    piece: TREASURE,
+    dark: true,
+    note: treasuryNote,
+    isTreasury: true,
+    questions: treasuryQuestions,
+  },
+  {
     // Another way out for the hero, and a way in once Pan Wit has peace and quiet.
     id: 'corridor',
     name: 'Stary korytarz',
@@ -111,8 +138,12 @@ export const cellars: readonly Cellar[] = [
   },
 ];
 
-/** The cellars with a piece of the plan and a secret. */
+/** The cellars with something to bring to the city and a secret. */
 export const cellarsWithSecrets = cellars.filter(({ piece }) => piece);
+
+export const cellarsWithPieces = cellarsWithSecrets.filter(({ isTreasury }) => !isTreasury);
+/** The cellars with a letter of the password to the treasury. */
+export const cellarsWithSigns = cellars.filter(({ letter }) => letter);
 
 interface PassageEnd {
   readonly cellar: CellarId;
@@ -124,6 +155,13 @@ const passages: readonly {
   readonly ends: readonly [PassageEnd, PassageEnd];
   readonly puzzle: Record<Level, Puzzle>;
 }[] = [
+  {
+    ends: [
+      { cellar: 'treasury', sign: 'P' },
+      { cellar: 'corridor', sign: 'K' },
+    ],
+    puzzle: leakedPassword,
+  },
   {
     ends: [
       { cellar: 'barrels', sign: 'P' },
@@ -174,8 +212,8 @@ export function wayOn(from: CellarId, sign: Passage): WayOn {
   throw new Error(`The passage ${sign} of ${from} leads nowhere`);
 }
 
-export const isOpen = ({ opensAfter }: Cellar, { done }: QuestState): boolean =>
-  done.includes(opensAfter);
+export const isOpen = ({ opensAfter, isTreasury }: Cellar, state: QuestState): boolean =>
+  state.done.includes(opensAfter) && (!isTreasury || hasWholePlan(state));
 
 export const openCellarAt = (place: string, state: QuestState): Cellar | undefined =>
   cellars.find((cellar) => cellar.hatch.id === place && isOpen(cellar, state));
@@ -200,6 +238,7 @@ export const pieceKey = (id: CellarId): string => keyOf(id, 'm');
 
 const PULL = 'Pociągnij dźwignię';
 const LIGHT = 'Zapal lampę';
+const LISTEN = 'Przyłóż ucho do ściany';
 const PASSWORD = 'Podaj hasło';
 export const fixtureActions: Record<FixtureSign, string> = {
   1: PULL,
@@ -212,7 +251,9 @@ export const fixtureActions: Record<FixtureSign, string> = {
   n: 'Przeczytaj kartkę',
   ...{ r: 'Weź czerwony klucz', g: 'Weź zielony klucz', u: 'Weź niebieski klucz' },
   ...{ R: 'Otwórz czerwone drzwi', G: 'Otwórz zielone drzwi', U: 'Otwórz niebieskie drzwi' },
-  ...{ P: PASSWORD, A: PASSWORD, B: PASSWORD, C: PASSWORD, H: PASSWORD },
+  ...{ P: PASSWORD, A: PASSWORD, B: PASSWORD, C: PASSWORD, H: PASSWORD, K: PASSWORD, M: PASSWORD },
+  d: 'Porozmawiaj z duchem kupca',
+  ...{ 8: LISTEN, 9: LISTEN, 0: LISTEN },
   t: 'Odczytaj świecący znak',
   ...{ 5: LIGHT, 6: LIGHT, 7: LIGHT },
 };
@@ -246,6 +287,11 @@ export const undergroundTexts = {
     `Świecące znaki: ${letters.length > 0 ? letters.join(', ') : 'jeszcze żadnego'} (${String(letters.length)} z ${String(all)})`,
   startAgain: 'Ustaw beczki od nowa',
   again: 'Beczki wróciły na swoje dawne miejsca. Próbuj dalej!',
+  treasure: 'Otwórz kronikę kupca',
+  treasureTaken: 'To kronika! Prawdziwy skarb to zapisana historia. Pokaż ją pani Stefanii.',
+  vaultOpen: 'SZEPT! Złote drzwi skarbca otwierają się bez jednego skrzypnięcia.',
+  ghostGone: 'Duch zdejmuje kapelusz i ustępuje Ci drogi.',
+  whisper: 'Szept ze ściany',
   barrelsInPlace: 'Wszystkie płyty zajęte! Zgrzyt: krata się otwiera.',
   key: 'Masz klucz! Otwiera wszystkie drzwi w swoim kolorze.',
   needsKey: (door: KeyDoor) => `Zamknięte. Potrzebny ${keyNames[door]} klucz.`,

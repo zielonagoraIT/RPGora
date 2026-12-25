@@ -50,6 +50,8 @@ const sources: Record<ItemId, Source> = {
   feather: { chest: 'chest-north', hint: 'Leży w skrzynce gołębi, na północ od ratusza.' },
   amber: { figures: 8 },
   yoyo: { step: 'levers-ending', hint: 'Pani Bogna da Ci je za kawałek planu podziemi.' },
+  'merchant-hat': { step: 'treasure-ending', hint: 'Pani Stefania da Ci go za kronikę kupca.' },
+  'golden-seed': { cellar: 'treasury', hint: 'Leży w ukrytym pokoju w skarbcu.' },
   keg: { step: 'barrels-ending', hint: 'Pan Cezary da Ci ją za ustawione beczki.' },
   hoop: { cellar: 'barrels', hint: 'Leży w ukrytym pokoju w piwnicy z beczkami.' },
   'lamp-helmet': { step: 'dark-ending', hint: 'Pani Róża da Ci go za światło w ciemnej piwnicy.' },
@@ -127,6 +129,14 @@ const wearableTexts: Record<HatId | TrinketId | AmuletId, ItemTexts> = {
   feather: { name: 'Gołębie piórko', description: 'Gołębie szybciej dają za wygraną.' },
   whistle: { name: 'Gwizdek Gruchacza', description: 'Gołębie zauważają Cię dopiero z bliska.' },
   cork: { name: 'Korek na sznurku', description: 'Korek nie tonie: pasek życia jest dłuższy.' },
+  'merchant-hat': {
+    name: 'Kapelusz kupca',
+    description: 'Wygląda poważnie: przeciwnicy zauważają Cię z bliższa.',
+  },
+  'golden-seed': {
+    name: 'Złota pestka',
+    description: 'Owoce i warzywa dodają więcej życia.',
+  },
   hoop: { name: 'Obręcz bednarza', description: 'Trzyma mocno: pasek życia jest dłuższy.' },
   'lamp-helmet': { name: 'Kask z lampką', description: 'W ciemności świeci dalej niż latarka.' },
   'wooden-bat': {

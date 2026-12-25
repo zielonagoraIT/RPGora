@@ -46,10 +46,12 @@ export function powersOf(
       [amulet === 'wooden-bat', 'ghost'],
     ),
     restPerPoint: restPerPoint * wreath * amber * (trinket === 'thermos' ? 0.7 : 1),
-    healing: upgraded.includes('first-aid') ? BEST_HEALING : plainPowers.healing,
+    healing:
+      (upgraded.includes('first-aid') ? BEST_HEALING : plainPowers.healing) *
+      (amulet === 'golden-seed' ? 1.3 : 1),
     safeTime: safeTime * (trinket === 'reflector' ? 1.7 : 1) * (amulet === 'padlock' ? 1.5 : 1),
     haste: quicker * PER_POINT.haste + (amulet === 'horseshoe' ? 0.1 : 0),
-    noticedFrom: 1 - cleverer * PER_POINT.unseen,
+    noticedFrom: (1 - cleverer * PER_POINT.unseen) * (hat === 'merchant-hat' ? 0.8 : 1),
     lureTime: lureTime + cleverer * PER_POINT.lureTime,
   };
 }

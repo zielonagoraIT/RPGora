@@ -6,7 +6,7 @@ import { chessResidents, TASK_POINTS, WIN_POINTS } from './chess';
 import { chests, figures } from './finds';
 import { postcards } from './postcards';
 import type { StepId } from './story';
-import { cellars, cellarsWithSecrets, chestKey, glowKey } from './underground';
+import { cellarsWithSecrets, cellarsWithSigns, chestKey, glowKey } from './underground';
 import { HELP_POINTS, streetScenes } from './street';
 
 /** What each finished step is worth. A puzzle gives more than a talk. */
@@ -33,6 +33,9 @@ export const stepPoints: Record<StepId, number> = {
   'keys-meet': 10,
   'keys-plan': 60,
   'keys-ending': 30,
+  'treasure-meet': 10,
+  'treasure-found': 80,
+  'treasure-ending': 40,
   'barrels-meet': 10,
   'barrels-plan': 60,
   'barrels-ending': 30,
@@ -58,7 +61,7 @@ const helpPoints = Object.fromEntries(streetScenes.map(({ id }) => [id, HELP_POI
 const secretPoints = Object.fromEntries(cellarsWithSecrets.map(({ id }) => [chestKey(id), 15]));
 
 /** For reading the glowing sign of each cellar. */
-const glowPoints = Object.fromEntries(cellars.map(({ id }) => [glowKey(id), 5]));
+const glowPoints = Object.fromEntries(cellarsWithSigns.map(({ id }) => [glowKey(id), 5]));
 
 const chessTaskPoints = Object.fromEntries(
   chessResidents.flatMap(({ tasks }) => tasks.map(({ id }) => [id, TASK_POINTS])),
