@@ -6,15 +6,21 @@ import type { FoodPost } from './food';
 const FLOOR = '.';
 const STAIRS = 'E';
 
-export const GATE_COLOURS = ['red', 'green', 'blue', 'yellow'] as const;
+export const GATE_COLOURS = ['red', 'green', 'blue', 'yellow', 'white'] as const;
 type GateColour = (typeof GATE_COLOURS)[number];
+
+export const KEY_COLOURS = ['red', 'green', 'blue'] as const;
+type KeyColour = (typeof KEY_COLOURS)[number];
 
 export type RoomTile =
   | ('floor' | 'wall-top' | 'wall-face' | 'door' | 'stairs' | 'barrel' | 'nothing')
   // Only in cellars to explore, see `src/core/underground.ts`.
   | ('lever' | 'pulled-lever' | 'cracked-wall' | 'note' | 'plan' | 'chest' | 'open-chest')
   | `${GateColour}-gate`
-  | `open-${GateColour}-gate`;
+  | `open-${GateColour}-gate`
+  | `${KeyColour}-key`
+  | `${KeyColour}-door`
+  | ('open-door' | 'password-door' | 'passage');
 
 const TILES: Readonly<Record<string, RoomTile>> = {
   [FLOOR]: 'floor',
@@ -30,18 +36,31 @@ const TILES: Readonly<Record<string, RoomTile>> = {
   m: 'plan',
   c: 'chest',
   o: 'open-chest',
+  V: 'white-gate',
   W: 'red-gate',
   X: 'green-gate',
   Y: 'blue-gate',
   Z: 'yellow-gate',
+  v: 'open-white-gate',
   w: 'open-red-gate',
   x: 'open-green-gate',
   y: 'open-blue-gate',
   z: 'open-yellow-gate',
+  r: 'red-key',
+  g: 'green-key',
+  u: 'blue-key',
+  R: 'red-door',
+  G: 'green-door',
+  U: 'blue-door',
+  '/': 'open-door',
+  P: 'password-door',
+  A: 'password-door',
+  B: 'password-door',
+  '>': 'passage',
 };
 
 /** Where one can stand. */
-const FREE = [FLOOR, STAIRS, 'w', 'x', 'y', 'z'];
+const FREE = [FLOOR, STAIRS, 'v', 'w', 'x', 'y', 'z', '/', '>'];
 
 /** A room with a fight in it. */
 export interface RoomPlan {
@@ -69,9 +88,9 @@ export function readRoom(rows: readonly string[]): Room {
       const tile = TILES[sign];
       if (!tile) throw new Error(`Unknown sign "${sign}" in a room`);
       const below = rows[y + 1]?.[x];
-      // The side of a wall is seen where there is no more wall in front of it. A cracked wall is
-      // still a wall, and a side seen above it would give away the room behind.
-      return isWall(sign) && below !== undefined && !isWall(below) && !' S'.includes(below)
+      // The side of a wall is seen where there is no more wall in front of it. A door set in
+      // a wall is part of it, and a side seen above a crack would give away the room behind.
+      return isWall(sign) && below !== undefined && !isWall(below) && !' SP'.includes(below)
         ? 'wall-face'
         : tile;
     }),

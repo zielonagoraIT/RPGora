@@ -495,16 +495,15 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   const underground = startUnderground({
     ...{ ui, game, gameElement, keep, quest, setQuest, outfit, fightListeners },
     save: () => current,
-    pause: () => closed(),
+    puzzleHelp: progress.puzzleHelp,
+    pause: closed,
     say: (text) => {
       fight.say(text);
     },
     announce: progress.announce,
     onEntered: leaveCity,
     onMoved: guide,
-    onLeft: () => {
-      enterCity(current.place);
-    },
+    onLeft: enterCity,
   });
   const rooms = startRooms({
     ui,

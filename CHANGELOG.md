@@ -6,6 +6,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- The second cellar and the sixth quest, "Klucze pana Leona": coloured keys and doors, two levers and pushy messages. A thermos and a small padlock to win.
+- An old corridor below the market square that joins the cellars and comes out by the hatch of Pan Wit, much shorter than the streets. Its doors ask what makes a password strong and safe.
+- Levels 8 and 9, with the last two upgrades of skills.
 - The first cellar to explore, below a hatch by the promenade, with the fifth quest, "Stukanie pod brukiem": levers that open and close coloured gates, two different sets of them for the two levels, rats, and a hidden room behind a cracked wall. A yo-yo and a horseshoe to win. What has been opened stays open, and the collections show the pieces of the plan and the secrets still to find.
 - Fourteen little scenes on the market square and the promenade: a dog and a cleaning robot to catch, a busker with riddles, a lost backpack, an ice cream seller, a tourist, a girl with chalk and a man with suspicious messages. They come up near the way the hero is going, each gives points once, and after all of them they start again.
 - The third quest, "Gołębie kontra precle", by the Bacchus monument: three flocks of pigeons to chase away from a pretzel stall, their chief who coos for help, and two puzzles on two levels. It ends with what really keeps pigeons away. A whistle to win.

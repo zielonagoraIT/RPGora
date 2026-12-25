@@ -181,7 +181,26 @@ const whistle: Drawing = [
   '........oooo....',
 ];
 
-export const trinketIcons: Record<TrinketId, Drawing> = { compass, reflector, whistle };
+const thermos: Drawing = [
+  '................',
+  '.....oooooo.....',
+  '.....orrrro.....',
+  '.....oRRRRo.....',
+  '....oooooooo....',
+  '....obbbbbBo....',
+  '....obwbbbBooo..',
+  '....obwbbbBo.o..',
+  '....obwbbbBo.o..',
+  '....obwbbbBo.o..',
+  '....obbbbbBooo..',
+  '....orrrrrRo....',
+  '....obbbbbBo....',
+  '....oBBBBBBo....',
+  '.....oooooo.....',
+  '................',
+];
+
+export const trinketIcons: Record<TrinketId, Drawing> = { compass, reflector, whistle, thermos };
 
 /** Each hangs on the same string. */
 const onString = (...charm: string[]): Drawing => [
@@ -242,6 +261,18 @@ export const amuletIcons: Record<AmuletId, Drawing> = {
     '....osssSsso....',
     '....oSSSSSSo....',
     '.....oooooo.....',
+  ),
+  padlock: onString(
+    '.....oooooo.....',
+    '....ommmmmmo....',
+    '....omoooomo....',
+    '...oooooooooo...',
+    '...oyyyyyyyyo...',
+    '...oyyyooyyyo...',
+    '...oyyyooyyyo...',
+    '...oyyyyyyyyo...',
+    '...oaaaaaaaao...',
+    '....oooooooo....',
   ),
   horseshoe: onString(
     '....ooo..ooo....',

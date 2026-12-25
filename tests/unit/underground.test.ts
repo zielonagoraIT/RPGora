@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { leverQuest } from '../../src/content/lever-cellar';
+import {
+  corridor,
+  keyHatch,
+  keyQuest,
+  locksmith,
+  safePassword,
+  strongPassword,
+} from '../../src/content/key-cellar';
+import { guide, leverHatch, leverQuest } from '../../src/content/lever-cellar';
 import { heroLevel } from '../../src/content/progress';
 import { story } from '../../src/content/story';
 import {
@@ -9,23 +17,27 @@ import {
   openCellarAt,
   pieceKey,
   usedIn,
+  wayOn,
   withUsed,
 } from '../../src/content/underground';
 import { isWalkable, type Position } from '../../src/core/city-map';
 import type { Found } from '../../src/core/finds';
 import { defaultLook } from '../../src/core/hero';
 import { FACINGS, neighbour } from '../../src/core/movement';
-import { REACH } from '../../src/core/places';
+import { distance, REACH } from '../../src/core/places';
 import { findTile, readRoom, type Room } from '../../src/core/room';
 import {
+  arrivalAt,
   drawCellar,
   fixturesOf,
   LEVERS,
   openGates,
+  PASSAGES,
+  STAIRS,
   useFixture,
   type CellarPlan,
 } from '../../src/core/underground';
-import { tileKey } from './reachable';
+import { mapOf, reachable, tileKey } from './reachable';
 
 const levels = ['easy', 'hard'] as const;
 type Level = (typeof levels)[number];
@@ -77,8 +89,7 @@ function explore(
     stages.set(id, { area, used, pulls, next: new Set() });
     return id;
   };
-  const entrance = neighbour(findTile(wholeRoom(plan), 'stairs'), 'up');
-  for (const used of starts) add(entrance, used, 0);
+  for (const used of starts) add(arrivalAt(plan, STAIRS), used, 0);
   for (const { area, used, pulls, next } of stages.values()) {
     for (const { id, x, y } of fixturesOf(plan, used)) {
       const after = useFixture(used, id);
@@ -94,11 +105,12 @@ function explore(
 /** The stages from which the player can still get everything and walk out. */
 function hopeful(plan: CellarPlan, stages: ReadonlyMap<string, Stage>): ReadonlySet<string> {
   const stairs = tileKey(findTile(wholeRoom(plan), 'stairs'));
+  const wanted = ['m', 'c'].filter((sign) => plan.rows.some((row) => row.includes(sign)));
   const good = new Set<string>();
   for (let before = -1; before < good.size;) {
     before = good.size;
     for (const [id, { area, used, next }] of stages) {
-      const isEnd = ['m', 'c'].every((sign) => used.includes(sign));
+      const isEnd = wanted.every((sign) => used.includes(sign));
       const isOut = isEnd && area.some((at) => tileKey(at) === stairs);
       if (isOut || [...next].some((one) => good.has(one))) good.add(id);
     }
@@ -110,6 +122,13 @@ const subsets = (ids: Found): Found[] =>
   ids.reduce<Found[]>((all, id) => all.flatMap((some) => [some, [...some, id]]), [[]]);
 
 describe.each(cellars)('the cellar $id', ({ plan, piece, note, opensAfter }) => {
+  it('lets the hero in by every door', () => {
+    for (const sign of [STAIRS, ...PASSAGES] as const) {
+      if (!plan.rows.some((row) => row.includes(sign))) continue;
+      expect(isWalkable(wholeRoom(plan), arrivalAt(plan, sign)), sign).toBe(true);
+    }
+  });
+
   // The level can change between visits, so every position of the levers can be the first one.
   it.each(levels)('gives up everything and lets the hero out on the %s level', (level) => {
     const levers = LEVERS.filter((id) => plan.rows.some((row) => row.includes(id)));
@@ -128,9 +147,9 @@ describe.each(cellars)('the cellar $id', ({ plan, piece, note, opensAfter }) => 
     }
   });
 
-  it('belongs to a quest and has a note for both levels', () => {
+  it('opens with a quest step and has a note for both levels', () => {
     const ids = story.flatMap(({ puzzle }) => (puzzle ? [puzzle.id] : []));
-    expect(ids).toContain(piece);
+    if (piece) expect(ids).toContain(piece);
     expect(story.map(({ id }) => id)).toContain(opensAfter);
     for (const level of levels) expect(note[level].length).toBeGreaterThan(0);
   });
@@ -180,16 +199,89 @@ describe('the cellar with levers', () => {
   it('keeps the note, and what has been taken stays taken', () => {
     expect(useFixture(['1'], 'n')).toEqual(['1']);
     expect(useFixture(['m'], 'm')).toEqual(['m']);
-    expect(fixturesOf(plan, ['m', 'S', 'c']).map(({ id }) => id)).toEqual(['2', '3', '1', 'n']);
+    expect(fixturesOf(plan, ['m', 'S', 'c']).map(({ id }) => id)).toEqual([
+      '2',
+      '3',
+      'P',
+      '1',
+      'n',
+    ]);
   });
 
   it('opens after the talk with Pani Bogna and stays open after the quest', () => {
     const all = leverQuest.map(({ id }) => id);
-    expect(openCellarAt(cellar.hatch, { done: [], visited: [] })).toBeUndefined();
-    expect(openCellarAt(cellar.hatch, { done: all.slice(0, 1), visited: [] })).toBe(cellar);
-    expect(openCellarAt(cellar.hatch, { done: all, visited: [] })).toBe(cellar);
+    expect(openCellarAt(cellar.hatch.id, { done: [], visited: [] })).toBeUndefined();
+    expect(openCellarAt(cellar.hatch.id, { done: all.slice(0, 1), visited: [] })).toBe(cellar);
+    expect(openCellarAt(cellar.hatch.id, { done: all, visited: [] })).toBe(cellar);
     expect(openCellarAt('bogna', { done: all, visited: [] })).toBeUndefined();
   });
+});
+
+describe('the cellar with keys', () => {
+  const cellar = cellars.find(({ id }) => id === 'keys');
+  if (!cellar) throw new Error('There is no cellar with keys');
+  const { plan } = cellar;
+
+  it('opens a door only with the key of its colour, and never uses the key up', () => {
+    expect(useFixture([], 'R')).toEqual([]);
+    expect(useFixture(['g'], 'R')).toEqual(['g']);
+    const open = useFixture(['r'], 'R');
+    expect(open).toEqual(['r', 'R']);
+    expect(drawCellar(plan, 'easy', open)[10]?.[7]).toBe('/');
+    expect(drawCellar(plan, 'easy', open)[11]?.[11]).toBe('.');
+  });
+
+  it('opens its hatch after the talk with Pan Leon', () => {
+    const [first] = keyQuest;
+    expect(openCellarAt(cellar.hatch.id, { done: [], visited: [] })).toBeUndefined();
+    expect(openCellarAt(cellar.hatch.id, { done: [first?.id ?? ''], visited: [] })).toBe(cellar);
+  });
+});
+
+describe('the passages', () => {
+  it('lead back to where they came from, and ask for the same password there', () => {
+    for (const { id, plan } of cellars) {
+      for (const sign of PASSAGES) {
+        if (!plan.rows.some((row) => row.includes(sign))) continue;
+        const way = wayOn(id, sign);
+        const back = wayOn(way.to.id, way.sign);
+        expect([back.to.id, back.sign, back.puzzle]).toEqual([id, sign, way.puzzle]);
+        expect(way.to.plan.rows.some((row) => row.includes(way.sign))).toBe(true);
+      }
+    }
+    expect(() => wayOn('levers', 'A')).toThrow('nowhere');
+  });
+
+  it('are shorter than the streets', () => {
+    const [levers, keys] = [leverHatch, keyHatch];
+    const steps = corridor.rows[0]?.length ?? 0;
+    expect(2 * steps).toBeLessThan(distance(levers, keys));
+  });
+
+  it('have passwords with a reason for every answer', () => {
+    for (const { easy, hard } of [strongPassword, safePassword]) {
+      expect(easy.question).not.toBe(hard.question);
+      for (const puzzle of [easy, hard]) {
+        if (puzzle.kind === 'number') throw new Error('A password is chosen');
+        const right = puzzle.options.filter((option) => option.right).length;
+        expect(right).toBeGreaterThan(0);
+        expect(puzzle.kind === 'many' || right === 1).toBe(true);
+        expect(puzzle.hints.length).toBeGreaterThan(1);
+        expect(puzzle.explanation.length).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+it('puts every hatch on the map, with a free tile below it for coming out', () => {
+  const tiles = reachable();
+  const { props } = mapOf('old-town');
+  for (const { hatch } of cellars) {
+    expect(props).toContainEqual({ kind: 'cellar-hatch', x: hatch.x, y: hatch.y });
+    expect(tiles).toContain(tileKey({ x: hatch.x, y: hatch.y + 1 }));
+  }
+  expect(tiles).toContain(tileKey(guide));
+  expect(tiles).toContain(tileKey(locksmith));
 });
 
 describe('what the save keeps about cellars', () => {

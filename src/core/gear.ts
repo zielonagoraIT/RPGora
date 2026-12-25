@@ -7,8 +7,8 @@ import { TOY_IDS, type ToyId } from './toys';
 
 /** Stored in saves, so never rename or remove one. */
 export const HAT_IDS = ['postman-cap', 'vine-wreath', 'helmet', 'paper-crown'] as const;
-export const TRINKET_IDS = ['compass', 'reflector', 'whistle'] as const;
-export const AMULET_IDS = ['cat-eye', 'feather', 'amber', 'cork', 'horseshoe'] as const;
+export const TRINKET_IDS = ['compass', 'reflector', 'whistle', 'thermos'] as const;
+export const AMULET_IDS = ['cat-eye', 'feather', 'amber', 'cork', 'horseshoe', 'padlock'] as const;
 export type HatId = (typeof HAT_IDS)[number];
 export type TrinketId = (typeof TRINKET_IDS)[number];
 export type AmuletId = (typeof AMULET_IDS)[number];

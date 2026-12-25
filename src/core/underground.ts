@@ -2,7 +2,7 @@ import type { Position } from './city-map';
 import type { OpponentPost } from './combat';
 import { addFound, type Found } from './finds';
 import type { FoodPost } from './food';
-import { FACINGS, neighbour } from './movement';
+import { FACINGS, neighbour, type PlayerPlace } from './movement';
 import type { Level } from './puzzle';
 
 /*
@@ -12,23 +12,36 @@ import type { Level } from './puzzle';
  */
 
 /** Signs of gates. A small letter in a finished drawing means that the gate is open. */
-export const GATES = ['W', 'X', 'Y', 'Z'] as const;
+export const GATES = ['V', 'W', 'X', 'Y', 'Z'] as const;
 export type Gate = (typeof GATES)[number];
 export const LEVERS = ['1', '2', '3', '4'] as const;
 export type Lever = (typeof LEVERS)[number];
 
-const STAIRS = 'E';
+/** Each key opens the doors of its colour and is never used up. */
+export const KEYS = { R: 'r', G: 'g', U: 'u' } as const;
+export type KeyDoor = keyof typeof KEYS;
+/** Doors with a password, each to another cellar. */
+export const PASSAGES = ['P', 'A', 'B'] as const;
+export type Passage = (typeof PASSAGES)[number];
+
+export const STAIRS = 'E';
 const CRACK = 'S';
 const PLAN = 'm';
 const CHEST = 'c';
 const NOTE = 'n';
 /** Used once. A lever can be pulled again, and a note read again. */
-const ONCE = [CRACK, PLAN, CHEST] as const;
+const ONCE = [CRACK, PLAN, CHEST, 'r', 'g', 'u', 'R', 'G', 'U', ...PASSAGES] as const;
 export type FixtureSign = Lever | (typeof ONCE)[number] | typeof NOTE;
 
 const PULLED = 'L';
 const NOT_PULLED = 'l';
-const OPEN_CHEST = 'o';
+const FLOOR = '.';
+/** How a thing used once looks afterwards. The others are gone. */
+const AFTER_USE: Readonly<Record<string, string>> = {
+  [CHEST]: 'o',
+  ...{ R: '/', G: '/', U: '/' },
+  ...{ P: '>', A: '>', B: '>' },
+};
 
 export interface Mechanism {
   /** Gates open when nobody has touched a lever yet. */
@@ -49,12 +62,15 @@ export interface Fixture extends Position {
 }
 
 const isLever = (sign: string): sign is Lever => LEVERS.some((lever) => lever === sign);
+export const isKeyDoor = (sign: string): sign is KeyDoor => Object.hasOwn(KEYS, sign);
+export const isPassage = (sign: string): sign is Passage =>
+  PASSAGES.some((passage) => passage === sign);
 const isGate = (sign: string): sign is Gate => GATES.some((gate) => gate === sign);
 const isOnce = (sign: string): sign is (typeof ONCE)[number] => ONCE.some((one) => one === sign);
 
-/** Pulls a lever, up or down, or remembers what has been opened or taken. */
+/** Pulls a lever, up or down, or remembers what was opened or taken. A door needs its key. */
 export function useFixture(used: Found, id: FixtureSign): Found {
-  if (id === NOTE) return used;
+  if (id === NOTE || (isKeyDoor(id) && !used.includes(KEYS[id]))) return used;
   return isLever(id) && used.includes(id) ? used.filter((one) => one !== id) : addFound(used, id);
 }
 
@@ -75,6 +91,18 @@ export function fixturesOf({ rows }: CellarPlan, used: Found): readonly Fixture[
   );
 }
 
+/** Where the hero stands after coming in by the stairs or a passage, looking into the cellar. */
+export function arrivalAt({ rows }: CellarPlan, by: typeof STAIRS | Passage): PlayerPlace {
+  const y = rows.findIndex((row) => row.includes(by));
+  const door = { x: rows[y]?.indexOf(by) ?? -1, y };
+  const facing = FACINGS.find((side) => {
+    const next = neighbour(door, side);
+    return rows[next.y]?.[next.x] === FLOOR;
+  });
+  if (!facing) throw new Error(`Nobody can come in by ${by}`);
+  return { ...neighbour(door, facing), facing };
+}
+
 /** The drawing of the cellar as it is now, for `readRoom`. */
 export function drawCellar(plan: CellarPlan, level: Level, used: Found): readonly string[] {
   const open = openGates(plan.mechanism[level], used);
@@ -84,8 +112,7 @@ export function drawCellar(plan: CellarPlan, level: Level, used: Found): readonl
       if (!known.has(`${String(x)},${String(y)}`)) return '#';
       if (isGate(sign)) return open.includes(sign) ? sign.toLowerCase() : sign;
       if (isLever(sign)) return used.includes(sign) ? PULLED : NOT_PULLED;
-      if (!isOnce(sign) || !used.includes(sign)) return sign;
-      return sign === CHEST ? OPEN_CHEST : '.';
+      return isOnce(sign) && used.includes(sign) ? (AFTER_USE[sign] ?? FLOOR) : sign;
     }).join(''),
   );
 }
