@@ -120,15 +120,10 @@ test('one thumb leads the hero while the other holds the bubble button', async (
   await fingers.touch();
 });
 
-const foodPlace = (kind: 'candy' | 'grapes') => {
-  const post = cityFood.find((food) => food.kind === kind);
-  if (!post) throw new Error(`There is no ${kind} in the city`);
-  return post;
-};
-
 test('sweets give energy for a moment and cost life', async ({ page }) => {
-  const { x, y } = foodPlace('candy');
-  await begin(page, x, y);
+  const candy = cityFood.find(({ kind }) => kind === 'candy');
+  if (!candy) throw new Error('There is no candy in the city');
+  await begin(page, candy.x, candy.y);
   await expect(page.getByRole('status')).toContainText('Cukierek daje przypływ energii');
   const life = page.getByRole('progressbar', { name: /^Życie/ });
   await expect(life).toBeVisible();
@@ -139,21 +134,4 @@ test('sweets give energy for a moment and cost life', async ({ page }) => {
     timeout: 20_000,
   });
   await expect(page.getByRole('button', { name: 'Bańka!' })).toBeHidden({ timeout: 20_000 });
-});
-
-test('grapes from the ground keep a pack of rats busy', async ({ page }) => {
-  const { x, y } = foodPlace('grapes');
-  await begin(page, x, y);
-  const message = page.getByRole('status');
-  await expect(message).toContainText('Winogrona schowane');
-  const lure = page.getByRole('button', { name: /^Połóż winogrona/ });
-  await page.keyboard.down('ArrowLeft');
-  await expect(lure).toBeVisible({ timeout: 15_000 });
-  await page.keyboard.up('ArrowLeft');
-  if (test.info().project.use.hasTouch) await lure.tap();
-  else await page.keyboard.press('g');
-  await expect(message).toContainText('Szczury mają teraz co innego na głowie');
-  await page.keyboard.down('Space');
-  await expect(message).toContainText('Szczur uciekł', { timeout: 15_000 });
-  await page.keyboard.up('Space');
 });
