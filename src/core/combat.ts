@@ -39,9 +39,9 @@ interface KindRules {
   readonly needsStrength?: number;
   /** Hits count double while this one eats. */
   readonly greedy?: true;
-  /** Whistles for others while it sees the hero, never having more than the limit around. */
+  /** Whistles for others while it sees the hero, never having more than the limit around it. */
   readonly callsHelp?: {
-    readonly kind: 'rat';
+    readonly kind: 'rat' | 'pigeon';
     readonly pause: number;
     readonly limit: number;
   };
@@ -51,6 +51,15 @@ interface KindRules {
 
 export const opponentKinds = {
   pigeon: { life: 40, stepDuration: 260, sight: 6, roam: 9, closest: 1 },
+  /** Not a boss with puzzles, only a pigeon as big as a loaf who coos for others. */
+  'pigeon-chief': {
+    life: 200,
+    stepDuration: 320,
+    sight: 9,
+    roam: 16,
+    closest: 1,
+    callsHelp: { kind: 'pigeon', pause: 5000, limit: 2 },
+  },
   spam: { life: 60, stepDuration: 340, sight: 7, roam: 11, closest: 1 },
   /** Weak alone, but quick and never alone. */
   rat: { life: 20, stepDuration: 210, sight: 7, roam: 10, closest: 1, likesGrapes: true },
@@ -258,6 +267,13 @@ export function createFight(
   };
 }
 
+/** For those who show up during a fight. */
+export function addOpponents(fight: Fight, posts: readonly OpponentPost[]): Fight {
+  const next = Math.max(-1, ...fight.opponents.map(({ id }) => id)) + 1;
+  const added = posts.map((post, index) => createOpponent(next + index, post));
+  return { ...fight, opponents: [...fight.opponents, ...added] };
+}
+
 const sendHome = ({ id, kind, masksOff, home }: Opponent): Opponent =>
   createOpponent(id, { kind, masksOff, ...home });
 
@@ -434,7 +450,12 @@ function callHelpers(
         all.every(({ walker }) => walker.place.x !== at.x || walker.place.y !== at.y),
     );
     all = all.map((one) => (one === caller ? { ...one, helpIn: help.pause } : one));
-    if (!free || all.filter((one) => one.kind === help.kind).length >= help.limit) continue;
+    const around = all.filter(
+      (one) =>
+        one.kind === help.kind &&
+        exactDistance(one.walker.place, place) <= rulesOf(caller.kind).roam,
+    );
+    if (!free || around.length >= help.limit) continue;
     const id = Math.max(...all.map((one) => one.id)) + 1;
     all = [...all, createOpponent(id, { kind: help.kind, ...free })];
     events.push({ type: 'help-called' });

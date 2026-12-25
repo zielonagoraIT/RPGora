@@ -99,7 +99,8 @@ test('the whole second quest can be played from the market square to the end', a
 
   await walkTo(page, besideWit.x, besideWit.y);
   await talk(page, winemaker.action);
-  await expect(task(page)).toContainText('mają spokój');
+  // The arrow goes on to the next quest.
+  await expect(task(page)).toContainText('Pan Bruno');
   await page.getByRole('button', { name: /^Plecak/ }).click();
   await expect(page.getByRole('button', { name: 'Papierowa korona' })).toBeVisible();
   expect(problems).toEqual([]);

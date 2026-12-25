@@ -67,7 +67,11 @@ All quests are open from the beginning and can be under way at the same time. Th
 
 The fight in the tower counts as one puzzle with three parts. `progress` in the save holds how many masks are off in each fight, and `src/content/impostor-puzzles.ts` has a puzzle for each. The cellar works the same way, with one step for the ghosts and one for the Rat King, so ghosts once driven out stay out. Ghosts have `needsStrength`: toys of a weaker hero fly through them, and a message tells how to share the points out again.
 
-To change what residents say, edit `src/content/clock-quest.ts` or `src/content/cellar-quest.ts`. Claims about the real city need an entry in [Historical facts](facts.md).
+The third quest, `src/content/pigeon-quest.ts`, is a chase through the streets. A flock is a place to visit that counts as visited when all its pigeons have given up. `src/play-flocks.ts` brings the flocks of the current step with `bringOpponents` and watches who leaves. A hero who loses near the baker's stall gets up there. Flocks chased away stay away, but one chased only in part is whole again after a reload.
+
+The fourth, `src/content/fountain-quest.ts`, changes the city. `fountainScenery` works out from the quest what stands on the square: a dry fountain or a running one, and the cork while it waits to be found. `src/game/scenery.ts` draws it over the map built by `tools/city`.
+
+To change what residents say, edit the file of their quest. Claims about the real city need an entry in [Historical facts](facts.md).
 
 ## Map and the way to a mission
 

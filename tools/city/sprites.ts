@@ -407,6 +407,80 @@ function fountain(): Pixels {
   return board.rect(6, 5, 8, 2, spray).ellipse(10, 24, 7, 2, spray);
 }
 
+/** Low, so that the baker behind it can be seen: a striped cloth, a rack and a pile of pretzels. */
+function pretzelStall(): Pixels {
+  const board = new Pixels(48, 20);
+  const cloth = hex('#d85a55');
+  board.rect(2, 8, 44, 10, WHITE);
+  for (let x = 2; x < 46; x += 8) board.rect(x, 8, 4, 10, cloth);
+  board.rect(1, 7, 46, 4, hex('#a8785a')).rect(1, 10, 46, 1, hex('#6e4530'));
+  for (const x of [6, 15, 24, 33, 42]) {
+    board.ellipse(x, 5, 3.6, 3, hex('#b8692f')).ellipse(x, 5, 1.4, 1, CREAM);
+    board.rect(x - 2, 3, 1, 1, WHITE).rect(x + 2, 6, 1, 1, WHITE);
+  }
+  return board.outline(OUTLINE);
+}
+
+/** A wheel on a pipe that comes out of the ground and goes back. */
+function valve(colour: Colour): Pixels {
+  const board = new Pixels(20, 24);
+  const pipe = hex('#8d93a0');
+  board.rect(3, 13, 14, 5, pipe).rect(3, 13, 4, 10, pipe).rect(13, 13, 4, 10, pipe);
+  board.rect(3, 13, 14, 1, shade(pipe, 1.2)).rect(9, 9, 2, 5, SLATE);
+  board.ellipse(10, 6, 6, 5, colour).ellipse(10, 6, 3.6, 2.6, shade(colour, 0.55));
+  board.rect(4, 6, 12, 1, colour).rect(9, 2, 2, 9, colour);
+  return board.outline(OUTLINE);
+}
+
+/** Nozzles in the middle of the real basin, with one lonely drop or with water. */
+function bigFountain(running: boolean): Pixels {
+  const board = new Pixels(84, 72);
+  const spray = hex('#d8f0fa');
+  const water = hex('#a9dcf0');
+  const jets = [
+    { x: 14, top: 44 },
+    { x: 28, top: 28 },
+    { x: 42, top: 6 },
+    { x: 56, top: 28 },
+    { x: 70, top: 44 },
+  ];
+  for (const { x, top } of jets) {
+    if (running) {
+      const reach = (64 - top) / 7;
+      // Water rises in the middle and falls in an arc on both sides.
+      for (let i = 0; i <= reach; i += 0.25) {
+        const drop = top + (i / reach) ** 2 * (64 - top);
+        board.rect(Math.round(x - i), Math.round(drop), 1, 3, water);
+        board.rect(Math.round(x + i), Math.round(drop), 1, 3, water);
+      }
+      board.rect(x - 1, top, 3, 64 - top, spray).ellipse(x + 0.5, 66, reach + 3, 2, spray);
+    }
+    board.rect(x - 2, 63, 5, 5, SLATE).rect(x - 1, 62, 3, 2, hex('#8d93a0'));
+  }
+  if (!running) board.rect(42, 59, 1, 2, spray);
+  return board;
+}
+
+/** As big as a bucket. */
+function cork(): Pixels {
+  const board = new Pixels(18, 20);
+  const body = hex('#d9a066');
+  board.rect(4, 7, 10, 11, body).rect(2, 2, 14, 6, shade(body, 1.12));
+  board.rect(2, 7, 14, 1, shade(body, 0.75)).rect(11, 8, 3, 10, shade(body, 0.85));
+  for (const [x, y] of [
+    [5, 4],
+    [10, 3],
+    [13, 5],
+    [6, 10],
+    [9, 13],
+    [6, 15],
+    [12, 11],
+  ] as const) {
+    board.rect(x, y, 2, 1, shade(body, 0.6));
+  }
+  return board.outline(OUTLINE);
+}
+
 export interface SpriteSheet {
   readonly image: Pixels;
   readonly frames: Readonly<Record<string, Frame>>;
@@ -440,6 +514,15 @@ export function drawSprites(sheet: Pixels): SpriteSheet {
     'bus-stop': busStop(),
     // Not in the map: the game shows it when the hero arrives.
     bus: bus(),
+    'pretzel-stall': pretzelStall(),
+    'valve-red': valve(hex('#d8504d')),
+    'valve-blue': valve(hex('#4a86c5')),
+    'valve-yellow': valve(hex('#ecb73f')),
+    'fountain-wheel': valve(BRONZE),
+    // Not in the map either: they come and go with the quest about the fountain.
+    'fountain-dry': bigFountain(false),
+    'fountain-running': bigFountain(true),
+    cork: cork(),
     bench: take(3, 14),
     bin: take(9, 10),
   };

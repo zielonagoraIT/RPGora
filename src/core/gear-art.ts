@@ -162,7 +162,26 @@ const reflector: Drawing = [
   '..yY........Yy..',
 ];
 
-export const trinketIcons: Record<TrinketId, Drawing> = { compass, reflector };
+const whistle: Drawing = [
+  '................',
+  '..rr............',
+  '.r..r...........',
+  '.r...r..........',
+  '..r...rr........',
+  '...rr...r.......',
+  '.....rr.oo......',
+  '.......oyyo.....',
+  '.ooooooyyyyoo...',
+  '.oywwyyyyyyyyo..',
+  '.oyyyyyyoooyyYo.',
+  '.oYYYoyyoqoyyYo.',
+  '..oooooyoooyyYo.',
+  '......oYyyyyYo..',
+  '.......oYYYYo...',
+  '........oooo....',
+];
+
+export const trinketIcons: Record<TrinketId, Drawing> = { compass, reflector, whistle };
 
 /** Each hangs on the same string. */
 const onString = (...charm: string[]): Drawing => [
@@ -211,6 +230,18 @@ export const amuletIcons: Record<AmuletId, Drawing> = {
     '....oaaaaAAAo...',
     '.....ooooooo....',
     '................',
+  ),
+  cork: onString(
+    '....oooooooo....',
+    '...osSsssSsSo...',
+    '...oSSSSSSSSo...',
+    '....osssSsso....',
+    '....osSsssho....',
+    '....osssshso....',
+    '....oshsssSo....',
+    '....osssSsso....',
+    '....oSSSSSSo....',
+    '.....oooooo.....',
   ),
 };
 

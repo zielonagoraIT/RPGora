@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import {
   chooseStart,
   decodeCity,
+  exactDistance,
   withObstacles,
   type CityFile,
   type CityMap,
@@ -10,7 +11,7 @@ import {
 import { cityOpponents } from '../content/combat';
 import { cityFood } from '../content/food';
 import { districtOf, oldTown, type District } from '../content/districts';
-import { createFight } from '../core/combat';
+import { addOpponents, createFight, type OpponentPost } from '../core/combat';
 import { isInside } from '../core/districts';
 import type { HatId } from '../core/gear';
 import {
@@ -28,6 +29,7 @@ import { drawPerson, type Person } from './person-sprite';
 import { dressPlayer } from './player-sprite';
 import { GroundMarkers, type GroundThing } from './ground-markers';
 import { StreetLayer, type OnCaught, type StreetSight } from './street-layer';
+import { Scenery, type SceneryProp } from './scenery';
 import { TargetMarkers } from './target-markers';
 import { WalkingHero, type Outfit } from './walking-hero';
 
@@ -77,6 +79,13 @@ export class CityScene extends Phaser.Scene {
   private readonly postcards = new GroundMarkers();
   private readonly finds = new GroundMarkers();
   private readonly street = new StreetLayer();
+  private readonly scenery = new Scenery(SPRITES);
+  /** Opponents brought by a quest, and where the hero rests after losing to them. */
+  private guests: readonly OpponentPost[] = [];
+  private guestsRest: Position | undefined;
+  /** Those who have come since the city opened, so nobody chased away comes again. */
+  private readonly arrived = new Set<OpponentPost>();
+  private open = false;
 
   constructor() {
     super('city');
@@ -88,6 +97,8 @@ export class CityScene extends Phaser.Scene {
     this.riding = options.riding ?? false;
     this.hat = options.hat;
     this.onScooter = false;
+    this.arrived.clear();
+    this.open = false;
   }
 
   /**
@@ -111,6 +122,35 @@ export class CityScene extends Phaser.Scene {
   /** Shows the little scenes on the street. Can be called before the city has loaded. */
   showStreet(sights: readonly StreetSight[], onCaught: OnCaught): void {
     this.street.show(sights, onCaught);
+  }
+
+  /** Shows what a quest has changed in the city. Can be called before the city has loaded. */
+  showScenery(props: readonly SceneryProp[]): void {
+    this.scenery.show(props);
+  }
+
+  /** Can be called before the city has loaded, and again with the same opponents. */
+  bringOpponents(posts: readonly OpponentPost[], rest: Position): void {
+    this.guests = posts;
+    this.guestsRest = rest;
+    if (this.open) this.letGuestsIn();
+  }
+
+  private letGuestsIn(): void {
+    const coming = this.guests.filter(
+      (post) => !this.arrived.has(post) && isInside(this.district, post),
+    );
+    if (coming.length === 0) return;
+    for (const post of coming) this.arrived.add(post);
+    this.fight.change((fight) => addOpponents(fight, coming));
+  }
+
+  /** The nearer of the start of the district and the place given by a quest that brings opponents. */
+  private restPlace(): Position {
+    const { start } = this.map;
+    const rest = this.guests.length > 0 ? this.guestsRest : undefined;
+    const { position } = this.hero;
+    return rest && exactDistance(position, rest) < exactDistance(position, start) ? rest : start;
   }
 
   private get mapKey(): string {
@@ -157,6 +197,7 @@ export class CityScene extends Phaser.Scene {
     this.postcards.attach(this);
     this.finds.attach(this);
     this.street.attach(this, this.map);
+    this.scenery.attach(this);
 
     const { start, bus, look, hat, toy, powers, onPlayerMoved, onFightChanged, onFightEvent } =
       this.options;
@@ -171,7 +212,7 @@ export class CityScene extends Phaser.Scene {
       },
       onFightEvent: (event) => {
         // A lost fight costs nothing but the walk back.
-        if (event.type === 'hero-tired') this.moveHero(this.map.start);
+        if (event.type === 'hero-tired') this.moveHero(this.restPlace());
         onFightEvent?.(event);
       },
     });
@@ -183,6 +224,11 @@ export class CityScene extends Phaser.Scene {
     });
     followOnMap(this, this.map, this.hero.sprite);
     if (bus) this.showBus(bus);
+    this.open = true;
+    this.letGuestsIn();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.open = false;
+    });
     onPlayerMoved?.(place);
   }
 

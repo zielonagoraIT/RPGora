@@ -28,7 +28,8 @@ export function powersOf(
       life +
       (stats.endurance - 1) * PER_POINT.life +
       (skills.includes('first-aid') ? 20 : 0) +
-      (hat === 'helmet' ? 20 : 0),
+      (hat === 'helmet' ? 20 : 0) +
+      (amulet === 'cork' ? 20 : 0),
     strength: stats.strength,
     extraHit: {
       ...(skills.includes('net-safety') && {
@@ -36,7 +37,11 @@ export function powersOf(
       }),
       ...((amulet === 'feather' || hat === 'paper-crown') && { pigeon: EXTRA_HIT }),
     },
-    hiddenFrom: kinds([hat === 'postman-cap', 'spam'], [amulet === 'cat-eye', 'rat']),
+    hiddenFrom: kinds(
+      [hat === 'postman-cap', 'spam'],
+      [amulet === 'cat-eye', 'rat'],
+      [trinket === 'whistle', 'pigeon'],
+    ),
     restPerPoint: restPerPoint * wreath * amber,
     healing: upgraded.includes('first-aid') ? BEST_HEALING : plainPowers.healing,
     safeTime: trinket === 'reflector' ? safeTime * 1.7 : safeTime,
