@@ -611,6 +611,19 @@ export const yoyo: Drawing = [
   '..ooooo..',
 ];
 
+/** A little barrel that rolls. */
+export const keg: Drawing = [
+  '..ooooooo..',
+  '.ohhhhhhho.',
+  'oggggggggGo',
+  'ohhhhhhhhHo',
+  'ohhhhhhhhHo',
+  'ohhhhhhhhHo',
+  'oggggggggGo',
+  '.oHHHHHHHo.',
+  '..ooooooo..',
+];
+
 /** A big bright toy that nobody could take for anything else. */
 const launcher: Drawing = [
   '................',
@@ -640,6 +653,7 @@ export const toyIcons: Record<ToyId, Drawing> = {
   disc,
   giant: giantBubble,
   yoyo,
+  keg,
 };
 
 export const letter: Drawing = ['ooooooo', 'oWwwwWo', 'owWWWwo', 'owwrwwo', 'ooooooo'];

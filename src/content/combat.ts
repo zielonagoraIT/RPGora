@@ -74,6 +74,11 @@ export const toyTexts: Record<ToyId, ToyTexts> = {
     shout: 'Bańka XXL!',
     description: 'Leci powoli, ale liczy się za trzy zwykłe.',
   },
+  keg: {
+    name: 'Beczułka',
+    shout: 'Beczułka!',
+    description: 'Turla się powoli, ale przez wszystkich na drodze. Kręci im się potem w głowach.',
+  },
   yoyo: {
     name: 'Jo-jo',
     shout: 'Jo-jo!',

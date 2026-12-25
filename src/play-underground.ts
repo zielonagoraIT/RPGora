@@ -14,7 +14,7 @@ import {
 import type { Position } from './core/city-map';
 import { lanternRadius } from './core/light';
 import { placeInReach } from './core/places';
-import type { PlayerPlace } from './core/movement';
+import type { Facing, PlayerPlace } from './core/movement';
 import type { Level } from './core/puzzle';
 import type { QuestState } from './core/quest';
 import type { SaveGame } from './core/save';
@@ -23,11 +23,14 @@ import {
   drawCellar,
   fixturesOf,
   GLOW,
+  haveBarrelsMoved,
   isKeyDoor,
   isLamp,
   isPassage,
   LAMPS,
   openGates,
+  pushBarrel,
+  resetBarrels,
   STAIRS,
   useFixture,
   type Fixture,
@@ -97,6 +100,24 @@ export function startUnderground(options: UndergroundPlay): Underground {
     if (inside) game.changeCellar(rowsOf(inside));
   }
 
+  function push(cellar: Cellar, barrel: Position, facing: Facing): void {
+    const before = usedNow(cellar);
+    const after = pushBarrel(cellar.plan, level(), before, barrel, facing);
+    if (!after) return;
+    keep({ underground: withUsed(cellar.id, save().underground ?? [], after) });
+    const mechanism = cellar.plan.mechanism[level()];
+    const gates = [openGates(mechanism, before), openGates(mechanism, after)] as const;
+    const solved = gates[0].length !== gates[1].length;
+    game.changeCellar(rowsOf(cellar), !solved);
+    if (solved) say(texts.barrelsInPlace);
+    options.onMoved();
+  }
+
+  function startAgain(cellar: Cellar): void {
+    goTo(cellar, STAIRS);
+    say(texts.again);
+  }
+
   function apply(cellar: Cellar, id: FixtureSign): void {
     const before = usedNow(cellar);
     keepUsed(cellar, id);
@@ -144,6 +165,9 @@ export function startUnderground(options: UndergroundPlay): Underground {
 
   function goTo(cellar: Cellar, by: typeof STAIRS | Passage): void {
     inside = cellar;
+    // Rooms not solved yet begin anew, so no barrel stands where the hero comes in.
+    const used = resetBarrels(usedNow(cellar));
+    keep({ underground: withUsed(cellar.id, save().underground ?? [], used) });
     const outfit = options.outfit();
     game.enterCellar({
       ...outfit,
@@ -158,6 +182,9 @@ export function startUnderground(options: UndergroundPlay): Underground {
         hero = at;
         gameElement.dataset.underground = `${String(at.x)},${String(at.y)}`;
         options.onMoved();
+      },
+      onPush: (barrel, facing) => {
+        push(cellar, barrel, facing);
       },
       onLeft: (at) => {
         leave(cellar, cellar.plan.rows[at.y]?.[at.x] ?? STAIRS);
@@ -190,7 +217,8 @@ export function startUnderground(options: UndergroundPlay): Underground {
     },
     action() {
       const fixture = inReach();
-      return fixture && fixtureActions[fixture.id];
+      if (fixture) return fixtureActions[fixture.id];
+      return inside && haveBarrelsMoved(usedNow(inside)) ? texts.startAgain : undefined;
     },
     use() {
       if (!inside) return false;
@@ -203,6 +231,7 @@ export function startUnderground(options: UndergroundPlay): Underground {
         );
       } else if (fixture && isPassage(fixture.id)) askAt(inside, fixture.id);
       else if (fixture) apply(inside, fixture.id);
+      else if (haveBarrelsMoved(usedNow(inside))) startAgain(inside);
       return true;
     },
   };

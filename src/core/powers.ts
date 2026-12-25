@@ -29,7 +29,8 @@ export function powersOf(
       (stats.endurance - 1) * PER_POINT.life +
       (skills.includes('first-aid') ? 20 : 0) +
       (hat === 'helmet' ? 20 : 0) +
-      (amulet === 'cork' ? 20 : 0),
+      (amulet === 'cork' ? 20 : 0) +
+      (amulet === 'hoop' ? 30 : 0),
     strength: stats.strength,
     extraHit: {
       ...(skills.includes('net-safety') && {

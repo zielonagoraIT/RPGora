@@ -12,6 +12,7 @@ import {
   fighterArt,
   fighterColours,
   giantBubble,
+  keg,
   letter,
   paperPlane,
   yoyo,
@@ -60,6 +61,7 @@ export function createFightTextures(scene: Phaser.Scene): void {
     disc,
     giant: giantBubble,
     yoyo,
+    keg,
     letter,
   };
   for (const kind of Object.keys(shots) as Shot['kind'][]) {

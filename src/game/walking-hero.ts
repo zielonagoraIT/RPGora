@@ -22,6 +22,7 @@ export class WalkingHero {
   private readonly pace: Pace;
   private walker: Walker;
   private stepsInARow = 0;
+  private leaning = false;
   /** Chosen when a step begins, so a change of pace never makes the hero jump. */
   private stepDuration: number;
 
@@ -49,12 +50,22 @@ export class WalkingHero {
     return seenAt(this.walker, this.stepDuration);
   }
 
+  /** True while the player wants to walk where something stands in the way. */
+  get isLeaning(): boolean {
+    return this.leaning;
+  }
+
+  private next(place: PlayerPlace): PlayerPlace {
+    const wanted = this.input.wanted(this.sprite, TILE_SIZE);
+    const next = step(this.map, place, wanted);
+    this.leaning = wanted.length > 0 && next.x === place.x && next.y === place.y;
+    return next;
+  }
+
   /** Returns true when the hero has just entered another tile. */
   update(delta: number): boolean {
     const from = this.walker.place;
-    this.walker = walk(this.walker, delta, this.stepDuration, (place) =>
-      step(this.map, place, this.input.wanted(this.sprite, TILE_SIZE)),
-    );
+    this.walker = walk(this.walker, delta, this.stepDuration, (place) => this.next(place));
     const moved = from.x !== this.place.x || from.y !== this.place.y;
     if (moved) this.stepDuration = this.pace(this.stepsInARow++);
     if (this.walker.stepTime === undefined) this.stepsInARow = 0;

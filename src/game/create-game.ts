@@ -23,7 +23,7 @@ export interface Game {
   /** Puts the player in a cellar to explore. */
   readonly enterCellar: (options: UndergroundOptions) => void;
   /** Shows the cellar after something in it has moved. */
-  readonly changeCellar: (rows: readonly string[]) => void;
+  readonly changeCellar: (rows: readonly string[], quietly?: boolean) => void;
   /**
    * Points at places in the city, now and whenever the hero returns to it. An arrow beside the
    * hero leads to `next`.
@@ -101,8 +101,8 @@ export function createGame(parent: HTMLElement): Game {
     enterCellar: (options) => {
       enter('underground', options);
     },
-    changeCellar: (rows) => {
-      if (isOn('underground')) underground.change(rows);
+    changeCellar: (rows, quietly) => {
+      if (isOn('underground')) underground.change(rows, quietly);
     },
     markTargets: (targets, next) => {
       city.markTargets(targets, next);

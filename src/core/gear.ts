@@ -22,6 +22,7 @@ export const AMULET_IDS = [
   'horseshoe',
   'padlock',
   'wooden-bat',
+  'hoop',
 ] as const;
 export type HatId = (typeof HAT_IDS)[number];
 export type TrinketId = (typeof TRINKET_IDS)[number];

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { Position, WalkMap } from '../core/city-map';
 import { createFight, type OpponentPost } from '../core/combat';
 import type { FoodPost } from '../core/food';
-import { quicker, steadyPace, type PlayerPlace } from '../core/movement';
+import { neighbour, quicker, steadyPace, type Facing, type PlayerPlace } from '../core/movement';
 import { readRoom, type Room } from '../core/room';
 import type { Walls } from '../core/room-art';
 import { LAMP_RADIUS } from '../core/light';
@@ -24,9 +24,13 @@ export interface UndergroundOptions extends FightOptions, Outfit {
   readonly lanternRadius?: number | undefined;
   /** Called with the first place and then on every tile the hero enters. */
   readonly onMoved: (place: Position) => void;
+  /** Called when the hero leans on a barrel. */
+  readonly onPush: (barrel: Position, facing: Facing) => void;
   /** Called when the hero walks onto the stairs or into a passage. */
   readonly onLeft: (by: Position) => void;
 }
+
+const LEAN_TIME = 140;
 
 /** A cellar to explore. What a lever or a crack does is decided outside; this class shows it. */
 export class UndergroundScene extends Phaser.Scene {
@@ -37,6 +41,8 @@ export class UndergroundScene extends Phaser.Scene {
   private fight!: FightLayer;
   private darkness?: Darkness | undefined;
   private over = false;
+  /** How long the hero has been leaning on a barrel. */
+  private leaning = 0;
 
   constructor() {
     super('underground');
@@ -87,12 +93,23 @@ export class UndergroundScene extends Phaser.Scene {
   }
 
   /** Shows the cellar after something in it has moved. */
-  change(rows: readonly string[]): void {
+  change(rows: readonly string[], quietly = false): void {
     for (const image of this.drawn) image.destroy();
     this.room = readRoom(rows);
     this.drawn = drawRoom(this, this.room, this.options.walls);
-    this.cameras.main.shake(150, 0.003);
+    if (!quietly) this.cameras.main.shake(150, 0.003);
     this.shine();
+  }
+
+  /** A moment of leaning, so that nobody moves a barrel by walking into it by mistake. */
+  private push(delta: number): void {
+    const { facing } = this.hero.place;
+    const ahead = neighbour(this.hero.place, facing);
+    const isBarrel = this.room.tiles[ahead.y]?.[ahead.x] === 'loose-barrel';
+    this.leaning = isBarrel && this.hero.isLeaning ? this.leaning + delta : 0;
+    if (this.leaning < LEAN_TIME) return;
+    this.leaning = 0;
+    this.options.onPush(ahead, facing);
   }
 
   private shine(): void {
@@ -107,6 +124,7 @@ export class UndergroundScene extends Phaser.Scene {
   override update(_time: number, delta: number): void {
     if (this.over) return;
     const moved = this.hero.update(delta);
+    this.push(delta);
     const { x, y, facing } = this.hero.place;
     if (moved) {
       const tile = this.room.tiles[y]?.[x];

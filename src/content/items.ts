@@ -50,6 +50,8 @@ const sources: Record<ItemId, Source> = {
   feather: { chest: 'chest-north', hint: 'Leży w skrzynce gołębi, na północ od ratusza.' },
   amber: { figures: 8 },
   yoyo: { step: 'levers-ending', hint: 'Pani Bogna da Ci je za kawałek planu podziemi.' },
+  keg: { step: 'barrels-ending', hint: 'Pan Cezary da Ci ją za ustawione beczki.' },
+  hoop: { cellar: 'barrels', hint: 'Leży w ukrytym pokoju w piwnicy z beczkami.' },
   'lamp-helmet': { step: 'dark-ending', hint: 'Pani Róża da Ci go za światło w ciemnej piwnicy.' },
   'wooden-bat': { cellar: 'dark', hint: 'Leży w ukrytym pokoju w ciemnej piwnicy.' },
   thermos: { step: 'keys-ending', hint: 'Pan Leon da Ci go za kawałek planu podziemi.' },
@@ -125,6 +127,7 @@ const wearableTexts: Record<HatId | TrinketId | AmuletId, ItemTexts> = {
   feather: { name: 'Gołębie piórko', description: 'Gołębie szybciej dają za wygraną.' },
   whistle: { name: 'Gwizdek Gruchacza', description: 'Gołębie zauważają Cię dopiero z bliska.' },
   cork: { name: 'Korek na sznurku', description: 'Korek nie tonie: pasek życia jest dłuższy.' },
+  hoop: { name: 'Obręcz bednarza', description: 'Trzyma mocno: pasek życia jest dłuższy.' },
   'lamp-helmet': { name: 'Kask z lampką', description: 'W ciemności świeci dalej niż latarka.' },
   'wooden-bat': {
     name: 'Drewniany nietoperz',

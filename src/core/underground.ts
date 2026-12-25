@@ -2,7 +2,7 @@ import type { Position } from './city-map';
 import type { OpponentPost } from './combat';
 import { addFound, type Found } from './finds';
 import type { FoodPost } from './food';
-import { FACINGS, neighbour, type PlayerPlace } from './movement';
+import { FACINGS, neighbour, type Facing, type PlayerPlace } from './movement';
 import type { Level } from './puzzle';
 
 /*
@@ -21,7 +21,7 @@ export type Lever = (typeof LEVERS)[number];
 export const KEYS = { R: 'r', G: 'g', U: 'u' } as const;
 export type KeyDoor = keyof typeof KEYS;
 /** Doors with a password, each to another cellar. */
-export const PASSAGES = ['P', 'A', 'B', 'C'] as const;
+export const PASSAGES = ['P', 'A', 'B', 'C', 'H'] as const;
 export type Passage = (typeof PASSAGES)[number];
 
 /** Lamps in the dark. Once lit they never go out. */
@@ -54,15 +54,25 @@ export type FixtureSign = Lever | (typeof ONCE)[number] | typeof NOTE;
 const PULLED = 'L';
 const NOT_PULLED = 'l';
 const NOT_LIT = 'f';
+const LOOSE = 'O';
+const PLACED = 'Q';
+const PLATE = '_';
 const WALL = '#';
 const FLOOR = '.';
 /** How a thing used once looks afterwards. The others are gone. */
 const AFTER_USE: Readonly<Record<string, string>> = {
   [CHEST]: 'o',
   ...{ R: '/', G: '/', U: '/' },
-  ...{ P: '>', A: '>', B: '>', C: '>' },
+  ...{ P: '>', A: '>', B: '>', C: '>', H: '>' },
   ...{ [GLOW]: 'T', 5: 'F', 6: 'F', 7: 'F' },
 };
+
+/** One room with barrels. When every plate has a barrel, the gate opens for good. */
+export interface BarrelRoom {
+  readonly start: readonly Position[];
+  readonly plates: readonly Position[];
+  readonly gate: Gate;
+}
 
 export interface Mechanism {
   /** Gates open when nobody has touched a lever yet. */
@@ -71,6 +81,7 @@ export interface Mechanism {
   readonly levers: Readonly<Partial<Record<Lever, readonly Gate[]>>>;
   /** Gates that move when all three lamps are lit. */
   readonly lamps?: readonly Gate[];
+  readonly barrels?: readonly BarrelRoom[];
 }
 
 export interface CellarPlan {
@@ -99,10 +110,14 @@ export function useFixture(used: Found, id: FixtureSign): Found {
   return isLever(id) && used.includes(id) ? used.filter((one) => one !== id) : addFound(used, id);
 }
 
-export function openGates({ open, levers, lamps }: Mechanism, used: Found): readonly Gate[] {
+export function openGates(
+  { open, levers, lamps, barrels }: Mechanism,
+  used: Found,
+): readonly Gate[] {
   const lit = LAMPS.every((id) => used.includes(id));
   return GATES.filter((gate) => {
     const moves = LEVERS.filter((id) => used.includes(id) && levers[id]?.includes(gate)).length;
+    if (barrels?.some((room) => room.gate === gate && used.includes(solvedMark(gate)))) return true;
     const moved = (moves % 2 === 1) !== (lit && lamps?.includes(gate) === true);
     return open.includes(gate) !== moved;
   });
@@ -141,9 +156,18 @@ export function drawCellar(
 ): readonly string[] {
   const open = openGates(plan.mechanism[level], used);
   const known = knownTiles(plan.rows, used);
+  const barrels = new Set(barrelsNow(plan, level, used).map(({ x, y }) => tileKey(x, y)));
+  const plates = new Set(
+    (plan.mechanism[level].barrels ?? []).flatMap((room) =>
+      room.plates.map(({ x, y }) => tileKey(x, y)),
+    ),
+  );
   return plan.rows.map((row, y) =>
     Array.from(row, (sign, x) => {
-      if (!known.has(tileKey(x, y)) || (sign === GLOW && !lantern)) return WALL;
+      const key = tileKey(x, y);
+      if (barrels.has(key)) return plates.has(key) ? PLACED : LOOSE;
+      if (plates.has(key)) return PLATE;
+      if (!known.has(key) || (sign === GLOW && !lantern)) return WALL;
       if (isGate(sign)) return open.includes(sign) ? sign.toLowerCase() : sign;
       if (isLever(sign)) return used.includes(sign) ? PULLED : NOT_PULLED;
       if (isLamp(sign) && !used.includes(sign)) return NOT_LIT;
@@ -168,3 +192,58 @@ function knownTiles(rows: readonly string[], used: Found): ReadonlySet<string> {
   }
   return known;
 }
+
+/*
+ * Barrels. The list of used signs keeps where the barrels of a room stand once one of them has been
+ * pushed, separately for each level, and a mark when the room is solved.
+ */
+
+export const solvedMark = (gate: Gate): string => `=${gate}`;
+const barrelMark = (level: Level, gate: Gate): string => `@${level}${gate}:`;
+
+function barrelsOf({ start, gate }: BarrelRoom, level: Level, used: Found): readonly Position[] {
+  const mark = barrelMark(level, gate);
+  const moved = used.flatMap((id) => {
+    if (!id.startsWith(mark)) return [];
+    const [x = NaN, y = NaN] = id.slice(mark.length).split(',').map(Number);
+    return Number.isInteger(x) && Number.isInteger(y) ? [{ x, y }] : [];
+  });
+  // Anything else is a save from a cellar that has changed since.
+  return moved.length === start.length ? moved : start;
+}
+
+export function barrelsNow(plan: CellarPlan, level: Level, used: Found): readonly Position[] {
+  return (plan.mechanism[level].barrels ?? []).flatMap((room) => {
+    // A room solved on the other level stays solved, with its barrels out of the way.
+    const solved = used.includes(solvedMark(room.gate));
+    return solved ? room.plates : barrelsOf(room, level, used);
+  });
+}
+
+/** What is used after a push, or nothing when the barrel does not move. */
+export function pushBarrel(
+  plan: CellarPlan,
+  level: Level,
+  used: Found,
+  barrel: Position,
+  facing: Facing,
+): Found | undefined {
+  const isAt = (one: Position) => (other: Position) => one.x === other.x && one.y === other.y;
+  const room = plan.mechanism[level].barrels?.find((one) =>
+    barrelsOf(one, level, used).some(isAt(barrel)),
+  );
+  if (!room || used.includes(solvedMark(room.gate))) return undefined;
+  const to = neighbour(barrel, facing);
+  const sign = drawCellar(plan, level, used)[to.y]?.[to.x];
+  if (sign !== FLOOR && sign !== PLATE) return undefined;
+  const barrels = barrelsOf(room, level, used).map((one) => (isAt(barrel)(one) ? to : one));
+  const mark = barrelMark(level, room.gate);
+  const others = used.filter((id) => !id.startsWith(mark));
+  return room.plates.every((plate) => barrels.some(isAt(plate)))
+    ? [...others, solvedMark(room.gate)]
+    : [...others, ...barrels.map(({ x, y }) => `${mark}${String(x)},${String(y)}`)];
+}
+
+/** Puts the barrels of unsolved rooms back where they stood at first. */
+export const resetBarrels = (used: Found): Found => used.filter((id) => !id.startsWith('@'));
+export const haveBarrelsMoved = (used: Found): boolean => used.some((id) => id.startsWith('@'));
