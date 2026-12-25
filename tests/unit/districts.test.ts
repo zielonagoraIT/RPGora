@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { busStops } from '../../src/content/bus';
 import { cityOpponents } from '../../src/content/combat';
@@ -7,6 +8,7 @@ import { nearestOnFoot, nextStop, wayTo } from '../../src/content/ways';
 import { isWalkable, withObstacles, type Position } from '../../src/core/city-map';
 import { districtAt, isInside } from '../../src/core/districts';
 import { distance } from '../../src/core/places';
+import { project, type OsmElement } from '../../tools/city/osm';
 import { mapOf, reachable, tileKey } from './reachable';
 
 describe('districts', () => {
@@ -73,6 +75,29 @@ describe('residents and bus stops', () => {
       );
     }
   });
+
+  it.each(districts)('have every real stop of $id near its real place', (district) => {
+    const { elements } = JSON.parse(readFileSync(`data/osm/${district.id}.json`, 'utf8')) as {
+      elements: OsmElement[];
+    };
+    const real = elements.flatMap(({ tags, lines }) => {
+      const point = lines[0]?.[0];
+      if (tags.highway !== 'bus_stop' || !tags.name || !point) return [];
+      const at = project(point);
+      // OpenStreetMap adds remarks, as in "Drzewna (NŻ)".
+      return isInside(district, at) ? [{ name: tags.name.replace(/ \(.*/, ''), at }] : [];
+    });
+    const ours = busStops.filter((stop) => districtOf(stop) === district);
+    expect(ours.map(({ name }) => name).sort()).toEqual(
+      [...new Set(real.map(({ name }) => name))].sort(),
+    );
+    for (const stop of ours) {
+      const metres = real
+        .filter(({ name }) => name === stop.name)
+        .map(({ at }) => distance(stop, at));
+      expect(Math.min(...metres), stop.name).toBeLessThanOrEqual(6);
+    }
+  });
 });
 
 describe('the way to a place', () => {
@@ -97,7 +122,7 @@ describe('the way to a place', () => {
 
   it('leads to a bus stop when everything is in another district', () => {
     expect(nextStop([away, near], here)).toBe(near);
-    expect(nextStop([away], here)).toMatchObject({ id: 'bus-cathedral' });
+    expect(nextStop([away], here)).toMatchObject({ id: 'bus-old-town' });
     expect(nextStop([near], wineHill.start)).toMatchObject({ id: 'bus-palm-house' });
     expect(nextStop([], here)).toBeUndefined();
   });
