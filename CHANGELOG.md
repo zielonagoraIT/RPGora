@@ -48,7 +48,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
-- The throw button and the toys stay on the screen all the time, not only near opponents.
+- The throw button, the toys and the life bar stay on the screen all the time, not only near opponents.
 - On a weak connection the city keeps asking for its missing files and says so, instead of staying empty.
 - Hero creation has three screens: the look, the name and the statistics.
 - The city and the tower are twice as large on a phone. In the tower the view follows the hero when the room does not fit.

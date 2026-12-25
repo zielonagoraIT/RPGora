@@ -7,9 +7,8 @@ import { button, element } from './dom';
 import { createPicture } from './drawing-picture';
 
 export interface FightPanel {
-  /** The toys stay on the screen. The bars hide when nobody is around and the hero is rested. */
+  /** Keeps the bars up to date. Energy and grapes show only while the hero has them. */
   show(state: {
-    readonly fighting: boolean;
     readonly life: number;
     readonly fullLife: number;
     /** Tenths, 0 to 10. */
@@ -126,12 +125,11 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
       picker.replaceChildren(...choices);
       mark(chosen);
     },
-    show({ fighting, life: left, fullLife, energy: tenths, grapes, canLure }) {
-      const quiet = !fighting && left >= fullLife && tenths === 0;
-      life.hidden = quiet;
+    show({ life: left, fullLife, energy: tenths, grapes, canLure }) {
+      life.hidden = false;
       energy.hidden = tenths === 0;
       energyBar.value = tenths;
-      lure.hidden = quiet || grapes === 0;
+      lure.hidden = grapes === 0;
       lure.disabled = !canLure;
       lure.setAttribute('aria-label', foodTexts.grapes(grapes));
       bunches.textContent = `×${String(grapes)}`;
