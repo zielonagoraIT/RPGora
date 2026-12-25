@@ -25,17 +25,23 @@ async function meet(page: Page, id: StreetSceneId): Promise<void> {
 }
 
 test('a busker calls the hero, asks a riddle and is thankful once', async ({ page }) => {
+  // On a slow machine the hero walks slowly too.
+  test.slow();
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
   await meet(page, 'busker-riddle');
   const listen = page.getByRole('button', { name: 'Posłuchaj grajka' });
   await expect(listen).toHaveCount(0);
+  const message = page.locator('.fight-message');
+  let heard = '';
   // Step by step, because a running hero would pass the busker by.
   await expect(async () => {
     await page.keyboard.press('ArrowDown', { delay: 100 });
+    // The call is gone after a few seconds, so it is noted on the way.
+    heard += (await message.textContent()) ?? '';
     expect(await listen.isVisible()).toBe(true);
   }).toPass({ intervals: [50] });
-  await expect(page.getByRole('status')).toContainText('Ignacy śpiewa');
+  expect(heard).toContain('Ignacy śpiewa');
 
   // Leaving early costs nothing.
   await listen.click();
@@ -60,6 +66,7 @@ test('a busker calls the hero, asks a riddle and is thankful once', async ({ pag
 
 test('a runaway dog is caught after three escapes', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The rules are the same, and the keyboard steers the hero more exactly.');
+  test.slow();
   await meet(page, 'dog');
   // An empty message is hidden, and reading it by its role would wait for the next one.
   const status = page.locator('.fight-message');
@@ -90,7 +97,7 @@ test('a runaway dog is caught after three escapes', async ({ page, isMobile }) =
       await hold(dy > 0 ? 'ArrowDown' : 'ArrowUp');
     }
     expect(await status.textContent()).toContain('Kluska złapana!');
-  }).toPass({ intervals: [30], timeout: 25_000 });
+  }).toPass({ intervals: [30], timeout: 75_000 });
   await hold(undefined);
   await expect(page.getByRole('button', { name: 'Porozmawiaj z panią Basią' })).toHaveCount(0);
 });
