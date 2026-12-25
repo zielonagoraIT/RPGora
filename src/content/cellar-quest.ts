@@ -132,7 +132,7 @@ function witSays(step: Stage, heroName: string, famous: boolean): readonly strin
     case 'cellar-ghosts':
       return [
         'Klapa do piwnicy jest tuż obok. Duchy nie są złe, ale nikogo nie słuchają.',
-        `Są lekkie jak mgła, więc poczują tylko mocny rzut. Potrzebna jest Siła ${GHOST_STRENGTH}. Statystyki zmienisz pod przyciskiem „Plecak”.`,
+        `Są lekkie jak mgła, więc poczują tylko mocny rzut. Potrzebna jest Siła ${GHOST_STRENGTH}. Wolne punkty rozdasz pod przyciskiem „Plecak”, a już rozdane zmieni trenerka Jagoda na Starym Rynku.`,
         'Brakuje Ci punktów? Dostaniesz je za nowy poziom. Pomogą inne misje, skrzynki i pocztówki.',
         'Celuj w nie zabawkami, aż odpłyną. Gdy zrobi się gorąco, wyjdź schodami.',
       ];

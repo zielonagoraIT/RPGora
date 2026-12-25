@@ -106,7 +106,9 @@ export function showHeroWindow(root: HTMLElement, options: HeroWindowOptions): v
     const stats = statsSection(state, () => {
       options.onStats(() => {
         draw();
-        content.querySelector<HTMLElement>('.stats-button')?.focus({ preventScroll: true });
+        // The button is gone when all points are shared out.
+        const again = content.querySelector<HTMLElement>('.stats-button') ?? close;
+        again.focus({ preventScroll: true });
       });
     });
     content.replaceChildren(...levelSection(state), ...stats, ...sections);
@@ -142,11 +144,7 @@ function statsSection(
   onOpen: () => void,
 ): HTMLElement[] {
   const waiting = statPoints > 0;
-  const open = button(
-    waiting ? statsTexts.give(statPoints) : statsTexts.change,
-    onOpen,
-    waiting ? 'stats-button primary' : 'stats-button',
-  );
+  const open = button(statsTexts.give(statPoints), onOpen, 'stats-button primary');
   open.disabled = fighting;
   const summary = STAT_IDS.map((id) =>
     element(
@@ -160,8 +158,11 @@ function statsSection(
   return [
     element('h3', { text: statsTexts.heading }),
     element('ul', { className: 'stat-summary' }, ...summary),
-    element('div', { className: 'actions' }, open),
-    ...(fighting ? [element('p', { className: 'hint', text: statsTexts.notInFight })] : []),
+    ...(waiting ? [element('div', { className: 'actions' }, open)] : []),
+    element('p', {
+      className: 'hint',
+      text: waiting && fighting ? statsTexts.notInFight : statsTexts.forGood,
+    }),
   ];
 }
 

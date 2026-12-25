@@ -39,14 +39,16 @@ export function pointsLeft(stats: Stats, level: number): number {
 export const canRaise = (stats: Stats, stat: StatId, level: number): boolean =>
   pointsLeft(stats, level) > 0 && stats[stat] < statLimit(level);
 
-export const canLower = (stats: Stats, stat: StatId): boolean => stats[stat] > LOWEST;
+/** Points already in use stay where they are. A hero who may share out everything keeps nothing. */
+export const canLower = (stats: Stats, stat: StatId, kept: Stats = plainStats): boolean =>
+  stats[stat] > kept[stat];
 
 export function raiseStat(stats: Stats, stat: StatId, level: number): Stats {
   return canRaise(stats, stat, level) ? { ...stats, [stat]: stats[stat] + 1 } : stats;
 }
 
-export function lowerStat(stats: Stats, stat: StatId): Stats {
-  return canLower(stats, stat) ? { ...stats, [stat]: stats[stat] - 1 } : stats;
+export function lowerStat(stats: Stats, stat: StatId, kept: Stats = plainStats): Stats {
+  return canLower(stats, stat, kept) ? { ...stats, [stat]: stats[stat] - 1 } : stats;
 }
 
 /** Spends the waiting points for the player, always on what is lowest. */

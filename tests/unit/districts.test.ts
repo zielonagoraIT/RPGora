@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { busStops } from '../../src/content/bus';
 import { cityOpponents } from '../../src/content/combat';
 import { districtOf, districts, oldTown, wineHill } from '../../src/content/districts';
+import { chessResidents } from '../../src/content/chess';
+import { chests, figures } from '../../src/content/finds';
+import { marketSquare } from '../../src/content/shortcuts';
+import { trainer } from '../../src/content/trainer';
 import { questPlaces, residents } from '../../src/content/story';
 import { nearestOnFoot, nextStop, wayTo } from '../../src/content/ways';
 import { isWalkable, withObstacles, type Position } from '../../src/core/city-map';
@@ -54,8 +58,14 @@ describe('residents and bus stops', () => {
     }
   });
 
+  it('leave room around the trainer, who is easy to miss in a crowd', () => {
+    const others = [...questPlaces, ...chessResidents, ...figures, ...chests];
+    expect(others.filter((other) => distance(trainer, other) < 6)).toEqual([]);
+    expect(distance(trainer, marketSquare)).toBeLessThan(6);
+  });
+
   it('have no opponents in sight', () => {
-    for (const place of [...questPlaces, ...busStops]) {
+    for (const place of [...questPlaces, ...busStops, trainer]) {
       expect(
         cityOpponents.filter((opponent) => distance(place, opponent) < 14),
         place.id,
