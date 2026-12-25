@@ -40,10 +40,9 @@ The game is written by [Claude Code](https://claude.com/claude-code), an AI codi
 
 ## Licence
 
-You may play, copy, change and share RPGóra for any noncommercial purpose, for example at school or as a hobby. You may not earn money from it.
+© 2026 The RPGóra authors. [All rights reserved](LICENSE).
 
-- **Code:** [PolyForm Noncommercial License 1.0.0](LICENSE). Pass on the line in [NOTICE](NOTICE) with every copy.
-- **Our drawings, story and other texts**, including `src/content` and `docs`: [CC BY-NC 4.0](LICENSE-CONTENT.txt). Credit "The RPGóra authors" and link to this repository.
-- **Map data and Kenney's artwork** keep their own licences, which do allow commercial use. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) is under the ODbL. Every asset is listed in [ASSETS.md](ASSETS.md).
+You may play the game for free at [rpgora.cowzg.pl](https://rpgora.cowzg.pl) and read the source here. To copy, change or publish any part of the code, drawings, story or texts, ask for consent first by opening an issue.
 
-The source is public, but these terms are not an open source licence. Every version from before the licence change on 24 December 2026 was released under the MIT licence and stays under it. [The decision record](docs/adr/0006-noncommercial-licence.md) gives the reasons.
+- **Map data and Kenney's artwork** keep their own licences. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) is under the ODbL. Every asset is listed in [ASSETS.md](ASSETS.md).
+- **Earlier versions** keep the licences they were published under: MIT until 24 December 2026, then noncommercial licences until 25 December 2026. [The decision record](docs/adr/0008-all-rights-reserved.md) gives the reasons.
