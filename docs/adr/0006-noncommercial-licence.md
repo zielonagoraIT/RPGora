@@ -1,6 +1,6 @@
 # 0006: Anyone may copy and change the game, but not earn money from it
 
-Status: accepted, 2026-12-24
+Status: replaced by [0008](0008-all-rights-reserved.md), accepted 2026-12-24
 
 ## Context
 
@@ -8,8 +8,8 @@ The project started under the MIT licence, which lets anyone sell a copy of the 
 
 ## Decision
 
-- The code is under the [PolyForm Noncommercial License 1.0.0](../../LICENSE). It is written for software and names schools, charities and public institutions as permitted users.
-- The project's own drawings, story and other texts are under [CC BY-NC 4.0](../../LICENSE-CONTENT.txt), which is written for creative works. Creative Commons advises against using its licences for software, so one licence for everything would fit badly.
+- The code is under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). It is written for software and names schools, charities and public institutions as permitted users.
+- The project's own drawings, story and other texts are under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), which is written for creative works. Creative Commons advises against using its licences for software, so one licence for everything would fit badly.
 - The map data stays under the ODbL and the Kenney artwork under CC0. Those terms are not ours to change.
 
 ## Consequences

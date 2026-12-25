@@ -8,7 +8,7 @@
 
 ## Conventions
 
-- Contributions come under the licences named in the [README](README.md#licence).
+- All rights to the game are [reserved](LICENSE). By opening a pull request you allow the authors to use, change and publish your contribution as part of the game under any terms.
 - Code, comments and documentation are in English. Text the player reads is in Polish and lives in `src/content`.
 - Comments explain why, not what.
 - A choice that is expensive to reverse gets a record in `docs/adr`.

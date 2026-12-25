@@ -2,7 +2,7 @@
   "name": "rpgora",
   "version": "0.1.0",
   "description": "A browser RPG for kids set on the real map of Zielona Góra, Poland",
-  "license": "PolyForm-Noncommercial-1.0.0",
+  "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "engines": {
