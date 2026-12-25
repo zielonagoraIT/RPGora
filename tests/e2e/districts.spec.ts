@@ -83,40 +83,27 @@ test('a postcard from another district opens a shortcut there', async ({ page })
 });
 
 test('the scooter goes on and off, and is quicker than running', async ({ page }) => {
+  await page.clock.install();
   await enterCity(page);
   const scooter = page.getByRole('button', { name: 'Hulajnoga' });
   await expect(scooter).toHaveAttribute('aria-pressed', 'false');
 
-  /** How long 25 tiles east along an empty street take, counted inside the page. */
-  const timeOf = async (): Promise<number> => {
+  /** How many tiles east along an empty street two seconds take, by a clock that never lags. */
+  const tilesIn2s = async (riding: boolean): Promise<number> => {
     await goTo(page, 528, 170);
     if (riding) await scooter.click();
     await expect(scooter).toHaveAttribute('aria-pressed', String(riding));
-    return page.evaluate(
-      () =>
-        new Promise<number>((resolve) => {
-          const send = (type: string) =>
-            document.body.dispatchEvent(
-              new KeyboardEvent(type, { code: 'ArrowRight', bubbles: true }),
-            );
-          const began = performance.now();
-          const timer = setInterval(() => {
-            const x = Number(
-              document.querySelector<HTMLElement>('#game')?.dataset.player?.split(',')[0],
-            );
-            if (x < 528 + 25) return;
-            clearInterval(timer);
-            send('keyup');
-            resolve(performance.now() - began);
-          }, 10);
-          send('keydown');
-        }),
-    );
+    // The page's time runs ahead of ours after the first ride.
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10_000);
+    await page.keyboard.down('ArrowRight');
+    await page.clock.runFor(2000);
+    const { x } = await playerPosition(page);
+    await page.keyboard.up('ArrowRight');
+    await page.clock.resume();
+    return x - 528;
   };
-  let riding = false;
-  const running = await timeOf();
-  riding = true;
-  expect(await timeOf()).toBeLessThan(running * 0.85);
+  const onFoot = await tilesIn2s(false);
+  expect(await tilesIn2s(true)).toBeGreaterThan(onFoot * 1.2);
 
   await page.keyboard.press('KeyH');
   await expect(scooter).toHaveAttribute('aria-pressed', 'false');
