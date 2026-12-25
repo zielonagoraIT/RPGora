@@ -6,10 +6,24 @@ export interface BusStop extends QuestPlace {
 }
 
 /**
- * Real stops, a few metres from where they are in OpenStreetMap, so that the shelter does not
- * stand on the road. The shelters, one tile north of each place, are drawn by tools/city.
+ * Every bus stop that OpenStreetMap has in our districts, a few metres from its real place, so that
+ * the shelter does not stand on the road. Where a street has a stop on each side, the game has one. The shelters, one tile north of each place, are drawn by tools/city.
  */
 export const busStops: readonly BusStop[] = [
+  {
+    id: 'bus-centre',
+    name: 'Śródmieście',
+    shortName: 'Przystanek',
+    action: 'Poczekaj na autobus',
+    ...{ x: -96, y: -372, bus: { x: -98, y: -366 } },
+  },
+  {
+    id: 'bus-kupiecka',
+    name: 'Kupiecka',
+    shortName: 'Przystanek',
+    action: 'Poczekaj na autobus',
+    ...{ x: 252, y: -84, bus: { x: 250, y: -78 } },
+  },
   {
     id: 'bus-cathedral',
     name: 'Konkatedra',
@@ -23,6 +37,13 @@ export const busStops: readonly BusStop[] = [
     shortName: 'Przystanek',
     action: 'Poczekaj na autobus',
     ...{ x: 202, y: 66, bus: { x: 198, y: 61 } },
+  },
+  {
+    id: 'bus-old-town',
+    name: 'Stare Miasto',
+    shortName: 'Przystanek',
+    action: 'Poczekaj na autobus',
+    ...{ x: 29, y: 111, bus: { x: 28, y: 117 } },
   },
   {
     id: 'bus-palm-house',

@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- The first cellar to explore, below a hatch by the promenade, with the fifth quest, "Stukanie pod brukiem": levers that open and close coloured gates, two different sets of them for the two levels, rats, and a hidden room behind a cracked wall. A yo-yo and a horseshoe to win. What has been opened stays open, and the collections show the pieces of the plan and the secrets still to find.
 - Fourteen little scenes on the market square and the promenade: a dog and a cleaning robot to catch, a busker with riddles, a lost backpack, an ice cream seller, a tourist, a girl with chalk and a man with suspicious messages. They come up near the way the hero is going, each gives points once, and after all of them they start again.
 - The third quest, "Gołębie kontra precle", by the Bacchus monument: three flocks of pigeons to chase away from a pretzel stall, their chief who coos for help, and two puzzles on two levels. It ends with what really keeps pigeons away. A whistle to win.
 - The fourth quest, "Fontanna bez wody", on the square by the philharmonic: three valves to check, two puzzles on two levels, and a giant cork that flies over the square. The fountain runs from then on. A cork amulet to win.
@@ -13,7 +14,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - A minimap with an arrow on its edge, an arrow beside the hero, and a larger one above the place to go to.
 - Both quests can be played in any order, also at the same time.
 - Wine Hill, the second district: vineyards to walk through, the palm house with its old cottage, a gardener, food, opponents and a seventh postcard.
-- A bus between three stops, two in the old town and one on Wine Hill. When a goal is in the other district, the arrow leads to the stop.
+- A bus between six stops, all that OpenStreetMap has in the two districts: five in the old town and one on Wine Hill. When a goal is in the other district, the arrow leads to the stop.
 - A kick scooter, quicker than running, with a button and the H key. The hero always wears a helmet on it.
 - Levels 6 and 7. Each lets the player make one learned skill better: logic helps twice in a puzzle, history has one more question for everyone, messages give up at once and leave new advice, and fruit and vegetables give back half as much life again.
 - Five points for the first win over each kind of opponents. Later wins give nothing, and players who have finished a quest get the points for its fights.

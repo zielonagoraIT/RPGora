@@ -149,6 +149,7 @@ describe('parseSave with damaged or foreign text', () => {
       figures: ['kite'],
       chests: ['chest-west'],
       helped: ['dog'],
+      underground: ['levers:1', 'levers:c'],
       records: { steps: 1200, chased: 7, bestStreak: 3 },
     };
     expect(parseSave(altered(finds))).toMatchObject({ save: finds });
@@ -156,6 +157,7 @@ describe('parseSave with damaged or foreign text', () => {
       figures: 'all',
       chests: [7, 'chest-west'],
       helped: [null, 'dog'],
+      underground: { levers: 1 },
       records: { steps: -4, chased: 'x' },
     };
     const parsed = parseSave(altered(strange));

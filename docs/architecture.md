@@ -125,6 +125,14 @@ Between missions the hero meets people with a small problem: a puzzle to solve o
 
 `src/core/runaway.ts` moves the dog and the robot. They run from the hero three times and then let themselves be caught, so patience wins and speed does not matter. `src/game/street-layer.ts` draws all this. Its people do not block the way, because a scene must never close a passage. `src/play-street.ts` connects it with the windows and the save. Calls such as "Łapcie psa!" show only when no other message is on the screen.
 
+## Cellars to explore
+
+`src/content/underground.ts` lists the cellars. Each is a drawing in text like any other room, with letters for gates, digits for levers and a cracked wall that hides a room. `src/core/underground.ts` works out what the cellar looks like from that drawing and the list of signs already used. The save keeps only this list, in `underground`, so a gate can never disagree with its levers, and points and rewards follow from it.
+
+`src/game/underground-scene.ts` draws the rows it gets and draws them again after a change. It does not know what a lever does. `src/play-underground.ts` connects it with the save, the quests and the button. A hero who loses a fight rests by the stairs, and everything stays open.
+
+To add a cellar, write its drawing and quest in a file of its own and list it. `tests/unit/underground.test.ts` then tries everything a player can do in it, on both levels and from every position of the levers, and fails if the hero can be locked in or can miss the plan, the secret or the way out. Rooms with a boss are something else, see "Combat".
+
 ## Chess
 
 `src/core/chess.ts` holds the rules as pure functions on a board of 64 squares. Its tests count all possible games a few moves deep and compare them with published numbers, which catches errors that single examples miss. The rules are our own code rather than a library, because they are short, need no state and can be replayed from a save.

@@ -4,7 +4,7 @@ import { goTo, talk } from './quest';
 
 const player = (page: Page) => page.locator('#game');
 
-async function takeBus(page: Page, to: string): Promise<void> {
+async function takeBus(page: Page, to: string | RegExp): Promise<void> {
   await page.getByRole('button', { name: 'Poczekaj na autobus' }).click();
   await page.getByRole('dialog').getByRole('button', { name: to }).click();
   await expect(page.locator('dialog')).toHaveCount(0);
@@ -51,11 +51,18 @@ test('the bus gets there also when the map of the district comes late', async ({
   await expect(player(page)).toHaveAttribute('data-player', '528,168', { timeout: 15_000 });
 });
 
-test('a bus ride between two stops of one district keeps the hero in it', async ({ page }) => {
+test('the bus goes to every stop in the old town', async ({ page }) => {
   await enterCity(page);
   await goTo(page, 174, -56);
-  await takeBus(page, 'Drzewna');
-  await expect(player(page)).toHaveAttribute('data-player', '202,66');
+  for (const [stop, place] of [
+    ['Drzewna', '202,66'],
+    ['Śródmieście', '-96,-372'],
+    ['Kupiecka', '252,-84'],
+    ['Stare Miasto', '29,111'],
+  ] as const) {
+    await takeBus(page, new RegExp(`^${stop}`));
+    await expect(player(page)).toHaveAttribute('data-player', place);
+  }
 });
 
 test('a postcard from another district opens a shortcut there', async ({ page }) => {

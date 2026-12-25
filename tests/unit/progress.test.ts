@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cellarQuest } from '../../src/content/cellar-quest';
 import { clockQuest } from '../../src/content/clock-quest';
 import { fountainQuest, valves } from '../../src/content/fountain-quest';
+import { leverQuest } from '../../src/content/lever-cellar';
 import { pigeonQuest } from '../../src/content/pigeon-quest';
 import { historyAt } from '../../src/content/history';
 import { chessResidents } from '../../src/content/chess';
@@ -67,6 +68,8 @@ describe('the level of a saved hero', () => {
       quest.reduce((sum, { id }) => sum + stepPoints[id], 0);
     expect([clockQuest, cellarQuest].map(worth)).toEqual([200, 200]);
     expect([pigeonQuest, fountainQuest].map(worth)).toEqual([150, 150]);
+    // The other points of a cellar are behind its cracked wall.
+    expect(worth(leverQuest)).toBe(100);
   });
 
   it('counts the first win over each kind, and nothing twice', () => {

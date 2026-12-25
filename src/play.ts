@@ -15,6 +15,7 @@ import { scooterTexts } from './content/scooter';
 import { marketSquare } from './content/shortcuts';
 import {
   dialogueAt,
+  isPuzzle,
   isWanted,
   puzzleHere,
   puzzles,
@@ -43,6 +44,7 @@ import { startFlocks } from './play-flocks';
 import { startPostcards } from './play-postcards';
 import { startProgress } from './play-progress';
 import { isRoom, startRooms } from './play-rooms';
+import { startUnderground } from './play-underground';
 import { startStreet } from './play-street';
 import type { FightOptions } from './game/fight-layer';
 import { downloadSave } from './storage/save-file';
@@ -165,7 +167,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     flocks.show();
     game.markTargets(chosenMission(current)?.places ?? [], next);
     overlay.guide({ ...guidance, compass: compass(), hero: menuOpen ? undefined : position });
-    overlay.offer(nearbyPlace()?.action);
+    overlay.offer(menuOpen ? undefined : (underground.action() ?? nearbyPlace()?.action));
     shortcuts.hidden = !position || menuOpen;
     progress.button.hidden = shortcuts.hidden;
     scooter.hidden = shortcuts.hidden;
@@ -200,6 +202,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   }
 
   function useNearbyPlace(): void {
+    if (underground.use()) return;
     const place = nearbyPlace();
     const stop = busStops.find(({ id }) => id === place?.id);
     if (stop) waitForBus(stop);
@@ -253,10 +256,11 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         setQuest(visitPlace(quest(), place.id));
       },
       onClosed: closed(() => {
+        if (!read || underground.enter(place.id)) return;
         const puzzle = puzzleHere(quest(), place.id);
-        if (!read || !puzzle) return;
+        if (!puzzle) return;
         if (isRoom(puzzle)) rooms.enter(puzzle);
-        else ask(puzzle, place);
+        else if (isPuzzle(puzzle)) ask(puzzle, place);
       }),
     });
   }
@@ -357,7 +361,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 
   function openPhone(): void {
     const puzzle = puzzleHere(quest(), PHONE);
-    if (puzzle && !isRoom(puzzle) && !menuOpen) ask(puzzle);
+    if (puzzle && isPuzzle(puzzle) && !menuOpen) ask(puzzle);
   }
 
   function ask(id: PuzzleId, place?: QuestPlace): void {
@@ -507,6 +511,26 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     });
   }
 
+  const outfit = () => ({
+    look: save.hero.look,
+    toy: progress.toyInHand(),
+    hat: progress.gear().hat,
+    powers: progress.powers(),
+  });
+  const underground = startUnderground({
+    ...{ ui, game, gameElement, keep, quest, setQuest, outfit, fightListeners },
+    save: () => current,
+    pause: () => closed(),
+    say: (text) => {
+      fight.say(text);
+    },
+    announce: progress.announce,
+    onEntered: leaveCity,
+    onMoved: guide,
+    onLeft: () => {
+      enterCity(current.place);
+    },
+  });
   const rooms = startRooms({
     ui,
     game,
@@ -515,12 +539,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     puzzleHelp: progress.puzzleHelp,
     firstWin,
     announce: progress.announce,
-    outfit: () => ({
-      look: save.hero.look,
-      toy: progress.toyInHand(),
-      hat: progress.gear().hat,
-      powers: progress.powers(),
-    }),
+    outfit,
     fightListeners,
     pause: closed,
     say: (text) => {
