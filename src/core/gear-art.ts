@@ -96,6 +96,32 @@ export const hatArt: Record<HatId, Record<DrawnFacing, Drawing>> = {
       '......o.........',
     ],
   },
+  'lamp-helmet': {
+    down: [
+      '......oyyo......',
+      '.....oywwyo.....',
+      '...ooyywwyyoo...',
+      '..oyyyyyyyyyyo..',
+      '..oYYYYYYYYYYo..',
+      '..oooooooooooo..',
+    ],
+    up: [
+      '................',
+      '.....oooooo.....',
+      '...ooyyyyyyoo...',
+      '..oyyyyyyyyyyo..',
+      '..oYYYYYYYYYYo..',
+      '..oooooooooooo..',
+    ],
+    left: [
+      '................',
+      '....oooooo......',
+      '.ooyyyyyyyoo....',
+      'owwoyyyyyyyyo...',
+      'owwoYYYYYYYYo...',
+      '.oooooooooooo...',
+    ],
+  },
   'paper-crown': {
     down: [
       '................',
@@ -261,6 +287,18 @@ export const amuletIcons: Record<AmuletId, Drawing> = {
     '....osssSsso....',
     '....oSSSSSSo....',
     '.....oooooo.....',
+  ),
+  'wooden-bat': onString(
+    '................',
+    '.oo..o..o..oo...',
+    'ohhoohoohoohho..',
+    'ohhhohhhhohhho..',
+    'oHhhhwhhwhhhHo..',
+    '.oHhhhhhhhhHo...',
+    '..ooHohhoHoo....',
+    '....o.oo.o......',
+    '................',
+    '................',
   ),
   padlock: onString(
     '.....oooooo.....',

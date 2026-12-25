@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- The third cellar and the seventh quest, "Kto zgasił światło?": a dark cellar with a lantern that never goes out, three lamps to light and naughty bats, the first new opponents below the ground. A helmet with a lamp and a wooden bat to win.
+- Glowing signs in all cellars, seen only with the lantern. Each is a letter of a password.
 - The second cellar and the sixth quest, "Klucze pana Leona": coloured keys and doors, two levers and pushy messages. A thermos and a small padlock to win.
 - An old corridor below the market square that joins the cellars and comes out by the hatch of Pan Wit, much shorter than the streets. Its doors ask what makes a password strong and safe.
 - Levels 8 and 9, with the last two upgrades of skills.

@@ -183,6 +183,45 @@ const spam: FighterFrames = [
   ],
 ];
 
+const bat: FighterFrames = [
+  [
+    '................',
+    '................',
+    '.oo..........oo.',
+    'oVvo..o..o..ovVo',
+    'oVvvooVooVoovvVo',
+    'oVvvvoVVVVovvvVo',
+    'oVvvvVwVVwVvvvVo',
+    '.oVvvVVVVVVvvVo.',
+    '.oVVvVVwwVVvVVo.',
+    '..ooVoVVVVoVoo..',
+    '....o.oVVo.o....',
+    '.......oo.......',
+    '................',
+    '................',
+    '................',
+    '................',
+  ],
+  [
+    '................',
+    '................',
+    '................',
+    '................',
+    '......o..o......',
+    '.....oVooVo.....',
+    '..oooVVVVVVooo..',
+    '.oVvvVwVVwVvvVo.',
+    'oVvvvVVVVVVvvvVo',
+    'oVvvoVVwwVVovvVo',
+    'oVvo.oVVVVo.ovVo',
+    '.oo...oVVo...oo.',
+    '.......oo.......',
+    '................',
+    '................',
+    '................',
+  ],
+];
+
 const rat: FighterFrames = [
   [
     '................',
@@ -611,6 +650,7 @@ export const fighterArt: Record<OpponentKind, readonly FighterFrames[]> = {
   'pigeon-chief': [pigeonChief],
   spam: [spam],
   rat: [rat],
+  bat: [bat],
   ghost: [ghost],
   'rat-king': ratKing,
   impostor: masks,

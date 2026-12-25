@@ -23,12 +23,15 @@ export const roomColours: Readonly<Record<string, string>> = {
   3: '#4a86c5', // blue
   4: '#ecb73f', // yellow
   5: '#ece7da', // white
+  6: '#7fe8d2', // glowing paint
+  7: '#ffd96b', // flame
 };
 
 /** Every cellar has walls of its own colour. Only the bricks differ. */
 export const wallColours = {
   brick: {},
   clay: { r: '#a8823f', R: '#8a6830', h: '#c29a55' },
+  soot: { r: '#6d5a72', R: '#59495f', h: '#83708a' },
   slate: { r: '#5f7480', R: '#4c5f6b', h: '#74909c' },
 } as const satisfies Record<string, Readonly<Record<string, string>>>;
 export type Walls = keyof typeof wallColours;
@@ -154,6 +157,40 @@ const crackedBrick: Drawing = brick.map((row, y) => {
   const wide = y > 4 && y < 11 ? 2 : 1;
   return row.slice(0, at) + 'o'.repeat(wide) + row.slice(at + wide);
 });
+
+/** A mark on the bricks, seven pixels wide. It is brighter until somebody reads it. */
+const mark = ['...x...', '.x.x.x.', '..xxx..', 'xxxxxxx', '..xxx..', '.x.x.x.', '...x...'];
+const signWith = (paint: string): Drawing =>
+  brick.map((row, y) => {
+    const part = mark[y - 5];
+    if (part === undefined) return row;
+    const painted = Array.from(part, (sign, x) => (sign === 'x' ? paint : (row[x + 4] ?? 'r')));
+    return row.slice(0, 4) + painted.join('') + row.slice(11);
+  });
+
+const lampStand: Drawing = [
+  ...Array<string>(6).fill('................'),
+  '...oooooooooo...',
+  '...oMmmmmmmMo...',
+  '....oMMMMMMo....',
+  '.....oooooo.....',
+  '......oMMo......',
+  '......oMMo......',
+  '......oMMo......',
+  '.....oMMMMo.....',
+  '....oooooooo....',
+  '................',
+];
+
+const flame: Drawing = [
+  '.......7........',
+  '......777.......',
+  '......7747......',
+  '.....774477.....',
+  '.....744447.....',
+  '.....744447.....',
+  ...lampStand.slice(6),
+];
 
 const lever: Drawing = [
   '................',
@@ -379,6 +416,8 @@ export const roomArt: Partial<Record<RoomTile, Drawing>> = {
   'cracked-wall': crackedBrick,
   door,
   stairs,
+  'glowing-sign': signWith('6'),
+  'read-sign': signWith('2'),
   'password-door': passwordDoor,
   passage,
 };
@@ -400,6 +439,8 @@ export const standingArt: Partial<Record<RoomTile, Standing>> = {
   plan: standing(plan),
   chest: standing(chestArt.closed, findColours),
   'open-chest': standing(chestArt.open, findColours),
+  lamp: standing(lampStand),
+  'lit-lamp': standing(flame),
   'open-door': standing(doorFrame),
   ...Object.fromEntries(
     KEY_COLOURS.flatMap((colour, index) => [

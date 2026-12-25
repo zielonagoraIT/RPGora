@@ -94,6 +94,7 @@ export const fightTexts = {
     pigeon: 'Gołąb obraził się i odleciał.',
     'pigeon-chief': 'Gruchacz obraził się najbardziej ze wszystkich i odleciał.',
     rat: 'Pisk! Szczur uciekł w stronę piwnic.',
+    bat: 'Nietoperz ziewnął i odleciał spać.',
     spam: 'Natrętna wiadomość zmieniła się w papierowy samolocik.',
     impostor: 'Maska spadła!',
     ghost: 'Duch zachichotał i odpłynął jak mgła.',

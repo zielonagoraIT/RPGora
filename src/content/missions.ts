@@ -44,6 +44,7 @@ const QUEST_DONE: Record<QuestId, string> = {
   pigeons: 'Precle pana Bruna są bezpieczne.',
   fountain: 'Fontanna przy filharmonii znowu tryska.',
   levers: 'Kawałek planu z piwnicy z dźwigniami odnaleziony.',
+  dark: 'W ciemnej piwnicy znowu świecą lampy.',
   keys: 'Kawałek planu z piwnicy z kluczami odnaleziony.',
 };
 

@@ -2,9 +2,17 @@ import type { Found } from '../core/finds';
 import type { Level, Puzzle } from '../core/puzzle';
 import type { QuestState } from '../core/quest';
 import type { Walls } from '../core/room-art';
-import type { CellarPlan, FixtureSign, Gate, KeyDoor, Passage } from '../core/underground';
+import {
+  GLOW,
+  type CellarPlan,
+  type FixtureSign,
+  type Gate,
+  type KeyDoor,
+  type Passage,
+} from '../core/underground';
 import { cellarDoor } from './cellar-quest';
 import type { QuestPlace } from './clock-quest';
+import { DARK_PLAN, darkCellar, darkHatch, darkNote, LANTERN_STEP } from './dark-cellar';
 import {
   corridor,
   corridorNote,
@@ -12,6 +20,7 @@ import {
   keyHatch,
   keyNote,
   KEYS_PLAN,
+  phonePassword,
   safePassword,
   strongPassword,
 } from './key-cellar';
@@ -23,7 +32,7 @@ import type { StepId } from './story';
  * here. The ids are stored in saves, so never rename or remove one.
  */
 
-export type CellarId = 'levers' | 'keys' | 'corridor';
+export type CellarId = 'levers' | 'keys' | 'dark' | 'corridor';
 
 export interface Cellar {
   readonly id: CellarId;
@@ -35,6 +44,10 @@ export interface Cellar {
   readonly walls: Walls;
   /** The puzzle of the quest that is solved by taking the piece of the plan, if there is one. */
   readonly piece?: string;
+  /** Only the lantern gives light there, and the lamps once they are lit. */
+  readonly dark?: true;
+  /** What the glowing sign says. Together they are the password to the treasury. */
+  readonly letter: string;
   readonly note: Record<Level, readonly string[]>;
 }
 
@@ -47,6 +60,7 @@ export const cellars: readonly Cellar[] = [
     plan: leverCellar,
     walls: 'brick',
     piece: LEVERS_PLAN,
+    letter: 'S',
     note: leverNote,
   },
   {
@@ -57,7 +71,20 @@ export const cellars: readonly Cellar[] = [
     plan: keyCellar,
     walls: 'clay',
     piece: KEYS_PLAN,
+    letter: 'Z',
     note: keyNote,
+  },
+  {
+    id: 'dark',
+    name: 'Ciemna piwnica',
+    hatch: darkHatch,
+    opensAfter: 'dark-meet',
+    plan: darkCellar,
+    walls: 'soot',
+    piece: DARK_PLAN,
+    dark: true,
+    letter: 'E',
+    note: darkNote,
   },
   {
     // Another way out for the hero, and a way in once Pan Wit has peace and quiet.
@@ -67,6 +94,7 @@ export const cellars: readonly Cellar[] = [
     opensAfter: 'cellar-ending',
     plan: corridor,
     walls: 'slate',
+    letter: 'T',
     note: corridorNote,
   },
 ];
@@ -84,6 +112,13 @@ const passages: readonly {
   readonly ends: readonly [PassageEnd, PassageEnd];
   readonly puzzle: Record<Level, Puzzle>;
 }[] = [
+  {
+    ends: [
+      { cellar: 'dark', sign: 'P' },
+      { cellar: 'corridor', sign: 'C' },
+    ],
+    puzzle: phonePassword,
+  },
   {
     ends: [
       { cellar: 'levers', sign: 'P' },
@@ -105,6 +140,9 @@ export interface WayOn {
   readonly sign: Passage;
   readonly puzzle: Record<Level, Puzzle>;
 }
+
+/** Whether the hero has got the lantern from Pani Róża. */
+export const hasLantern = ({ done }: QuestState): boolean => done.includes(LANTERN_STEP);
 
 /** Where a passage leads. */
 export function wayOn(from: CellarId, sign: Passage): WayOn {
@@ -138,9 +176,11 @@ export const withUsed = (id: CellarId, saved: Found, used: Found): Found => [
 
 /** What is in the save once the hero has opened the chest behind the cracked wall. */
 export const chestKey = (id: CellarId): string => keyOf(id, 'c');
+export const glowKey = (id: CellarId): string => keyOf(id, GLOW);
 export const pieceKey = (id: CellarId): string => keyOf(id, 'm');
 
 const PULL = 'Pociągnij dźwignię';
+const LIGHT = 'Zapal lampę';
 const PASSWORD = 'Podaj hasło';
 export const fixtureActions: Record<FixtureSign, string> = {
   1: PULL,
@@ -153,7 +193,9 @@ export const fixtureActions: Record<FixtureSign, string> = {
   n: 'Przeczytaj kartkę',
   ...{ r: 'Weź czerwony klucz', g: 'Weź zielony klucz', u: 'Weź niebieski klucz' },
   ...{ R: 'Otwórz czerwone drzwi', G: 'Otwórz zielone drzwi', U: 'Otwórz niebieskie drzwi' },
-  ...{ P: PASSWORD, A: PASSWORD, B: PASSWORD },
+  ...{ P: PASSWORD, A: PASSWORD, B: PASSWORD, C: PASSWORD },
+  t: 'Odczytaj świecący znak',
+  ...{ 5: LIGHT, 6: LIGHT, 7: LIGHT },
 };
 
 const gateNames: Record<Gate, string> = {
@@ -178,6 +220,11 @@ export function gatesMoved(before: readonly Gate[], after: readonly Gate[]): str
 const keyNames: Record<KeyDoor, string> = { R: 'czerwony', G: 'zielony', U: 'niebieski' };
 
 export const undergroundTexts = {
+  glow: (letter: string) => `Świecący znak! To litera ${letter}. Ktoś ukrył w piwnicach hasło.`,
+  lit: 'Lampa zapalona! Już nie zgaśnie.',
+  allLit: 'Trzecia lampa świeci! Zgrzyt: krata się otwiera.',
+  signs: (letters: readonly string[], all: number) =>
+    `Świecące znaki: ${letters.length > 0 ? letters.join(', ') : 'jeszcze żadnego'} (${String(letters.length)} z ${String(all)})`,
   key: 'Masz klucz! Otwiera wszystkie drzwi w swoim kolorze.',
   needsKey: (door: KeyDoor) => `Zamknięte. Potrzebny ${keyNames[door]} klucz.`,
   unlocked: 'Klik! Drzwi otwarte.',
@@ -186,7 +233,7 @@ export const undergroundTexts = {
   barred: ({ name, hatch }: Cellar) =>
     `Za drzwiami jest „${name}”. Ktoś zaryglował je od środka. Poszukaj w mieście: ${hatch.name}.`,
   note: 'Kartka od gospodarza',
-  entered: (name: string) => `${name}. Schody za Tobą prowadzą z powrotem do miasta.`,
+  entered: (name: string) => `${name}. Schodami zawsze wrócisz do miasta.`,
   crack: 'Cegły rozsunęły się! Za ścianą jest ukryty pokój.',
   piece: 'Masz kawałek planu podziemi! Wróć schodami do miasta.',
   chest: 'Kufer otwarty! To sekret tej piwnicy.',

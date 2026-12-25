@@ -20,7 +20,8 @@ export type RoomTile =
   | `open-${GateColour}-gate`
   | `${KeyColour}-key`
   | `${KeyColour}-door`
-  | ('open-door' | 'password-door' | 'passage');
+  | ('open-door' | 'password-door' | 'passage')
+  | ('glowing-sign' | 'read-sign' | 'lamp' | 'lit-lamp');
 
 const TILES: Readonly<Record<string, RoomTile>> = {
   [FLOOR]: 'floor',
@@ -56,9 +57,16 @@ const TILES: Readonly<Record<string, RoomTile>> = {
   P: 'password-door',
   A: 'password-door',
   B: 'password-door',
+  C: 'password-door',
+  t: 'glowing-sign',
+  T: 'read-sign',
+  f: 'lamp',
+  F: 'lit-lamp',
   '>': 'passage',
 };
 
+/** Set in a wall, so there is no side of a wall to see above them. */
+const IN_WALL = [' ', 'S', 'P', '>', 't', 'T'];
 /** Where one can stand. */
 const FREE = [FLOOR, STAIRS, 'v', 'w', 'x', 'y', 'z', '/', '>'];
 
@@ -90,7 +98,7 @@ export function readRoom(rows: readonly string[]): Room {
       const below = rows[y + 1]?.[x];
       // The side of a wall is seen where there is no more wall in front of it. A door set in
       // a wall is part of it, and a side seen above a crack would give away the room behind.
-      return isWall(sign) && below !== undefined && !isWall(below) && !' SP'.includes(below)
+      return isWall(sign) && below !== undefined && !isWall(below) && !IN_WALL.includes(below)
         ? 'wall-face'
         : tile;
     }),

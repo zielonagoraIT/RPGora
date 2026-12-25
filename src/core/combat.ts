@@ -63,6 +63,8 @@ export const opponentKinds = {
   spam: { life: 60, stepDuration: 340, sight: 7, roam: 11, closest: 1 },
   /** Weak alone, but quick and never alone. */
   rat: { life: 20, stepDuration: 210, sight: 7, roam: 10, closest: 1, likesGrapes: true },
+  /** The quickest of all, but it sees badly by the light of a lantern. */
+  bat: { life: 20, stepDuration: 190, sight: 5, roam: 9, closest: 1 },
   impostor: {
     life: 160,
     stepDuration: 420,

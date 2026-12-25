@@ -70,10 +70,17 @@ The pages about 8080 were read as search extracts, because they refuse automated
 | The Mannigel brothers made wine on Słowiański square, in a cellar about 50 m long          | [Lubuskie Mannigel]                                            | Unconfirmed, one source            |
 | One of the old cellars is called Sala Szeptów, the hall of whispers                        | [Lubuskie whispers]                                            | Unconfirmed, one source            |
 | Cellars stay cool in summer and free of frost in winter                                    | [Wikipedia wine cellar], [wZielonej Seydel]                    | Confirmed                          |
+| The old wine cellars of Zielona Góra are of brick with arched vaults                       | [Lubuskie Mannigel], [Palm house study]                        | Confirmed, read as search extracts |
+| All species of bats in Poland are protected, and many spend the winter in cellars          | [RDOS Bydgoszcz], [RDOS Olsztyn]                               | Confirmed, read as search extracts |
+| Waking a bat in winter uses up the stores it needs until spring                            | [RDOS Bydgoszcz], [Radio Kraków]                               | Confirmed, read as search extracts |
+| Bats look for cool, damp places without frost for the winter                               | [RDOS Olsztyn], [RDOS Bydgoszcz]                               | Confirmed, read as search extracts |
 
 [ESKA passwords]: https://www.eska.pl/technologie/jakie-haslo-ustawic-do-banku-komputera-jak-powinno-wygladac-mocne-haslo-oficjalne-rekomendacje-od-cert-polska-aa-29EU-1L9A-1NNG.html
 [Android passwords]: https://android.com.pl/tech/869708-nask-cert-porady-bezpieczne-hasla/
 [CERT passwords]: https://cert.pl/tag/hasla/
+[RDOS Bydgoszcz]: https://www.gov.pl/web/rdos-bydgoszcz/gdy-nietoperze-spia
+[RDOS Olsztyn]: https://www.gov.pl/web/rdos-olsztyn/nietoperze-zyskaja-nowe-miejsca-zimowania
+[Radio Kraków]: https://www.radiokrakow.pl/aktualnosci/krakow/nietoperze-rozpoczely-przygotowania-do-zimy-zdjecia
 [wZielonej Seydel]: https://wzielonej.pl/informacje/zielonagora/dawna-potega-winiarstwa-nieznana-zielona-gora/
 [Visit Wodna]: https://visitzielonagora.pl/en/sekcja/the-wine-cellar-on-wodna-street/
 [Lubuskie Mannigel]: https://lubuskie.pl/wiadomosci/18192/alez-wielka-piwnica-na-srebrnej-gorze-zajrzelismy-do-niej-przedp.pdf
@@ -142,6 +149,6 @@ The sentence that people without a view of the clock listened to the bell is our
 
 ## Invented
 
-The residents, the chess tables on the market square, the stopped clock, the year 1852 that it shows at the end, Podszywacz, the inside of the tower, the missing little Bacchus, the figures to collect, the chests, the athletes on the cards and the lock in the tower door are fiction. So are the people met in the little scenes on the streets, the dog and the robot. So are Pani Klara and the bus: the stops are real, but the line that joins them, its yellow colour and the ride without a ticket are ours. So are Pan Wit, his cellar, its hatch on the square, the ghosts and the Rat King: the hatch does not mark any real cellar. Pan Bruno, his stall, the flocks and Gruchacz are invented too, and so are Pani Bogna, Pan Leon, their cellars and the corridor that joins them, whose hatches mark no real entrance, and so are Pani Nina, the valves, the wheel and the cork: the real fountain is not clogged. Its basin is where OpenStreetMap shows it, but the jets are our own drawing. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.
+The residents, the chess tables on the market square, the stopped clock, the year 1852 that it shows at the end, Podszywacz, the inside of the tower, the missing little Bacchus, the figures to collect, the chests, the athletes on the cards and the lock in the tower door are fiction. So are the people met in the little scenes on the streets, the dog and the robot. So are Pani Klara and the bus: the stops are real, but the line that joins them, its yellow colour and the ride without a ticket are ours. So are Pan Wit, his cellar, its hatch on the square, the ghosts and the Rat King: the hatch does not mark any real cellar. Pan Bruno, his stall, the flocks and Gruchacz are invented too, and so are Pani Bogna, Pan Leon, Pani Róża with her naughty bats, their cellars and the corridor that joins them, whose hatches mark no real entrance, and so are Pani Nina, the valves, the wheel and the cork: the real fountain is not clogged. Its basin is where OpenStreetMap shows it, but the jets are our own drawing. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.
 
 The tunnels below the market square and the ghost of a merchant who hid his wealth are a legend with one source, <https://thearq.pl/kultura/legendy_zielonej_gory/>. The game tells it only as a legend.

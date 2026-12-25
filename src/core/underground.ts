@@ -21,8 +21,13 @@ export type Lever = (typeof LEVERS)[number];
 export const KEYS = { R: 'r', G: 'g', U: 'u' } as const;
 export type KeyDoor = keyof typeof KEYS;
 /** Doors with a password, each to another cellar. */
-export const PASSAGES = ['P', 'A', 'B'] as const;
+export const PASSAGES = ['P', 'A', 'B', 'C'] as const;
 export type Passage = (typeof PASSAGES)[number];
+
+/** Lamps in the dark. Once lit they never go out. */
+export const LAMPS = ['5', '6', '7'] as const;
+/** A sign in glowing paint on a wall, seen only by the light of the lantern. */
+export const GLOW = 't';
 
 export const STAIRS = 'E';
 const CRACK = 'S';
@@ -30,17 +35,33 @@ const PLAN = 'm';
 const CHEST = 'c';
 const NOTE = 'n';
 /** Used once. A lever can be pulled again, and a note read again. */
-const ONCE = [CRACK, PLAN, CHEST, 'r', 'g', 'u', 'R', 'G', 'U', ...PASSAGES] as const;
+const ONCE = [
+  CRACK,
+  PLAN,
+  CHEST,
+  'r',
+  'g',
+  'u',
+  'R',
+  'G',
+  'U',
+  ...PASSAGES,
+  GLOW,
+  ...LAMPS,
+] as const;
 export type FixtureSign = Lever | (typeof ONCE)[number] | typeof NOTE;
 
 const PULLED = 'L';
 const NOT_PULLED = 'l';
+const NOT_LIT = 'f';
+const WALL = '#';
 const FLOOR = '.';
 /** How a thing used once looks afterwards. The others are gone. */
 const AFTER_USE: Readonly<Record<string, string>> = {
   [CHEST]: 'o',
   ...{ R: '/', G: '/', U: '/' },
-  ...{ P: '>', A: '>', B: '>' },
+  ...{ P: '>', A: '>', B: '>', C: '>' },
+  ...{ [GLOW]: 'T', 5: 'F', 6: 'F', 7: 'F' },
 };
 
 export interface Mechanism {
@@ -48,6 +69,8 @@ export interface Mechanism {
   readonly open: readonly Gate[];
   /** The gates each lever moves: an open one closes, and a closed one opens. */
   readonly levers: Readonly<Partial<Record<Lever, readonly Gate[]>>>;
+  /** Gates that move when all three lamps are lit. */
+  readonly lamps?: readonly Gate[];
 }
 
 export interface CellarPlan {
@@ -65,6 +88,8 @@ const isLever = (sign: string): sign is Lever => LEVERS.some((lever) => lever ==
 export const isKeyDoor = (sign: string): sign is KeyDoor => Object.hasOwn(KEYS, sign);
 export const isPassage = (sign: string): sign is Passage =>
   PASSAGES.some((passage) => passage === sign);
+export const isLamp = (sign: string): boolean => LAMPS.some((lamp) => lamp === sign);
+const tileKey = (x: number, y: number): string => `${String(x)},${String(y)}`;
 const isGate = (sign: string): sign is Gate => GATES.some((gate) => gate === sign);
 const isOnce = (sign: string): sign is (typeof ONCE)[number] => ONCE.some((one) => one === sign);
 
@@ -74,19 +99,23 @@ export function useFixture(used: Found, id: FixtureSign): Found {
   return isLever(id) && used.includes(id) ? used.filter((one) => one !== id) : addFound(used, id);
 }
 
-export function openGates({ open, levers }: Mechanism, used: Found): readonly Gate[] {
+export function openGates({ open, levers, lamps }: Mechanism, used: Found): readonly Gate[] {
+  const lit = LAMPS.every((id) => used.includes(id));
   return GATES.filter((gate) => {
     const moves = LEVERS.filter((id) => used.includes(id) && levers[id]?.includes(gate)).length;
-    return open.includes(gate) !== (moves % 2 === 1);
+    const moved = (moves % 2 === 1) !== (lit && lamps?.includes(gate) === true);
+    return open.includes(gate) !== moved;
   });
 }
 
-/** What the hero can use now, wherever it is. */
-export function fixturesOf({ rows }: CellarPlan, used: Found): readonly Fixture[] {
+/** What the hero can use now, wherever it is. Nothing behind a wall that still stands. */
+export function fixturesOf({ rows }: CellarPlan, used: Found, lantern = false): readonly Fixture[] {
+  const known = knownTiles(rows, used);
   return rows.flatMap((row, y) =>
     Array.from(row).flatMap((sign, x): Fixture[] => {
       const there = isLever(sign) || sign === NOTE || (isOnce(sign) && !used.includes(sign));
-      return there ? [{ id: sign, x, y }] : [];
+      const seen = known.has(tileKey(x, y)) && (sign !== GLOW || lantern);
+      return there && seen ? [{ id: sign, x, y }] : [];
     }),
   );
 }
@@ -104,14 +133,20 @@ export function arrivalAt({ rows }: CellarPlan, by: typeof STAIRS | Passage): Pl
 }
 
 /** The drawing of the cellar as it is now, for `readRoom`. */
-export function drawCellar(plan: CellarPlan, level: Level, used: Found): readonly string[] {
+export function drawCellar(
+  plan: CellarPlan,
+  level: Level,
+  used: Found,
+  lantern = false,
+): readonly string[] {
   const open = openGates(plan.mechanism[level], used);
   const known = knownTiles(plan.rows, used);
   return plan.rows.map((row, y) =>
     Array.from(row, (sign, x) => {
-      if (!known.has(`${String(x)},${String(y)}`)) return '#';
+      if (!known.has(tileKey(x, y)) || (sign === GLOW && !lantern)) return WALL;
       if (isGate(sign)) return open.includes(sign) ? sign.toLowerCase() : sign;
       if (isLever(sign)) return used.includes(sign) ? PULLED : NOT_PULLED;
+      if (isLamp(sign) && !used.includes(sign)) return NOT_LIT;
       return isOnce(sign) && used.includes(sign) ? (AFTER_USE[sign] ?? FLOOR) : sign;
     }).join(''),
   );
@@ -125,8 +160,8 @@ function knownTiles(rows: readonly string[], used: Found): ReadonlySet<string> {
   );
   for (const at of queue) {
     const sign = rows[at.y]?.[at.x];
-    const id = `${String(at.x)},${String(at.y)}`;
-    if (sign === undefined || sign === '#' || known.has(id)) continue;
+    const id = tileKey(at.x, at.y);
+    if (sign === undefined || sign === WALL || known.has(id)) continue;
     known.add(id);
     if (sign === CRACK && !used.includes(CRACK)) continue;
     queue.push(...FACINGS.map((facing) => neighbour(at, facing)));
