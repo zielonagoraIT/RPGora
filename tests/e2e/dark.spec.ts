@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { batExpert, darkHatch } from '../../src/content/dark-cellar';
-import { hold, press, startWith } from './cellars';
+import { expectMessage, hold, press, startWith } from './cellars';
 import { talk } from './quest';
 
 /** Endurance, because the test does not look where the bats are. */
@@ -11,24 +11,23 @@ test('three lamps light up the dark cellar and open the way to the plan', async 
   page.setDefaultTimeout(10_000);
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
-  const message = page.getByRole('status');
   const task = page.getByRole('region', { name: 'Zadanie' });
   const place = { x: darkHatch.x, y: darkHatch.y + 1, facing: 'up' };
   await startWith(page, { chosen: 'dark', done: ['dark-meet'] }, { place, stats });
   await talk(page, darkHatch.action);
-  await expect(message).toContainText('Ciemna piwnica');
+  await expectMessage(page, 'Ciemna piwnica');
 
   await page.keyboard.down('Space');
   await hold(page, 'ArrowUp', { y: 12 });
   await press(page, '7');
-  await expect(message).toContainText('Lampa zapalona');
+  await expectMessage(page, 'Lampa zapalona');
   await hold(page, 'ArrowDown', { y: 13 });
   await hold(page, 'ArrowLeft', { x: 5 });
   await hold(page, 'ArrowUp', { y: 12 });
   await press(page, 'S');
   await hold(page, 'ArrowUp', { y: 10 });
   await press(page, 'c');
-  await expect(message).toContainText('Kufer otwarty');
+  await expectMessage(page, 'Kufer otwarty');
 
   await hold(page, 'ArrowDown', { y: 13 });
   await hold(page, 'ArrowLeft', { x: 2 });
@@ -44,9 +43,9 @@ test('three lamps light up the dark cellar and open the way to the plan', async 
   await hold(page, 'ArrowRight', { x: 20 });
   await hold(page, 'ArrowUp', { y: 2 });
   await press(page, '6');
-  await expect(message).toContainText('krata się otwiera');
+  await expectMessage(page, 'krata się otwiera');
   await press(page, 't');
-  await expect(message).toContainText('litera E');
+  await expectMessage(page, 'litera E');
 
   await hold(page, 'ArrowDown', { y: 6 });
   await hold(page, 'ArrowLeft', { x: 14 });
