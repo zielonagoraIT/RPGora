@@ -2,6 +2,7 @@ import { solvePuzzle } from './content/story';
 import {
   fixtureActions,
   gatesMoved,
+  hasLantern,
   openCellarAt,
   isOpen,
   undergroundTexts,
@@ -11,6 +12,7 @@ import {
   type Cellar,
 } from './content/underground';
 import type { Position } from './core/city-map';
+import { lanternRadius } from './core/light';
 import { placeInReach } from './core/places';
 import type { PlayerPlace } from './core/movement';
 import type { Level } from './core/puzzle';
@@ -20,8 +22,11 @@ import {
   arrivalAt,
   drawCellar,
   fixturesOf,
+  GLOW,
   isKeyDoor,
+  isLamp,
   isPassage,
+  LAMPS,
   openGates,
   STAIRS,
   useFixture,
@@ -77,11 +82,12 @@ export function startUnderground(options: UndergroundPlay): Underground {
 
   const level = (): Level => quest().level ?? 'easy';
   const usedNow = ({ id }: Cellar) => usedIn(id, save().underground ?? []);
-  const rowsOf = (cellar: Cellar) => drawCellar(cellar.plan, level(), usedNow(cellar));
+  const rowsOf = (cellar: Cellar) =>
+    drawCellar(cellar.plan, level(), usedNow(cellar), hasLantern(quest()));
 
   function inReach(): Fixture | undefined {
     if (!inside || !hero) return undefined;
-    return placeInReach(fixturesOf(inside.plan, usedNow(inside)), hero);
+    return placeInReach(fixturesOf(inside.plan, usedNow(inside), hasLantern(quest())), hero);
   }
 
   /** Keeps what was used in a cellar and shows the one around the hero as it is now. */
@@ -99,7 +105,10 @@ export function startUnderground(options: UndergroundPlay): Underground {
       say(!after.includes(id) ? texts.needsKey(id) : texts.unlocked);
     } else if (id === 'r' || id === 'g' || id === 'u') say(texts.key);
     else if (id === 'S') say(texts.crack);
-    else if (id === 'c') announce(texts.chest);
+    else if (id === GLOW) announce(texts.glow(cellar.letter));
+    else if (isLamp(id)) {
+      say(LAMPS.every((lamp) => after.includes(lamp)) ? texts.allLit : texts.lit);
+    } else if (id === 'c') announce(texts.chest);
     else if (id === 'm') {
       if (cellar.piece) setQuest(solvePuzzle(quest(), cellar.piece));
       announce(texts.piece);
@@ -135,11 +144,13 @@ export function startUnderground(options: UndergroundPlay): Underground {
 
   function goTo(cellar: Cellar, by: typeof STAIRS | Passage): void {
     inside = cellar;
+    const outfit = options.outfit();
     game.enterCellar({
-      ...options.outfit(),
+      ...outfit,
       ...options.fightListeners,
       rows: rowsOf(cellar),
       walls: cellar.walls,
+      lanternRadius: cellar.dark && lanternRadius(level(), outfit.hat === 'lamp-helmet'),
       start: arrivalAt(cellar.plan, by),
       opponents: cellar.plan.opponents,
       food: cellar.plan.food,

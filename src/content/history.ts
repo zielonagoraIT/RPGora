@@ -34,6 +34,13 @@ const answers: Readonly<Record<string, readonly string[]>> = {
     'Ten plac wygląda tak od 2018 roku. Wtedy go przebudowano i powstały dwie fontanny.',
     'Jest tu nawet amfiteatr na około 300 osób. W sam raz na koncerty!',
   ],
+  roza: [
+    'Wszystkie gatunki nietoperzy w Polsce są pod ochroną. Wiele z nich zimuje w piwnicach!',
+    'Zimą nie wolno ich budzić. Każda pobudka zużywa zapasy, które mają starczyć do wiosny.',
+  ],
+  'dark-hatch': [
+    'Dawne piwnice winiarskie w Zielonej Górze są z cegły i mają łukowe sklepienie. Taki łuk utrzyma ciężar ziemi.',
+  ],
   leon: [
     'Specjaliści od bezpieczeństwa z CERT Polska radzą: hasło ma być przede wszystkim długie. Na przykład z kilku słów.',
     'Nie trzeba go zmieniać co miesiąc. Zmień je wtedy, gdy mogło wyciec!',
@@ -87,6 +94,10 @@ const moreAnswers: Readonly<Record<string, readonly string[]>> = {
   nina: [
     'Nasza filharmonia ma patrona. To Tadeusz Baird, polski kompozytor.',
     'Jego imię nosi od 1982 roku. Policz, ile to już lat!',
+  ],
+  roza: ['Nietoperze lubią zimą to samo co beczki: chłód bez mrozu i wilgotne powietrze.'],
+  'dark-hatch': [
+    'Jedna z zielonogórskich piwnic ma nawet kilkadziesiąt metrów długości. Bez światła łatwo się tam zgubić!',
   ],
   leon: [
     'Zabytkowe piwnice w mieście są na co dzień zamknięte. Otwierają je na festiwalu, wtedy klucze idą w ruch!',

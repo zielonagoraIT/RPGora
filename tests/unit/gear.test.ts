@@ -159,6 +159,7 @@ describe('powers', () => {
 
   it('come from the things won with pigeons and with the fountain', () => {
     expect(powersOf([], { trinket: 'whistle' }).hiddenFrom).toEqual(['pigeon']);
+    expect(powersOf([], { amulet: 'wooden-bat' }).hiddenFrom).toEqual(['bat', 'ghost']);
     expect(powersOf([], { trinket: 'thermos' }).restPerPoint).toBeLessThan(
       plainPowers.restPerPoint,
     );

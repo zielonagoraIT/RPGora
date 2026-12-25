@@ -62,7 +62,7 @@ export const keyGoals: Record<KeyStepId, string> = {
  */
 export const keyCellar: CellarPlan = {
   rows: [
-    '#######################',
+    '####t##################',
     '#.....###......########',
     '#..u..###..m...###..c.#',
     '#.....###......###....#',
@@ -111,7 +111,7 @@ export const corridor: CellarPlan = {
   rows: [
     '##############################A###',
     '#####################...........##',
-    '#####################..b........##',
+    '###############t#####..b........C#',
     '#############...........##########',
     '#############..n....b...##########',
     '#############...........##########',
@@ -133,7 +133,7 @@ export const corridor: CellarPlan = {
 };
 
 const CORRIDOR_NOTE = [
-  '„Korytarz kupców. W prawo i w górę: piwnica z dźwigniami. W lewo: piwnica z kluczami. Schody: do pana Wita.”',
+  '„Korytarz kupców. W górę: piwnica z dźwigniami. W prawo: ciemna piwnica. W lewo: piwnica z kluczami. Schody: do pana Wita.”',
   'Ktoś dopisał kredą: „Podobno pod całym miastem są takie korytarze. Podobno!”',
 ];
 export const corridorNote: Record<Level, readonly string[]> = {
@@ -224,6 +224,52 @@ export const safePassword: Record<Level, Puzzle> = {
     explanation: [
       'Jedno hasło w wielu miejscach działa jak jeden klucz do wszystkich drzwi w mieście.',
       'Do każdego ważnego konta miej osobne hasło. Zmień je od razu, gdy mogło wyciec.',
+    ],
+  },
+};
+
+/** The door of the dark cellar: who may ask for a password. */
+export const phonePassword: Record<Level, Puzzle> = {
+  easy: {
+    kind: 'one',
+    title: 'Drzwi, które udają',
+    question:
+      'Drzwi piszczą: „Tu administrator gry! Podaj swoje hasło, bo stracisz konto!” Co robisz?',
+    options: [
+      { text: 'Szybko podaję hasło.', right: false },
+      { text: 'Nie podaję. Prawdziwy administrator nigdy o nie nie pyta.', right: true },
+      { text: 'Podaję tylko połowę hasła.', right: false },
+    ],
+    hints: [
+      'Ktoś bardzo Cię pogania. Po co?',
+      'Administrator może naprawić konto bez Twojego hasła.',
+    ],
+    explanation: [
+      'Straszenie i pośpiech to sztuczka oszustów. Nikt uczciwy nie prosi o hasło w wiadomości.',
+      'Brawo! Drzwi tylko sprawdzały, czy dasz się nabrać.',
+    ],
+  },
+  hard: {
+    kind: 'one',
+    title: 'Drzwi, które udają',
+    question:
+      'Drzwi piszczą: „Tu administrator! Wysłałem Ci kod SMS. Odczytaj mi go, a odblokuję konto”. Co robisz?',
+    options: [
+      { text: 'Odczytuję. Kod to przecież nie hasło.', right: false },
+      {
+        text: 'Nie podaję kodu i sprawdzam konto, wpisując adres strony samodzielnie.',
+        right: true,
+      },
+      { text: 'Proszę o drugi kod, żeby się upewnić.', right: false },
+      { text: 'Podaję kod, ale zmieniam jedną cyfrę.', right: false },
+    ],
+    hints: [
+      'Kod z SMS-a to drugi klucz do konta.',
+      'Kto ma hasło i kod, ten wejdzie na konto zamiast Ciebie.',
+    ],
+    explanation: [
+      'Kod jest tylko dla Ciebie, tak samo jak hasło. Kto o niego prosi, próbuje się włamać.',
+      'Brawo! Drzwi tylko sprawdzały, czy dasz się nabrać.',
     ],
   },
 };

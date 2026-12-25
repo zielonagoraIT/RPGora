@@ -8,7 +8,7 @@ import {
   type SportsCard,
 } from './content/finds';
 import { itemTexts } from './content/items';
-import { cellarsWithSecrets, chestKey, pieceKey } from './content/underground';
+import { cellars, cellarsWithSecrets, chestKey, glowKey, pieceKey } from './content/underground';
 import { wayTo as wayBetween } from './content/ways';
 import type { Position } from './core/city-map';
 import { addFound, splitFound } from './core/finds';
@@ -133,6 +133,10 @@ export function startFinds(options: FindOptions): Finds {
           pieces: inCellars(pieceKey),
           secrets: inCellars(chestKey),
           all: cellarsWithSecrets.length,
+          letters: cellars
+            .filter(({ id }) => save().underground?.includes(glowKey(id)))
+            .map(({ letter }) => letter),
+          signs: cellars.length,
         },
         records: save().records ?? noRecords,
       });

@@ -41,6 +41,8 @@ export function powersOf(
       [hat === 'postman-cap', 'spam'],
       [amulet === 'cat-eye', 'rat'],
       [trinket === 'whistle', 'pigeon'],
+      [amulet === 'wooden-bat', 'bat'],
+      [amulet === 'wooden-bat', 'ghost'],
     ),
     restPerPoint: restPerPoint * wreath * amber * (trinket === 'thermos' ? 0.7 : 1),
     healing: upgraded.includes('first-aid') ? BEST_HEALING : plainPowers.healing,

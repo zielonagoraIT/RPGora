@@ -5,7 +5,9 @@ import type { FoodPost } from '../core/food';
 import { quicker, steadyPace, type PlayerPlace } from '../core/movement';
 import { readRoom, type Room } from '../core/room';
 import type { Walls } from '../core/room-art';
+import { LAMP_RADIUS } from '../core/light';
 import { showRoom } from './camera';
+import { Darkness } from './darkness';
 import { FightLayer, type FightOptions } from './fight-layer';
 import { drawRoom } from './room-drawing';
 import { WalkingHero, type Outfit } from './walking-hero';
@@ -18,6 +20,8 @@ export interface UndergroundOptions extends FightOptions, Outfit {
   readonly start: PlayerPlace;
   readonly opponents: readonly OpponentPost[];
   readonly food: readonly FoodPost[];
+  /** How far the lantern shines in a dark cellar. Missing where there is light. */
+  readonly lanternRadius?: number | undefined;
   /** Called with the first place and then on every tile the hero enters. */
   readonly onMoved: (place: Position) => void;
   /** Called when the hero walks onto the stairs or into a passage. */
@@ -31,6 +35,7 @@ export class UndergroundScene extends Phaser.Scene {
   private drawn: Phaser.GameObjects.Image[] = [];
   private hero!: WalkingHero;
   private fight!: FightLayer;
+  private darkness?: Darkness | undefined;
   private over = false;
 
   constructor() {
@@ -62,6 +67,8 @@ export class UndergroundScene extends Phaser.Scene {
       place: start,
       pace: quicker(steadyPace, powers?.haste ?? 0),
     });
+    this.darkness = this.options.lanternRadius ? new Darkness(this, this.room) : undefined;
+    this.shine();
     showRoom(this, this.room, this.hero.sprite);
     this.fight = new FightLayer(this, map, createFight(opponents, toy, powers, food), {
       ...(onFightChanged && { onFightChanged }),
@@ -85,6 +92,16 @@ export class UndergroundScene extends Phaser.Scene {
     this.room = readRoom(rows);
     this.drawn = drawRoom(this, this.room, this.options.walls);
     this.cameras.main.shake(150, 0.003);
+    this.shine();
+  }
+
+  private shine(): void {
+    const { lanternRadius } = this.options;
+    if (!this.darkness || !lanternRadius) return;
+    const lamps = this.room.tiles.flatMap((row, y) =>
+      row.flatMap((tile, x) => (tile === 'lit-lamp' ? [{ x, y, radius: LAMP_RADIUS }] : [])),
+    );
+    this.darkness.shine(this.hero.position, lanternRadius, lamps);
   }
 
   override update(_time: number, delta: number): void {
@@ -100,6 +117,7 @@ export class UndergroundScene extends Phaser.Scene {
       }
       this.options.onMoved({ x, y });
     }
+    this.shine();
     this.fight.update(this.hero.sprite, { ...this.hero.position, facing }, delta);
   }
 }

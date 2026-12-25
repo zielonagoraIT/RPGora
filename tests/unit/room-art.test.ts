@@ -19,7 +19,7 @@ it.each([...whole, ...Object.entries(standingArt)])('%s is as wide as a tile', (
 });
 
 it('has a drawing for everything that can be in a room', () => {
-  const [tiles = []] = readRoom(['.#DEblLSnmcoVWXYZvwxyzrguRGU/PAB>']).tiles;
+  const [tiles = []] = readRoom(['.#DEblLSnmcoVWXYZvwxyzrguRGU/PABC>tTfF']).tiles;
   const drawn = new Set([...Object.keys(roomArt), ...Object.keys(standingArt)]);
   expect(tiles.filter((tile) => !drawn.has(tile))).toEqual([]);
 });

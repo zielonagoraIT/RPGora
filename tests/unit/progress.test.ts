@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cellarQuest } from '../../src/content/cellar-quest';
 import { clockQuest } from '../../src/content/clock-quest';
 import { fountainQuest, valves } from '../../src/content/fountain-quest';
+import { darkQuest } from '../../src/content/dark-cellar';
 import { keyQuest } from '../../src/content/key-cellar';
 import { leverQuest } from '../../src/content/lever-cellar';
 import { pigeonQuest } from '../../src/content/pigeon-quest';
@@ -72,7 +73,7 @@ describe('the level of a saved hero', () => {
     expect([clockQuest, cellarQuest].map(worth)).toEqual([200, 200]);
     expect([pigeonQuest, fountainQuest].map(worth)).toEqual([150, 150]);
     // The other points of a cellar are behind its cracked wall.
-    expect([leverQuest, keyQuest].map(worth)).toEqual([100, 100]);
+    expect([leverQuest, keyQuest, darkQuest].map(worth)).toEqual([100, 100, 100]);
   });
 
   it('counts the first win over each kind, and nothing twice', () => {

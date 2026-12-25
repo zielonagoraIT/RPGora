@@ -22,7 +22,14 @@ export interface CollectionsState {
     readonly way: string | undefined;
   }[];
   /** How many cellars have given their piece of the plan and their secret. */
-  readonly cellars: { readonly pieces: number; readonly secrets: number; readonly all: number };
+  readonly cellars: {
+    readonly pieces: number;
+    readonly secrets: number;
+    readonly all: number;
+    /** What the glowing signs found so far say. */
+    readonly letters: readonly string[];
+    readonly signs: number;
+  };
   readonly records: Records;
 }
 
@@ -65,6 +72,7 @@ export function showCollections(root: HTMLElement, state: CollectionsState): voi
     element('h3', { text: undergroundTexts.heading }),
     element('p', { text: undergroundTexts.pieces(cellars.pieces, cellars.all) }),
     element('p', { text: undergroundTexts.secrets(cellars.secrets, cellars.all) }),
+    element('p', { text: undergroundTexts.signs(cellars.letters, cellars.signs) }),
     element('p', { className: 'hint', text: undergroundTexts.hint }),
 
     element('h3', { text: findTexts.records }),

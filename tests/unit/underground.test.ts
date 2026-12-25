@@ -4,6 +4,7 @@ import {
   keyHatch,
   keyQuest,
   locksmith,
+  phonePassword,
   safePassword,
   strongPassword,
 } from '../../src/content/key-cellar';
@@ -14,6 +15,7 @@ import {
   cellars,
   chestKey,
   gatesMoved,
+  hasLantern,
   openCellarAt,
   pieceKey,
   usedIn,
@@ -238,6 +240,60 @@ describe('the cellar with keys', () => {
   });
 });
 
+describe('the dark cellar', () => {
+  const cellar = cellars.find(({ dark }) => dark);
+  if (!cellar) throw new Error('There is no dark cellar');
+  const { plan } = cellar;
+
+  it('opens the gate to the plan when the third lamp is lit, in any order', () => {
+    for (const level of levels) {
+      const mechanism = plan.mechanism[level];
+      expect(openGates(mechanism, ['7', '5'])).toEqual([]);
+      expect(openGates(mechanism, ['7', '5', '6'])).toEqual(['Y']);
+    }
+    const lit = useFixture(useFixture([], '5'), '5');
+    expect(lit).toEqual(['5']);
+    expect(readRoom(drawCellar(plan, 'easy', lit)).tiles[2]?.[3]).toBe('lit-lamp');
+    expect(readRoom(drawCellar(plan, 'easy', lit)).tiles[2]?.[21]).toBe('lamp');
+  });
+
+  it('offers nothing from behind a wall that still stands', () => {
+    const ids = (used: string[]) => fixturesOf(plan, used).map(({ id }) => id);
+    expect(ids([])).not.toContain('c');
+    expect(ids(['S'])).toContain('c');
+  });
+
+  it('begins with the lantern in hand', () => {
+    expect(hasLantern({ done: [], visited: [] })).toBe(false);
+    expect(hasLantern({ done: [cellar.opensAfter], visited: [] })).toBe(true);
+  });
+});
+
+describe('glowing signs', () => {
+  it('are in every cellar, each with a letter of its own, seen only with the lantern', () => {
+    for (const { plan } of cellars) {
+      const glows = (lantern: boolean) =>
+        fixturesOf(plan, ['S'], lantern).filter(({ id }) => id === 't').length;
+      expect([glows(false), glows(true)]).toEqual([0, 1]);
+      const shown = (lantern: boolean, used: string[] = []) =>
+        readRoom(drawCellar(plan, 'easy', used, lantern)).tiles.flat();
+      expect(shown(false)).not.toContain('glowing-sign');
+      expect(shown(true)).toContain('glowing-sign');
+      expect(shown(true, ['t'])).toContain('read-sign');
+    }
+    const letters = cellars.map(({ letter }) => letter);
+    expect(new Set(letters).size).toBe(cellars.length);
+  });
+
+  it('can be read from where the hero can stand', () => {
+    for (const { plan } of cellars) {
+      const sign = fixturesOf(plan, [], true).find(({ id }) => id === 't');
+      const below = sign && neighbour(sign, 'down');
+      expect(below && isWalkable(wholeRoom(plan), below)).toBe(true);
+    }
+  });
+});
+
 describe('the passages', () => {
   it('lead back to where they came from, and ask for the same password there', () => {
     for (const { id, plan } of cellars) {
@@ -259,7 +315,7 @@ describe('the passages', () => {
   });
 
   it('have passwords with a reason for every answer', () => {
-    for (const { easy, hard } of [strongPassword, safePassword]) {
+    for (const { easy, hard } of [strongPassword, safePassword, phonePassword]) {
       expect(easy.question).not.toBe(hard.question);
       for (const puzzle of [easy, hard]) {
         if (puzzle.kind === 'number') throw new Error('A password is chosen');
@@ -295,6 +351,7 @@ describe('what the save keeps about cellars', () => {
     const save = { hero: { name: 'Łucja', look: defaultLook } };
     const underground = [chestKey('levers'), pieceKey('levers'), 'levers:1'];
     expect(heroLevel({ ...save, underground }).points).toBe(15);
+    expect(heroLevel({ ...save, underground: ['levers:t', 'levers:t'] }).points).toBe(5);
   });
 });
 
