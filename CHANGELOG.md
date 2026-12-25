@@ -12,7 +12,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - A minimap with an arrow on its edge, an arrow beside the hero, and a larger one above the place to go to.
 - Both quests can be played in any order, also at the same time.
 - Wine Hill, the second district: vineyards to walk through, the palm house with its old cottage, a gardener, food, opponents and a seventh postcard.
-- A bus between three stops, two in the old town and one on Wine Hill. When a goal is in the other district, the arrow leads to the stop.
+- A bus between six stops, all that OpenStreetMap has in the two districts: five in the old town and one on Wine Hill. When a goal is in the other district, the arrow leads to the stop.
 - A kick scooter, quicker than running, with a button and the H key. The hero always wears a helmet on it.
 - Levels 6 and 7. Each lets the player make one learned skill better: logic helps twice in a puzzle, history has one more question for everyone, messages give up at once and leave new advice, and fruit and vegetables give back half as much life again.
 - Five points for the first win over each kind of opponents. Later wins give nothing, and players who have finished a quest get the points for its fights.

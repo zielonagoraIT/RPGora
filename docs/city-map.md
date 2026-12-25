@@ -26,7 +26,7 @@ flowchart LR
 
 - **A street or building is wrong.** Correct it in [OpenStreetMap](https://www.openstreetmap.org), then run `city:fetch` and `city:build`.
 - **A building should look like the real one.** Add its OpenStreetMap id to `LANDMARK_LOOKS`.
-- **A new district.** Add its region and start to `src/content/districts.ts`, run `npm run city:fetch -- its-id`, and add its map to `buildCity`. Give it a stop in `src/content/bus.ts`. Regions must not overlap. Never move `ANCHOR`. The reasons are in [ADR 0007](adr/0007-districts.md).
+- **A new district.** Add its region and start to `src/content/districts.ts`, run `npm run city:fetch -- its-id`, and add its map to `buildCity`. Give it all its real stops in `src/content/bus.ts`; a test compares them with OpenStreetMap. Regions must not overlap. Never move `ANCHOR`. The reasons are in [ADR 0007](adr/0007-districts.md).
 - **A new postcard.** Add it to `src/content/postcards.ts` and draw it under the same id in `postcards.ts`, with its fact in [facts](facts.md).
 
 ## Landmarks and their photographs
