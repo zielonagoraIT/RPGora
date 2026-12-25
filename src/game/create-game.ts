@@ -8,6 +8,7 @@ import { CHOOSE_EVENT, LURE_EVENT, POWERS_EVENT, THROW_EVENT } from './fight-lay
 import type { Facing } from '../core/movement';
 import type { GroundThing } from './ground-markers';
 import { isGamePaused, rememberPause } from './pause';
+import type { OnCaught, StreetSight } from './street-layer';
 import type { SceneryProp } from './scenery';
 import { TitleScene } from './title-scene';
 import { RoomScene, type RoomOptions } from './room-scene';
@@ -36,6 +37,8 @@ export interface Game {
   readonly setPowers: (powers: HeroPowers) => void;
   readonly markPostcards: (places: readonly Position[]) => void;
   readonly markFinds: (things: readonly GroundThing[]) => void;
+  /** Shows the little scenes on the street, and tells when somebody who ran away is caught. */
+  readonly showStreet: (sights: readonly StreetSight[], onCaught: OnCaught) => void;
   /** Shows what quests have changed in the city, now and whenever the hero returns to it. */
   readonly showScenery: (props: readonly SceneryProp[]) => void;
   /**
@@ -94,6 +97,9 @@ export function createGame(parent: HTMLElement): Game {
     },
     markFinds: (things) => {
       city.markFinds(things);
+    },
+    showStreet: (sights, onCaught) => {
+      city.showStreet(sights, onCaught);
     },
     showScenery: (props) => {
       city.showScenery(props);

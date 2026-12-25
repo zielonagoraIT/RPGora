@@ -10,7 +10,10 @@ export interface Person extends Position {
 }
 
 /** Draws a resident facing the viewer. */
-export function drawPerson(scene: Phaser.Scene, { id, look, x, y }: Person): void {
+export function drawPerson(
+  scene: Phaser.Scene,
+  { id, look, x, y }: Person,
+): Phaser.GameObjects.Image {
   const key = `person-${id}`;
   if (!scene.textures.exists(key)) {
     const size = HERO_FRAME_SIZE;
@@ -20,7 +23,7 @@ export function drawPerson(scene: Phaser.Scene, { id, look, x, y }: Person): voi
     texture.refresh();
   }
   const bottom = (y + 1) * TILE_SIZE;
-  scene.add
+  return scene.add
     .image((x + 0.5) * TILE_SIZE, bottom, key)
     .setOrigin(0.5, 1)
     .setDepth(bottom);
