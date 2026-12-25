@@ -40,7 +40,7 @@ The game is written by [Claude Code](https://claude.com/claude-code), an AI codi
 
 ## Licence
 
-© 2026 The RPGóra authors. [All rights reserved](LICENSE).
+© 2026 [ruxgame.com](https://www.ruxgame.com). [All rights reserved](LICENSE).
 
 You may play the game for free at [rpgora.cowzg.pl](https://rpgora.cowzg.pl) and read the source here. To copy, change or publish any part of the code, drawings, story or texts, ask for consent first by opening an issue.
 
