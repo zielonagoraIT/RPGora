@@ -54,6 +54,8 @@ export interface Progress {
   readonly puzzleHelp: () => PuzzleHelp;
   /** Shows the statistics to a player whose save is older than they are. */
   readonly introduceStats: () => void;
+  /** Lets the player share out all points again, not only the waiting ones. */
+  readonly shareOutAgain: () => void;
   /**
    * Tells about a new level and new things, after the text given here. Called when no window
    * covers the message.
@@ -99,9 +101,13 @@ export function startProgress(options: ProgressOptions): Progress {
     game.dressHero(next.hat);
   };
 
-  const openStats = (onClosed: () => void, news = false): void => {
+  const openStats = (
+    onClosed: () => void,
+    { news = false, again = false }: { news?: boolean; again?: boolean } = {},
+  ): void => {
     showStatsWindow(ui, {
       stats: stats(),
+      ...(!again && save().stats && { kept: stats() }),
       level: level(),
       news,
       onChange: (next) => {
@@ -140,7 +146,9 @@ export function startProgress(options: ProgressOptions): Progress {
         open.call(waiting());
         game.setPowers(powers());
       },
-      onStats: openStats,
+      onStats: (onClosed) => {
+        openStats(onClosed);
+      },
       onToy: take,
       onHat: (hat) => {
         wear(toggleHat(gear(), hat));
@@ -179,11 +187,17 @@ export function startProgress(options: ProgressOptions): Progress {
       if (save().stats || introduced) return;
       introduced = true;
       const resume = pause();
-      openStats(() => {
-        // Kept even without a change, so this window comes only once.
-        keep({ stats: stats() });
-        resume();
-      }, true);
+      openStats(
+        () => {
+          // Kept even without a change, so this window comes only once.
+          keep({ stats: stats() });
+          resume();
+        },
+        { news: true },
+      );
+    },
+    shareOutAgain() {
+      openStats(pause(), { again: true });
     },
     announce(first) {
       const news = first ? [first] : [];

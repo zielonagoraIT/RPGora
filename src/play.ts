@@ -8,6 +8,7 @@ import { foodMessage, foodTexts } from './content/food';
 import { historyAt } from './content/history';
 import { findTexts } from './content/finds';
 import { fountainScenery } from './content/fountain-quest';
+import { trainer, trainerDialogue, trainerTexts } from './content/trainer';
 import { gearTexts } from './content/items';
 import { questTexts } from './content/pl';
 import { scooterTexts } from './content/scooter';
@@ -187,6 +188,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       ...usablePlaces(quest()),
       ...chessResidents,
       ...busStops,
+      trainer,
       ...finds.closedChests(),
       ...street.places(),
     ];
@@ -204,6 +206,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     const place = nearbyPlace();
     const stop = busStops.find(({ id }) => id === place?.id);
     if (stop) waitForBus(stop);
+    else if (place === trainer) train();
     else if (place && !isHandledElsewhere(place.id)) talk(place);
   }
 
@@ -258,6 +261,28 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         if (!puzzle) return;
         if (isRoom(puzzle)) rooms.enter(puzzle);
         else if (isPuzzle(puzzle)) ask(puzzle, place);
+      }),
+    });
+  }
+
+  function train(): void {
+    let again = false;
+    showDialogue(ui, trainerDialogue(current.hero.name), {
+      look: trainer.look,
+      ending: {
+        question: trainerTexts.question,
+        choices: [
+          {
+            text: trainerTexts.yes,
+            onChoose: () => {
+              again = true;
+            },
+          },
+          { text: trainerTexts.no, onChoose: () => undefined },
+        ],
+      },
+      onClosed: closed(() => {
+        if (again) progress.shareOutAgain();
       }),
     });
   }

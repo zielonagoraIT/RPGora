@@ -18,6 +18,8 @@ import { button, element } from './dom';
 export interface StatPickerOptions {
   readonly stats: Stats;
   readonly level: number;
+  /** What cannot be taken back any more. Without it all points can be shared out again. */
+  readonly kept?: Stats;
   readonly onChange: (stats: Stats) => void;
 }
 
@@ -32,7 +34,12 @@ export function statBoxes(value: number): HTMLElement {
 }
 
 /** Shares out points between the statistics: for a new hero and after every new level. */
-export function createStatPicker({ stats: first, level, onChange }: StatPickerOptions) {
+export function createStatPicker({
+  stats: first,
+  level,
+  kept = plainStats,
+  onChange,
+}: StatPickerOptions) {
   let stats = first;
   const left = element('p', { className: 'tagline' });
   left.setAttribute('role', 'status');
@@ -46,7 +53,7 @@ export function createStatPicker({ stats: first, level, onChange }: StatPickerOp
     const { name, description } = statTexts[id];
     const value = element('span', { className: 'stat-value' });
     const take = button('−', () => {
-      change(lowerStat(stats, id));
+      change(lowerStat(stats, id, kept));
       // A disabled button would drop the keyboard focus.
       if (take.disabled) add.focus();
     });
@@ -74,7 +81,7 @@ export function createStatPicker({ stats: first, level, onChange }: StatPickerOp
           statBoxes(stats[id]),
           element('span', { text: statsTexts.value(stats[id], HIGHEST_STAT) }),
         );
-        take.disabled = !canLower(stats, id);
+        take.disabled = !canLower(stats, id, kept);
         add.disabled = !canRaise(stats, id, level);
       },
     };
@@ -84,8 +91,8 @@ export function createStatPicker({ stats: first, level, onChange }: StatPickerOp
     change(shareOutPoints(stats, level));
     if (shareOut.disabled) startAgain.focus();
   });
-  const startAgain = button(statsTexts.startAgain, () => {
-    change(plainStats);
+  const startAgain = button(kept === plainStats ? statsTexts.startAgain : statsTexts.undo, () => {
+    change(kept);
     shareOut.focus();
   });
 
@@ -94,7 +101,7 @@ export function createStatPicker({ stats: first, level, onChange }: StatPickerOp
     left.textContent = statsTexts.left(points);
     for (const line of rows) line.refresh();
     shareOut.disabled = points === 0;
-    startAgain.disabled = !STAT_IDS.some((id) => canLower(stats, id));
+    startAgain.disabled = !STAT_IDS.some((id) => canLower(stats, id, kept));
   }
   refresh();
   return element(
