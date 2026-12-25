@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { cellarQuest } from '../../src/content/cellar-quest';
 import { clockQuest } from '../../src/content/clock-quest';
+import { fountainQuest, valves } from '../../src/content/fountain-quest';
+import { pigeonQuest } from '../../src/content/pigeon-quest';
 import { historyAt } from '../../src/content/history';
 import { chessResidents } from '../../src/content/chess';
 import { chests, figures } from '../../src/content/finds';
 import { postcards } from '../../src/content/postcards';
 import { beatenKinds, FIRST_WIN_POINTS, heroLevel, stepPoints } from '../../src/content/progress';
-import { questPlaces, story } from '../../src/content/story';
+import { questPlaces, story, type StepId } from '../../src/content/story';
 import { opponentKinds } from '../../src/core/combat';
 import { defaultLook } from '../../src/core/hero';
 import { levelAt, sumPoints } from '../../src/core/progress';
@@ -58,11 +61,11 @@ describe('the level of a saved hero', () => {
     expect(heroLevel(saved(steps, [])).level).toBe(4);
   });
 
-  it('grows by the same amount with each of the two quests', () => {
-    const worth = (from: number, to: number) =>
-      story.slice(from, to).reduce((sum, { id }) => sum + stepPoints[id], 0);
-    expect(worth(0, steps.length)).toBe(200);
-    expect(worth(steps.length, story.length)).toBe(200);
+  it('grows by the same amount with each big quest, and with each small one', () => {
+    const worth = (quest: readonly { readonly id: StepId }[]) =>
+      quest.reduce((sum, { id }) => sum + stepPoints[id], 0);
+    expect([clockQuest, cellarQuest].map(worth)).toEqual([200, 200]);
+    expect([pigeonQuest, fountainQuest].map(worth)).toEqual([150, 150]);
   });
 
   it('counts the first win over each kind, and nothing twice', () => {
@@ -159,7 +162,12 @@ describe('questions about history', () => {
 
   it('have answers at nearly every place, and none where there is nothing to ask', () => {
     const silent = questPlaces.filter(({ id }) => historyAt(id, 'easy').length === 0);
-    expect(silent.map(({ id }) => id)).toEqual(['tower-door']);
+    expect(silent.map(({ id }) => id)).toEqual([
+      'tower-door',
+      ...valves.map(({ id }) => id),
+      'fountain',
+      'cork',
+    ]);
   });
 
   it('get a second one at the same places after the upgrade', () => {

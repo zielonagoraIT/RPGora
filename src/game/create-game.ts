@@ -1,13 +1,14 @@
 import Phaser from 'phaser';
 import type { Position } from '../core/city-map';
 import { CityScene, type WalkOptions } from './city-scene';
-import type { HeroPowers } from '../core/combat';
+import type { HeroPowers, OpponentPost } from '../core/combat';
 import type { HatId } from '../core/gear';
 import type { ToyId } from '../core/toys';
 import { CHOOSE_EVENT, LURE_EVENT, POWERS_EVENT, THROW_EVENT } from './fight-layer';
 import type { Facing } from '../core/movement';
 import type { GroundThing } from './ground-markers';
 import { isGamePaused, rememberPause } from './pause';
+import type { SceneryProp } from './scenery';
 import { TitleScene } from './title-scene';
 import { RoomScene, type RoomOptions } from './room-scene';
 import { rememberSteering } from './walk-input';
@@ -35,6 +36,13 @@ export interface Game {
   readonly setPowers: (powers: HeroPowers) => void;
   readonly markPostcards: (places: readonly Position[]) => void;
   readonly markFinds: (things: readonly GroundThing[]) => void;
+  /** Shows what quests have changed in the city, now and whenever the hero returns to it. */
+  readonly showScenery: (props: readonly SceneryProp[]) => void;
+  /**
+   * Adds these opponents to those who always wait in the city, each one once until the hero comes
+   * back from elsewhere. A hero who loses near `rest` gets up there.
+   */
+  readonly bringOpponents: (posts: readonly OpponentPost[], rest: Position) => void;
   /** Puts another hat on the hero in the city, or takes it off. */
   readonly dressHero: (hat: HatId | undefined) => void;
   /**
@@ -86,6 +94,12 @@ export function createGame(parent: HTMLElement): Game {
     },
     markFinds: (things) => {
       city.markFinds(things);
+    },
+    showScenery: (props) => {
+      city.showScenery(props);
+    },
+    bringOpponents: (posts, rest) => {
+      city.bringOpponents(posts, rest);
     },
     moveHero: (to, bus) => {
       if (game.scene.isActive('city')) city.moveHero(to, bus);

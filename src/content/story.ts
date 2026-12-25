@@ -1,4 +1,25 @@
 import { gardener, gardenerDialogue } from './gardener';
+import {
+  cork,
+  fountainDialogueAt,
+  fountainGoals,
+  fountainPlaces,
+  fountainPuzzles,
+  fountainQuest,
+  flautist,
+  type FountainPuzzleId,
+  type FountainStepId,
+} from './fountain-quest';
+import {
+  baker,
+  flocksNow,
+  pigeonDialogueAt,
+  pigeonGoals,
+  pigeonPuzzles,
+  pigeonQuest,
+  type PigeonPuzzleId,
+  type PigeonStepId,
+} from './pigeon-quest';
 import type { Level, Puzzle } from '../core/puzzle';
 import {
   currentStep,
@@ -25,6 +46,7 @@ import {
   puzzles as clockPuzzles,
   questPlaces as clockPlaces,
   residents as clockResidents,
+  type Destination,
   type Dialogue,
   type PuzzleId as ClockPuzzleId,
   type QuestPlace,
@@ -32,7 +54,7 @@ import {
   type StepId as ClockStepId,
 } from './clock-quest';
 
-export type QuestId = 'clock' | 'cellar';
+export type QuestId = 'clock' | 'cellar' | 'pigeons' | 'fountain';
 
 /**
  * Every quest is open from the beginning, and all of them share one state in the save. Ids of
@@ -41,23 +63,45 @@ export type QuestId = 'clock' | 'cellar';
 export const quests = [
   { id: 'clock', name: 'Zegar, który zgubił godzinę', steps: clockQuest },
   { id: 'cellar', name: 'Duchy w piwnicy', steps: cellarQuest },
+  { id: 'pigeons', name: 'Gołębie kontra precle', steps: pigeonQuest },
+  { id: 'fountain', name: 'Fontanna bez wody', steps: fountainQuest },
 ] as const satisfies readonly { id: QuestId; name: string; steps: QuestPlan }[];
 
 /** The steps of all quests. */
-export const story = [...clockQuest, ...cellarQuest];
+export const story = [...clockQuest, ...cellarQuest, ...pigeonQuest, ...fountainQuest];
 type StoryStep = (typeof story)[number];
-export type StepId = ClockStepId | CellarStepId;
-export type PuzzleId = ClockPuzzleId | 'grapes';
+export type StepId = ClockStepId | CellarStepId | PigeonStepId | FountainStepId;
+export type PuzzleId = ClockPuzzleId | 'grapes' | PigeonPuzzleId | FountainPuzzleId;
 
-export const residents: readonly Resident[] = [...clockResidents, winemaker, gardener];
-export const questPlaces: readonly QuestPlace[] = [...clockPlaces, winemaker, cellarDoor, gardener];
+export const residents: readonly Resident[] = [
+  ...clockResidents,
+  winemaker,
+  gardener,
+  baker,
+  flautist,
+];
+export const questPlaces: readonly QuestPlace[] = [
+  ...clockPlaces,
+  winemaker,
+  cellarDoor,
+  gardener,
+  baker,
+  ...fountainPlaces,
+];
 
 export const puzzles: Record<PuzzleId, Record<Level, Puzzle>> = {
   ...clockPuzzles,
   grapes: grapesPuzzle,
+  ...pigeonPuzzles,
+  ...fountainPuzzles,
 };
 
-const goals: Record<StepId, string> = { ...clockGoals, ...cellarGoals };
+const goals: Record<StepId, string> = {
+  ...clockGoals,
+  ...cellarGoals,
+  ...pigeonGoals,
+  ...fountainGoals,
+};
 
 const stepsOf = (quest: QuestId): readonly StoryStep[] =>
   quests.find(({ id }) => id === quest)?.steps ?? [];
@@ -72,11 +116,16 @@ export function goalOf(quest: QuestId, state: QuestState): string | undefined {
 export const targetIds = (quest: QuestId, state: QuestState): readonly string[] =>
   targets(stepsOf(quest), state);
 
-/** The places on the map to go to now. */
-export function targetPlaces(quest: QuestId, state: QuestState): readonly QuestPlace[] {
+/** The places on the map to go to now. A flock of pigeons is one too, though nobody talks to it. */
+export function targetPlaces(quest: QuestId, state: QuestState): readonly Destination[] {
   const wanted = targetIds(quest, state);
-  return questPlaces.filter(({ id }) => wanted.includes(id));
+  const places = questPlaces.filter(({ id }) => wanted.includes(id));
+  return quest === 'pigeons' ? [...places, ...flocksNow(state)] : places;
 }
+
+/** The places where the hero can do something now. The cork cannot be picked up twice. */
+export const usablePlaces = (state: QuestState): readonly QuestPlace[] =>
+  questPlaces.filter(({ id }) => id !== cork.id || isWanted(state, id));
 
 /** Whether any quest needs the hero here now. */
 export const isWanted = (state: QuestState, place: string): boolean =>
@@ -111,6 +160,8 @@ function moveOn(state: QuestState, act: (steps: QuestPlan) => QuestState): Quest
 
 export function dialogueAt(place: QuestPlace, state: QuestState, heroName: string): Dialogue {
   if (place.id === gardener.id) return gardenerDialogue(heroName);
+  if (place.id === baker.id) return pigeonDialogueAt(state, heroName);
+  if (fountainPlaces.includes(place)) return fountainDialogueAt(place, state, heroName);
   const inCellarQuest = place.id === winemaker.id || place.id === cellarDoor.id;
   return (inCellarQuest ? cellarDialogueAt : clockDialogueAt)(place, state, heroName);
 }

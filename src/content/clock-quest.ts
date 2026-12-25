@@ -34,10 +34,14 @@ export const clockQuest: readonly ClockStep[] = [
   { id: 'ending', visits: ['halina'] },
 ];
 
-export interface QuestPlace extends Place {
-  readonly name: string;
+/** Somewhere an arrow can lead. */
+export interface Destination extends Place {
   /** For the line that shows the way, which has little room on a phone. */
   readonly shortName: string;
+}
+
+export interface QuestPlace extends Destination {
+  readonly name: string;
   /** What the button says when the hero is close enough. */
   readonly action: string;
 }

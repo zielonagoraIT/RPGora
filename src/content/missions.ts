@@ -3,7 +3,7 @@ import { splitFound } from '../core/finds';
 import { newQuest } from '../core/quest';
 import type { SaveGame } from '../core/save';
 import { chessResidents } from './chess';
-import type { QuestPlace } from './clock-quest';
+import type { Destination } from './clock-quest';
 import { chests } from './finds';
 import { goalOf, quests, targetPlaces, type QuestId } from './story';
 
@@ -17,7 +17,7 @@ export interface Mission {
   /** What to do now, or what has been achieved. */
   readonly goal: string;
   /** Where to go now, in any order. Empty when the next step needs no walking. */
-  readonly places: readonly QuestPlace[];
+  readonly places: readonly Destination[];
   readonly done: boolean;
 }
 
@@ -35,12 +35,14 @@ export const missionTexts = {
   zoomOut: 'Oddal mapę',
   finished: (name: string) => `Misja ukończona: „${name}”! Następną wybierzesz na mapie.`,
   /** Shown instead of a goal when no quest is left. */
-  allFinished: 'Duchy i zegar mają spokój! Miasto jest Twoje. Ciąg dalszy nastąpi.',
+  allFinished: 'Całe miasto ma spokój! Jest Twoje. Ciąg dalszy nastąpi.',
 } as const;
 
 const QUEST_DONE: Record<QuestId, string> = {
   clock: 'Zegar na ratuszu znowu chodzi.',
   cellar: 'W piwnicy pana Wita jest spokój.',
+  pigeons: 'Precle pana Bruna są bezpieczne.',
+  fountain: 'Fontanna przy filharmonii znowu tryska.',
 };
 
 type Deeds = Pick<SaveGame, 'quest' | 'chess' | 'chests'>;

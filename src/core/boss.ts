@@ -1,4 +1,5 @@
 import {
+  addOpponents,
   createOpponent,
   masksOf,
   opponentKinds,
@@ -20,8 +21,7 @@ export const isBoss = ({ kind }: Pick<Opponent, 'kind'>): boolean => masksOf(kin
 
 /** For a boss who shows up during a fight, after everyone else has gone. */
 export function addBoss(fight: Fight, post: OpponentPost): Fight {
-  const id = Math.max(-1, ...fight.opponents.map((opponent) => opponent.id)) + 1;
-  return { ...fight, opponents: [...fight.opponents, createOpponent(id, post)] };
+  return addOpponents(fight, [post]);
 }
 
 /**

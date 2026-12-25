@@ -87,6 +87,7 @@ export const fightTexts = {
   firstWin: (points: number) => `Pierwsza taka wygrana: ${String(points)} punktów!`,
   gaveUp: {
     pigeon: 'Gołąb obraził się i odleciał.',
+    'pigeon-chief': 'Gruchacz obraził się najbardziej ze wszystkich i odleciał.',
     rat: 'Pisk! Szczur uciekł w stronę piwnic.',
     spam: 'Natrętna wiadomość zmieniła się w papierowy samolocik.',
     impostor: 'Maska spadła!',

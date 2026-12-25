@@ -154,4 +154,9 @@ describe('powers', () => {
     );
     expect(powersOf([], { trinket: 'reflector' }).safeTime).toBeGreaterThan(plainPowers.safeTime);
   });
+
+  it('come from the things won with pigeons and with the fountain', () => {
+    expect(powersOf([], { trinket: 'whistle' }).hiddenFrom).toEqual(['pigeon']);
+    expect(powersOf([], { amulet: 'cork' }).life).toBe(plainPowers.life + 20);
+  });
 });

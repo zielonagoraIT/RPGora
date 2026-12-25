@@ -26,6 +26,14 @@ const answers: Readonly<Record<string, readonly string[]>> = {
     'Ten stary domek stoi tu od 1818 roku. Zbudował go winiarz August Grempler.',
     'Palmy wprowadziły się dużo później. Pierwszą szklarnię postawiono za domkiem w 1961 roku.',
   ],
+  bruno: [
+    'Wiesz, skąd wzięły się gołębie w miastach? Ich przodkowie to gołębie skalne z wysokich klifów.',
+    'Dlatego parapety i gzymsy tak im się podobają. To dla nich takie małe skały!',
+  ],
+  nina: [
+    'Ten plac wygląda tak od 2018 roku. Wtedy go przebudowano i powstały dwie fontanny.',
+    'Jest tu nawet amfiteatr na około 300 osób. W sam raz na koncerty!',
+  ],
   'cellar-door': [
     'Po co kopano piwnice tak głęboko? Pod ziemią temperatura prawie się nie zmienia: ani latem, ani zimą.',
   ],
@@ -57,6 +65,14 @@ const moreAnswers: Readonly<Record<string, readonly string[]>> = {
   klara: [
     'Palma daktylowa rosła tu kiedyś i rosła, aż przebiła szklany dach. Roślinie nikt nie powie: dość!',
     'Dzisiejszą Palmiarnię ukończono w 2008 roku. Policz, ile ma już lat.',
+  ],
+  bruno: [
+    'Zanim pojawiły się telefony, gołębie nosiły listy. Taki gołąb umie wrócić do domu z bardzo daleka.',
+    'Moje umieją tylko wrócić do precli.',
+  ],
+  nina: [
+    'Nasza filharmonia ma patrona. To Tadeusz Baird, polski kompozytor.',
+    'Jego imię nosi od 1982 roku. Policz, ile to już lat!',
   ],
   'cellar-door': [
     'To mała piwnica. Pewna spółka winiarzy wybudowała w 1829 roku piwnice na trzy tysiące beczek!',
