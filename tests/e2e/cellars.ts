@@ -25,9 +25,33 @@ export async function continueWith(
     },
     { quest: { level: 'easy', visited: [], ...quest }, ...rest },
   );
+  await page.addInitScript(listen);
   await page.reload();
   await page.getByRole('button', { name: 'Graj dalej' }).click();
   await expect(page.locator('#game')).toHaveAttribute('data-player', /.+/);
+}
+
+/** Keeps every message shown, because the end of a fight can replace one at any moment. */
+function listen(): void {
+  const page = window as Window & { messages?: string[] };
+  if (page.messages) return;
+  const messages: string[] = [];
+  page.messages = messages;
+  new MutationObserver(() => {
+    const text = document.querySelector('[role="status"]')?.textContent;
+    if (text && text !== messages.at(-1)) messages.push(text);
+  }).observe(document, { subtree: true, childList: true, characterData: true });
+}
+
+/** Waits for a message with this text, shown since the last one a test has waited for. */
+export async function expectMessage(page: Page, text: string): Promise<void> {
+  const shown = () =>
+    page.evaluate(() => (window as Window & { messages?: string[] }).messages ?? []);
+  await expect.poll(async () => (await shown()).join('\n')).toContain(text);
+  await page.evaluate((text) => {
+    const { messages } = window as Window & { messages?: string[] };
+    messages?.splice(0, messages.findIndex((one) => one.includes(text)) + 1);
+  }, text);
 }
 
 /** Holds an arrow key until the hero is in this column or row of the cellar. */
