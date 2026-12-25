@@ -1,0 +1,108 @@
+import type { Position } from './city-map';
+import type { OpponentPost } from './combat';
+import { addFound, type Found } from './finds';
+import type { FoodPost } from './food';
+import { FACINGS, neighbour } from './movement';
+import type { Level } from './puzzle';
+
+/*
+ * Cellars to explore: levers that move gates, cracked walls and things to take. A cellar is drawn
+ * as text like any other room, see `src/core/room.ts`. What the hero has moved, opened or taken is
+ * kept as a list of signs from that drawing, and the room as it is now follows from the list.
+ */
+
+/** Signs of gates. A small letter in a finished drawing means that the gate is open. */
+export const GATES = ['W', 'X', 'Y', 'Z'] as const;
+export type Gate = (typeof GATES)[number];
+export const LEVERS = ['1', '2', '3', '4'] as const;
+export type Lever = (typeof LEVERS)[number];
+
+const STAIRS = 'E';
+const CRACK = 'S';
+const PLAN = 'm';
+const CHEST = 'c';
+const NOTE = 'n';
+/** Used once. A lever can be pulled again, and a note read again. */
+const ONCE = [CRACK, PLAN, CHEST] as const;
+export type FixtureSign = Lever | (typeof ONCE)[number] | typeof NOTE;
+
+const PULLED = 'L';
+const NOT_PULLED = 'l';
+const OPEN_CHEST = 'o';
+
+export interface Mechanism {
+  /** Gates open when nobody has touched a lever yet. */
+  readonly open: readonly Gate[];
+  /** The gates each lever moves: an open one closes, and a closed one opens. */
+  readonly levers: Readonly<Partial<Record<Lever, readonly Gate[]>>>;
+}
+
+export interface CellarPlan {
+  readonly rows: readonly string[];
+  readonly mechanism: Readonly<Record<Level, Mechanism>>;
+  readonly opponents: readonly OpponentPost[];
+  readonly food: readonly FoodPost[];
+}
+
+export interface Fixture extends Position {
+  readonly id: FixtureSign;
+}
+
+const isLever = (sign: string): sign is Lever => LEVERS.some((lever) => lever === sign);
+const isGate = (sign: string): sign is Gate => GATES.some((gate) => gate === sign);
+const isOnce = (sign: string): sign is (typeof ONCE)[number] => ONCE.some((one) => one === sign);
+
+/** Pulls a lever, up or down, or remembers what has been opened or taken. */
+export function useFixture(used: Found, id: FixtureSign): Found {
+  if (id === NOTE) return used;
+  return isLever(id) && used.includes(id) ? used.filter((one) => one !== id) : addFound(used, id);
+}
+
+export function openGates({ open, levers }: Mechanism, used: Found): readonly Gate[] {
+  return GATES.filter((gate) => {
+    const moves = LEVERS.filter((id) => used.includes(id) && levers[id]?.includes(gate)).length;
+    return open.includes(gate) !== (moves % 2 === 1);
+  });
+}
+
+/** What the hero can use now, wherever it is. */
+export function fixturesOf({ rows }: CellarPlan, used: Found): readonly Fixture[] {
+  return rows.flatMap((row, y) =>
+    Array.from(row).flatMap((sign, x): Fixture[] => {
+      const there = isLever(sign) || sign === NOTE || (isOnce(sign) && !used.includes(sign));
+      return there ? [{ id: sign, x, y }] : [];
+    }),
+  );
+}
+
+/** The drawing of the cellar as it is now, for `readRoom`. */
+export function drawCellar(plan: CellarPlan, level: Level, used: Found): readonly string[] {
+  const open = openGates(plan.mechanism[level], used);
+  const known = knownTiles(plan.rows, used);
+  return plan.rows.map((row, y) =>
+    Array.from(row, (sign, x) => {
+      if (!known.has(`${String(x)},${String(y)}`)) return '#';
+      if (isGate(sign)) return open.includes(sign) ? sign.toLowerCase() : sign;
+      if (isLever(sign)) return used.includes(sign) ? PULLED : NOT_PULLED;
+      if (!isOnce(sign) || !used.includes(sign)) return sign;
+      return sign === CHEST ? OPEN_CHEST : '.';
+    }).join(''),
+  );
+}
+
+/** Everything but rooms behind walls that still stand, so a large screen gives no secret away. */
+function knownTiles(rows: readonly string[], used: Found): ReadonlySet<string> {
+  const known = new Set<string>();
+  const queue: Position[] = rows.flatMap((row, y) =>
+    row.includes(STAIRS) ? [{ x: row.indexOf(STAIRS), y }] : [],
+  );
+  for (const at of queue) {
+    const sign = rows[at.y]?.[at.x];
+    const id = `${String(at.x)},${String(at.y)}`;
+    if (sign === undefined || sign === '#' || known.has(id)) continue;
+    known.add(id);
+    if (sign === CRACK && !used.includes(CRACK)) continue;
+    queue.push(...FACINGS.map((facing) => neighbour(at, facing)));
+  }
+  return known;
+}

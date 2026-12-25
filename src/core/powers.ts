@@ -45,7 +45,7 @@ export function powersOf(
     restPerPoint: restPerPoint * wreath * amber,
     healing: upgraded.includes('first-aid') ? BEST_HEALING : plainPowers.healing,
     safeTime: trinket === 'reflector' ? safeTime * 1.7 : safeTime,
-    haste: quicker * PER_POINT.haste,
+    haste: quicker * PER_POINT.haste + (amulet === 'horseshoe' ? 0.1 : 0),
     noticedFrom: 1 - cleverer * PER_POINT.unseen,
     lureTime: lureTime + cleverer * PER_POINT.lureTime,
   };

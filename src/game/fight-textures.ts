@@ -14,6 +14,7 @@ import {
   giantBubble,
   letter,
   paperPlane,
+  yoyo,
 } from '../core/fighter-art';
 
 /** What flies, by the kind of shot. */
@@ -58,6 +59,7 @@ export function createFightTextures(scene: Phaser.Scene): void {
     balloon,
     disc,
     giant: giantBubble,
+    yoyo,
     letter,
   };
   for (const kind of Object.keys(shots) as Shot['kind'][]) {

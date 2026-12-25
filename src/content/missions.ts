@@ -43,6 +43,7 @@ const QUEST_DONE: Record<QuestId, string> = {
   cellar: 'W piwnicy pana Wita jest spokój.',
   pigeons: 'Precle pana Bruna są bezpieczne.',
   fountain: 'Fontanna przy filharmonii znowu tryska.',
+  levers: 'Pierwszy kawałek planu podziemi odnaleziony.',
 };
 
 type Deeds = Pick<SaveGame, 'quest' | 'chess' | 'chests'>;

@@ -41,6 +41,8 @@ export const LANDMARK_PROPS: readonly Prop[] = [
   { kind: 'plaque', x: 66, y: 72 },
   // The way to the ghosts; `cellarDoor` in src/content/cellar-quest.ts has the same position.
   { kind: 'cellar-hatch', x: 23, y: 27 },
+  // The way to the levers; `leverHatch` in src/content/lever-cellar.ts has the same position.
+  { kind: 'cellar-hatch', x: 51, y: -10 },
   // One tile south of each chess player in src/content/chess.ts.
   { kind: 'chess-table', x: -4, y: 32 },
   { kind: 'chess-table', x: -12, y: 31 },

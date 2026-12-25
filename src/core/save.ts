@@ -22,6 +22,8 @@ export interface SaveGame {
   readonly figures?: Found;
   /** Opened chests. Missing until the first one is opened. */
   readonly chests?: Found;
+  /** What has been moved, opened or taken in cellars, see `src/content/underground.ts`. */
+  readonly underground?: Found;
   /** Little scenes on the street where the hero has helped. Missing until the first one. */
   readonly helped?: Found;
   /** Missing in saves from before the records. */
@@ -76,6 +78,7 @@ export function parseSave(text: string): ParsedSave {
   const postcards = parseFound(data.postcards);
   const figures = parseFound(data.figures);
   const chests = parseFound(data.chests);
+  const underground = parseFound(data.underground);
   const helped = parseFound(data.helped);
   const records = parseRecords(data.records);
   const toy = parseToy(data.toy);
@@ -94,6 +97,7 @@ export function parseSave(text: string): ParsedSave {
       ...(postcards && { postcards }),
       ...(figures && { figures }),
       ...(chests && { chests }),
+      ...(underground && { underground }),
       ...(helped && { helped }),
       ...(records && { records }),
       ...(toy && { toy }),

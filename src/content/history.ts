@@ -34,6 +34,13 @@ const answers: Readonly<Record<string, readonly string[]>> = {
     'Ten plac wygląda tak od 2018 roku. Wtedy go przebudowano i powstały dwie fontanny.',
     'Jest tu nawet amfiteatr na około 300 osób. W sam raz na koncerty!',
   ],
+  bogna: [
+    'Największe piwnice budowali kupcy. Jan Jeremiasz Seydel handlował winem i w 1786 roku zbudował piwnicę przy dzisiejszej ulicy Wodnej.',
+    'Wchodzi w zbocze na ponad 60 metrów! Tyle, co kilka autobusów ustawionych w rzędzie.',
+  ],
+  'levers-hatch': [
+    'Pod ziemią latem jest chłodno, a zimą nie ma mrozu. Dlatego beczki trzymano właśnie tam.',
+  ],
   'cellar-door': [
     'Po co kopano piwnice tak głęboko? Pod ziemią temperatura prawie się nie zmienia: ani latem, ani zimą.',
   ],
@@ -74,6 +81,11 @@ const moreAnswers: Readonly<Record<string, readonly string[]>> = {
     'Nasza filharmonia ma patrona. To Tadeusz Baird, polski kompozytor.',
     'Jego imię nosi od 1982 roku. Policz, ile to już lat!',
   ],
+  bogna: [
+    'Na placu Słowiańskim bracia Mannigel robili wino. Ich piwnica ma około 50 metrów długości.',
+    'Zabytkowe piwnice otwiera się dla gości raz w roku, wiosną. Zapytaj dorosłych, czy pójdziecie razem!',
+  ],
+  'levers-hatch': ['Jedną z piwnic nazywają Salą Szeptów. Ciekawe, co tam słychać!'],
   'cellar-door': [
     'To mała piwnica. Pewna spółka winiarzy wybudowała w 1829 roku piwnice na trzy tysiące beczek!',
   ],

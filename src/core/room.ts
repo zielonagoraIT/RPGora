@@ -2,12 +2,19 @@ import type { Position, WalkMap } from './city-map';
 import type { OpponentKind, OpponentPost } from './combat';
 import type { FoodPost } from './food';
 
-/** What the signs in a drawn room mean. Everything but the floor and the stairs is in the way. */
+/** What the signs in a drawn room mean. */
 const FLOOR = '.';
 const STAIRS = 'E';
 
+export const GATE_COLOURS = ['red', 'green', 'blue', 'yellow'] as const;
+type GateColour = (typeof GATE_COLOURS)[number];
+
 export type RoomTile =
-  'floor' | 'wall-top' | 'wall-face' | 'door' | 'stairs' | 'barrel' | 'nothing';
+  | ('floor' | 'wall-top' | 'wall-face' | 'door' | 'stairs' | 'barrel' | 'nothing')
+  // Only in cellars to explore, see `src/core/underground.ts`.
+  | ('lever' | 'pulled-lever' | 'cracked-wall' | 'note' | 'plan' | 'chest' | 'open-chest')
+  | `${GateColour}-gate`
+  | `open-${GateColour}-gate`;
 
 const TILES: Readonly<Record<string, RoomTile>> = {
   [FLOOR]: 'floor',
@@ -16,7 +23,25 @@ const TILES: Readonly<Record<string, RoomTile>> = {
   [STAIRS]: 'stairs',
   b: 'barrel',
   ' ': 'nothing',
+  l: 'lever',
+  L: 'pulled-lever',
+  S: 'cracked-wall',
+  n: 'note',
+  m: 'plan',
+  c: 'chest',
+  o: 'open-chest',
+  W: 'red-gate',
+  X: 'green-gate',
+  Y: 'blue-gate',
+  Z: 'yellow-gate',
+  w: 'open-red-gate',
+  x: 'open-green-gate',
+  y: 'open-blue-gate',
+  z: 'open-yellow-gate',
 };
+
+/** Where one can stand. */
+const FREE = [FLOOR, STAIRS, 'w', 'x', 'y', 'z'];
 
 /** A room with a fight in it. */
 export interface RoomPlan {
@@ -44,8 +69,9 @@ export function readRoom(rows: readonly string[]): Room {
       const tile = TILES[sign];
       if (!tile) throw new Error(`Unknown sign "${sign}" in a room`);
       const below = rows[y + 1]?.[x];
-      // The side of a wall is seen where there is no more wall in front of it.
-      return isWall(sign) && below !== undefined && !isWall(below) && below !== ' '
+      // The side of a wall is seen where there is no more wall in front of it. A cracked wall is
+      // still a wall, and a side seen above it would give away the room behind.
+      return isWall(sign) && below !== undefined && !isWall(below) && !' S'.includes(below)
         ? 'wall-face'
         : tile;
     }),
@@ -56,9 +82,7 @@ export function readRoom(rows: readonly string[]): Room {
     width: Math.max(...rows.map((row) => row.length)),
     height: rows.length,
     tiles,
-    blocked: rows.map((row) =>
-      Array.from(row, (sign) => (sign === FLOOR || sign === STAIRS ? 0 : 1)),
-    ),
+    blocked: rows.map((row) => Array.from(row, (sign) => (FREE.includes(sign) ? 0 : 1))),
   };
 }
 

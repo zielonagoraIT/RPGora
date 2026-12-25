@@ -1,5 +1,6 @@
 import { findTexts, sportsCards, type Chest, type Figure, type SportsCard } from '../content/finds';
 import { itemTexts } from '../content/items';
+import { undergroundTexts } from '../content/underground';
 import { cardArt, chestArt, figureArt, findColours } from '../core/find-art';
 import { amuletIcons, gearColours } from '../core/gear-art';
 import type { Records } from '../core/records';
@@ -20,12 +21,14 @@ export interface CollectionsState {
     readonly open: boolean;
     readonly way: string | undefined;
   }[];
+  /** How many cellars have given their piece of the plan and their secret. */
+  readonly cellars: { readonly pieces: number; readonly secrets: number; readonly all: number };
   readonly records: Records;
 }
 
 /** Figures, cards, chests and records in one window. A missing thing says where to look for it. */
 export function showCollections(root: HTMLElement, state: CollectionsState): void {
-  const { figures, cards, chests, records } = state;
+  const { figures, cards, chests, cellars, records } = state;
   const dialog = openDialog(root, () => undefined);
   const close = closeButton(dialog, findTexts.close);
   dialog.append(
@@ -58,6 +61,11 @@ export function showCollections(root: HTMLElement, state: CollectionsState): voi
         return chest;
       }),
     ),
+
+    element('h3', { text: undergroundTexts.heading }),
+    element('p', { text: undergroundTexts.pieces(cellars.pieces, cellars.all) }),
+    element('p', { text: undergroundTexts.secrets(cellars.secrets, cellars.all) }),
+    element('p', { className: 'hint', text: undergroundTexts.hint }),
 
     element('h3', { text: findTexts.records }),
     recordList(records),

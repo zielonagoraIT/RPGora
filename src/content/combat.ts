@@ -74,6 +74,11 @@ export const toyTexts: Record<ToyId, ToyTexts> = {
     shout: 'Bańka XXL!',
     description: 'Leci powoli, ale liczy się za trzy zwykłe.',
   },
+  yoyo: {
+    name: 'Jo-jo',
+    shout: 'Jo-jo!',
+    description: 'Ma krótki sznurek, ale wraca do ręki najszybciej ze wszystkich.',
+  },
 };
 
 export const fightTexts = {
