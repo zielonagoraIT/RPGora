@@ -135,6 +135,8 @@ Three signs lead out of a cellar: the stairs to its hatch, and doors with a pass
 
 A cellar marked `dark` is covered by `Darkness` in `src/game/darkness.ts`, a small canvas stretched over the room. `src/core/light.ts` works out its shades from the lantern and the lit lamps. It is never quite black, so that the dark makes players curious and not afraid. Glowing signs are drawn as a plain wall until the hero has the lantern.
 
+Barrels are pushed, never pulled. The scene only reports that the hero has leaned on one, and `pushBarrel` in `src/core/underground.ts` decides whether it moves. The list of used signs keeps where the barrels of a room stand, and a mark once the room is solved. Rooms not solved yet begin anew whenever the hero comes in or asks for it, so nobody can be stuck and no barrel stands in the way of a door. `tests/unit/barrels.ts` looks for the shortest solution of every room.
+
 To add a cellar, write its drawing and quest in a file of its own and list it. `tests/unit/underground.test.ts` then tries everything a player can do in it, on both levels and from every position of the levers, and fails if the hero can be locked in or can miss the plan, the secret or the way out. Rooms with a boss are something else, see "Combat".
 
 ## Chess

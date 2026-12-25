@@ -288,6 +288,18 @@ export const amuletIcons: Record<AmuletId, Drawing> = {
     '....oSSSSSSo....',
     '.....oooooo.....',
   ),
+  hoop: onString(
+    '.....oooooo.....',
+    '...oommmmmmoo...',
+    '..ommoooooommo..',
+    '..omo......omo..',
+    '..omo......omo..',
+    '..omo......oMo..',
+    '..omo......oMo..',
+    '..oMMooooooMMo..',
+    '...ooMMMMMMoo...',
+    '.....oooooo.....',
+  ),
   'wooden-bat': onString(
     '................',
     '.oo..o..o..oo...',

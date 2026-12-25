@@ -34,6 +34,13 @@ const answers: Readonly<Record<string, readonly string[]>> = {
     'Ten plac wygląda tak od 2018 roku. Wtedy go przebudowano i powstały dwie fontanny.',
     'Jest tu nawet amfiteatr na około 300 osób. W sam raz na koncerty!',
   ],
+  cezary: [
+    'Beczka to układanka z desek! Nazywają się klepki, a trzymają je razem obręcze.',
+    'W pewnym muzeum jest beczka z XV wieku. Ma osiem klepek i sześć obręczy z leszczyny.',
+  ],
+  'barrels-hatch': [
+    'Małą beczkę można przesunąć, ale pełna jest bardzo ciężka. Sto litrów wody waży sto kilogramów!',
+  ],
   roza: [
     'Wszystkie gatunki nietoperzy w Polsce są pod ochroną. Wiele z nich zimuje w piwnicach!',
     'Zimą nie wolno ich budzić. Każda pobudka zużywa zapasy, które mają starczyć do wiosny.',
@@ -94,6 +101,12 @@ const moreAnswers: Readonly<Record<string, readonly string[]>> = {
   nina: [
     'Nasza filharmonia ma patrona. To Tadeusz Baird, polski kompozytor.',
     'Jego imię nosi od 1982 roku. Policz, ile to już lat!',
+  ],
+  cezary: [
+    'Klepki do dawnych beczek często łupano siekierą, a nie cięto piłą. Potem bednarz je wygładzał.',
+  ],
+  'barrels-hatch': [
+    'W muzeum w Gdańsku jest też dębowa beczka złożona od nowa: ma dwanaście klepek i dziesięć obręczy.',
   ],
   roza: ['Nietoperze lubią zimą to samo co beczki: chłód bez mrozu i wilgotne powietrze.'],
   'dark-hatch': [

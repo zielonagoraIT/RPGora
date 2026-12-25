@@ -37,6 +37,8 @@ export const toys = {
   giant: { range: 6, speed: 6 / 1000, pause: 1000, power: 60 },
   /** For brave ones: the shortest string of all, but it is back in the hand in no time. */
   yoyo: { range: 3.5, speed: 16 / 1000, pause: 100, power: 20, returns: true },
+  /** Slow, but nobody in its way can stop it. */
+  keg: { range: 7, speed: 7 / 1000, pause: 900, power: 40, pierces: true, dizzy: 900 },
 } as const satisfies Record<string, ToyRules>;
 
 /** Stored in saves, so never rename or remove one. */

@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- The fourth cellar and the eighth quest, "Beczki nie na miejscu": barrels to push onto stone plates, with a way to start again whenever a push goes wrong. A little rolling barrel and a cooper's hoop to win, and one more door to the corridor.
 - The third cellar and the seventh quest, "Kto zgasił światło?": a dark cellar with a lantern that never goes out, three lamps to light and naughty bats, the first new opponents below the ground. A helmet with a lamp and a wooden bat to win.
 - Glowing signs in all cellars, seen only with the lantern. Each is a letter of a password.
 - The second cellar and the sixth quest, "Klucze pana Leona": coloured keys and doors, two levers and pushy messages. A thermos and a small padlock to win.

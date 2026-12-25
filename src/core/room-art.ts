@@ -32,6 +32,7 @@ export const wallColours = {
   brick: {},
   clay: { r: '#a8823f', R: '#8a6830', h: '#c29a55' },
   soot: { r: '#6d5a72', R: '#59495f', h: '#83708a' },
+  moss: { r: '#5f8060', R: '#4d6a4f', h: '#76987a' },
   slate: { r: '#5f7480', R: '#4c5f6b', h: '#74909c' },
 } as const satisfies Record<string, Readonly<Record<string, string>>>;
 export type Walls = keyof typeof wallColours;
@@ -157,6 +158,18 @@ const crackedBrick: Drawing = brick.map((row, y) => {
   const wide = y > 4 && y < 11 ? 2 : 1;
   return row.slice(0, at) + 'o'.repeat(wide) + row.slice(at + wide);
 });
+
+/** A round stone set in the floor, where a barrel belongs. */
+const plate: Drawing = floor.map((row, y) => {
+  const inset = [8, 4, 3, 2, 2, 1, 1, 1, 1, 1, 1, 2, 2, 3, 4, 8][y] ?? 8;
+  const inside = 16 - 2 * inset - 2;
+  if (inside < 0) return row;
+  const middle = y === 1 || y === 14 ? 'o'.repeat(inside) : '5'.repeat(inside).replace(/5/g, 'w');
+  return `${row.slice(0, inset)}o${middle}o${row.slice(16 - inset)}`;
+});
+
+/** The hoops of a barrel that can be pushed are painted, and change colour when it is in place. */
+const hooped = (paint: string): Drawing => barrel.map((row) => row.replaceAll('m', paint));
 
 /** A mark on the bricks, seven pixels wide. It is brighter until somebody reads it. */
 const mark = ['...x...', '.x.x.x.', '..xxx..', 'xxxxxxx', '..xxx..', '.x.x.x.', '...x...'];
@@ -416,6 +429,7 @@ export const roomArt: Partial<Record<RoomTile, Drawing>> = {
   'cracked-wall': crackedBrick,
   door,
   stairs,
+  plate,
   'glowing-sign': signWith('6'),
   'read-sign': signWith('2'),
   'password-door': passwordDoor,
@@ -439,6 +453,8 @@ export const standingArt: Partial<Record<RoomTile, Standing>> = {
   plan: standing(plan),
   chest: standing(chestArt.closed, findColours),
   'open-chest': standing(chestArt.open, findColours),
+  'loose-barrel': standing(hooped('4')),
+  'placed-barrel': standing(hooped('2')),
   lamp: standing(lampStand),
   'lit-lamp': standing(flame),
   'open-door': standing(doorFrame),

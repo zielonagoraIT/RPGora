@@ -21,7 +21,8 @@ export type RoomTile =
   | `${KeyColour}-key`
   | `${KeyColour}-door`
   | ('open-door' | 'password-door' | 'passage')
-  | ('glowing-sign' | 'read-sign' | 'lamp' | 'lit-lamp');
+  | ('glowing-sign' | 'read-sign' | 'lamp' | 'lit-lamp')
+  | ('loose-barrel' | 'placed-barrel' | 'plate');
 
 const TILES: Readonly<Record<string, RoomTile>> = {
   [FLOOR]: 'floor',
@@ -60,6 +61,10 @@ const TILES: Readonly<Record<string, RoomTile>> = {
   C: 'password-door',
   t: 'glowing-sign',
   T: 'read-sign',
+  H: 'password-door',
+  O: 'loose-barrel',
+  Q: 'placed-barrel',
+  _: 'plate',
   f: 'lamp',
   F: 'lit-lamp',
   '>': 'passage',
@@ -68,7 +73,7 @@ const TILES: Readonly<Record<string, RoomTile>> = {
 /** Set in a wall, so there is no side of a wall to see above them. */
 const IN_WALL = [' ', 'S', 'P', '>', 't', 'T'];
 /** Where one can stand. */
-const FREE = [FLOOR, STAIRS, 'v', 'w', 'x', 'y', 'z', '/', '>'];
+const FREE = [FLOOR, STAIRS, 'v', 'w', 'x', 'y', 'z', '/', '>', '_'];
 
 /** A room with a fight in it. */
 export interface RoomPlan {

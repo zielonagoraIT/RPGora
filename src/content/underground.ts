@@ -10,6 +10,7 @@ import {
   type KeyDoor,
   type Passage,
 } from '../core/underground';
+import { barrelCellar, barrelHatch, barrelNote, BARRELS_PLAN, keptPassword } from './barrel-cellar';
 import { cellarDoor } from './cellar-quest';
 import type { QuestPlace } from './clock-quest';
 import { DARK_PLAN, darkCellar, darkHatch, darkNote, LANTERN_STEP } from './dark-cellar';
@@ -32,7 +33,7 @@ import type { StepId } from './story';
  * here. The ids are stored in saves, so never rename or remove one.
  */
 
-export type CellarId = 'levers' | 'keys' | 'dark' | 'corridor';
+export type CellarId = 'levers' | 'keys' | 'dark' | 'barrels' | 'corridor';
 
 export interface Cellar {
   readonly id: CellarId;
@@ -87,6 +88,17 @@ export const cellars: readonly Cellar[] = [
     note: darkNote,
   },
   {
+    id: 'barrels',
+    name: 'Piwnica z beczkami',
+    hatch: barrelHatch,
+    opensAfter: 'barrels-meet',
+    plan: barrelCellar,
+    walls: 'moss',
+    piece: BARRELS_PLAN,
+    letter: 'P',
+    note: barrelNote,
+  },
+  {
     // Another way out for the hero, and a way in once Pan Wit has peace and quiet.
     id: 'corridor',
     name: 'Stary korytarz',
@@ -112,6 +124,13 @@ const passages: readonly {
   readonly ends: readonly [PassageEnd, PassageEnd];
   readonly puzzle: Record<Level, Puzzle>;
 }[] = [
+  {
+    ends: [
+      { cellar: 'barrels', sign: 'P' },
+      { cellar: 'corridor', sign: 'H' },
+    ],
+    puzzle: keptPassword,
+  },
   {
     ends: [
       { cellar: 'dark', sign: 'P' },
@@ -193,7 +212,7 @@ export const fixtureActions: Record<FixtureSign, string> = {
   n: 'Przeczytaj kartkę',
   ...{ r: 'Weź czerwony klucz', g: 'Weź zielony klucz', u: 'Weź niebieski klucz' },
   ...{ R: 'Otwórz czerwone drzwi', G: 'Otwórz zielone drzwi', U: 'Otwórz niebieskie drzwi' },
-  ...{ P: PASSWORD, A: PASSWORD, B: PASSWORD, C: PASSWORD },
+  ...{ P: PASSWORD, A: PASSWORD, B: PASSWORD, C: PASSWORD, H: PASSWORD },
   t: 'Odczytaj świecący znak',
   ...{ 5: LIGHT, 6: LIGHT, 7: LIGHT },
 };
@@ -225,6 +244,9 @@ export const undergroundTexts = {
   allLit: 'Trzecia lampa świeci! Zgrzyt: krata się otwiera.',
   signs: (letters: readonly string[], all: number) =>
     `Świecące znaki: ${letters.length > 0 ? letters.join(', ') : 'jeszcze żadnego'} (${String(letters.length)} z ${String(all)})`,
+  startAgain: 'Ustaw beczki od nowa',
+  again: 'Beczki wróciły na swoje dawne miejsca. Próbuj dalej!',
+  barrelsInPlace: 'Wszystkie płyty zajęte! Zgrzyt: krata się otwiera.',
   key: 'Masz klucz! Otwiera wszystkie drzwi w swoim kolorze.',
   needsKey: (door: KeyDoor) => `Zamknięte. Potrzebny ${keyNames[door]} klucz.`,
   unlocked: 'Klik! Drzwi otwarte.',

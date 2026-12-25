@@ -115,7 +115,7 @@ export const corridor: CellarPlan = {
     '#############...........##########',
     '#############..n....b...##########',
     '#############...........##########',
-    '#####................#############',
+    '####H................#############',
     '##.......b...........#############',
     '##..........######E###############',
     '###B##############################',
@@ -133,7 +133,7 @@ export const corridor: CellarPlan = {
 };
 
 const CORRIDOR_NOTE = [
-  '„Korytarz kupców. W górę: piwnica z dźwigniami. W prawo: ciemna piwnica. W lewo: piwnica z kluczami. Schody: do pana Wita.”',
+  '„Korytarz kupców. W górę: piwnica z dźwigniami. W prawo: ciemna piwnica. W lewo: piwnica z beczkami. Na samym dole: piwnica z kluczami. Schody: do pana Wita.”',
   'Ktoś dopisał kredą: „Podobno pod całym miastem są takie korytarze. Podobno!”',
 ];
 export const corridorNote: Record<Level, readonly string[]> = {
