@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cellars, chestKey } from '../../src/content/underground';
+import { cellarsWithSecrets, chestKey } from '../../src/content/underground';
 import { story } from '../../src/content/story';
 import { chests, figures } from '../../src/content/finds';
 import { plainStats } from '../../src/core/stats';
@@ -39,7 +39,7 @@ describe('owned things', () => {
       postcards: cards,
       figures: figures.map(({ id }) => id),
       chests: chests.map(({ id }) => id),
-      underground: cellars.map(({ id }) => chestKey(id)),
+      underground: cellarsWithSecrets.map(({ id }) => chestKey(id)),
     });
     expect([...owned].sort()).toEqual([...all].sort());
   });
@@ -159,6 +159,10 @@ describe('powers', () => {
 
   it('come from the things won with pigeons and with the fountain', () => {
     expect(powersOf([], { trinket: 'whistle' }).hiddenFrom).toEqual(['pigeon']);
+    expect(powersOf([], { trinket: 'thermos' }).restPerPoint).toBeLessThan(
+      plainPowers.restPerPoint,
+    );
+    expect(powersOf([], { amulet: 'padlock' }).safeTime).toBeGreaterThan(plainPowers.safeTime);
     expect(powersOf([], { amulet: 'horseshoe' }).haste).toBeGreaterThan(0);
     expect(powersOf([], { amulet: 'cork' }).life).toBe(plainPowers.life + 20);
   });

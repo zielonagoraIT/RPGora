@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cellarQuest } from '../../src/content/cellar-quest';
 import { clockQuest } from '../../src/content/clock-quest';
 import { fountainQuest, valves } from '../../src/content/fountain-quest';
+import { keyQuest } from '../../src/content/key-cellar';
 import { leverQuest } from '../../src/content/lever-cellar';
 import { pigeonQuest } from '../../src/content/pigeon-quest';
 import { historyAt } from '../../src/content/history';
@@ -38,11 +39,13 @@ describe('levels', () => {
     expect(levelAt(0)).toEqual({ level: 1, points: 0, next: 40 });
     expect(levelAt(39).level).toBe(1);
     expect(levelAt(40).level).toBe(2);
-    expect([419, 420, 559, 560].map((points) => levelAt(points).level)).toEqual([5, 6, 6, 7]);
+    expect([419, 420, 559, 560, 719, 720, 899, 900].map((points) => levelAt(points).level)).toEqual(
+      [5, 6, 6, 7, 7, 8, 8, 9],
+    );
   });
 
   it('end at the highest one', () => {
-    expect(levelAt(100_000)).toEqual({ level: 7, points: 100_000 });
+    expect(levelAt(100_000)).toEqual({ level: 9, points: 100_000 });
   });
 
   it('count every id once and ignore unknown ones', () => {
@@ -69,7 +72,7 @@ describe('the level of a saved hero', () => {
     expect([clockQuest, cellarQuest].map(worth)).toEqual([200, 200]);
     expect([pigeonQuest, fountainQuest].map(worth)).toEqual([150, 150]);
     // The other points of a cellar are behind its cracked wall.
-    expect(worth(leverQuest)).toBe(100);
+    expect([leverQuest, keyQuest].map(worth)).toEqual([100, 100]);
   });
 
   it('counts the first win over each kind, and nothing twice', () => {

@@ -8,7 +8,7 @@ import {
   type SportsCard,
 } from './content/finds';
 import { itemTexts } from './content/items';
-import { cellars, chestKey, pieceKey } from './content/underground';
+import { cellarsWithSecrets, chestKey, pieceKey } from './content/underground';
 import { wayTo as wayBetween } from './content/ways';
 import type { Position } from './core/city-map';
 import { addFound, splitFound } from './core/finds';
@@ -52,7 +52,7 @@ export function startFinds(options: FindOptions): Finds {
   const cards = (): readonly SportsCard[] => splitChests().found.flatMap(cardsIn);
 
   const inCellars = (keyOf: typeof chestKey): number =>
-    cellars.filter(({ id }) => save().underground?.includes(keyOf(id))).length;
+    cellarsWithSecrets.filter(({ id }) => save().underground?.includes(keyOf(id))).length;
 
   const mark = (): void => {
     const { found: open, missing: closed } = splitChests();
@@ -132,7 +132,7 @@ export function startFinds(options: FindOptions): Finds {
         cellars: {
           pieces: inCellars(pieceKey),
           secrets: inCellars(chestKey),
-          all: cellars.length,
+          all: cellarsWithSecrets.length,
         },
         records: save().records ?? noRecords,
       });

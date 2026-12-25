@@ -8,7 +8,7 @@
  * Points needed for each level. The first level is where everyone starts, and the highest one
  * should be in reach of a player who leaves out some of the game.
  */
-const LEVEL_POINTS = [0, 40, 110, 200, 300, 420, 560] as const;
+const LEVEL_POINTS = [0, 40, 110, 200, 300, 420, 560, 720, 900] as const;
 
 export interface HeroLevel {
   /** Counted from 1. */

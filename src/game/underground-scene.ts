@@ -2,8 +2,9 @@ import Phaser from 'phaser';
 import type { Position, WalkMap } from '../core/city-map';
 import { createFight, type OpponentPost } from '../core/combat';
 import type { FoodPost } from '../core/food';
-import { neighbour, quicker, steadyPace, type PlayerPlace } from '../core/movement';
-import { findTile, readRoom, type Room } from '../core/room';
+import { quicker, steadyPace, type PlayerPlace } from '../core/movement';
+import { readRoom, type Room } from '../core/room';
+import type { Walls } from '../core/room-art';
 import { showRoom } from './camera';
 import { FightLayer, type FightOptions } from './fight-layer';
 import { drawRoom } from './room-drawing';
@@ -12,12 +13,15 @@ import { WalkingHero, type Outfit } from './walking-hero';
 export interface UndergroundOptions extends FightOptions, Outfit {
   /** The cellar as it is now, drawn as text. */
   readonly rows: readonly string[];
+  readonly walls: Walls;
+  /** Where the hero comes in, and rests after a lost fight. */
+  readonly start: PlayerPlace;
   readonly opponents: readonly OpponentPost[];
   readonly food: readonly FoodPost[];
   /** Called with the first place and then on every tile the hero enters. */
   readonly onMoved: (place: Position) => void;
-  /** Called when the hero walks out by the stairs. */
-  readonly onLeft: () => void;
+  /** Called when the hero walks onto the stairs or into a passage. */
+  readonly onLeft: (by: Position) => void;
 }
 
 /** A cellar to explore. What a lever or a crack does is decided outside; this class shows it. */
@@ -39,10 +43,10 @@ export class UndergroundScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { rows, look, hat, toy, powers, opponents, food } = this.options;
+    const { rows, start, look, hat, toy, powers, opponents, food } = this.options;
     const { onFightChanged, onFightEvent } = this.options;
     this.room = readRoom(rows);
-    this.drawn = drawRoom(this, this.room);
+    this.drawn = drawRoom(this, this.room, this.options.walls);
     // Gates move while the hero and the opponents walk, so they always ask for the present room.
     const present = (): Room => this.room;
     const map: WalkMap = {
@@ -55,16 +59,16 @@ export class UndergroundScene extends Phaser.Scene {
     this.hero = new WalkingHero(this, map, {
       look,
       hat,
-      place: this.entrance,
+      place: start,
       pace: quicker(steadyPace, powers?.haste ?? 0),
     });
     showRoom(this, this.room, this.hero.sprite);
     this.fight = new FightLayer(this, map, createFight(opponents, toy, powers, food), {
       ...(onFightChanged && { onFightChanged }),
       onFightEvent: (event) => {
-        // A lost fight costs only the way from the stairs. Whatever was opened stays open.
+        // A lost fight costs only the way from the door. Whatever was opened stays open.
         if (event.type === 'hero-tired') {
-          this.hero.moveTo(this.entrance);
+          this.hero.moveTo(start);
           this.cameras.main.fadeIn(900);
           this.options.onMoved(this.hero.place);
         }
@@ -79,7 +83,7 @@ export class UndergroundScene extends Phaser.Scene {
   change(rows: readonly string[]): void {
     for (const image of this.drawn) image.destroy();
     this.room = readRoom(rows);
-    this.drawn = drawRoom(this, this.room);
+    this.drawn = drawRoom(this, this.room, this.options.walls);
     this.cameras.main.shake(150, 0.003);
   }
 
@@ -88,18 +92,14 @@ export class UndergroundScene extends Phaser.Scene {
     const moved = this.hero.update(delta);
     const { x, y, facing } = this.hero.place;
     if (moved) {
-      if (this.room.tiles[y]?.[x] === 'stairs') {
+      const tile = this.room.tiles[y]?.[x];
+      if (tile === 'stairs' || tile === 'passage') {
         this.over = true;
-        this.options.onLeft();
+        this.options.onLeft({ x, y });
         return;
       }
       this.options.onMoved({ x, y });
     }
     this.fight.update(this.hero.sprite, { ...this.hero.position, facing }, delta);
-  }
-
-  /** Beside the stairs. */
-  private get entrance(): PlayerPlace {
-    return { ...neighbour(findTile(this.room, 'stairs'), 'up'), facing: 'up' };
   }
 }

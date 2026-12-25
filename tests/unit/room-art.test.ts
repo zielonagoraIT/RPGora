@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { roomArt, roomColours, standingArt } from '../../src/core/room-art';
+import { roomArt, roomColours, standingArt, wallColours } from '../../src/core/room-art';
 import { GATE_COLOURS, readRoom } from '../../src/core/room';
 
 const whole = Object.entries(roomArt).map(
@@ -19,14 +19,20 @@ it.each([...whole, ...Object.entries(standingArt)])('%s is as wide as a tile', (
 });
 
 it('has a drawing for everything that can be in a room', () => {
-  const [tiles = []] = readRoom(['.#DEblLSnmcoWXYZwxyz']).tiles;
+  const [tiles = []] = readRoom(['.#DEblLSnmcoVWXYZvwxyzrguRGU/PAB>']).tiles;
   const drawn = new Set([...Object.keys(roomArt), ...Object.keys(standingArt)]);
   expect(tiles.filter((tile) => !drawn.has(tile))).toEqual([]);
 });
 
+it('changes only colours that walls have', () => {
+  for (const colours of Object.values(wallColours)) {
+    for (const sign of Object.keys(colours)) expect(roomColours).toHaveProperty(sign);
+  }
+});
+
 it('gives every gate a badge of another shape, not only of another colour', () => {
   const shapes = GATE_COLOURS.map((colour) =>
-    standingArt[`${colour}-gate`]?.drawing.join('\n').replace(/[1234]/g, '*'),
+    standingArt[`${colour}-gate`]?.drawing.join('\n').replace(/[12345]/g, '*'),
   );
   expect(new Set(shapes).size).toBe(GATE_COLOURS.length);
 });

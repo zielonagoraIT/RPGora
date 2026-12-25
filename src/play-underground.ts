@@ -3,28 +3,37 @@ import {
   fixtureActions,
   gatesMoved,
   openCellarAt,
+  isOpen,
   undergroundTexts,
   usedIn,
+  wayOn,
   withUsed,
   type Cellar,
 } from './content/underground';
 import type { Position } from './core/city-map';
 import { placeInReach } from './core/places';
+import type { PlayerPlace } from './core/movement';
 import type { Level } from './core/puzzle';
 import type { QuestState } from './core/quest';
 import type { SaveGame } from './core/save';
 import {
+  arrivalAt,
   drawCellar,
   fixturesOf,
+  isKeyDoor,
+  isPassage,
   openGates,
+  STAIRS,
   useFixture,
   type Fixture,
   type FixtureSign,
+  type Passage,
 } from './core/underground';
 import type { Game } from './game/create-game';
 import type { FightOptions } from './game/fight-layer';
 import type { UndergroundOptions } from './game/underground-scene';
 import { showDialogue } from './ui/dialogue';
+import { showPuzzle, type PuzzleHelp } from './ui/puzzle-panel';
 
 export interface UndergroundPlay {
   readonly ui: HTMLElement;
@@ -38,14 +47,16 @@ export interface UndergroundPlay {
   readonly outfit: () => Pick<UndergroundOptions, 'look' | 'hat' | 'toy' | 'powers'>;
   readonly fightListeners: FightOptions;
   /** Stops the game and returns what to call when the window is closed. */
-  readonly pause: () => () => void;
+  readonly pause: (then?: () => void) => () => void;
+  /** What the hero's skills and statistics add to a puzzle. */
+  readonly puzzleHelp: () => PuzzleHelp;
   readonly say: (text: string) => void;
   /** Says this, and tells about a new level or a new thing. */
   readonly announce: (text: string) => void;
   readonly onEntered: () => void;
   /** Called when another thing may be in reach. */
   readonly onMoved: () => void;
-  readonly onLeft: () => void;
+  readonly onLeft: (to: PlayerPlace) => void;
 }
 
 export interface Underground {
@@ -60,6 +71,7 @@ export interface Underground {
 /** Connects the cellars to explore with the save, the quests and their texts. */
 export function startUnderground(options: UndergroundPlay): Underground {
   const { ui, game, gameElement, save, keep, quest, setQuest, pause, say, announce } = options;
+  const texts = undergroundTexts;
   let inside: Cellar | undefined;
   let hero: Position | undefined;
 
@@ -72,16 +84,25 @@ export function startUnderground(options: UndergroundPlay): Underground {
     return placeInReach(fixturesOf(inside.plan, usedNow(inside)), hero);
   }
 
+  /** Keeps what was used in a cellar and shows the one around the hero as it is now. */
+  function keepUsed(cellar: Cellar, id: FixtureSign): void {
+    const used = useFixture(usedNow(cellar), id);
+    keep({ underground: withUsed(cellar.id, save().underground ?? [], used) });
+    if (inside) game.changeCellar(rowsOf(inside));
+  }
+
   function apply(cellar: Cellar, id: FixtureSign): void {
     const before = usedNow(cellar);
-    const after = useFixture(before, id);
-    keep({ underground: withUsed(cellar.id, save().underground ?? [], after) });
-    game.changeCellar(rowsOf(cellar));
-    if (id === 'S') say(undergroundTexts.crack);
-    else if (id === 'c') announce(undergroundTexts.chest);
+    keepUsed(cellar, id);
+    const after = usedNow(cellar);
+    if (isKeyDoor(id)) {
+      say(!after.includes(id) ? texts.needsKey(id) : texts.unlocked);
+    } else if (id === 'r' || id === 'g' || id === 'u') say(texts.key);
+    else if (id === 'S') say(texts.crack);
+    else if (id === 'c') announce(texts.chest);
     else if (id === 'm') {
-      setQuest(solvePuzzle(quest(), cellar.piece));
-      announce(undergroundTexts.piece);
+      if (cellar.piece) setQuest(solvePuzzle(quest(), cellar.piece));
+      announce(texts.piece);
     } else {
       const mechanism = cellar.plan.mechanism[level()];
       say(gatesMoved(openGates(mechanism, before), openGates(mechanism, after)));
@@ -89,31 +110,71 @@ export function startUnderground(options: UndergroundPlay): Underground {
     options.onMoved();
   }
 
+  /** A door with a password opens on both sides at once. */
+  function askAt(cellar: Cellar, sign: Passage): void {
+    const { to, sign: other, puzzle } = wayOn(cellar.id, sign);
+    if (to.piece && !isOpen(to, quest())) {
+      say(texts.barred(to));
+      return;
+    }
+    let right = false;
+    showPuzzle(ui, puzzle[level()], {
+      ...options.puzzleHelp(),
+      onSolved: () => {
+        right = true;
+      },
+      onClosed: pause(() => {
+        if (!right) return;
+        keepUsed(to, other);
+        keepUsed(cellar, sign);
+        say(texts.password);
+        options.onMoved();
+      }),
+    });
+  }
+
+  function goTo(cellar: Cellar, by: typeof STAIRS | Passage): void {
+    inside = cellar;
+    game.enterCellar({
+      ...options.outfit(),
+      ...options.fightListeners,
+      rows: rowsOf(cellar),
+      walls: cellar.walls,
+      start: arrivalAt(cellar.plan, by),
+      opponents: cellar.plan.opponents,
+      food: cellar.plan.food,
+      onMoved: (at) => {
+        hero = at;
+        gameElement.dataset.underground = `${String(at.x)},${String(at.y)}`;
+        options.onMoved();
+      },
+      onLeft: (at) => {
+        leave(cellar, cellar.plan.rows[at.y]?.[at.x] ?? STAIRS);
+      },
+    });
+    gameElement.dataset.cellar = cellar.id;
+    say(texts.entered(cellar.name));
+  }
+
+  function leave({ id, hatch }: Cellar, sign: string): void {
+    if (isPassage(sign)) {
+      const { to, sign: by } = wayOn(id, sign);
+      goTo(to, by);
+      return;
+    }
+    inside = undefined;
+    hero = undefined;
+    delete gameElement.dataset.underground;
+    delete gameElement.dataset.cellar;
+    options.onLeft({ x: hatch.x, y: hatch.y + 1, facing: 'down' });
+  }
+
   return {
     enter(place) {
       const cellar = openCellarAt(place, quest());
       if (!cellar) return false;
       options.onEntered();
-      inside = cellar;
-      game.enterCellar({
-        ...options.outfit(),
-        ...options.fightListeners,
-        rows: rowsOf(cellar),
-        opponents: cellar.plan.opponents,
-        food: cellar.plan.food,
-        onMoved: (at) => {
-          hero = at;
-          gameElement.dataset.underground = `${String(at.x)},${String(at.y)}`;
-          options.onMoved();
-        },
-        onLeft: () => {
-          inside = undefined;
-          hero = undefined;
-          delete gameElement.dataset.underground;
-          options.onLeft();
-        },
-      });
-      say(undergroundTexts.entered(cellar.name));
+      goTo(cellar, STAIRS);
       return true;
     },
     action() {
@@ -126,10 +187,11 @@ export function startUnderground(options: UndergroundPlay): Underground {
       if (fixture?.id === 'n') {
         showDialogue(
           ui,
-          { speaker: undergroundTexts.note, lines: inside.note[level()] },
+          { speaker: texts.note, lines: inside.note[level()] },
           { onClosed: pause() },
         );
-      } else if (fixture) apply(inside, fixture.id);
+      } else if (fixture && isPassage(fixture.id)) askAt(inside, fixture.id);
+      else if (fixture) apply(inside, fixture.id);
       return true;
     },
   };

@@ -1,6 +1,6 @@
 import type { Drawing } from './drawing';
 import { chestArt, findColours } from './find-art';
-import { GATE_COLOURS, type RoomTile } from './room';
+import { GATE_COLOURS, KEY_COLOURS, type RoomTile } from './room';
 
 /** The inside of the tower, drawn for this project like the opponents. */
 export const roomColours: Readonly<Record<string, string>> = {
@@ -22,7 +22,16 @@ export const roomColours: Readonly<Record<string, string>> = {
   2: '#5faf5a', // green
   3: '#4a86c5', // blue
   4: '#ecb73f', // yellow
+  5: '#ece7da', // white
 };
+
+/** Every cellar has walls of its own colour. Only the bricks differ. */
+export const wallColours = {
+  brick: {},
+  clay: { r: '#a8823f', R: '#8a6830', h: '#c29a55' },
+  slate: { r: '#5f7480', R: '#4c5f6b', h: '#74909c' },
+} as const satisfies Record<string, Readonly<Record<string, string>>>;
+export type Walls = keyof typeof wallColours;
 
 const brick: Drawing = [
   'oooooooooooooooo',
@@ -268,6 +277,16 @@ const badges: Record<(typeof GATE_COLOURS)[number], Drawing> = {
     '..o44o..',
     '...oo...',
   ],
+  white: [
+    '.oo..oo.',
+    'o55oo55o',
+    'o555555o',
+    '.o5555o.',
+    '.o5555o.',
+    'o555555o',
+    'o55oo55o',
+    '.oo..oo.',
+  ],
 };
 
 /** Hangs a badge in the middle of a gate, from this row down. */
@@ -282,6 +301,76 @@ const withBadge = (gate: Drawing, badge: Drawing, top: number): Drawing =>
         }).join('');
   });
 
+/** The colour is on the badge, in the shape that the same colour has on a gate. */
+const lockedDoor: Drawing = [
+  'oooooooooooooooo',
+  'oMMMMMMMMMMMMMMo',
+  'oMooooooooooooMo',
+  ...Array<string>(12).fill('oMotttTttTttToMo'),
+  'oooooooooooooooo',
+];
+
+const doorFrame: Drawing = [
+  'oooooooooooooooo',
+  'oMMMMMMMMMMMMMMo',
+  ...Array<string>(14).fill('oMo..........oMo'),
+];
+
+/** An iron door with a screen that waits for a password. */
+const passwordDoor: Drawing = [
+  'oooooooooooooooo',
+  'ommmmmmmmmmmmmmo',
+  'omMMMMMMMMMMMMmo',
+  'omMooooooooooMmo',
+  'omMo33333333oMmo',
+  'omMo3w3w3w33oMmo',
+  'omMo33333333oMmo',
+  'omMooooooooooMmo',
+  'omMMMMMMMMMMMMmo',
+  'omMMwMMwMMwMMMmo',
+  'omMMMMMMMMMMMMmo',
+  'omMMwMMwMMwMMMmo',
+  'omMMMMMMMMMMMMmo',
+  'omMMwMMwMMwMMMmo',
+  'ommmmmmmmmmmmmmo',
+  'oooooooooooooooo',
+];
+
+/** Into the dark. */
+const passage: Drawing = [
+  'oooooooooooooooo',
+  'ommmmmmmmmmmmmmo',
+  'omoooooooooooomo',
+  ...Array<string>(6).fill('omoooooooooooomo'),
+  'omokkkkkkkkkkomo',
+  'omokkkkkkkkkkomo',
+  'omoKKKKKKKKKKomo',
+  'omoKKKKKKKKKKomo',
+  'omoddddddddddomo',
+  'omoddddddddddomo',
+  'omoaaaaaaaaaaomo',
+];
+
+/** `x` stands for the colour of the key. */
+const key: Drawing = [
+  '................',
+  '................',
+  '................',
+  '...oooo.........',
+  '..oxxxxo........',
+  '.oxxooxxo.......',
+  '.oxo..oxoooooo..',
+  '.oxo..oxxxxxxxo.',
+  '.oxo..oxoooxoxo.',
+  '.oxxooxxo.oxoxo.',
+  '..oxxxxo...o.o..',
+  '...oooo.........',
+  '................',
+  '................',
+  '................',
+  '................',
+];
+
 /** The whole tile, or the floor under a thing that stands on it. */
 export const roomArt: Partial<Record<RoomTile, Drawing>> = {
   floor,
@@ -290,6 +379,8 @@ export const roomArt: Partial<Record<RoomTile, Drawing>> = {
   'cracked-wall': crackedBrick,
   door,
   stairs,
+  'password-door': passwordDoor,
+  passage,
 };
 export const floorArt = floor;
 
@@ -309,6 +400,13 @@ export const standingArt: Partial<Record<RoomTile, Standing>> = {
   plan: standing(plan),
   chest: standing(chestArt.closed, findColours),
   'open-chest': standing(chestArt.open, findColours),
+  'open-door': standing(doorFrame),
+  ...Object.fromEntries(
+    KEY_COLOURS.flatMap((colour, index) => [
+      [`${colour}-door`, standing(withBadge(lockedDoor, badges[colour], 5))],
+      [`${colour}-key`, standing(key.map((row) => row.replaceAll('x', String(index + 1))))],
+    ]),
+  ),
   ...Object.fromEntries(
     GATE_COLOURS.flatMap((colour) => [
       [`${colour}-gate`, standing(withBadge(bars, badges[colour], 3))],

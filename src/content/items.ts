@@ -50,6 +50,8 @@ const sources: Record<ItemId, Source> = {
   feather: { chest: 'chest-north', hint: 'Leży w skrzynce gołębi, na północ od ratusza.' },
   amber: { figures: 8 },
   yoyo: { step: 'levers-ending', hint: 'Pani Bogna da Ci je za kawałek planu podziemi.' },
+  thermos: { step: 'keys-ending', hint: 'Pan Leon da Ci go za kawałek planu podziemi.' },
+  padlock: { cellar: 'keys', hint: 'Leży w ukrytym pokoju w piwnicy z kluczami.' },
   horseshoe: { cellar: 'levers', hint: 'Leży w ukrytym pokoju w piwnicy z dźwigniami.' },
 };
 
@@ -121,6 +123,8 @@ const wearableTexts: Record<HatId | TrinketId | AmuletId, ItemTexts> = {
   feather: { name: 'Gołębie piórko', description: 'Gołębie szybciej dają za wygraną.' },
   whistle: { name: 'Gwizdek Gruchacza', description: 'Gołębie zauważają Cię dopiero z bliska.' },
   cork: { name: 'Korek na sznurku', description: 'Korek nie tonie: pasek życia jest dłuższy.' },
+  thermos: { name: 'Termos z herbatą', description: 'Siły wracają szybciej.' },
+  padlock: { name: 'Mała kłódka', description: 'Po zaczepce masz dłuższą chwilę spokoju.' },
   horseshoe: { name: 'Stara podkowa', description: 'Kroki i rzuty są trochę szybsze.' },
   amber: { name: 'Kropla bursztynu', description: 'Życie wraca szybciej, także z wiankiem.' },
 };

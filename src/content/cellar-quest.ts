@@ -162,8 +162,9 @@ function doorSays(step: Stage): readonly string[] {
         'Winogrona odwrócą uwagę tego, kto tam siedzi. Wtedy zabawki działają podwójnie!',
       ];
     case 'cellar-ending':
-    case undefined:
       return ['Z piwnicy pachnie winogronami. Na dole jest cicho.'];
+    case undefined:
+      return ['Na dole jest cicho. Za beczkami pana Wita zaczyna się stary korytarz.'];
     default:
       return ['Drewniana klapa do piwnicy. Jest zamknięta.'];
   }

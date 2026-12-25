@@ -43,6 +43,8 @@ export const LANDMARK_PROPS: readonly Prop[] = [
   { kind: 'cellar-hatch', x: 23, y: 27 },
   // The way to the levers; `leverHatch` in src/content/lever-cellar.ts has the same position.
   { kind: 'cellar-hatch', x: 51, y: -10 },
+  // The way to the keys; `keyHatch` in src/content/key-cellar.ts has the same position.
+  { kind: 'cellar-hatch', x: -44, y: 70 },
   // One tile south of each chess player in src/content/chess.ts.
   { kind: 'chess-table', x: -4, y: 32 },
   { kind: 'chess-table', x: -12, y: 31 },

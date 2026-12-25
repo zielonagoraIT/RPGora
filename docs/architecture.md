@@ -131,6 +131,8 @@ Between missions the hero meets people with a small problem: a puzzle to solve o
 
 `src/game/underground-scene.ts` draws the rows it gets and draws them again after a change. It does not know what a lever does. `src/play-underground.ts` connects it with the save, the quests and the button. A hero who loses a fight rests by the stairs, and everything stays open.
 
+Three signs lead out of a cellar: the stairs to its hatch, and doors with a password to another cellar. `passages` in `src/content/underground.ts` pairs those doors, and an answer opens both ends. The corridor is a cellar like the others, without a piece of the plan or a secret. Its other side stays barred until the quest of that cellar has begun, so nobody finds a piece of the plan before being asked for it.
+
 To add a cellar, write its drawing and quest in a file of its own and list it. `tests/unit/underground.test.ts` then tries everything a player can do in it, on both levels and from every position of the levers, and fails if the hero can be locked in or can miss the plan, the secret or the way out. Rooms with a boss are something else, see "Combat".
 
 ## Chess

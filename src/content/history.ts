@@ -34,6 +34,13 @@ const answers: Readonly<Record<string, readonly string[]>> = {
     'Ten plac wygląda tak od 2018 roku. Wtedy go przebudowano i powstały dwie fontanny.',
     'Jest tu nawet amfiteatr na około 300 osób. W sam raz na koncerty!',
   ],
+  leon: [
+    'Specjaliści od bezpieczeństwa z CERT Polska radzą: hasło ma być przede wszystkim długie. Na przykład z kilku słów.',
+    'Nie trzeba go zmieniać co miesiąc. Zmień je wtedy, gdy mogło wyciec!',
+  ],
+  'keys-hatch': [
+    'Zamiast klucza hasło? Do każdego ważnego konta miej inne, tak jak do każdych drzwi masz inny klucz.',
+  ],
   bogna: [
     'Największe piwnice budowali kupcy. Jan Jeremiasz Seydel handlował winem i w 1786 roku zbudował piwnicę przy dzisiejszej ulicy Wodnej.',
     'Wchodzi w zbocze na ponad 60 metrów! Tyle, co kilka autobusów ustawionych w rzędzie.',
@@ -80,6 +87,12 @@ const moreAnswers: Readonly<Record<string, readonly string[]>> = {
   nina: [
     'Nasza filharmonia ma patrona. To Tadeusz Baird, polski kompozytor.',
     'Jego imię nosi od 1982 roku. Policz, ile to już lat!',
+  ],
+  leon: [
+    'Zabytkowe piwnice w mieście są na co dzień zamknięte. Otwierają je na festiwalu, wtedy klucze idą w ruch!',
+  ],
+  'keys-hatch': [
+    'Hasła łatwiej pilnować z menedżerem haseł. To program, który pamięta je za Ciebie. Zapytaj o niego dorosłych.',
   ],
   bogna: [
     'Na placu Słowiańskim bracia Mannigel robili wino. Ich piwnica ma około 50 metrów długości.',
