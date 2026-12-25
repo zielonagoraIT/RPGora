@@ -9,11 +9,13 @@ import {
   safePassword,
   strongPassword,
 } from '../../src/content/key-cellar';
+import { chronicler, leakedPassword } from '../../src/content/treasury';
 import { guide, leverHatch, leverQuest } from '../../src/content/lever-cellar';
 import { heroLevel } from '../../src/content/progress';
 import { story } from '../../src/content/story';
 import {
   cellars,
+  cellarsWithSigns,
   chestKey,
   gatesMoved,
   hasLantern,
@@ -283,23 +285,30 @@ describe('the dark cellar', () => {
   });
 });
 
-describe('the cellar with barrels', () => {
-  const cellar = cellars.find(({ id }) => id === 'barrels');
-  if (!cellar) throw new Error('There is no cellar with barrels');
-  const { plan } = cellar;
-  const roomsOn = (level: Level) => plan.mechanism[level].barrels ?? [];
+describe.each([
+  { id: 'barrels', easy: [4, 6], hard: [7, 14] },
+  { id: 'treasury', easy: [4], hard: [9] },
+] as const)('the rooms with barrels in the cellar $id', ({ id, easy, hard }) => {
+  const plan = cellars.find((cellar) => cellar.id === id)?.plan;
+  if (!plan) throw new Error('There is no such cellar');
 
-  /** The pushes that solve each room, checked with the rules of the game. */
-  function solve(level: Level): readonly number[] {
-    let used: Found = [];
-    return roomsOn(level).map(({ start, plates, gate }) => {
-      // With every gate closed, so each room is a puzzle of its own.
-      const room = readRoom(drawCellar(plan, level, []));
-      const [beside] = start.map((barrel) => neighbour(barrel, 'left'));
+  /** Each room as a puzzle of its own, with every gate closed. */
+  const puzzlesOn = (level: Level) =>
+    (plan.mechanism[level].barrels ?? []).map((room) => {
+      const [beside] = room.start.map((barrel) => neighbour(barrel, 'left'));
       if (!beside) throw new Error('A room has no barrels');
-      const free = new Set([...areaAround(room, beside), ...start].map(tileKey));
-      const pushes = solveBarrels(free, beside, start, plates);
-      if (!pushes) throw new Error(`Nobody can open gate ${gate} on the ${level} level`);
+      const area = areaAround(readRoom(drawCellar(plan, level, [])), beside);
+      return { ...room, beside, tiles: [...area, ...room.start] };
+    });
+
+  it.each([
+    ['easy', easy],
+    ['hard', hard],
+  ] as const)('can be solved on the %s level, in this many pushes', (level, expected) => {
+    let used: Found = [];
+    const lengths = puzzlesOn(level).map(({ start, plates, gate, beside, tiles }) => {
+      const pushes = solveBarrels(new Set(tiles.map(tileKey)), beside, start, plates);
+      if (!pushes) throw new Error(`Nobody can open gate ${gate}`);
       for (const { barrel, facing } of pushes) {
         const after = pushBarrel(plan, level, used, barrel, facing);
         if (!after) throw new Error(`The barrel at ${tileKey(barrel)} does not move`);
@@ -308,23 +317,28 @@ describe('the cellar with barrels', () => {
       expect(used).toContain(solvedMark(gate));
       return pushes.length;
     });
-  }
-
-  it('can be solved, with more pushes on the hard level', () => {
-    const [easy, hard] = [solve('easy'), solve('hard')];
-    expect({ easy, hard }).toEqual({ easy: [4, 6], hard: [7, 14] });
+    expect(lengths).toEqual(expected);
   });
 
-  it('leaves no corner cut off when the barrels are in place', () => {
+  it('have no corner cut off when the barrels are in place', () => {
     for (const level of levels) {
-      const solved = roomsOn(level).map(({ gate }) => solvedMark(gate));
-      const room = readRoom(drawCellar(plan, level, [...solved, 'S']));
-      const free = room.tiles.flatMap((row, y) =>
-        row.flatMap((_, x) => (isWalkable(room, { x, y }) ? [{ x, y }] : [])),
-      );
-      expect(areaAround(room, arrivalAt(plan, STAIRS))).toHaveLength(free.length);
+      for (const { gate, plates, tiles } of puzzlesOn(level)) {
+        const taken = plates.map(tileKey);
+        const free = tiles.map(tileKey).filter((tile) => !taken.includes(tile));
+        const [from] = tiles.filter((tile) => !taken.includes(tileKey(tile)));
+        if (!from) throw new Error('The room is full');
+        const room = readRoom(drawCellar(plan, level, [solvedMark(gate)]));
+        expect(areaAround(room, from).map(tileKey)).toEqual(expect.arrayContaining(free));
+      }
     }
   });
+});
+
+describe('the cellar with barrels', () => {
+  const cellar = cellars.find(({ id }) => id === 'barrels');
+  if (!cellar) throw new Error('There is no cellar with barrels');
+  const { plan } = cellar;
+  const roomsOn = (level: Level) => plan.mechanism[level].barrels ?? [];
 
   it('keeps the barrels where they were pushed until the player starts again', () => {
     const [start] = barrelsNow(plan, 'easy', []);
@@ -360,7 +374,7 @@ describe('the cellar with barrels', () => {
 
 describe('glowing signs', () => {
   it('are in every cellar, each with a letter of its own, seen only with the lantern', () => {
-    for (const { plan } of cellars) {
+    for (const { plan } of cellarsWithSigns) {
       const glows = (lantern: boolean) =>
         fixturesOf(plan, ['S'], lantern).filter(({ id }) => id === 't').length;
       expect([glows(false), glows(true)]).toEqual([0, 1]);
@@ -370,12 +384,12 @@ describe('glowing signs', () => {
       expect(shown(true)).toContain('glowing-sign');
       expect(shown(true, ['t'])).toContain('read-sign');
     }
-    const letters = cellars.map(({ letter }) => letter);
-    expect(new Set(letters).size).toBe(cellars.length);
+    const letters = cellarsWithSigns.map(({ letter }) => letter);
+    expect(new Set(letters).size).toBe(letters.length);
   });
 
   it('can be read from where the hero can stand', () => {
-    for (const { plan } of cellars) {
+    for (const { plan } of cellarsWithSigns) {
       const sign = fixturesOf(plan, [], true).find(({ id }) => id === 't');
       const below = sign && neighbour(sign, 'down');
       expect(below && isWalkable(wholeRoom(plan), below)).toBe(true);
@@ -404,7 +418,13 @@ describe('the passages', () => {
   });
 
   it('have passwords with a reason for every answer', () => {
-    for (const { easy, hard } of [strongPassword, safePassword, phonePassword, keptPassword]) {
+    for (const { easy, hard } of [
+      strongPassword,
+      safePassword,
+      phonePassword,
+      keptPassword,
+      leakedPassword,
+    ]) {
       expect(easy.question).not.toBe(hard.question);
       for (const puzzle of [easy, hard]) {
         if (puzzle.kind === 'number') throw new Error('A password is chosen');
@@ -428,6 +448,7 @@ it('puts every hatch on the map, with a free tile below it for coming out', () =
   expect(tiles).toContain(tileKey(guide));
   expect(tiles).toContain(tileKey(locksmith));
   expect(tiles).toContain(tileKey(cooper));
+  expect(tiles).toContain(tileKey(chronicler));
 });
 
 describe('what the save keeps about cellars', () => {

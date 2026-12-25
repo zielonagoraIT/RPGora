@@ -22,7 +22,8 @@ export type RoomTile =
   | `${KeyColour}-door`
   | ('open-door' | 'password-door' | 'passage')
   | ('glowing-sign' | 'read-sign' | 'lamp' | 'lit-lamp')
-  | ('loose-barrel' | 'placed-barrel' | 'plate');
+  | ('loose-barrel' | 'placed-barrel' | 'plate')
+  | ('whispering-wall' | 'vault-door' | 'merchant');
 
 const TILES: Readonly<Record<string, RoomTile>> = {
   [FLOOR]: 'floor',
@@ -62,6 +63,12 @@ const TILES: Readonly<Record<string, RoomTile>> = {
   t: 'glowing-sign',
   T: 'read-sign',
   H: 'password-door',
+  K: 'password-door',
+  M: 'vault-door',
+  d: 'merchant',
+  8: 'whispering-wall',
+  9: 'whispering-wall',
+  0: 'whispering-wall',
   O: 'loose-barrel',
   Q: 'placed-barrel',
   _: 'plate',
@@ -71,7 +78,7 @@ const TILES: Readonly<Record<string, RoomTile>> = {
 };
 
 /** Set in a wall, so there is no side of a wall to see above them. */
-const IN_WALL = [' ', 'S', 'P', '>', 't', 'T'];
+const IN_WALL = [' ', 'S', 'P', '>', 't', 'T', '8', '9', '0'];
 /** Where one can stand. */
 const FREE = [FLOOR, STAIRS, 'v', 'w', 'x', 'y', 'z', '/', '>', '_'];
 

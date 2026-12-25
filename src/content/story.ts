@@ -38,6 +38,14 @@ import {
   type KeyStepId,
 } from './key-cellar';
 import {
+  chronicler,
+  treasureDialogueAt,
+  treasureGoals,
+  treasurePlaces,
+  treasureQuest,
+  type TreasureStepId,
+} from './treasury';
+import {
   barrelDialogueAt,
   barrelGoals,
   barrelPlaces,
@@ -90,7 +98,7 @@ import {
 } from './clock-quest';
 
 export type QuestId =
-  'clock' | 'cellar' | 'pigeons' | 'fountain' | 'levers' | 'keys' | 'dark' | 'barrels';
+  'clock' | 'cellar' | 'pigeons' | 'fountain' | 'levers' | 'keys' | 'dark' | 'barrels' | 'treasure';
 
 /**
  * Every quest is open from the beginning, and all of them share one state in the save. Ids of
@@ -105,6 +113,7 @@ export const quests = [
   { id: 'keys', name: 'Klucze pana Leona', steps: keyQuest },
   { id: 'dark', name: 'Kto zgasił światło?', steps: darkQuest },
   { id: 'barrels', name: 'Beczki nie na miejscu', steps: barrelQuest },
+  { id: 'treasure', name: 'Szept skarbca', steps: treasureQuest },
 ] as const satisfies readonly { id: QuestId; name: string; steps: QuestPlan }[];
 
 /** The steps of all quests. */
@@ -117,6 +126,7 @@ export const story = [
   ...keyQuest,
   ...darkQuest,
   ...barrelQuest,
+  ...treasureQuest,
 ];
 type StoryStep = (typeof story)[number];
 export type StepId =
@@ -127,7 +137,8 @@ export type StepId =
   | LeverStepId
   | KeyStepId
   | DarkStepId
-  | BarrelStepId;
+  | BarrelStepId
+  | TreasureStepId;
 export type PuzzleId = ClockPuzzleId | 'grapes' | PigeonPuzzleId | FountainPuzzleId | DarkPuzzleId;
 
 export const residents: readonly Resident[] = [
@@ -141,6 +152,7 @@ export const residents: readonly Resident[] = [
   locksmith,
   batExpert,
   cooper,
+  chronicler,
 ];
 export const questPlaces: readonly QuestPlace[] = [
   ...clockPlaces,
@@ -153,6 +165,7 @@ export const questPlaces: readonly QuestPlace[] = [
   ...keyPlaces,
   ...darkPlaces,
   ...barrelPlaces,
+  ...treasurePlaces,
 ];
 
 export const puzzles: Record<PuzzleId, Record<Level, Puzzle>> = {
@@ -175,6 +188,7 @@ const goals: Record<StepId, string> = {
   ...keyGoals,
   ...darkGoals,
   ...barrelGoals,
+  ...treasureGoals,
 };
 
 const stepsOf = (quest: QuestId): readonly StoryStep[] =>
@@ -240,6 +254,7 @@ export function dialogueAt(place: QuestPlace, state: QuestState, heroName: strin
   if (keyPlaces.includes(place)) return keyDialogueAt(place, state, heroName);
   if (darkPlaces.includes(place)) return darkDialogueAt(place, state, heroName);
   if (barrelPlaces.includes(place)) return barrelDialogueAt(place, state, heroName);
+  if (treasurePlaces.includes(place)) return treasureDialogueAt(place, state, heroName);
   const inCellarQuest = place.id === winemaker.id || place.id === cellarDoor.id;
   return (inCellarQuest ? cellarDialogueAt : clockDialogueAt)(place, state, heroName);
 }

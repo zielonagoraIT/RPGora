@@ -89,5 +89,19 @@ export async function hold(
   );
 }
 
+/** Walks, or leans on a barrel, until the hero is in each of these columns and rows in turn. */
+export async function go(
+  page: Page,
+  ...ways: readonly ({ x: number } | { y: number })[]
+): Promise<void> {
+  for (const way of ways) {
+    const [x = 0, y = 0] = ((await page.locator('#game').getAttribute('data-underground')) ?? '')
+      .split(',')
+      .map(Number);
+    if ('x' in way) await hold(page, way.x < x ? 'ArrowLeft' : 'ArrowRight', way);
+    else await hold(page, way.y < y ? 'ArrowUp' : 'ArrowDown', way);
+  }
+}
+
 export const press = (page: Page, sign: FixtureSign) =>
   page.getByRole('button', { name: fixtureActions[sign] }).click();

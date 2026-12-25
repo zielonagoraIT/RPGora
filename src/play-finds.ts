@@ -8,7 +8,14 @@ import {
   type SportsCard,
 } from './content/finds';
 import { itemTexts } from './content/items';
-import { cellars, cellarsWithSecrets, chestKey, glowKey, pieceKey } from './content/underground';
+import {
+  cellarsWithPieces,
+  cellarsWithSecrets,
+  cellarsWithSigns,
+  chestKey,
+  glowKey,
+  pieceKey,
+} from './content/underground';
 import { wayTo as wayBetween } from './content/ways';
 import type { Position } from './core/city-map';
 import { addFound, splitFound } from './core/finds';
@@ -51,8 +58,8 @@ export function startFinds(options: FindOptions): Finds {
   const splitChests = () => splitFound(chests, save().chests ?? []);
   const cards = (): readonly SportsCard[] => splitChests().found.flatMap(cardsIn);
 
-  const inCellars = (keyOf: typeof chestKey): number =>
-    cellarsWithSecrets.filter(({ id }) => save().underground?.includes(keyOf(id))).length;
+  const inCellars = (keyOf: typeof chestKey, among = cellarsWithSecrets): number =>
+    among.filter(({ id }) => save().underground?.includes(keyOf(id))).length;
 
   const mark = (): void => {
     const { found: open, missing: closed } = splitChests();
@@ -130,13 +137,14 @@ export function startFinds(options: FindOptions): Finds {
           way: wayTo(chest),
         })),
         cellars: {
-          pieces: inCellars(pieceKey),
+          pieces: inCellars(pieceKey, cellarsWithPieces),
+          allPieces: cellarsWithPieces.length,
           secrets: inCellars(chestKey),
           all: cellarsWithSecrets.length,
-          letters: cellars
+          letters: cellarsWithSigns
             .filter(({ id }) => save().underground?.includes(glowKey(id)))
-            .map(({ letter }) => letter),
-          signs: cellars.length,
+            .map(({ letter = '' }) => letter),
+          signs: cellarsWithSigns.length,
         },
         records: save().records ?? noRecords,
       });

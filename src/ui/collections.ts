@@ -24,6 +24,7 @@ export interface CollectionsState {
   /** How many cellars have given their piece of the plan and their secret. */
   readonly cellars: {
     readonly pieces: number;
+    readonly allPieces: number;
     readonly secrets: number;
     readonly all: number;
     /** What the glowing signs found so far say. */
@@ -70,7 +71,7 @@ export function showCollections(root: HTMLElement, state: CollectionsState): voi
     ),
 
     element('h3', { text: undergroundTexts.heading }),
-    element('p', { text: undergroundTexts.pieces(cellars.pieces, cellars.all) }),
+    element('p', { text: undergroundTexts.pieces(cellars.pieces, cellars.allPieces) }),
     element('p', { text: undergroundTexts.secrets(cellars.secrets, cellars.all) }),
     element('p', { text: undergroundTexts.signs(cellars.letters, cellars.signs) }),
     element('p', { className: 'hint', text: undergroundTexts.hint }),

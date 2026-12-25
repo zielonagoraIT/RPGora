@@ -12,6 +12,7 @@ export const HAT_IDS = [
   'helmet',
   'paper-crown',
   'lamp-helmet',
+  'merchant-hat',
 ] as const;
 export const TRINKET_IDS = ['compass', 'reflector', 'whistle', 'thermos'] as const;
 export const AMULET_IDS = [
@@ -23,6 +24,7 @@ export const AMULET_IDS = [
   'padlock',
   'wooden-bat',
   'hoop',
+  'golden-seed',
 ] as const;
 export type HatId = (typeof HAT_IDS)[number];
 export type TrinketId = (typeof TRINKET_IDS)[number];

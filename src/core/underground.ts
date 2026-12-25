@@ -21,13 +21,20 @@ export type Lever = (typeof LEVERS)[number];
 export const KEYS = { R: 'r', G: 'g', U: 'u' } as const;
 export type KeyDoor = keyof typeof KEYS;
 /** Doors with a password, each to another cellar. */
-export const PASSAGES = ['P', 'A', 'B', 'C', 'H'] as const;
+export const PASSAGES = ['P', 'A', 'B', 'C', 'H', 'K'] as const;
 export type Passage = (typeof PASSAGES)[number];
 
 /** Lamps in the dark. Once lit they never go out. */
 export const LAMPS = ['5', '6', '7'] as const;
 /** A sign in glowing paint on a wall, seen only by the light of the lantern. */
 export const GLOW = 't';
+
+/** They ask a question, and let the hero pass after the right answer: a door and a ghost. */
+export const ASKING = ['M', 'd'] as const;
+export type AskingSign = (typeof ASKING)[number];
+/** Walls that whisper something, as often as the hero likes. */
+export const WHISPERS = ['8', '9', '0'] as const;
+export type Whisper = (typeof WHISPERS)[number];
 
 export const STAIRS = 'E';
 const CRACK = 'S';
@@ -48,8 +55,9 @@ const ONCE = [
   ...PASSAGES,
   GLOW,
   ...LAMPS,
+  ...ASKING,
 ] as const;
-export type FixtureSign = Lever | (typeof ONCE)[number] | typeof NOTE;
+export type FixtureSign = Lever | (typeof ONCE)[number] | typeof NOTE | Whisper;
 
 const PULLED = 'L';
 const NOT_PULLED = 'l';
@@ -63,7 +71,7 @@ const FLOOR = '.';
 const AFTER_USE: Readonly<Record<string, string>> = {
   [CHEST]: 'o',
   ...{ R: '/', G: '/', U: '/' },
-  ...{ P: '>', A: '>', B: '>', C: '>', H: '>' },
+  ...{ P: '>', A: '>', B: '>', C: '>', H: '>', K: '>', M: '/' },
   ...{ [GLOW]: 'T', 5: 'F', 6: 'F', 7: 'F' },
 };
 
@@ -99,6 +107,8 @@ const isLever = (sign: string): sign is Lever => LEVERS.some((lever) => lever ==
 export const isKeyDoor = (sign: string): sign is KeyDoor => Object.hasOwn(KEYS, sign);
 export const isPassage = (sign: string): sign is Passage =>
   PASSAGES.some((passage) => passage === sign);
+export const isAsking = (sign: string): sign is AskingSign => ASKING.some((one) => one === sign);
+export const isWhisper = (sign: string): sign is Whisper => WHISPERS.some((one) => one === sign);
 export const isLamp = (sign: string): boolean => LAMPS.some((lamp) => lamp === sign);
 const tileKey = (x: number, y: number): string => `${String(x)},${String(y)}`;
 const isGate = (sign: string): sign is Gate => GATES.some((gate) => gate === sign);
@@ -106,7 +116,7 @@ const isOnce = (sign: string): sign is (typeof ONCE)[number] => ONCE.some((one) 
 
 /** Pulls a lever, up or down, or remembers what was opened or taken. A door needs its key. */
 export function useFixture(used: Found, id: FixtureSign): Found {
-  if (id === NOTE || (isKeyDoor(id) && !used.includes(KEYS[id]))) return used;
+  if (id === NOTE || isWhisper(id) || (isKeyDoor(id) && !used.includes(KEYS[id]))) return used;
   return isLever(id) && used.includes(id) ? used.filter((one) => one !== id) : addFound(used, id);
 }
 
@@ -128,7 +138,8 @@ export function fixturesOf({ rows }: CellarPlan, used: Found, lantern = false): 
   const known = knownTiles(rows, used);
   return rows.flatMap((row, y) =>
     Array.from(row).flatMap((sign, x): Fixture[] => {
-      const there = isLever(sign) || sign === NOTE || (isOnce(sign) && !used.includes(sign));
+      const there =
+        isLever(sign) || sign === NOTE || isWhisper(sign) || (isOnce(sign) && !used.includes(sign));
       const seen = known.has(tileKey(x, y)) && (sign !== GLOW || lantern);
       return there && seen ? [{ id: sign, x, y }] : [];
     }),

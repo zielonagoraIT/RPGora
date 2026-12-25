@@ -34,6 +34,10 @@ const answers: Readonly<Record<string, readonly string[]>> = {
     'Ten plac wygląda tak od 2018 roku. Wtedy go przebudowano i powstały dwie fontanny.',
     'Jest tu nawet amfiteatr na około 300 osób. W sam raz na koncerty!',
   ],
+  stefania: [
+    'Legenda to opowieść, którą się powtarza. Fakt można sprawdzić w dokumentach, książkach albo w muzeum.',
+  ],
+  'treasure-hatch': ['Jedna z prawdziwych starych piwnic w mieście ma nazwę Sala Szeptów.'],
   cezary: [
     'Beczka to układanka z desek! Nazywają się klepki, a trzymają je razem obręcze.',
     'W pewnym muzeum jest beczka z XV wieku. Ma osiem klepek i sześć obręczy z leszczyny.',
@@ -101,6 +105,10 @@ const moreAnswers: Readonly<Record<string, readonly string[]>> = {
   nina: [
     'Nasza filharmonia ma patrona. To Tadeusz Baird, polski kompozytor.',
     'Jego imię nosi od 1982 roku. Policz, ile to już lat!',
+  ],
+  'treasure-hatch': ['Kiedy słyszysz o skarbie, zapytaj: kto go widział, kiedy i skąd to wiadomo?'],
+  stefania: [
+    'Kto pisze historię, zawsze podaje źródła. Dzięki temu każdy może sprawdzić, czy się nie pomylił.',
   ],
   cezary: [
     'Klepki do dawnych beczek często łupano siekierą, a nie cięto piłą. Potem bednarz je wygładzał.',

@@ -137,6 +137,8 @@ A cellar marked `dark` is covered by `Darkness` in `src/game/darkness.ts`, a sma
 
 Barrels are pushed, never pulled. The scene only reports that the hero has leaned on one, and `pushBarrel` in `src/core/underground.ts` decides whether it moves. The list of used signs keeps where the barrels of a room stand, and a mark once the room is solved. Rooms not solved yet begin anew whenever the hero comes in or asks for it, so nobody can be stuck and no barrel stands in the way of a door. `tests/unit/barrels.ts` looks for the shortest solution of every room.
 
+The treasury is a cellar like the others with three additions. `isTreasury` keeps it shut until the hero has every piece of the plan. A door and a ghost ask the `questions` of the cellar and let the hero pass after the right answer. Some walls whisper, which is only a text to read again and changes nothing.
+
 To add a cellar, write its drawing and quest in a file of its own and list it. `tests/unit/underground.test.ts` then tries everything a player can do in it, on both levels and from every position of the levers, and fails if the hero can be locked in or can miss the plan, the secret or the way out. Rooms with a boss are something else, see "Combat".
 
 ## Chess
