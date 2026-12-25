@@ -30,6 +30,11 @@ export function placeInReach<P extends Place>(places: readonly P[], from: Positi
   );
 }
 
+/** The exact direction in degrees clockwise from the east, as CSS and Phaser turn things. */
+export function bearing(from: Position, to: Position): number {
+  return (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
+}
+
 /** The nearest of eight arrows. On the map y grows to the south. */
 export function arrowTowards(from: Position, to: Position): Arrow {
   const eighths = Math.round(Math.atan2(to.y - from.y, to.x - from.x) / (Math.PI / 4));

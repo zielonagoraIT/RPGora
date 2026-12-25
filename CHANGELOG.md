@@ -6,6 +6,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- A map of the city with everything there is to do: both quests, chess and the chests. Choosing one decides where the arrow leads. It opens with the minimap or the M key.
+- A minimap with an arrow on its edge, an arrow beside the hero, and a larger one above the place to go to.
+- Both quests can be played in any order, also at the same time.
 - Wine Hill, the second district: vineyards to walk through, the palm house with its old cottage, a gardener, food, opponents and a seventh postcard.
 - A bus between three stops, two in the old town and one on Wine Hill. When a goal is in the other district, the arrow leads to the stop.
 - A kick scooter, quicker than running, with a button and the H key. The hero always wears a helmet on it.

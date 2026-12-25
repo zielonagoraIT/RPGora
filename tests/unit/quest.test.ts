@@ -57,6 +57,21 @@ describe('a quest', () => {
     expect(visit(plan, over, 'smith')).toBe(over);
   });
 
+  it('forgets only what belongs to the finished step', () => {
+    const state: QuestState = {
+      done: ['meet', 'ask'],
+      visited: ['miller'],
+      progress: { code: 1, dragon: 2 },
+      chosen: 'mill',
+    };
+    expect(solve(plan, state, 'code')).toEqual({
+      done: ['meet', 'ask', 'open'],
+      visited: ['miller'],
+      progress: { dragon: 2 },
+      chosen: 'mill',
+    });
+  });
+
   it('goes on when a later release adds a step', () => {
     const finished: QuestState = { done: ['meet', 'ask', 'open'], visited: [] };
     const longer: QuestPlan = [...plan, { id: 'fight', visits: ['cellar'] }];
@@ -71,9 +86,27 @@ describe('reading progress from a save', () => {
   });
 
   it('keeps progress within a step until the step is finished', () => {
-    const fighting: QuestState = { done: ['meet', 'ask'], visited: [], progress: 2 };
+    const fighting: QuestState = { done: ['meet', 'ask'], visited: [], progress: { code: 2 } };
     expect(parseQuest(JSON.parse(JSON.stringify(fighting)))).toEqual(fighting);
     expect(solve(plan, fighting, 'code')).not.toHaveProperty('progress');
+  });
+
+  it('keeps the choice of the player', () => {
+    expect(parseQuest({ done: [], visited: [], chosen: 'cellar' })?.chosen).toBe('cellar');
+    expect(parseQuest({ done: [], visited: [], chosen: 3 })).not.toHaveProperty('chosen');
+  });
+
+  it('gives the single number of an older save to the fight it belonged to', () => {
+    const older = (done: string[]) => parseQuest({ done, visited: [], progress: 2 })?.progress;
+    expect(older(['meet', 'lock'])).toEqual({ impostor: 2 });
+    expect(older(['meet', 'lock', 'impostor', 'ending'])).toEqual({ 'rat-king': 2 });
+  });
+
+  it('drops damaged parts of the progress', () => {
+    const read = (progress: unknown) => parseQuest({ done: [], visited: [], progress })?.progress;
+    expect(read({ code: 1, door: 'open' })).toEqual({ code: 1 });
+    expect(read({ code: -1 })).toBeUndefined();
+    expect(read('two')).toBeUndefined();
   });
 
   it('drops only the damaged parts', () => {

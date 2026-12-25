@@ -19,6 +19,7 @@ flowchart LR
 | `dress.ts`     | Which tile shows it: roof, wall, window, door, shop, kerb           |
 | `tileset.ts`   | How each tile is drawn                                              |
 | `postcards.ts` | The pictures on the postcards, made from the same sprites           |
+| `overview.ts`  | The small picture of each district for the map and the minimap      |
 | `sprites.ts`   | How things taller than one tile are drawn                           |
 
 ## Common changes

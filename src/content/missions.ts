@@ -1,0 +1,92 @@
+import { noChess } from '../core/chess-progress';
+import { splitFound } from '../core/finds';
+import { newQuest } from '../core/quest';
+import type { SaveGame } from '../core/save';
+import { chessResidents } from './chess';
+import type { QuestPlace } from './clock-quest';
+import { chests } from './finds';
+import { goalOf, quests, targetPlaces, type QuestId } from './story';
+
+/** Kept in the save as the player's choice, so never rename one. */
+export type MissionId = QuestId | 'chess' | 'chests';
+
+/** Something to do in the city that the player can choose on the map. */
+export interface Mission {
+  readonly id: MissionId;
+  readonly name: string;
+  /** What to do now, or what has been achieved. */
+  readonly goal: string;
+  /** Where to go now, in any order. Empty when the next step needs no walking. */
+  readonly places: readonly QuestPlace[];
+  readonly done: boolean;
+}
+
+export const missionTexts = {
+  open: 'Mapa',
+  key: 'M',
+  heading: 'Mapa misji',
+  hint: 'Wybierz misję. Strzałka i minimapa pokażą drogę.',
+  chosen: 'Prowadzi strzałka',
+  done: 'Ukończona',
+  start: 'Idziemy!',
+  you: 'Ty',
+  busStop: 'przystanek autobusu',
+  zoomIn: 'Przybliż mapę',
+  zoomOut: 'Oddal mapę',
+  finished: (name: string) => `Misja ukończona: „${name}”! Następną wybierzesz na mapie.`,
+  /** Shown instead of a goal when no quest is left. */
+  allFinished: 'Duchy i zegar mają spokój! Miasto jest Twoje. Ciąg dalszy nastąpi.',
+} as const;
+
+const QUEST_DONE: Record<QuestId, string> = {
+  clock: 'Zegar na ratuszu znowu chodzi.',
+  cellar: 'W piwnicy pana Wita jest spokój.',
+};
+
+type Deeds = Pick<SaveGame, 'quest' | 'chess' | 'chests'>;
+
+/** Everything the player can choose, quests first. */
+export function missionsOf({ quest = newQuest, chess = noChess, chests: open }: Deeds): Mission[] {
+  const { won } = chess;
+  const { found, missing } = splitFound(chests, open ?? []);
+  const opponents = chessResidents.filter(({ id }) => !won.includes(id));
+  return [
+    ...quests.map(({ id, name }): Mission => {
+      const goal = goalOf(id, quest);
+      return {
+        id,
+        name,
+        goal: goal ?? QUEST_DONE[id],
+        places: targetPlaces(id, quest),
+        done: goal === undefined,
+      };
+    }),
+    {
+      id: 'chess',
+      name: 'Mistrzostwa rynku w szachach',
+      goal:
+        opponents.length > 0
+          ? `Wygraj partię szachów. Czeka: ${opponents.map(({ shortName }) => shortName).join(', ')}.`
+          : 'Wszystkie partie na rynku wygrane.',
+      places: opponents,
+      done: opponents.length === 0,
+    },
+    {
+      id: 'chests',
+      name: 'Skrzynki z zagadkami',
+      goal: `Znajdź skrzynki i rozwiąż ich zagadki. Otwarte: ${String(found.length)} z ${String(chests.length)}.`,
+      places: missing,
+      done: missing.length === 0,
+    },
+  ];
+}
+
+/**
+ * What the arrow leads to: the player's choice, or the first unfinished quest when there was none
+ * or it is over. Nothing when all quests are finished and no other mission has been chosen.
+ */
+export function chosenMission(deeds: Deeds): Mission | undefined {
+  const open = missionsOf(deeds).filter(({ done }) => !done);
+  const isQuest = ({ id }: Mission): boolean => quests.some((quest) => quest.id === id);
+  return open.find(({ id }) => id === deeds.quest?.chosen) ?? open.find(isQuest);
+}

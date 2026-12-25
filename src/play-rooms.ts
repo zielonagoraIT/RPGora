@@ -3,12 +3,12 @@ import { GHOSTS, RAT_KING } from './content/cellar-quest';
 import { IMPOSTOR, type Dialogue } from './content/clock-quest';
 import { fightTexts } from './content/combat';
 import { impostorPuzzles, impostorTale } from './content/impostor-puzzles';
-import { story } from './content/story';
+import { solvePuzzle } from './content/story';
 import { towerPlan, towerTexts } from './content/tower';
 import { isBoss } from './core/boss';
 import type { FightEvent, OpponentKind } from './core/combat';
 import type { Level, Puzzle } from './core/puzzle';
-import { solve, type QuestState } from './core/quest';
+import type { QuestState } from './core/quest';
 import type { RoomPlan } from './core/room';
 import type { Game } from './game/create-game';
 import type { FightOptions } from './game/fight-layer';
@@ -83,10 +83,10 @@ export function startRooms(options: RoomsOptions): Rooms {
     const { plan, puzzles, tale, texts } = content;
     const bossId = id === GHOSTS ? RAT_KING : id;
     const finish = (): void => {
-      setQuest(solve(story, quest(), bossId));
+      setQuest(solvePuzzle(quest(), bossId));
       showDialogue(ui, tale, { onClosed: pause() });
     };
-    const masksOff = quest().progress ?? 0;
+    const masksOff = quest().progress?.[bossId] ?? 0;
     // The game was closed between the last mask and the end of the fight.
     if (masksOff >= puzzles.length) {
       finish();
@@ -99,13 +99,13 @@ export function startRooms(options: RoomsOptions): Rooms {
       masksOff,
       guardsGone: id !== GHOSTS,
       onGuardsGone: () => {
-        setQuest(solve(story, quest(), GHOSTS));
+        setQuest(solvePuzzle(quest(), GHOSTS));
         say(cellarTexts.guardsGone);
       },
       askPuzzle: (mask) => ask(content, mask),
-      onMaskOff: (progress) => {
-        setQuest({ ...quest(), progress });
-        say(progress < puzzles.length ? texts.right : texts.won);
+      onMaskOff: (masksOff) => {
+        setQuest({ ...quest(), progress: { ...quest().progress, [bossId]: masksOff } });
+        say(masksOff < puzzles.length ? texts.right : texts.won);
       },
       onWon: () => {
         finish();

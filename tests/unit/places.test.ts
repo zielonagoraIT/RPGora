@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Position } from '../../src/core/city-map';
-import { arrowTowards, distance, nearest, placeInReach } from '../../src/core/places';
+import { arrowTowards, bearing, distance, nearest, placeInReach } from '../../src/core/places';
 
 const here = { x: -3, y: 2 };
 
@@ -34,5 +34,16 @@ describe('places', () => {
   ])('points from the hero by %i, %i with %s', (dx: number, dy: number, arrow: string) => {
     const there = { x: here.x + dx, y: here.y + dy };
     expect(arrowTowards(here, there)).toBe(arrow);
+  });
+});
+
+describe('the exact direction', () => {
+  it.each([
+    { x: 5, y: 0, degrees: 0 },
+    { x: 0, y: 5, degrees: 90 },
+    { x: -5, y: 0, degrees: 180 },
+    { x: 3, y: -3, degrees: -45 },
+  ])('to $x, $y is $degrees degrees', ({ x, y, degrees }) => {
+    expect(bearing({ x: 0, y: 0 }, { x, y })).toBeCloseTo(degrees);
   });
 });

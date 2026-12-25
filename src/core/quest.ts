@@ -22,10 +22,12 @@ export interface QuestState {
   /** Missing until the player has chosen. */
   readonly level?: Level;
   readonly done: readonly string[];
-  /** Places already visited in the current step. */
+  /** Places already visited in the unfinished steps. */
   readonly visited: readonly string[];
-  /** How far the puzzle of the current step has got, when it has several parts. */
-  readonly progress?: number;
+  /** How far puzzles with several parts have got, by the id of the puzzle. */
+  readonly progress?: Readonly<Record<string, number>>;
+  /** What the player has chosen to do now. The way on the screen leads there. */
+  readonly chosen?: string;
 }
 
 export const newQuest: QuestState = { done: [], visited: [] };
@@ -70,21 +72,44 @@ export function solve(plan: QuestPlan, state: QuestState, puzzle: string): Quest
   return finish(state, step);
 }
 
-function finish({ level, done }: QuestState, step: QuestStep): QuestState {
-  return { ...(level && { level }), done: [...done, step.id], visited: [] };
+/** Other quests may be under way too, so only what belongs to this step is forgotten. */
+function finish({ progress, ...state }: QuestState, step: QuestStep): QuestState {
+  const left = Object.entries(progress ?? {}).filter(([puzzle]) => puzzle !== step.puzzle?.id);
+  return {
+    ...state,
+    done: [...state.done, step.id],
+    visited: state.visited.filter((place) => !step.visits.includes(place)),
+    ...(left.length > 0 && { progress: Object.fromEntries(left) }),
+  };
 }
 
 /** Reads progress from a save. Anything unreadable is dropped rather than guessed. */
 export function parseQuest(value: unknown): QuestState | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { level, done, visited, progress } = value as Record<string, unknown>;
+  const { level, done, visited, progress, chosen } = value as Record<string, unknown>;
   const known = LEVELS.find((id) => id === level);
+  const parts = toProgress(progress, toIds(done));
   return {
     ...(known && { level: known }),
     done: toIds(done),
     visited: toIds(visited),
-    ...(isCount(progress) && { progress }),
+    ...(parts && { progress: parts }),
+    ...(typeof chosen === 'string' && { chosen }),
   };
+}
+
+/**
+ * When quests came one after another, a save held a single number for the only fight that could be
+ * under way: the one with Podszywacz or, after it, the one with the Rat King.
+ */
+function toProgress(
+  value: unknown,
+  done: readonly string[],
+): Readonly<Record<string, number>> | undefined {
+  if (isCount(value)) return { [done.includes('impostor') ? 'rat-king' : 'impostor']: value };
+  if (typeof value !== 'object' || value === null) return undefined;
+  const parts = Object.entries(value).filter((part): part is [string, number] => isCount(part[1]));
+  return parts.length > 0 ? Object.fromEntries(parts) : undefined;
 }
 
 function toIds(value: unknown): string[] {
