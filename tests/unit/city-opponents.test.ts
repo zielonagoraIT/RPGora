@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { cellarPlan } from '../../src/content/cellar';
 import { cityOpponents } from '../../src/content/combat';
 import { cityFood } from '../../src/content/food';
 import { exactDistance } from '../../src/core/city-map';
+import type { FoodPost } from '../../src/core/food';
 import { districts } from '../../src/content/districts';
 import { reachable, tileKey } from './reachable';
 
@@ -25,13 +27,10 @@ describe('food in the city', () => {
     expect(new Set(cityFood.map(tileKey)).size).toBe(cityFood.length);
   });
 
-  it('offers grapes near every rat, but not where it would see the hero', () => {
-    for (const rat of cityOpponents.filter(({ kind }) => kind === 'rat')) {
-      const ways = cityFood
-        .filter(({ kind }) => kind === 'grapes')
-        .map((grapes) => exactDistance(grapes, rat));
-      expect(Math.min(...ways), tileKey(rat)).toBeGreaterThan(7);
-      expect(Math.min(...ways), tileKey(rat)).toBeLessThan(16);
-    }
+  it('leaves grapes to the quest in the cellar', () => {
+    const grapesIn = (food: readonly FoodPost[] = []) =>
+      food.filter(({ kind }) => kind === 'grapes').length;
+    expect(grapesIn(cityFood)).toBe(0);
+    expect(grapesIn(cellarPlan.food)).toBeGreaterThan(0);
   });
 });

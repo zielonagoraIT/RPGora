@@ -55,7 +55,7 @@ Combat is make-believe: opponents give up and leave, and a hero without life poi
 
 `src/core/food.ts` holds what lies on the ground, the grapes in the bag, the energy after sweets and the grapes put down for rats. A fight carries it as `pantry`, because food changes life and rats follow grapes. Like the rest of a fight it is not saved: after a reload the food is simply there again. Places and messages are in `src/content/food.ts`, drawings in `src/core/food-art.ts`.
 
-Fruit and vegetables work only when life is missing. Sweets make the hero run at once, even in a fight, and halve the pause between throws, for 20 life points. They never take the last ones. Food returns after a while, but only when the hero is far away. Any opponent with `likesGrapes` in `src/core/combat.ts` leaves the hero for grapes nearby.
+Fruit and vegetables work only when life is missing. Sweets make the hero run at once, even in a fight, and halve the pause between throws, for 20 life points. They never take the last ones. Food returns after a while, but only when the hero is far away. Any opponent with `likesGrapes` in `src/core/combat.ts` leaves the hero for grapes nearby. Grapes wait only in the winemaker's cellar, as a part of its quest.
 
 ## Quests
 

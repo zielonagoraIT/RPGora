@@ -125,6 +125,25 @@ test('a hero who is too weak learns how to get stronger, and gets stronger', asy
   await expect(page.getByRole('group', { name: 'Siła' })).toContainText(statsTexts.value(4, 5));
 });
 
+test('grapes from the cellar floor are a bait for the Rat King', async ({ page }) => {
+  await continueAfter(page, 2, { place: besideHatch });
+  await talk(page, cellarDoor.action);
+  await expect(page.locator('#game')).not.toHaveAttribute('data-player');
+  const message = page.getByRole('status');
+  const lure = page.getByRole('button', { name: /^Połóż winogrona/ });
+  await expect(lure).toBeHidden();
+  // Along the wall to the corner and up to the grapes.
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(2000);
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.down('ArrowUp');
+  await expect(message).toContainText('Winogrona schowane');
+  await page.keyboard.up('ArrowUp');
+  if (test.info().project.use.hasTouch) await lure.tap();
+  else await page.keyboard.press('g');
+  await expect(message).toContainText('Szczury mają teraz co innego na głowie');
+});
+
 test('the stairs lead out of the cellar at any time', async ({ page }) => {
   await continueAfter(page, 1, { place: besideHatch });
   await talk(page, cellarDoor.action);
