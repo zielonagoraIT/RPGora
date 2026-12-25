@@ -1,17 +1,24 @@
 import { expect, test, type Page } from '@playwright/test';
-import { cork, flautist, fountainPlaces, valves } from '../../src/content/fountain-quest';
+import {
+  cork,
+  flautist,
+  fountainPlaces,
+  fountainQuest,
+  valves,
+} from '../../src/content/fountain-quest';
 import { enterCity } from './city';
 import { answer, goTo, readToEnd, talk, use } from './quest';
 
 const task = (page: Page) => page.getByRole('region', { name: 'Zadanie' });
 
-test('the fountain runs again after the valves, two puzzles and a flying cork', async ({
-  page,
-}) => {
+function watch(page: Page): readonly string[] {
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
-  const wheel = fountainPlaces.find(({ id }) => id === 'fountain');
-  if (!wheel) throw new Error('The fountain has no wheel');
+  return problems;
+}
+
+test('three valves and a puzzle show where the cork is', async ({ page }) => {
+  const problems = watch(page);
   await enterCity(page);
 
   await goTo(page, flautist.x, flautist.y + 1);
@@ -28,6 +35,22 @@ test('the fountain runs again after the valves, two puzzles and a flying cork', 
   await answer(page, ['Między niebieskim a żółtym zaworem']);
   await page.getByRole('button', { name: 'Dalej' }).click();
   await expect(task(page)).toContainText('wypchnij korek');
+  expect(problems).toEqual([]);
+});
+
+test('the cork flies out, the hero finds it and the concert begins', async ({ page }) => {
+  const problems = watch(page);
+  const wheel = fountainPlaces.find(({ id }) => id === 'fountain');
+  if (!wheel) throw new Error('The fountain has no wheel');
+  await enterCity(page);
+  const done = fountainQuest.slice(0, 2).map(({ id }) => id);
+  await page.evaluate(
+    (quest) => {
+      const save = JSON.parse(localStorage.getItem('rpgora.save') ?? '{}') as object;
+      localStorage.setItem('rpgora.save', JSON.stringify({ ...save, quest }));
+    },
+    { level: 'easy', done, visited: [], chosen: 'fountain' },
+  );
 
   await goTo(page, wheel.x, wheel.y + 1);
   await expect(page.getByRole('button', { name: cork.action })).toBeHidden();
