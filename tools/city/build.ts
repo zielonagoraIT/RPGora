@@ -6,6 +6,7 @@ import { isInside } from '../../src/core/districts.ts';
 import { chance, dressCity } from './dress.ts';
 import { LANDMARK_PROPS } from './landmarks.ts';
 import type { OsmElement } from './osm.ts';
+import { drawOverview } from './overview.ts';
 import { Pixels } from './pixels.ts';
 import { planCity, type CityPlan, type Spot, type Terrain } from './plan.ts';
 import { drawPostcards } from './postcards.ts';
@@ -77,6 +78,8 @@ function placeProps(plan: CityPlan): { props: Prop[]; blocked: number[][] } {
 
 export interface CityFiles {
   readonly maps: Readonly<Record<DistrictId, CityFile>>;
+  /** Each district from far above. */
+  readonly overviews: Readonly<Record<DistrictId, Pixels>>;
   readonly tiles: Pixels;
   readonly sprites: Pixels;
   readonly frames: Readonly<Record<string, Frame>>;
@@ -103,8 +106,13 @@ export function buildCity(): CityFiles {
       props,
     };
   };
+  const maps = { 'old-town': buildMap(oldTown), 'wine-hill': buildMap(wineHill) };
   return {
-    maps: { 'old-town': buildMap(oldTown), 'wine-hill': buildMap(wineHill) },
+    maps,
+    overviews: {
+      'old-town': drawOverview(maps['old-town'], tileset.image),
+      'wine-hill': drawOverview(maps['wine-hill'], tileset.image),
+    },
     tiles: tileset.image,
     sprites: image,
     frames,
@@ -128,13 +136,16 @@ export function formatMap(map: CityFile): string {
 }
 
 if (import.meta.main) {
-  const { maps, tiles, sprites, frames, postcards } = buildCity();
+  const { maps, overviews, tiles, sprites, frames, postcards } = buildCity();
   mkdirSync('public/city/postcards', { recursive: true });
   writeFileSync('public/city/sprites.json', `${JSON.stringify(frames, null, 2)}\n`);
   tiles.save('public/city/tiles.png');
   sprites.save('public/city/sprites.png');
   for (const [id, picture] of Object.entries(postcards)) {
     picture.save(`public/city/postcards/${id}.png`);
+  }
+  for (const [id, picture] of Object.entries(overviews)) {
+    picture.save(`public/city/${id}-overview.png`);
   }
   for (const [id, map] of Object.entries(maps)) {
     writeFileSync(`public/city/${id}.json`, formatMap(map));

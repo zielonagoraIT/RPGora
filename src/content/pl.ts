@@ -109,7 +109,8 @@ export const questTexts = {
   weakConnection: 'Słaby internet. Miasto jeszcze się wczytuje, poczekaj chwilę.',
   tracker: 'Zadanie',
   direction: (arrow: string, name: string, metres: number) =>
-    `${arrow} ${name}, ${String(metres)} m`,
+    // The unit never goes to a line of its own.
+    `${arrow} ${name}, ${String(metres)}\u00a0m`,
   way: (arrow: string, metres: number) => `${arrow} ${String(metres)} m`,
   byBus: (district: string) => `autobusem na ${district}`,
   phone: 'Otwórz telefon',

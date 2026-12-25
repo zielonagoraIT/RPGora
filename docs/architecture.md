@@ -61,13 +61,21 @@ Fruit and vegetables work only when life is missing. Sweets make the hero run at
 
 A quest is a list of steps in `src/content`: places to visit in any order, then an optional puzzle. `src/core/quest.ts` works out the current step, where the player should go and which puzzle is waiting. The save keeps the ids of finished steps, so a step added to the end of a quest later is waiting for players who had finished the older version. Never rename or remove a step id.
 
+All quests are open from the beginning and can be under way at the same time. They share one state, so ids of steps, places and puzzles must not repeat between them; a test checks it. `quests` in `src/content/story.ts` lists them, and `visitPlace` and `solvePuzzle` find the quest that a place or a puzzle belongs to. To add a quest, write its steps, places, goals and dialogues in a file of its own and join them there. No text may assume that another quest is finished without asking the state.
+
 `src/core/puzzle.ts` knows three kinds of puzzle: pick one, mark all that apply, and type a number. Every puzzle has an easy version (ages 8 to 10) and a hard one (11 to 14). `src/ui/puzzle-panel.ts` can show any of them. A wrong answer costs nothing, and hints are free.
 
-All quests form one list in `src/content/story.ts`, so the save needs one state and a new quest opens when the previous one ends. To add a quest, write its steps, places, goals and dialogues in a file of its own and join them there.
-
-The fight in the tower counts as one puzzle with three parts. `progress` in the save holds how many masks are off, and `src/content/impostor-puzzles.ts` has a puzzle for each. The cellar works the same way, with one step for the ghosts and one for the Rat King, so ghosts once driven out stay out. Ghosts have `needsStrength`: toys of a weaker hero fly through them, and a message tells how to share the points out again.
+The fight in the tower counts as one puzzle with three parts. `progress` in the save holds how many masks are off in each fight, and `src/content/impostor-puzzles.ts` has a puzzle for each. The cellar works the same way, with one step for the ghosts and one for the Rat King, so ghosts once driven out stay out. Ghosts have `needsStrength`: toys of a weaker hero fly through them, and a message tells how to share the points out again.
 
 To change what residents say, edit `src/content/clock-quest.ts` or `src/content/cellar-quest.ts`. Claims about the real city need an entry in [Historical facts](facts.md).
+
+## Map and the way to a mission
+
+`src/content/missions.ts` lists everything the player can choose on the map: the quests, chess and the chests. A mission says what to do now, where, and whether it is over. The save keeps the chosen one. Without a choice, or when the chosen mission is over, `chosenMission` returns the first unfinished quest. A quest that moves on becomes the chosen one, so the goal on the screen always agrees with what just happened.
+
+Three things show the way to the nearest place of that mission: the arrow on the edge of the minimap (`src/ui/minimap.ts`), an arrow beside the hero, and a large one above the place (`src/game/target-markers.ts`). `src/ui/quest-map.ts` is the window with the whole map. Both maps show a picture of the district drawn by `tools/city/overview.ts`, one pixel for each tile. The way is a straight line, not a route through the streets.
+
+Postcards are not on the map, because finding them is what the compass from the backpack is for.
 
 ## Levels and skills
 

@@ -1,0 +1,53 @@
+import { districtOf } from '../content/districts';
+import type { Position } from '../core/city-map';
+import { bearing, distance } from '../core/places';
+import { element } from './dom';
+
+/** In CSS pixels. Whole streets fit in the circle, and single houses can still be told apart. */
+const TILE = 1.25;
+/** This close the hero needs no arrow any more. */
+const THERE = 3;
+
+export interface Minimap {
+  readonly element: HTMLElement;
+  /** Puts the hero in the middle and points the arrow at the target. */
+  show(hero: Position, target: Position | undefined): void;
+}
+
+/** The surroundings of the hero in a circle. The arrow on its edge always shows where to go. */
+export function createMinimap(): Minimap {
+  const picture = element('img');
+  picture.alt = '';
+  picture.draggable = false;
+  const pin = element('span', { className: 'minimap-pin' });
+  const ground = element('span', { className: 'minimap-ground' }, picture, pin);
+  const arrow = element('span', { className: 'minimap-arrow' });
+  const hero = element('span', { className: 'minimap-hero' });
+  // The line of text beside it says the same.
+  const circle = element('span', { className: 'minimap' }, ground, hero, arrow);
+  circle.setAttribute('aria-hidden', 'true');
+  let shown = '';
+
+  return {
+    element: circle,
+    show(from, target) {
+      const { id, left, top, width, height } = districtOf(from);
+      if (shown !== id) {
+        shown = id;
+        picture.src = overviewOf(id);
+        picture.width = width * TILE;
+        picture.height = height * TILE;
+      }
+      const shift = (tiles: number): string => `${String(tiles * TILE)}px`;
+      picture.style.translate = `${shift(left - from.x - 0.5)} ${shift(top - from.y - 0.5)}`;
+      pin.hidden = !target;
+      arrow.hidden = !target || distance(from, target) < THERE;
+      if (!target) return;
+      pin.style.translate = `${shift(target.x - from.x)} ${shift(target.y - from.y)}`;
+      arrow.style.rotate = `${String(bearing(from, target))}deg`;
+    },
+  };
+}
+
+/** Drawn by tools/city, one pixel for each tile. */
+export const overviewOf = (district: string): string => `city/${district}-overview.png`;

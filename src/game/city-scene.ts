@@ -88,9 +88,12 @@ export class CityScene extends Phaser.Scene {
     this.onScooter = false;
   }
 
-  /** Points at these tiles with a bobbing arrow. Can be called before the city has loaded. */
-  markTargets(targets: readonly Position[]): void {
-    this.markers.show(targets);
+  /**
+   * Points at these tiles with a bobbing arrow, and at `next` also with one beside the hero. Can
+   * be called before the city has loaded.
+   */
+  markTargets(targets: readonly Position[], next?: Position): void {
+    this.markers.show(targets, next);
   }
 
   /** Shows a card lying on each of these tiles. Can be called before the city has loaded. */
@@ -178,6 +181,8 @@ export class CityScene extends Phaser.Scene {
   override update(_time: number, delta: number): void {
     if (this.hero.update(delta)) this.options.onPlayerMoved?.(this.hero.place);
     this.changeVehicle();
+    // In a fight the arrow would only get in the way of aiming.
+    this.markers.leadFrom(this.hero.position, !this.fighting);
     const { facing } = this.hero.place;
     this.fight.update(this.hero.sprite, { ...this.hero.position, facing }, delta);
   }

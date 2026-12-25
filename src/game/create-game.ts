@@ -17,8 +17,11 @@ export interface Game {
   readonly startWalk: (options: WalkOptions) => void;
   /** Puts the player in a room with a fight, such as the tower. */
   readonly enterRoom: (options: RoomOptions) => void;
-  /** Points at places in the city, now and whenever the hero returns to it. */
-  readonly markTargets: (targets: readonly Position[]) => void;
+  /**
+   * Points at places in the city, now and whenever the hero returns to it. An arrow beside the
+   * hero leads to `next`.
+   */
+  readonly markTargets: (targets: readonly Position[], next?: Position) => void;
   /** Stops the scene and everyone in it while the player reads something. */
   readonly setPaused: (paused: boolean) => void;
   /** Walks in the first free direction until called with none, like holding arrow keys. */
@@ -75,8 +78,8 @@ export function createGame(parent: HTMLElement): Game {
     enterRoom: (options) => {
       enter('room', options);
     },
-    markTargets: (targets) => {
-      city.markTargets(targets);
+    markTargets: (targets, next) => {
+      city.markTargets(targets, next);
     },
     markPostcards: (places) => {
       city.markPostcards(places);

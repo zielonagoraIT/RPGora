@@ -4,8 +4,8 @@ import { currentStep, type QuestState, type QuestStep } from '../core/quest';
 import type { Dialogue, QuestPlace, Resident } from './clock-quest';
 
 /**
- * The second quest, "Duchy w piwnicy". It follows the first one and stays within a few steps of
- * the market square. The cellar and everyone in it are invented, see docs/facts.md.
+ * The second quest, "Duchy w piwnicy". It can be played before, after or during the first one, and
+ * stays within a few steps of the market square. The cellar and everyone in it are invented, see docs/facts.md.
  */
 
 export type CellarStepId = 'cellar-meet' | 'cellar-ghosts' | 'cellar-king' | 'cellar-ending';
@@ -57,7 +57,7 @@ export const cellarDoor: QuestPlace = {
 };
 
 export const cellarGoals: Record<CellarStepId, string> = {
-  'cellar-meet': 'Misja ukończona! Teraz pomocy szuka pan Wit, winiarz.',
+  'cellar-meet': 'W piwnicy winiarza straszy! Porozmawiaj z panem Witem.',
   'cellar-ghosts': `Zejdź do piwnicy pana Wita i wypędź duchy. Potrzebna Siła ${GHOST_STRENGTH}.`,
   'cellar-king': 'Ktoś jeszcze chrupie w piwnicy. Sprawdź, kto to!',
   'cellar-ending': 'W piwnicy jest cicho! Powiedz o tym panu Witowi.',
@@ -110,25 +110,22 @@ export const grapesPuzzle: Record<Level, Puzzle> = {
 };
 
 export function cellarDialogueAt(place: QuestPlace, state: QuestState, heroName: string): Dialogue {
-  // Before the first quest is over this quest has no current step either.
-  const started = state.done.includes('ending');
-  const step = started ? currentStep(cellarQuest, state)?.id : 'waiting';
-  const lines = place.id === winemaker.id ? witSays(step, heroName) : doorSays(step);
+  const step = currentStep(cellarQuest, state)?.id;
+  const famous = state.done.includes('ending');
+  const lines = place.id === winemaker.id ? witSays(step, heroName, famous) : doorSays(step);
   return { speaker: place.name, lines };
 }
 
-type Stage = CellarStepId | 'waiting' | undefined;
+type Stage = CellarStepId | undefined;
 
-function witSays(step: Stage, heroName: string): readonly string[] {
+/** `famous` is a hero who has already made the clock on the town hall run again. */
+function witSays(step: Stage, heroName: string, famous: boolean): readonly string[] {
   switch (step) {
-    case 'waiting':
-      return [
-        'Dzień dobry! Hoduję winogrona i trzymam je tu obok, w starej piwnicy.',
-        'Ostatnio coś w niej hałasuje. Ale najpierw niech ktoś naprawi zegar na ratuszu!',
-      ];
     case 'cellar-meet':
       return [
-        `${heroName}? To o Tobie mówi cały rynek! W mojej piwnicy straszy.`,
+        famous
+          ? `${heroName}? To o Tobie mówi cały rynek! W mojej piwnicy straszy.`
+          : `Dzień dobry, ${heroName}! Hoduję winogrona, a w mojej piwnicy straszy.`,
         'Coś woła „Uuuu!” i gasi światło. A co rano brakuje winogron!',
         'Tylko że na podłodze widać ślady małych łapek. Czy duchy mają łapki? Policzmy, kto tam był.',
       ];
@@ -136,6 +133,7 @@ function witSays(step: Stage, heroName: string): readonly string[] {
       return [
         'Klapa do piwnicy jest tuż obok. Duchy nie są złe, ale nikogo nie słuchają.',
         `Są lekkie jak mgła, więc poczują tylko mocny rzut. Potrzebna jest Siła ${GHOST_STRENGTH}. Statystyki zmienisz pod przyciskiem „Plecak”.`,
+        'Brakuje Ci punktów? Dostaniesz je za nowy poziom. Pomogą inne misje, skrzynki i pocztówki.',
         'Celuj w nie zabawkami, aż odpłyną. Gdy zrobi się gorąco, wyjdź schodami.',
       ];
     case 'cellar-king':

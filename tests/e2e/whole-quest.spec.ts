@@ -80,6 +80,8 @@ test('the whole first quest can be played from the title screen to the end', asy
   await use(page, 'Porozmawiaj z panią Haliną');
   await expect(page.getByText('znowu będę potrzebować Twojej pomocy')).toBeVisible();
   await page.getByRole('button', { name: 'Zamknij' }).click();
-  await expect(task).toContainText('Misja ukończona!');
+  await expect(page.getByRole('status')).toContainText('Misja ukończona: „Zegar');
+  // The arrow goes on to the next quest.
+  await expect(task).toContainText('Pan Wit');
   expect(problems).toEqual([]);
 });

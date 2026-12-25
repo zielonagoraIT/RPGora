@@ -4,7 +4,14 @@ import { cellarDoor, cellarQuest, grapesPuzzle, winemaker } from '../../src/cont
 import { chessResidents } from '../../src/content/chess';
 import { clockQuest } from '../../src/content/clock-quest';
 import { cityOpponents } from '../../src/content/combat';
-import { dialogueAt, goalOf, questPlaces, story, targetPlaces } from '../../src/content/story';
+import {
+  dialogueAt,
+  goalOf,
+  questPlaces,
+  quests,
+  story,
+  targetPlaces,
+} from '../../src/content/story';
 import { isWalkable } from '../../src/core/city-map';
 import { masksOf } from '../../src/core/combat';
 import { distance } from '../../src/core/places';
@@ -21,15 +28,21 @@ const after = (count: number): QuestState => ({
 });
 
 describe('the story', () => {
-  it('leads a player who had finished the first quest straight to the winemaker', () => {
-    const state = after(clockQuest.length);
-    expect(targetPlaces(state)).toEqual([winemaker]);
-    expect(goalOf(state)).toContain('Wit');
+  it('leads to the winemaker from the beginning and after the first quest', () => {
+    for (const state of [after(0), after(clockQuest.length)]) {
+      expect(targetPlaces('cellar', state)).toEqual([winemaker]);
+      expect(goalOf('cellar', state)).toContain('Wit');
+    }
   });
 
   it('has a goal at every stage and different step ids', () => {
-    const goals = [...story.keys(), story.length].map((count) => goalOf(after(count)));
-    expect(new Set(goals).size).toBe(story.length + 1);
+    const goals = quests.flatMap(({ id, steps }) =>
+      [...steps.keys()].map((count) =>
+        goalOf(id, { done: steps.slice(0, count).map((step) => step.id), visited: [] }),
+      ),
+    );
+    expect(new Set(goals).size).toBe(story.length);
+    for (const { id } of quests) expect(goalOf(id, after(story.length))).toBeUndefined();
     expect(new Set(story.map(({ id }) => id)).size).toBe(story.length);
   });
 
@@ -42,11 +55,18 @@ describe('the story', () => {
     }
   });
 
-  it('does not open the cellar before the clock runs again', () => {
-    const say = (count: number) => dialogueAt(cellarDoor, after(count), 'Łucja').lines.join();
-    expect(say(0)).toContain('zamknięta');
-    expect(say(clockQuest.length)).toContain('zamknięta');
-    expect(say(clockQuest.length + 1)).toContain('Uuuu');
+  it('does not open the cellar before a talk with the winemaker', () => {
+    const say = (done: string[]) =>
+      dialogueAt(cellarDoor, { done, visited: [] }, 'Łucja').lines.join();
+    expect(say([])).toContain('zamknięta');
+    expect(say(clockQuest.map(({ id }) => id))).toContain('zamknięta');
+    expect(say(['cellar-meet'])).toContain('Uuuu');
+  });
+
+  it('knows a hero who has repaired the clock', () => {
+    const say = (count: number) => dialogueAt(winemaker, after(count), 'Łucja').lines.join();
+    expect(say(0)).toContain('Dzień dobry, Łucja');
+    expect(say(clockQuest.length)).toContain('cały rynek');
   });
 });
 

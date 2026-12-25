@@ -1,5 +1,8 @@
+import { missionTexts } from '../content/missions';
 import { questTexts } from '../content/pl';
+import type { Position } from '../core/city-map';
 import { button, element } from './dom';
+import { createMinimap } from './minimap';
 
 export interface Guidance {
   readonly goal: string;
@@ -8,6 +11,10 @@ export interface Guidance {
   /** What the compass shows, when the hero carries one. */
   readonly compass?: string | undefined;
   readonly showPhone: boolean;
+  /** Missing while the hero is not in the city. */
+  readonly hero?: Position | undefined;
+  /** Where to walk now. */
+  readonly target?: Position | undefined;
 }
 
 export interface QuestOverlay {
@@ -17,6 +24,7 @@ export interface QuestOverlay {
 }
 
 export interface QuestOverlayOptions {
+  readonly onMap: () => void;
   readonly onPhone: () => void;
   readonly onUse: () => void;
 }
@@ -24,13 +32,20 @@ export interface QuestOverlayOptions {
 /** What is on the screen while walking: the goal at the top and the talk button at the bottom. */
 export function showQuestOverlay(
   root: HTMLElement,
-  { onPhone, onUse }: QuestOverlayOptions,
+  { onMap, onPhone, onUse }: QuestOverlayOptions,
 ): QuestOverlay {
   const goal = element('p');
-  const direction = element('p', { className: 'hint' });
+  const direction = element('p', { className: 'direction' });
   const compass = element('p', { className: 'hint' });
   const phone = button(questTexts.phone, onPhone, 'primary');
-  const tracker = element('section', { className: 'tracker' }, goal, direction, compass, phone);
+  const minimap = createMinimap();
+  const map = button('', onMap, 'map-button');
+  map.append(minimap.element, element('span', { text: missionTexts.open }));
+  map.setAttribute('aria-keyshortcuts', missionTexts.key);
+  map.title = `${missionTexts.heading} (${missionTexts.key})`;
+  map.hidden = true;
+  const way = element('div', {}, direction, compass, phone);
+  const tracker = element('section', { className: 'tracker' }, goal, map, way);
   tracker.setAttribute('aria-label', questTexts.tracker);
 
   const action = element('span');
@@ -39,7 +54,9 @@ export function showQuestOverlay(
   use.setAttribute('aria-keyshortcuts', 'E');
   use.hidden = true;
   window.addEventListener('keydown', (event) => {
-    if (use.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.code === 'KeyM' && !map.hidden && !isInDialog(event.target)) onMap();
+    if (use.hidden) return;
     // Enter on a focused button already presses that button.
     const pressed = event.code === 'KeyE' || (event.code === 'Enter' && !isButton(event.target));
     if (!pressed || isInDialog(event.target)) return;
@@ -56,6 +73,8 @@ export function showQuestOverlay(
       compass.textContent = guidance.compass ?? '';
       compass.hidden = !guidance.compass;
       phone.hidden = !guidance.showPhone;
+      map.hidden = !guidance.hero;
+      if (guidance.hero) minimap.show(guidance.hero, guidance.target);
     },
     offer(text) {
       use.hidden = !text;

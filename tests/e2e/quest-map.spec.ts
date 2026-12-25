@@ -1,0 +1,110 @@
+import { expect, test, type Page } from '@playwright/test';
+import { enterCity } from './city';
+import { goTo } from './quest';
+
+const task = (page: Page) => page.getByRole('region', { name: 'Zadanie' });
+const openMap = (page: Page) => page.getByRole('button', { name: 'Mapa' }).click();
+const map = (page: Page) => page.getByRole('dialog');
+
+test('the map lets the player choose what the arrow leads to', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('response', (response) => {
+    if (response.status() >= 400) problems.push(`${String(response.status())} ${response.url()}`);
+  });
+  await enterCity(page);
+  await expect(task(page)).toContainText('Pani Halina');
+
+  await openMap(page);
+  const clock = map(page).getByRole('button', { name: /Zegar, który zgubił/ });
+  const cellar = map(page).getByRole('button', { name: /Duchy w piwnicy/ });
+  await expect(clock).toHaveAttribute('aria-pressed', 'true');
+  await cellar.click();
+  await expect(cellar).toHaveAttribute('aria-pressed', 'true');
+  await expect(clock).toHaveAttribute('aria-pressed', 'false');
+  await map(page).getByRole('button', { name: 'Idziemy!' }).click();
+  await expect(task(page)).toContainText('Pan Wit');
+
+  // The choice is part of the save.
+  await page.reload();
+  await page.getByRole('button', { name: 'Graj dalej' }).click();
+  await expect(task(page)).toContainText('Pan Wit');
+
+  await openMap(page);
+  await map(page)
+    .getByRole('button', { name: /Skrzynki z zagadkami/ })
+    .click();
+  await page.keyboard.press('Escape');
+  await expect(task(page)).toContainText('Skrzynka');
+  expect(problems).toEqual([]);
+});
+
+test('a pin on the map chooses its mission', async ({ page }) => {
+  await enterCity(page);
+  await openMap(page);
+  await map(page).locator('.map-stage .map-pin', { hasText: '2' }).click();
+  await expect(map(page).getByRole('button', { name: /Duchy w piwnicy/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+test('the map shows other districts, comes closer and goes away', async ({ page }) => {
+  await enterCity(page);
+  await page.keyboard.press('KeyM');
+  const width = () =>
+    map(page)
+      .locator('.map-stage')
+      .evaluate((stage) => stage.clientWidth);
+  const usual = await width();
+  await map(page).getByRole('button', { name: 'Przybliż mapę' }).click();
+  expect(await width()).toBeGreaterThan(usual);
+  await expect(map(page).getByRole('button', { name: 'Przybliż mapę' })).toBeDisabled();
+  const away = map(page).getByRole('button', { name: 'Oddal mapę' });
+  for (let step = 0; step < 3; step += 1) await away.click();
+  await expect(away).toBeDisabled();
+  expect(await width()).toBeLessThan(usual);
+
+  await expect(map(page).getByText('Ty', { exact: true })).toBeVisible();
+  await map(page).getByRole('button', { name: 'Wzgórze Winne' }).click();
+  await expect(map(page).getByText('Ty', { exact: true })).toBeHidden();
+  await expect(map(page).locator('.map-stop')).toHaveCount(1);
+});
+
+test('a hero can begin with the second quest', async ({ page }) => {
+  await enterCity(page);
+  await goTo(page, 20, 28);
+  await page.getByRole('button', { name: 'Porozmawiaj z panem Witem' }).click();
+  await expect(page.getByText('Dzień dobry, Łucja!')).toBeVisible();
+  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Łatwiejsze' }).click();
+  await page.getByLabel('Liczba szczurów').fill('4');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Dalej' }).click();
+  await expect(task(page)).toContainText('wypędź duchy');
+});
+
+for (const size of [
+  { width: 320, height: 568 },
+  { width: 568, height: 320 },
+  { width: 411, height: 800 },
+]) {
+  test(`the map and the arrow fit at ${String(size.width)} pixels`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await enterCity(page);
+    const box = await task(page).boundingBox();
+    if (!box) throw new Error('There is no goal on the screen');
+    // The hero stands in the middle of the screen.
+    const clear = box.y + box.height < size.height / 2 - 32 || box.x + box.width < size.width / 2;
+    expect(clear).toBe(true);
+    await openMap(page);
+    await expect(map(page).getByRole('button', { name: 'Idziemy!' })).toBeInViewport({ ratio: 1 });
+    const last = map(page).getByRole('button', { name: /Skrzynki z zagadkami/ });
+    await last.scrollIntoViewIfNeeded();
+    await last.click();
+    await expect(last).toHaveAttribute('aria-pressed', 'true');
+    const sideways = await map(page).evaluate((dialog) => dialog.scrollWidth > dialog.clientWidth);
+    expect(sideways).toBe(false);
+  });
+}

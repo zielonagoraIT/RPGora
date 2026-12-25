@@ -1,7 +1,7 @@
 import { hex, Pixels, shade, type Colour } from './pixels.ts';
 
-const TILE = 16;
-const COLUMNS = 32;
+export const TILE = 16;
+export const TILE_COLUMNS = 32;
 export const OUTLINE = hex('#3f3851');
 
 const WALLS = {
@@ -311,12 +311,12 @@ export function drawTileset(sheet: Pixels): Tileset {
   // New tiles go to the end, so the numbers in finished maps stay the same.
   tiles.set('vines', vinesTile(sheet));
   addRoof('glass');
-  const image = new Pixels(COLUMNS * TILE, Math.ceil(tiles.size / COLUMNS) * TILE);
+  const image = new Pixels(TILE_COLUMNS * TILE, Math.ceil(tiles.size / TILE_COLUMNS) * TILE);
   const numbers = new Map<string, number>();
   for (const [name, tile] of tiles) {
     const number = numbers.size;
     numbers.set(name, number);
-    image.draw(tile, (number % COLUMNS) * TILE, Math.floor(number / COLUMNS) * TILE);
+    image.draw(tile, (number % TILE_COLUMNS) * TILE, Math.floor(number / TILE_COLUMNS) * TILE);
   }
   return {
     image,

@@ -11,7 +11,7 @@ Everything here that is not code, with its source and licence. The licence in `L
 | `src/core/hero-art.ts`                                                                                                                                                        | Adapted from the Kenney pack                                               | CC0 1.0                                                    |
 | `src/core/fighter-art.ts`, `src/core/room-art.ts`, `src/core/gear-art.ts`, `src/core/chess-art.ts`, `src/core/food-art.ts`, `src/core/find-art.ts`, `src/core/scooter-art.ts` | Drawn for this project                                                     | CC BY-NC 4.0                                               |
 | `src/content`, `docs`                                                                                                                                                         | Written for this project                                                   | CC BY-NC 4.0                                               |
-| `data/osm/*.json`, `public/city/old-town.json`, `public/city/wine-hill.json`                                                                                                  | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)    | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| `data/osm/*.json`, `public/city/old-town.json`, `public/city/wine-hill.json`, `public/city/*-overview.png`                                                                    | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)    | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 
 ## Rules for new entries
 
