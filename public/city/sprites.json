@@ -143,14 +143,62 @@
     "width": 104,
     "height": 46
   },
-  "bench": {
+  "pretzel-stall": {
     "x": 105,
+    "y": 499,
+    "width": 48,
+    "height": 20
+  },
+  "valve-red": {
+    "x": 154,
+    "y": 499,
+    "width": 20,
+    "height": 24
+  },
+  "valve-blue": {
+    "x": 175,
+    "y": 499,
+    "width": 20,
+    "height": 24
+  },
+  "valve-yellow": {
+    "x": 196,
+    "y": 499,
+    "width": 20,
+    "height": 24
+  },
+  "fountain-wheel": {
+    "x": 217,
+    "y": 499,
+    "width": 20,
+    "height": 24
+  },
+  "fountain-dry": {
+    "x": 238,
+    "y": 499,
+    "width": 84,
+    "height": 72
+  },
+  "fountain-running": {
+    "x": 323,
+    "y": 499,
+    "width": 84,
+    "height": 72
+  },
+  "cork": {
+    "x": 408,
+    "y": 499,
+    "width": 18,
+    "height": 20
+  },
+  "bench": {
+    "x": 427,
     "y": 499,
     "width": 16,
     "height": 16
   },
   "bin": {
-    "x": 122,
+    "x": 444,
     "y": 499,
     "width": 16,
     "height": 16

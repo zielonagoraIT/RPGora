@@ -7,6 +7,7 @@ import { fightTexts } from './content/combat';
 import { foodMessage, foodTexts } from './content/food';
 import { historyAt } from './content/history';
 import { findTexts } from './content/finds';
+import { fountainScenery } from './content/fountain-quest';
 import { gearTexts } from './content/items';
 import { questTexts } from './content/pl';
 import { scooterTexts } from './content/scooter';
@@ -16,10 +17,10 @@ import {
   isWanted,
   puzzleHere,
   puzzles,
-  questPlaces,
   residents,
   solvePuzzle,
   targetIds,
+  usablePlaces,
   visitPlace,
   type PuzzleId,
 } from './content/story';
@@ -37,6 +38,7 @@ import type { SaveGame } from './core/save';
 import type { Game } from './game/create-game';
 import { startChess } from './play-chess';
 import { startFinds } from './play-finds';
+import { startFlocks } from './play-flocks';
 import { startPostcards } from './play-postcards';
 import { startProgress } from './play-progress';
 import { isRoom, startRooms } from './play-rooms';
@@ -135,6 +137,8 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 
   const quest = (): QuestState => current.quest ?? newQuest;
 
+  const flocks = startFlocks({ game, quest, setQuest });
+
   /** Told when no window covers the message. */
   let finished: string | undefined;
   function keep(changes: Partial<SaveGame>): void {
@@ -155,6 +159,8 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   function guide(): void {
     fight.showNumbers(quest().level === 'hard');
     const { next, ...guidance } = guidanceFor(current, position);
+    game.showScenery(fountainScenery(quest()));
+    flocks.show();
     game.markTargets(chosenMission(current)?.places ?? [], next);
     overlay.guide({ ...guidance, compass: compass(), hero: menuOpen ? undefined : position });
     overlay.offer(nearbyPlace()?.action);
@@ -174,12 +180,18 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   /** Where the quest leads comes first, for example the door rather than the board next to it. */
   function nearbyPlace(): QuestPlace | undefined {
     if (!position || menuOpen) return undefined;
+    const usable = [
+      ...usablePlaces(quest()),
+      ...chessResidents,
+      ...busStops,
+      ...finds.closedChests(),
+    ];
+    const wanted = (chosenMission(current)?.places ?? []).map(({ id }) => id);
     return (
-      placeInReach(chosenMission(current)?.places ?? [], position) ??
       placeInReach(
-        [...questPlaces, ...chessResidents, ...busStops, ...finds.closedChests()],
+        usable.filter(({ id }) => wanted.includes(id)),
         position,
-      )
+      ) ?? placeInReach(usable, position)
     );
   }
 
@@ -405,8 +417,10 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         [...texts, record, tip].filter(Boolean).join(' ');
       if (event.type === 'opponent-gave-up') {
         const { kind } = event.opponent;
+        const first = firstWin(kind);
+        const flock = flocks.chasedAway(event.opponent);
         // The points may bring a new level.
-        progress.announce(withMore(fightTexts.gaveUp[kind], firstWin(kind)));
+        progress.announce(withMore(fightTexts.gaveUp[kind], first, flock));
       }
       if (event.type === 'food') fight.say(withMore(foodMessage(event)));
       if (event.type === 'hero-tired') fight.say(withMore(fightTexts.tired));
@@ -415,6 +429,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 
   /** Without a start the hero begins by the town hall. */
   function enterCity(start?: PlayerPlace, bus?: Position): void {
+    flocks.regroup();
     game.startWalk({
       look: save.hero.look,
       people: [...residents, ...chessResidents],

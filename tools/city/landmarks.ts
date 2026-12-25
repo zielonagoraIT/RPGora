@@ -50,6 +50,13 @@ export const LANDMARK_PROPS: readonly Prop[] = [
   { kind: 'gable', x: -104, y: -157 },
   { kind: 'gable', x: -98, y: -157 },
   { kind: 'gable', x: -92, y: -160 },
+  // One tile south of Pan Bruno in src/content/pigeon-quest.ts.
+  { kind: 'pretzel-stall', x: 110, y: -172 },
+  // The valves and the wheel of the fountain; `fountainPlaces` in src/content/fountain-quest.ts has the same positions.
+  { kind: 'valve-red', x: -101, y: -148 },
+  { kind: 'valve-blue', x: -70, y: -161 },
+  { kind: 'valve-yellow', x: -84, y: -136 },
+  { kind: 'fountain-wheel', x: -82, y: -148 },
   { kind: 'bacchus', x: 90, y: -176 },
   // The old cottage in front of the glass. It faces south-west; here it faces the viewer.
   { kind: 'palm-house-glass', x: 564, y: 43 },

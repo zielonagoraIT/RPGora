@@ -54,7 +54,18 @@ The pages about 8080 were read as search extracts, because they refuse automated
 | Winemakers built cellars for 3000 barrels in 1829                               | [Wikipedia]                                                    | Unconfirmed, one source          |
 | The town walls were 5 to 6 m high                                               | [NID]                                                          | Unconfirmed, one source          |
 | The Upper and Lower Gates came first, and the New Gate was the third            | [NID], [Wikipedia]                                             | Confirmed                        |
+| The square by the philharmonic was rebuilt in 2018 and got two fountains        | [Dzieje square]                                                | Unconfirmed, one source          |
+| It has an amphitheatre for about 300 people                                     | [Dzieje square]                                                | Unconfirmed, one source          |
+| The philharmonic has been named after the composer Tadeusz Baird since 1982     | [Wikipedia philharmonic]                                       | Year unconfirmed, one source     |
+| City pigeons descend from rock doves, and ledges are like cliffs to them        | [Wikipedia feral pigeon]                                       | Unconfirmed, one source          |
+| Homing pigeons carried messages before telephones and find the way from afar    | [Wikipedia homing pigeon]                                      | Unconfirmed, one source          |
+| Old bread makes pigeons ill, and food on the ground also attracts rats          | [Wiesbaden]                                                    | Unconfirmed, one source          |
+| Less food on the ground means fewer pigeons                                     | [Wikipedia feral pigeon]                                       | Unconfirmed, one source          |
 
+[Dzieje square]: https://dzieje.pl/node/95175
+[Wikipedia feral pigeon]: https://en.wikipedia.org/wiki/Feral_pigeon
+[Wikipedia homing pigeon]: https://en.wikipedia.org/wiki/Homing_pigeon
+[Wiesbaden]: https://www.wiesbaden.de/pl/leben-in-wiesbaden/umwelt-natur-klima/natur-landschaft/stadttauben
 [Wikipedia town]: https://en.wikipedia.org/wiki/Zielona_G%C3%B3ra
 [Dzieje]: https://dzieje.pl/node/26140
 [Tanie loty]: https://www.tanie-loty.com.pl/zwiedzanie-zielonej-gory.html
@@ -111,4 +122,4 @@ The sentence that people without a view of the clock listened to the bell is our
 
 ## Invented
 
-The residents, the chess tables on the market square, the stopped clock, the year 1852 that it shows at the end, Podszywacz, the inside of the tower, the missing little Bacchus, the figures to collect, the chests, the athletes on the cards and the lock in the tower door are fiction. So are Pani Klara and the bus: the stops are real, but the line that joins them, its yellow colour and the ride without a ticket are ours. So are Pan Wit, his cellar, its hatch on the square, the ghosts and the Rat King: the hatch does not mark any real cellar. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.
+The residents, the chess tables on the market square, the stopped clock, the year 1852 that it shows at the end, Podszywacz, the inside of the tower, the missing little Bacchus, the figures to collect, the chests, the athletes on the cards and the lock in the tower door are fiction. So are Pani Klara and the bus: the stops are real, but the line that joins them, its yellow colour and the ride without a ticket are ours. So are Pan Wit, his cellar, its hatch on the square, the ghosts and the Rat King: the hatch does not mark any real cellar. Pan Bruno, his stall, the flocks and Gruchacz are invented too, and so are Pani Nina, the valves, the wheel and the cork: the real fountain is not clogged. Its basin is where OpenStreetMap shows it, but the jets are our own drawing. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.

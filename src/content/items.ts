@@ -39,6 +39,8 @@ const sources: Record<ItemId, Source> = {
   'vine-wreath': { step: 'impostor', hint: 'Podaruje Ci go uratowany bachusik.' },
   reflector: { step: 'ending', hint: 'Pani Halina da Ci go na koniec misji z zegarem.' },
   'paper-crown': { step: 'cellar-king', hint: 'Nosi ją ktoś w piwnicy pana Wita.' },
+  whistle: { step: 'pigeons-ending', hint: 'Pan Bruno da go za spokój przy straganie.' },
+  cork: { step: 'fountain-ending', hint: 'Podaruje Ci go pani Nina, gdy fontanna znowu ruszy.' },
   compass: { postcards: 1 },
   helmet: { postcards: 3 },
   giant: { postcards: 6 },
@@ -112,6 +114,8 @@ const wearableTexts: Record<HatId | TrinketId | AmuletId, ItemTexts> = {
   },
   'cat-eye': { name: 'Kocie oko', description: 'Szczury zauważają Cię dopiero z bliska.' },
   feather: { name: 'Gołębie piórko', description: 'Gołębie szybciej dają za wygraną.' },
+  whistle: { name: 'Gwizdek Gruchacza', description: 'Gołębie zauważają Cię dopiero z bliska.' },
+  cork: { name: 'Korek na sznurku', description: 'Korek nie tonie: pasek życia jest dłuższy.' },
   amber: { name: 'Kropla bursztynu', description: 'Życie wraca szybciej, także z wiankiem.' },
 };
 

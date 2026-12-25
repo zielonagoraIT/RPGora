@@ -17,6 +17,7 @@ import { drawTileset } from './tileset.ts';
 const HALF_WIDTHS: Readonly<Record<string, number>> = {
   parasol: 1,
   bacchus: 1,
+  'pretzel-stall': 1,
   'cellar-hatch': 1,
   'theatre-front': 5,
   'palm-house-cottage': 2,

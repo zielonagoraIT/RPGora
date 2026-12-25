@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { chessResidents } from '../../src/content/chess';
 import { PHONE } from '../../src/content/clock-quest';
 import { chests } from '../../src/content/finds';
+import { flocks } from '../../src/content/pigeon-quest';
 import { chosenMission, missionsOf } from '../../src/content/missions';
 import {
   puzzleHere,
@@ -93,7 +94,7 @@ describe('two quests at the same time', () => {
       const all = used.flatMap((quest) => quest[kind]);
       expect(new Set(all).size, kind).toBe(all.length);
     }
-    const known = [PHONE, ...questPlaces.map(({ id }) => id)];
+    const known = [PHONE, ...questPlaces.map(({ id }) => id), ...flocks.map(({ id }) => id)];
     expect(used.flatMap(({ places }) => places).filter((id) => !known.includes(id))).toEqual([]);
   });
 });

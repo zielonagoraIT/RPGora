@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CityMap, Position } from '../../src/core/city-map';
 import {
+  addOpponents,
   advanceFight,
   changePowers,
   createFight,
@@ -410,5 +411,38 @@ describe('the statistics of a hero', () => {
     expect(alertAt(11, 5)).toBe(false);
     expect(alertAt(10, 5)).toBe(true);
     expect(heroWith({ intelligence: 5 }).lureTime).toBe(9000);
+  });
+});
+
+describe('the chief of the pigeons', () => {
+  const { callsHelp } = opponentKinds['pigeon-chief'];
+  const callsAt = (time: number) => {
+    const posts = [
+      { kind: 'pigeon-chief', x: 5, y: 5 },
+      // These live too far away to help.
+      { kind: 'pigeon', x: 38, y: 5 },
+      { kind: 'pigeon', x: 38, y: 8 },
+    ] as const;
+    const fight = createFight(posts, 'bubbles', { ...plainPowers, life: 1000 });
+    return play(fight, { x: 8, y: 5 }, time).fight.opponents.length - 3;
+  };
+
+  it('calls helpers whoever else lives in the city, up to the limit', () => {
+    expect(callsAt(callsHelp.pause / 2)).toBe(0);
+    expect(callsAt(callsHelp.pause + 500)).toBe(1);
+  });
+
+  it('gives up for good, without a puzzle', () => {
+    const fight = createFight([{ kind: 'pigeon-chief', x: 5, y: 5 }]);
+    const { events } = play(fight, { x: 8, y: 5 }, 60_000, { throwing: true, untilWon: true });
+    expect(events.some(({ type }) => type === 'opponent-gave-up')).toBe(true);
+  });
+});
+
+describe('opponents who come later', () => {
+  it('join under numbers nobody has', () => {
+    const pigeon = { kind: 'pigeon', x: 5, y: 5 } as const;
+    const fight = addOpponents(createFight([pigeon]), [pigeon, pigeon]);
+    expect(fight.opponents.map(({ id }) => id)).toEqual([0, 1, 2]);
   });
 });

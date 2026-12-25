@@ -19,6 +19,15 @@ export const stepPoints: Record<StepId, number> = {
   'cellar-ghosts': 40,
   'cellar-king': 70,
   'cellar-ending': 50,
+  'pigeons-meet': 30,
+  'pigeons-flocks': 40,
+  'pigeons-chief': 40,
+  'pigeons-ending': 40,
+  'fountain-meet': 10,
+  'fountain-valves': 40,
+  'fountain-cork': 40,
+  'fountain-catch': 20,
+  'fountain-ending': 40,
 };
 
 const POSTCARD_POINTS = 20;
@@ -45,6 +54,7 @@ const firstWinPoints: Readonly<Record<OpponentKind, number>> = {
   impostor: FIRST_WIN_POINTS,
   ghost: FIRST_WIN_POINTS,
   'rat-king': FIRST_WIN_POINTS,
+  'pigeon-chief': FIRST_WIN_POINTS,
 };
 
 /** Steps that nobody finishes without this win, so they prove it in older saves too. */
@@ -52,6 +62,8 @@ const provenWins: Partial<Record<StepId, OpponentKind>> = {
   impostor: 'impostor',
   'cellar-ghosts': 'ghost',
   'cellar-king': 'rat-king',
+  'pigeons-flocks': 'pigeon',
+  'pigeons-chief': 'pigeon-chief',
 };
 
 /** Kinds of opponents who have given up at least once. */

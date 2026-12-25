@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- The third quest, "Gołębie kontra precle", by the Bacchus monument: three flocks of pigeons to chase away from a pretzel stall, their chief who coos for help, and two puzzles on two levels. It ends with what really keeps pigeons away. A whistle to win.
+- The fourth quest, "Fontanna bez wody", on the square by the philharmonic: three valves to check, two puzzles on two levels, and a giant cork that flies over the square. The fountain runs from then on. A cork amulet to win.
 - A map of the city with everything there is to do: both quests, chess and the chests. Choosing one decides where the arrow leads. It opens with the minimap or the M key.
 - A minimap with an arrow on its edge, an arrow beside the hero, and a larger one above the place to go to.
 - Both quests can be played in any order, also at the same time.
