@@ -2,17 +2,14 @@ import type { FoodEvent, FoodKind, FoodPost } from '../core/food';
 
 /**
  * Where food lies in today's city. Sweets lie beside the usual ways, never on them, so eating one
- * is always a choice. Grapes wait near the rats.
+ * is always a choice. Grapes, the bait for rats, wait only in the winemaker's cellar.
  */
 export const cityFood: readonly FoodPost[] = [
   // The market square and the way to the tower
   { kind: 'apple', x: 5, y: 39 },
   { kind: 'candy', x: 14, y: 40 },
-  { kind: 'grapes', x: -12, y: 33 },
-  { kind: 'grapes', x: -15, y: 38 },
   { kind: 'apple', x: 32, y: 45 },
   { kind: 'carrot', x: 55, y: 48 },
-  { kind: 'grapes', x: 73, y: 57 },
   { kind: 'apple', x: 65, y: 64 },
   { kind: 'doughnut', x: 77, y: 54 },
   // West and north of the town hall
@@ -21,11 +18,8 @@ export const cityFood: readonly FoodPost[] = [
   { kind: 'apple', x: -12, y: -8 },
   { kind: 'carrot', x: 18, y: -20 },
   { kind: 'candy', x: 24, y: -10 },
-  { kind: 'grapes', x: -20, y: -36 },
   { kind: 'apple', x: -10, y: -34 },
   // Wine Hill
-  { kind: 'grapes', x: 503, y: 124 },
-  { kind: 'grapes', x: 478, y: 85 },
   { kind: 'apple', x: 541, y: 66 },
   { kind: 'carrot', x: 459, y: 48 },
   { kind: 'candy', x: 530, y: 5 },
