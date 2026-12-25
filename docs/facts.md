@@ -2,7 +2,7 @@
 
 Every claim about the real world that the player reads, with its sources. A fact with one source is unconfirmed until a second one supports it. Sources were read on 2026-12-24.
 
-The pages about 8080 were read as search extracts, because they refuse automated visits. The pages about sports were also read as search extracts, except those on Wikipedia.
+The pages about 8080 were read as search extracts, because they refuse automated visits. The pages about QR codes and BLIK were read the same way. The pages about sports were also read as search extracts, except those on Wikipedia.
 
 | Fact in the game                                                                | Sources                                                        | State                            |
 | ------------------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------- |
@@ -14,6 +14,8 @@ The pages about 8080 were read as search extracts, because they refuse automated
 | Its name comes from a bathhouse that stood nearby                               | [NID], [Wikipedia]                                             | Confirmed                        |
 | Many people call it Wieża Głodowa (Hunger Tower)                                | [NID], [Info], [City plan]                                     | Confirmed                        |
 | According to some, the Hunger Tower was another tower, now gone                 | [Wikipedia], [OpenStreetMap]                                   | Shown as an opinion              |
+| False QR codes are stuck on parking meters and lead to forged payment pages     | [TVN24 QR], [Wrocław]                                          | Confirmed                        |
+| Swindlers write from a "new number" of a relative and ask for a BLIK code       | [Antyweb], [Interia]                                           | Confirmed                        |
 | A suspicious text message can be forwarded free of charge to 8080               | [gov.pl], [TVN24]                                              | Confirmed                        |
 | The town hall tower is 54 m high                                                | [NID town hall], [Wikipedia town hall]                         | Confirmed                        |
 | The church of Our Lady has a timber frame filled with brick                     | [NID church], [LOT]                                            | Confirmed                        |
@@ -82,6 +84,10 @@ The pages about 8080 were read as search extracts, because they refuse automated
 [In Your Pocket]: https://www.inyourpocket.com/zielona-gora-palm-house_168905v
 [Palm house study]: https://www.zbc.uz.zgora.pl//Content/59197/1_bielenis_domy.pdf
 [Police first aid]: https://mazowiecka.policja.gov.pl/download/271/85476/PoradnikPIERWSZAPOMOCwWakacje2020.pdf
+[TVN24 QR]: https://tvn24.pl/biznes/z-kraju/falszywe-kody-qr-na-parkometrach-ostrzezenie-st8202014
+[Wrocław]: https://www.wroclaw.pl/dla-mieszkanca/falszywe-kody-qr-na-parkomatach-we-wroclawiu
+[Antyweb]: https://antyweb.pl/uwaga-na-oszustwo-whatsapp-sprawdz-jak-sie-podszywaja
+[Interia]: https://geekweek.interia.pl/technologia/news-policja-ostrzega-przed-oszustwem-blik-jak-sie-uchronic,nId,7248851
 [MSWiA]: https://www.gov.pl/web/mswia/pierwsza-pomoc
 [NID town hall]: https://zabytek.pl/en/obiekty/zielona-gora-ratusz
 [Wikipedia town hall]: https://pl.wikipedia.org/wiki/Ratusz_w_Zielonej_G%C3%B3rze
@@ -111,4 +117,4 @@ The sentence that people without a view of the clock listened to the bell is our
 
 ## Invented
 
-The residents, the chess tables on the market square, the stopped clock, the year 1852 that it shows at the end, Podszywacz, the inside of the tower, the missing little Bacchus, the figures to collect, the chests, the athletes on the cards and the lock in the tower door are fiction. So are Pani Klara and the bus: the stops are real, but the line that joins them, its yellow colour and the ride without a ticket are ours. So are Pan Wit, his cellar, its hatch on the square, the ghosts and the Rat King: the hatch does not mark any real cellar. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.
+The residents, the chess tables on the market square, the stopped clock, the year 1852 that it shows at the end, Podszywacz, the inside of the tower, the missing little Bacchus, the figures to collect, the chests, the athletes on the cards and the lock in the tower door are fiction. So are the people met in the little scenes on the streets, the dog and the robot. So are Pani Klara and the bus: the stops are real, but the line that joins them, its yellow colour and the ride without a ticket are ours. So are Pan Wit, his cellar, its hatch on the square, the ghosts and the Rat King: the hatch does not mark any real cellar. The tower's drawn door is also moved to the left end of the wall, where the player can reach it.

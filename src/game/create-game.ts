@@ -8,6 +8,7 @@ import { CHOOSE_EVENT, LURE_EVENT, POWERS_EVENT, THROW_EVENT } from './fight-lay
 import type { Facing } from '../core/movement';
 import type { GroundThing } from './ground-markers';
 import { isGamePaused, rememberPause } from './pause';
+import type { OnCaught, StreetSight } from './street-layer';
 import { TitleScene } from './title-scene';
 import { RoomScene, type RoomOptions } from './room-scene';
 import { rememberSteering } from './walk-input';
@@ -35,6 +36,8 @@ export interface Game {
   readonly setPowers: (powers: HeroPowers) => void;
   readonly markPostcards: (places: readonly Position[]) => void;
   readonly markFinds: (things: readonly GroundThing[]) => void;
+  /** Shows the little scenes on the street, and tells when somebody who ran away is caught. */
+  readonly showStreet: (sights: readonly StreetSight[], onCaught: OnCaught) => void;
   /** Puts another hat on the hero in the city, or takes it off. */
   readonly dressHero: (hat: HatId | undefined) => void;
   /**
@@ -86,6 +89,9 @@ export function createGame(parent: HTMLElement): Game {
     },
     markFinds: (things) => {
       city.markFinds(things);
+    },
+    showStreet: (sights, onCaught) => {
+      city.showStreet(sights, onCaught);
     },
     moveHero: (to, bus) => {
       if (game.scene.isActive('city')) city.moveHero(to, bus);

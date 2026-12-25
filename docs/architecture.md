@@ -113,6 +113,14 @@ The figures are our own designs with our own names, because the ones in the real
 
 `src/core/records.ts` counts the way walked, opponents who gave up, and the longest streak of them without a bump. The records are part of the save and are never sent anywhere. `src/play-finds.ts` connects all this with the windows in `src/ui/collections.ts` and the things drawn on the map by `src/game/ground-markers.ts`.
 
+## Scenes on the street
+
+Between missions the hero meets people with a small problem: a puzzle to solve or somebody to catch. `src/content/street.ts` lists the scenes with their texts, and the spots where any of them can happen. To add one, add its id and texts there. It gives points once, like everything else, and the save keeps its id in `helped`.
+
+`src/core/street.ts` decides what happens when. At most two scenes wait at a time. A new one comes after a number of steps, not after a time, at a free spot out of sight and as close as possible to the way to the chosen mission. New scenes come before repeated ones, and a scene left far behind goes to the end of the queue. Nothing is random, so tests can rely on it. What is on the street is not saved.
+
+`src/core/runaway.ts` moves the dog and the robot. They run from the hero three times and then let themselves be caught, so patience wins and speed does not matter. `src/game/street-layer.ts` draws all this. Its people do not block the way, because a scene must never close a passage. `src/play-street.ts` connects it with the windows and the save. Calls such as "Łapcie psa!" show only when no other message is on the screen.
+
 ## Chess
 
 `src/core/chess.ts` holds the rules as pure functions on a board of 64 squares. Its tests count all possible games a few moves deep and compare them with published numbers, which catches errors that single examples miss. The rules are our own code rather than a library, because they are short, need no state and can be replayed from a save.

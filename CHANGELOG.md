@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- Fourteen little scenes on the market square and the promenade: a dog and a cleaning robot to catch, a busker with riddles, a lost backpack, an ice cream seller, a tourist, a girl with chalk and a man with suspicious messages. They come up near the way the hero is going, each gives points once, and after all of them they start again.
 - A map of the city with everything there is to do: both quests, chess and the chests. Choosing one decides where the arrow leads. It opens with the minimap or the M key.
 - A minimap with an arrow on its edge, an arrow beside the hero, and a larger one above the place to go to.
 - Both quests can be played in any order, also at the same time.

@@ -27,6 +27,7 @@ import { FightLayer, type FightOptions } from './fight-layer';
 import { drawPerson, type Person } from './person-sprite';
 import { dressPlayer } from './player-sprite';
 import { GroundMarkers, type GroundThing } from './ground-markers';
+import { StreetLayer, type OnCaught, type StreetSight } from './street-layer';
 import { TargetMarkers } from './target-markers';
 import { WalkingHero, type Outfit } from './walking-hero';
 
@@ -75,6 +76,7 @@ export class CityScene extends Phaser.Scene {
   private readonly markers = new TargetMarkers();
   private readonly postcards = new GroundMarkers();
   private readonly finds = new GroundMarkers();
+  private readonly street = new StreetLayer();
 
   constructor() {
     super('city');
@@ -104,6 +106,11 @@ export class CityScene extends Phaser.Scene {
   /** Shows chests and little figures. Can be called before the city has loaded. */
   markFinds(things: readonly GroundThing[]): void {
     this.finds.show(things);
+  }
+
+  /** Shows the little scenes on the street. Can be called before the city has loaded. */
+  showStreet(sights: readonly StreetSight[], onCaught: OnCaught): void {
+    this.street.show(sights, onCaught);
   }
 
   private get mapKey(): string {
@@ -149,6 +156,7 @@ export class CityScene extends Phaser.Scene {
     this.markers.attach(this);
     this.postcards.attach(this);
     this.finds.attach(this);
+    this.street.attach(this, this.map);
 
     const { start, bus, look, hat, toy, powers, onPlayerMoved, onFightChanged, onFightEvent } =
       this.options;
@@ -183,6 +191,7 @@ export class CityScene extends Phaser.Scene {
     this.changeVehicle();
     // In a fight the arrow would only get in the way of aiming.
     this.markers.leadFrom(this.hero.position, !this.fighting);
+    this.street.update(this.hero.place, delta);
     const { facing } = this.hero.place;
     this.fight.update(this.hero.sprite, { ...this.hero.position, facing }, delta);
   }
