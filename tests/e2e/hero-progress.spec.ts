@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { enterCity } from './city';
+import { trainer, trainerTexts } from '../../src/content/trainer';
 import { HALINA } from './quest';
 
 const FINISHED = ['meet', 'witnesses', 'message', 'lock', 'impostor', 'ending'];
@@ -73,13 +74,42 @@ test('a save from before the statistics gets its overdue points once', async ({ 
   await page.getByRole('button', { name: /^Plecak/ }).click();
   await expect(window).toHaveCount(0);
 
-  // Points can be shared out again for free, and the window behind shows it at once.
+  // Only what was given just now can be taken back.
   await page.getByRole('button', { name: 'Rozdaj punkty: 2' }).click();
-  await window.getByRole('button', { name: 'Zacznij od nowa' }).click();
+  await expect(window.getByRole('button', { name: 'Siła: zabierz punkt' })).toBeDisabled();
+  await window.getByRole('button', { name: 'Energia: dodaj punkt' }).click();
+  await window.getByRole('button', { name: 'Cofnij' }).click();
+  await expect(window.getByRole('status')).toHaveText('Punkty do rozdania: 2');
   await window.getByRole('button', { name: 'Rozdaj za mnie' }).click();
   await window.getByRole('button', { name: 'Gotowe' }).click();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Siła' })).toContainText('3 z 5');
-  await expect(page.getByRole('button', { name: 'Zmień statystyki' })).toBeFocused();
+  // The window behind shows it at once, and there is nothing more to give.
+  await expect(page.getByRole('listitem').filter({ hasText: 'Siła' })).toContainText('5 z 5');
+  await expect(page.getByRole('button', { name: /^Rozdaj punkty/ })).toHaveCount(0);
+  await expect(page.getByText('u trenerki Jagody')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Wróć do gry' })).toBeFocused();
+});
+
+test('the trainer on the market square lets the hero share out all points again', async ({
+  page,
+}) => {
+  await continueWith(page, FINISHED, {
+    place: { x: trainer.x, y: trainer.y + 1, facing: 'up' },
+    stats: { strength: 5, endurance: 3, energy: 1, intelligence: 1 },
+  });
+  await page.getByRole('button', { name: trainer.action }).click();
+  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: trainerTexts.yes }).click();
+  const window = page.getByRole('dialog', { name: 'Statystyki' });
+  await window.getByRole('button', { name: 'Zacznij od nowa' }).click();
+  await expect(window.getByRole('status')).toHaveText('Punkty do rozdania: 6');
+  await window.getByRole('button', { name: 'Rozdaj za mnie' }).click();
+  await window.getByRole('button', { name: 'Gotowe' }).click();
+  await expect(page.locator('dialog')).toHaveCount(0);
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Graj dalej' }).click();
+  await page.getByRole('button', { name: /^Plecak/ }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Energia' })).toContainText('2 z 5');
 });
 
 test('intelligence helps with a puzzle', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { creatorTexts, lookOptionNames, lookPartNames, nameProblems } from '../content/pl';
+import { statsTexts } from '../content/stats';
 import {
   findNameProblem,
   lookOptions,
@@ -160,7 +161,11 @@ function showStatsStep(root: HTMLElement, draft: Draft, onNext: () => void, onBa
   });
   const { form, heading } = stepForm({
     step: 3,
-    content: [heroPreview(draft.look, tidyName(draft.name)), picker],
+    content: [
+      heroPreview(draft.look, tidyName(draft.name)),
+      picker,
+      element('p', { className: 'hint', text: statsTexts.forGood }),
+    ],
     onNext,
     onBack,
   });

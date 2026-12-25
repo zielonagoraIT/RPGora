@@ -22,7 +22,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - Levels 6 and 7. Each lets the player make one learned skill better: logic helps twice in a puzzle, history has one more question for everyone, messages give up at once and leave new advice, and fruit and vegetables give back half as much life again.
 - Five points for the first win over each kind of opponents. Later wins give nothing, and players who have finished a quest get the points for its fights.
 - The second quest, "Duchy w piwnicy", a few steps from the market square: a winemaker whose grapes disappear at night, ghosts who only feel toys thrown with strength 4, and the Rat King, who cannot resist the grapes that wait in the cellar and whistles for help. It has three puzzles on two levels and a paper crown to win.
-- Four statistics: strength, endurance, energy and intelligence. The player shares out three points at the start and one for every level, and can change them for free. Players of older versions get the points for the levels they already have.
+- Four statistics: strength, endurance, energy and intelligence. The player shares out three points at the start and one for every level. Players of older versions get the points for the levels they already have.
 - Eight little figures of Bacchus to find near the usual ways, and six cards with invented athletes, each with a true fact about their sport.
 - Five chests opened with a puzzle on two levels. A chest says what is inside before it is opened, and it never changes.
 - Three amulets with one use each, and a fourth pocket for a toy after four figures.
@@ -54,6 +54,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- Points given to statistics stay there. Only the trainer Jagoda, on the market square, lets the player share them out again, still for free.
 - The throw button, the toys and the life bar stay on the screen all the time, not only near opponents.
 - On a weak connection the city keeps asking for its missing files and says so, instead of staying empty.
 - Hero creation has three screens: the look, the name and the statistics.

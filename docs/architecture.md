@@ -93,7 +93,7 @@ The city needs four files, and `CityScene` opens only when it has them all. Phas
 
 ## Statistics
 
-`src/core/stats.ts` holds strength, endurance, energy and intelligence, each from 1 to 5. The player gets three points at the start and one with every level, so the number of points follows from the level and only the way they are shared out is saved. A new hero can go up to 3 in one statistic. Points can be shared out again for free, except during a fight.
+`src/core/stats.ts` holds strength, endurance, energy and intelligence, each from 1 to 5. The player gets three points at the start and one with every level, so the number of points follows from the level and only the way they are shared out is saved. A new hero can go up to 3 in one statistic. Points once given stay, so the window can only take back what was added since it was opened. All of them can be shared out again, for free, in one place in the city: with the trainer from `src/content/trainer.ts`, on the market square. No points can be given during a fight.
 
 `powersOf` turns statistics, skills and gear into `HeroPowers`, the only thing a fight knows about the hero. Each point after the first makes toys hit 20% harder, adds 10 life, makes steps and throws 5% quicker, or lets opponents notice the hero 5% later and keeps rats busy with grapes for one second longer. From 3 points intelligence also adds help to every puzzle, worked out by `cleverHelp`.
 

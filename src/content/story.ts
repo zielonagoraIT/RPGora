@@ -1,3 +1,4 @@
+import { trainer } from './trainer';
 import { gardener, gardenerDialogue } from './gardener';
 import {
   cork,
@@ -105,6 +106,7 @@ export const residents: readonly Resident[] = [
   gardener,
   baker,
   flautist,
+  trainer,
   guide,
   locksmith,
 ];

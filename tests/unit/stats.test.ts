@@ -38,6 +38,14 @@ describe('points for the statistics', () => {
     expect(lowerStat(plainStats, 'energy')).toEqual(plainStats);
   });
 
+  it('cannot be taken back below what the hero keeps', () => {
+    const kept = raised(2, 5);
+    const more = raiseStat(kept, 'strength', 5);
+    expect(lowerStat(more, 'strength', kept)).toEqual(kept);
+    expect(lowerStat(kept, 'strength', kept)).toEqual(kept);
+    expect(lowerStat(kept, 'strength')).toEqual(raised(1, 5));
+  });
+
   it('do not fill everything even at the highest level planned', () => {
     expect(pointsLeft(plainStats, 9)).toBeLessThan(STAT_IDS.length * 4);
   });
