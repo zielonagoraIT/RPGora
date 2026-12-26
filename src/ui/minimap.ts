@@ -1,4 +1,5 @@
 import { districtOf } from '../content/districts';
+import { leadingArrow } from '../core/arrow-art';
 import type { Position } from '../core/city-map';
 import { bearing, distance } from '../core/places';
 import { element } from './dom';
@@ -22,6 +23,7 @@ export function createMinimap(): Minimap {
   const pin = element('span', { className: 'minimap-pin' });
   const ground = element('span', { className: 'minimap-ground' }, picture, pin);
   const arrow = element('span', { className: 'minimap-arrow' });
+  arrow.append(drawArrow());
   const hero = element('span', { className: 'minimap-hero' });
   // The line of text beside it says the same.
   const circle = element('span', { className: 'minimap' }, ground, hero, arrow);
@@ -47,6 +49,20 @@ export function createMinimap(): Minimap {
       arrow.style.rotate = `${String(bearing(from, target))}deg`;
     },
   };
+}
+
+function drawArrow(): SVGSVGElement {
+  const { width, height, corners, outline, colours } = leadingArrow;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${String(width)} ${String(height)}`);
+  const shape = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+  shape.setAttribute('points', corners.join(' '));
+  shape.setAttribute('fill', colours.fill);
+  shape.setAttribute('stroke', colours.outline);
+  shape.setAttribute('stroke-width', String(outline));
+  shape.setAttribute('stroke-linejoin', 'round');
+  svg.append(shape);
+  return svg;
 }
 
 /** Drawn by tools/city, one pixel for each tile. */

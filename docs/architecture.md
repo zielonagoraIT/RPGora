@@ -77,7 +77,7 @@ To change what residents say, edit the file of their quest. Claims about the rea
 
 `src/content/missions.ts` lists everything the player can choose on the map: the quests, chess and the chests. A mission says what to do now, where, and whether it is over. The save keeps the chosen one. Without a choice, or when the chosen mission is over, `chosenMission` returns the first unfinished quest. A quest that moves on becomes the chosen one, so the goal on the screen always agrees with what just happened.
 
-Three things show the way to the nearest place of that mission: the arrow on the edge of the minimap (`src/ui/minimap.ts`), an arrow beside the hero, and a large one above the place (`src/game/target-markers.ts`). `src/ui/quest-map.ts` is the window with the whole map. Both maps show a picture of the district drawn by `tools/city/overview.ts`, one pixel for each tile. The way is a straight line, not a route through the streets.
+Three things show the way to the nearest place of that mission: the arrow on the edge of the minimap (`src/ui/minimap.ts`), an arrow beside the hero, and a large one above the place (`src/game/target-markers.ts`). The first two share the shape in `src/core/arrow-art.ts`. `src/ui/quest-map.ts` is the window with the whole map. Both maps show a picture of the district drawn by `tools/city/overview.ts`, one pixel for each tile. The way is a straight line, not a route through the streets.
 
 Postcards are not on the map, because finding them is what the compass from the backpack is for.
 
