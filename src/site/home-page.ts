@@ -36,6 +36,13 @@ ${parents()}
 ${footer()}`;
 }
 
+/** On the pages for adults the menu leads only to the other pages. */
+export const plainHeader = (): string => `<a class="skip" href="#content">${texts.skip}</a>
+<header class="top">
+  <a class="logo" href="./">RPGóra</a>
+  <nav>${link('./rodzice.html', texts.nav.parents)} ${link('./szkoly.html', texts.nav.schools)}</nav>
+</header>`;
+
 const header = (): string => {
   const { nav, skip } = texts;
   return `<a class="skip" href="#content">${skip}</a>
@@ -46,6 +53,7 @@ const header = (): string => {
     ${link('#podziemia', nav.underground, 'wide')}
     ${link('#nowosci', nav.news, 'wide')}
     ${link('./rodzice.html', nav.parents)}
+    ${link('./szkoly.html', nav.schools)}
   </nav>
 </header>`;
 };
@@ -173,11 +181,13 @@ const updates = (): string => `<section class="updates band" id="nowosci"><div c
 </div></section>`;
 
 function parents(): string {
-  const { heading, points, more } = texts.parents;
+  const { heading, points, adventures, more, schools } = texts.parents;
   return `<section class="parents band"><div class="wrap">
   <h2>${prose(heading)}</h2>
   <ul>${each(points, ({ title, text }) => `<li><h3>${prose(title)}</h3>${paragraph(text)}</li>`)}</ul>
-  <p>${link('./rodzice.html', more, 'button')}</p>
+  <div class="adventures"><h3>${prose(adventures.title)}</h3> <span class="stage">${adventures.stage}</span>
+  ${paragraph(adventures.text)}</div>
+  <p class="next">${link('./rodzice.html', more, 'button')} ${link('./szkoly.html', schools, 'button quiet')}</p>
 </div></section>`;
 }
 
@@ -185,7 +195,7 @@ export function footer(): string {
   const { contact, map, rights } = texts.end;
   return `<footer class="band"><div class="wrap">
   <p><a class="logo" href="./">RPGóra</a></p>
-  <p>${link(GAME, texts.play)} ${link('./rodzice.html', texts.nav.parents)} ${link(links.contact, contact)}</p>
+  <p>${link(GAME, texts.play)} ${link('./rodzice.html', texts.nav.parents)} ${link('./szkoly.html', texts.nav.schools)} ${link(links.contact, contact)}</p>
   <p>${link(links.map, map)} ${link(links.studio, rights)}</p>
 </div></footer>`;
 }

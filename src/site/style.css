@@ -625,6 +625,114 @@ footer a:not(.logo) {
   margin-top: 3.5rem;
 }
 
+.points {
+  list-style: square;
+  padding-left: 1.25rem;
+}
+
+.points li + li {
+  margin-top: 0.5rem;
+}
+
+.adventures {
+  margin: 0 0 2.5rem;
+  padding: 1.5rem;
+  background: var(--wall);
+}
+
+.adventures h3 {
+  display: inline-block;
+  margin-right: 0.75rem;
+}
+
+.stage {
+  color: var(--cream);
+}
+
+.adventures p {
+  margin-top: 0.5rem;
+}
+
+.parents .next,
+.reading section .next {
+  margin-top: 1.5rem;
+}
+
+/* The page for schools */
+
+.part {
+  margin-top: 4rem;
+}
+
+.part h2 {
+  max-width: 14em;
+  margin-bottom: 1rem;
+  font-size: clamp(2.5rem, 4.5vw, 3.5rem);
+}
+
+.lessons > li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem 2.5rem;
+  margin-top: 2.5rem;
+}
+
+.lessons h3 {
+  margin-bottom: 0.5rem;
+}
+
+.task {
+  padding: 1.25rem 1.5rem;
+  background: var(--night);
+  color: var(--cream);
+}
+
+.task .points {
+  margin-top: 0.75rem;
+}
+
+.task .points li + li {
+  margin-top: 0.25rem;
+}
+
+.own {
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: var(--wall);
+}
+
+.own ol {
+  max-width: 36em;
+  margin: 1.5rem 0 2.5rem;
+  padding-left: 1.5rem;
+}
+
+.own li + li {
+  margin-top: 0.75rem;
+}
+
+.own h3 {
+  margin-bottom: 0.75rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+h4 {
+  margin: 0 0 0.5rem;
+  color: var(--gold);
+  font: 700 1.5rem/1.1 var(--title);
+}
+
+summary {
+  padding: 0.625rem 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 @media (max-width: 900px) {
   .market {
     flex-direction: column;
@@ -672,7 +780,8 @@ footer a:not(.logo) {
     overflow: hidden;
   }
 
-  .reading section {
+  .reading section,
+  .lessons > li {
     grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -13,6 +13,7 @@ const build = (file: string): string =>
   });
 const home = build('index.html');
 const parents = build('rodzice.html');
+const schools = build('szkoly.html');
 
 describe('the website', () => {
   it('shows every quest once, with the name from the game', () => {
@@ -25,8 +26,8 @@ describe('the website', () => {
     expect(home).toContain(`${String(quests.length)} misji`);
   });
 
-  it('fills both pages completely', () => {
-    for (const page of [home, parents]) {
+  it('fills all pages completely', () => {
+    for (const page of [home, parents, schools]) {
       expect(page).not.toMatch(/<!-- (head|page):/);
       expect(page).not.toMatch(/undefined|\[object/);
       expect(page.match(/<h1>/g)).toHaveLength(1);

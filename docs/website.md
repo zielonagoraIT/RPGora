@@ -1,21 +1,21 @@
 # The website
 
-`index.html` is the home page, `rodzice.html` is for parents and `graj.html` is the game. The reasons for this split are in [ADR 0009](adr/0009-home-page.md).
+`index.html` is the home page, `rodzice.html` is for parents, `szkoly.html` for schools, and `graj.html` is the game. The reasons for this split are in [ADR 0009](adr/0009-home-page.md).
 
 ## One source of truth
 
 The website is the one place that describes the game to players and parents, so it must never disagree with the game. Three things keep it that way:
 
-- **Counted, not written.** Names of quests, residents, facts on postcards, statistics and all numbers come from `src/content` when the site is built.
+- **Counted, not written.** Names of quests, residents, facts on postcards, tasks shown to teachers, statistics and all numbers come from `src/content` when the site is built.
 - **Missing texts stop the build.** `questTeasers` in `src/content/site.ts` needs a line for every quest, so a new quest cannot be forgotten.
-- **One file for the rest.** `src/content/site.ts` holds news, plans and the page for parents, and `src/content/site-texts.ts` the other texts of the home page.
+- **One file for the rest.** `src/content/site.ts` holds news, plans and the pages for parents and schools, and `src/content/site-texts.ts` the other texts of the home page.
 
-| What              | When it changes                                | Who decides        |
-| ----------------- | ---------------------------------------------- | ------------------ |
-| `news`            | In every pull request that players will notice | Whoever changes it |
-| Texts about facts | In the pull request that changes the fact      | Whoever changes it |
-| `plans`           | When the owner changes a promise               | The owner          |
-| `parentsPage`     | Together with the thing it describes           | The owner approves |
+| What                         | When it changes                                | Who decides        |
+| ---------------------------- | ---------------------------------------------- | ------------------ |
+| `news`                       | In every pull request that players will notice | Whoever changes it |
+| Texts about facts            | In the pull request that changes the fact      | Whoever changes it |
+| `plans`                      | When the owner changes a promise               | The owner          |
+| `parentsPage`, `schoolsPage` | Together with the thing it describes           | The owner approves |
 
 Never show plans as finished. Pages elsewhere, such as the one on ruxgame.com, should link here instead of describing the game again.
 

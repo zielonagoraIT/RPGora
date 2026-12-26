@@ -33,8 +33,8 @@ export default defineConfig({
     },
   ],
   build: {
-    // The home page, the page for parents and the game.
-    rolldownOptions: { input: ['index.html', 'rodzice.html', 'graj.html'] },
+    // The home page, the pages for parents and schools, and the game.
+    rolldownOptions: { input: ['index.html', 'rodzice.html', 'szkoly.html', 'graj.html'] },
     // Phaser alone is larger than Vite's default 500 kB warning limit.
     chunkSizeWarningLimit: 1600,
   },

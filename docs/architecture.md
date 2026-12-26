@@ -24,7 +24,7 @@ flowchart TD
 | `src/ui`      | Text panels and menus in HTML                                         | Phaser, `game`                    |
 | `src/storage` | Keeping saves in the browser and in files                             | Phaser, `game`, `ui`, `content`   |
 | `src/game`    | Drawing the city, input, sound                                        | `ui`                              |
-| `src/site`    | The home page and the page for parents, see [The website](website.md) | Phaser, `game`, `ui`              |
+| `src/site`    | The home page and the pages for adults, see [The website](website.md) | Phaser, `game`, `ui`              |
 
 `eslint.config.js` enforces the last column, so a forbidden import fails the build.
 

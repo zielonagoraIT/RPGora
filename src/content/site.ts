@@ -1,12 +1,15 @@
 import { chessResidents } from './chess';
-import { batExpert } from './dark-cellar';
+import { ratKingPuzzles } from './cellar';
+import { impostorPuzzles } from './impostor-puzzles';
+import type { Puzzle } from '../core/puzzle';
+import { batExpert, coolCellarPuzzle } from './dark-cellar';
 import { cooper } from './barrel-cellar';
 import { winemaker } from './cellar-quest';
 import { residents as clockResidents, type Resident } from './clock-quest';
 import { flautist } from './fountain-quest';
-import { locksmith } from './key-cellar';
+import { locksmith, phonePassword } from './key-cellar';
 import { guide } from './lever-cellar';
-import { baker } from './pigeon-quest';
+import { baker, pigeonPuzzles } from './pigeon-quest';
 import type { PostcardId } from './postcards';
 import type { QuestId } from './story';
 import { residents } from './story';
@@ -150,6 +153,109 @@ export const links = {
   map: 'https://www.openstreetmap.org/copyright',
 } as const;
 
+export interface Lesson {
+  readonly subject: string;
+  readonly learns: string;
+  readonly quest: QuestId;
+  /** A real puzzle from the game, so the page never shows a task that players do not get. */
+  readonly task: Puzzle;
+}
+
+const lastOf = <Item>(items: readonly Item[]): Item => {
+  const item = items.at(-1);
+  if (item === undefined) throw new Error('There is nothing to choose from');
+  return item;
+};
+const [royalCloak] = ratKingPuzzles;
+if (!royalCloak) throw new Error('The Rat King has no puzzles');
+
+export const lessons: readonly Lesson[] = [
+  {
+    subject: 'Matematyka',
+    learns: 'Liczenie czasu, wielokrotności, dzielenie z resztą.',
+    quest: 'pigeons',
+    task: pigeonPuzzles.flights.hard,
+  },
+  {
+    subject: 'Bezpieczeństwo w sieci',
+    learns: 'Mocne hasła, kody SMS, fałszywe wiadomości, sprawdzanie źródeł.',
+    quest: 'keys',
+    task: phonePassword.hard,
+  },
+  {
+    subject: 'Logika',
+    learns: 'Porównywanie zeznań, wnioskowanie, planowanie ruchów, szachy.',
+    quest: 'cellar',
+    task: royalCloak.hard,
+  },
+  {
+    subject: 'Historia miasta',
+    learns: 'Zabytki, dawne winiarstwo, różnica między faktem a legendą.',
+    quest: 'clock',
+    task: lastOf(impostorPuzzles).hard,
+  },
+  {
+    subject: 'Przyroda',
+    learns: 'Temperatura pod ziemią, nietoperze, gołębie w mieście.',
+    quest: 'dark',
+    task: coolCellarPuzzle.hard,
+  },
+];
+
+/** The page for schools. Marcin approves every change of these texts too. */
+export const schoolsPage = {
+  title: 'RPGóra dla szkół',
+  description:
+    'Czego uczą misje w RPGórze, jak zagrać na lekcji i jak powstają własne scenariusze dla klasy.',
+  heading: 'Lekcja, która dzieje się w Zielonej Górze',
+  intro:
+    'W RPGórze zagadka jest częścią przygody. Dzieci liczą, wnioskują i sprawdzają źródła, bo inaczej nie dowiedzą się, co było dalej.',
+  lessons: {
+    heading: 'Czego uczą misje',
+    intro:
+      'To prawdziwe zadania z gry w wersji dla 11–14 lat. Każde ma też łatwiejszą wersję dla 8–10 lat, podpowiedzi i wyjaśnienie, dlaczego odpowiedź jest dobra.',
+    quest: 'Misja:',
+  },
+  adventures: {
+    heading: 'Nudna lekcja może zmienić się we wspólną grę',
+    stage: 'W przygotowaniu',
+    intro:
+      'Pracujemy nad scenariuszami, które ułoży nauczyciel albo rodzic. Nie trzeba umieć programować. Tak to ma działać:',
+    steps: [
+      'Kopiujesz nasz prompt do swojego AI i piszesz, czego ma być lekcja.',
+      'Dostajesz plan przygody: miejsca, postacie i zagadki. Poprawiasz go, aż Ci pasuje, i sprawdzasz odpowiedzi.',
+      'AI zamienia plan w plik, a Ty wczytujesz go do gry.',
+      'Dzieci grają w parach. Każde widzi inne wskazówki, więc muszą ze sobą rozmawiać.',
+    ],
+    example: {
+      heading: 'Przykład: ułamki, klasa 5',
+      question: 'Ile butelek soku trzeba kupić na piknik?',
+      players: [
+        { who: 'Widzi pierwsza osoba', clues: ['Na 4 osoby potrzeba 2/3 litra soku.'] },
+        { who: 'Widzi druga osoba', clues: ['Przyjdzie 12 osób.', 'Jedna butelka ma pół litra.'] },
+      ],
+      show: 'Pokaż odpowiedź',
+      answer: '4 butelki. 12 osób to 3 razy po 4 osoby, a 3 razy 2/3 litra to 2 litry.',
+    },
+  },
+  today: {
+    heading: 'Zagraj na lekcji już dziś',
+    points: [
+      'Wystarczy przeglądarka. Niczego nie instalujesz, a uczniowie nie zakładają kont.',
+      'Większość misji można zacząć od razu, więc wybierzesz jedną do tematu lekcji. Skarbiec otwiera się po czterech innych, a duchy wymagają silnego bohatera.',
+      'Każdy uczeń wybiera poziom zagadek i może go zmienić w trakcie gry.',
+      'Gra zapisuje się na tym komputerze. Żeby grać dalej na innym, uczeń pobiera kopię do pliku.',
+      'Gra jest wczesną betą i nie sprawdzaliśmy jej jeszcze z całą klasą naraz. Przejdź wybraną misję przed lekcją.',
+    ],
+  },
+  invitation: {
+    heading: 'Uczysz? Pomóż nam to sprawdzić',
+    text: 'Szukamy nauczycieli, którzy wypróbują RPGórę na lekcji i powiedzą, co działa, a co nie.',
+  },
+  play: 'Zobacz grę',
+  contact: 'Napisz do nas',
+} as const;
+
 /** The page for parents. Marcin approves every change of these texts. */
 export const parentsPage = {
   title: 'RPGóra dla rodziców',
@@ -175,6 +281,13 @@ export const parentsPage = {
         'Logiki i liczenia: w misjach czekają zagadki, w których trzeba porównać zeznania, policzyć czas albo zaplanować ruchy. Zła odpowiedź nic nie kosztuje, a podpowiedzi są bez ograniczeń.',
         'Bezpieczeństwa w sieci: dziecko rozpoznaje fałszywe wiadomości, uczy się o mocnych hasłach i dowiaduje się, że podejrzany SMS można przesłać na numer 8080.',
         'Zagadki mają dwa poziomy: łatwiejszy dla 8–10 lat i trudniejszy dla 11–14 lat. Można je zmienić w trakcie gry.',
+      ],
+    },
+    {
+      heading: 'Własne scenariusze',
+      paragraphs: [
+        'Pracujemy nad tym, żeby przygodę mógł ułożyć także rodzic, na przykład na urodziny albo do powtórki przed klasówką. Opowiesz pomysł swojemu AI, a ono przygotuje plik do gry.',
+        'Dzieci zagrają w parach i będą musiały się dogadać, bo każde zobaczy inne wskazówki. Tego jeszcze nie ma w grze.',
       ],
     },
     {
@@ -206,6 +319,6 @@ export const parentsPage = {
     },
   ],
   play: 'Zobacz grę',
-  back: 'Strona główna',
+  schools: 'Zobacz zadania z gry i przykład scenariusza',
   contact: 'Napisz do nas',
 } as const;

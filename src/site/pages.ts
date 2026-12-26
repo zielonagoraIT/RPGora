@@ -1,8 +1,9 @@
-import { parentsPage } from '../content/site';
+import { parentsPage, schoolsPage } from '../content/site';
 import { siteTexts } from '../content/site-texts';
 import { homePage } from './home-page';
 import { escape, type Asset } from './html';
 import { readForParents } from './parents-page';
+import { readForSchools } from './schools-page';
 
 const ADDRESS = 'https://rpgora.cowzg.pl/';
 
@@ -18,6 +19,12 @@ const pages = {
     description: parentsPage.description,
     address: `${ADDRESS}rodzice.html`,
     body: readForParents,
+  },
+  schools: {
+    title: schoolsPage.title,
+    description: schoolsPage.description,
+    address: `${ADDRESS}szkoly.html`,
+    body: readForSchools,
   },
 };
 
@@ -35,7 +42,7 @@ function head({ title, description, address }: (typeof pages)[keyof typeof pages
     <meta name="twitter:card" content="summary_large_image">`;
 }
 
-/** Puts the texts in place of the comments in index.html and rodzice.html. */
+/** Puts the texts in place of the comments in index.html, rodzice.html and szkoly.html. */
 export function fillPage(html: string, asset: Asset): string {
   return Object.entries(pages).reduce(
     (filled, [id, page]) =>

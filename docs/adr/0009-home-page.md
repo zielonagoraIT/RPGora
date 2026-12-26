@@ -8,7 +8,7 @@ The address of the game opened its title screen at once. Nothing told players wh
 
 ## Decision
 
-- `/` is the home page and always opens first. The game moves to `/graj.html`, and `/rodzice.html` is for parents.
+- `/` is the home page and always opens first. The game moves to `/graj.html`, and `/rodzice.html` is for parents and `/szkoly.html` for schools.
 - All of them are built from this repository in one release, with texts from `src/content`.
 - The home page speaks to players. Parents get one short section there and a page of their own.
 - Visits are counted from the log of the server, without scripts.

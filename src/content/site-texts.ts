@@ -12,7 +12,13 @@ export const siteTexts = {
   playOnAs: (name: string) => `Twój bohater: ${name}`,
   otherSave: 'Nowa gra albo zapis z pliku',
   free: 'Za darmo, w przeglądarce, bez konta.',
-  nav: { quests: 'Misje', underground: 'Podziemia', news: 'Nowości', parents: 'Dla rodziców' },
+  nav: {
+    quests: 'Misje',
+    underground: 'Podziemia',
+    news: 'Nowości',
+    parents: 'Dla rodziców',
+    schools: 'Dla szkół',
+  },
   slogan: 'Twoje miasto. Twoja przygoda.',
   intro:
     'RPGóra to gra RPG na prawdziwej mapie Zielonej Góry. Rozmawiasz z mieszkańcami, rozwiązujesz zagadki i schodzisz do podziemi.',
@@ -67,7 +73,7 @@ export const siteTexts = {
   },
   news: { heading: 'Co nowego', plans: 'Co dalej' },
   parents: {
-    heading: 'Dla rodziców',
+    heading: 'Dla rodziców i szkół',
     points: [
       {
         title: 'Bez reklam, płatności i kont',
@@ -77,9 +83,18 @@ export const siteTexts = {
         title: 'Bez krwi i przemocy',
         text: 'Bronią są bańki mydlane i zabawki. Przeciwnicy się poddają.',
       },
-      { title: 'Z nauką w środku', text: 'Historia miasta, logika i bezpieczeństwo w sieci.' },
+      {
+        title: 'Z nauką w środku',
+        text: 'Liczenie, logika, historia miasta i bezpieczeństwo w sieci.',
+      },
     ],
-    more: 'Przeczytaj, zanim dasz dziecku zagrać',
+    adventures: {
+      title: 'Własne scenariusze',
+      stage: 'W przygotowaniu',
+      text: 'Nauczyciel albo rodzic opowie pomysł swojemu AI, a dostanie przygodę do gry. Dzieci rozwiążą ją w parach.',
+    },
+    more: 'Dla rodziców',
+    schools: 'Dla szkół',
   },
   end: {
     heading: 'Rynek czeka',
