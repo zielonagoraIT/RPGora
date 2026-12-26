@@ -20,6 +20,24 @@ function requireElement(id: string): HTMLElement {
   return element;
 }
 
+function start(): void {
+  // Going back or reloading later should lead to the title screen as usual.
+  history.replaceState(null, '', location.pathname);
+  const loaded = saves.load();
+  if (loaded.kind === 'found') play(loaded.save);
+  else if (loaded.kind === 'empty') createHero();
+  else openTitle();
+}
+
+function createHero(): void {
+  showHeroCreator(ui, {
+    onDone: (hero, stats) => {
+      play({ hero, stats });
+    },
+    onBack: openTitle,
+  });
+}
+
 function openTitle(): void {
   const loaded = saves.load();
   const saved = loaded.kind === 'found' ? loaded.save : undefined;
@@ -30,14 +48,7 @@ function openTitle(): void {
       if (saved) play(saved);
     },
     onNewGame: () => {
-      confirmReplacing(saved, () => {
-        showHeroCreator(ui, {
-          onDone: (hero, stats) => {
-            play({ hero, stats });
-          },
-          onBack: openTitle,
-        });
-      });
+      confirmReplacing(saved, createHero);
     },
     onFile: async (file) => {
       const parsed = await readSaveFile(file);
@@ -70,5 +81,7 @@ function play(save: SaveGame): void {
   startPlay({ save, saves, game, gameElement, ui });
 }
 
-openTitle();
+/** The home page has its own button to start with, so its visitors skip the title screen. */
+if (location.hash === '#start') start();
+else openTitle();
 showMapSource(document.body);

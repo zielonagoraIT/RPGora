@@ -24,7 +24,7 @@ async function openSaveFile(page: Page, content: string | Buffer): Promise<void>
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/graj.html');
 });
 
 test.describe('hero creation', () => {

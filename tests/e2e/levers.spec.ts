@@ -71,6 +71,8 @@ test('the cellar with levers gives up its plan and its secret', async ({ page })
 });
 
 test('Pani Bogna opens the hatch, and gives a yo-yo for the plan', async ({ page }) => {
+  // The game starts four times here, which takes a busy machine on GitHub over 30 seconds.
+  test.slow();
   await startWith(page, after(0), { place: besideHatch });
   await talk(page, leverHatch.action);
   await expect(page.locator('#game')).toHaveAttribute('data-player', /.+/);

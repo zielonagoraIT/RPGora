@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- A home page for players, with a small game on the market square, a page for parents and a page for schools. The game itself has moved to `graj.html`; the button on the home page goes on with the saved game or creates a hero.
 - A board with a bunch of grapes over every entrance to a wine cellar, also on the minimap and the map of missions.
 - The treasury and the ninth quest, "Szept skarbca", which ends the story of the cellars: it opens with all four pieces of the plan and puts levers, a key, lamps, barrels and the glowing password together. Walls whisper hints, and the ghost of the merchant asks how to tell a legend from a fact. A merchant's hat and a golden grape seed to win.
 - The fourth cellar and the eighth quest, "Beczki nie na miejscu": barrels to push onto stone plates, with a way to start again whenever a push goes wrong. A little rolling barrel and a cooper's hoop to win, and one more door to the corridor.

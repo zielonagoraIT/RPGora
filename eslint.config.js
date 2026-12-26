@@ -37,6 +37,10 @@ export default defineConfig(
     rules: forbidImports('phaser', '**/game/**', '**/storage/**'),
   },
   {
+    files: ['src/site/**/*.ts'],
+    rules: forbidImports('phaser', '**/game/**', '**/ui/**'),
+  },
+  {
     files: ['src/game/**/*.ts'],
     rules: forbidImports('**/ui/**', '**/storage/**'),
   },

@@ -11,6 +11,7 @@ export const texts = {
   continueGame: 'Graj dalej',
   newGame: 'Nowa gra',
   openFile: 'Wczytaj z pliku',
+  about: 'O grze',
   saveUnreadable:
     'Nie udało się odczytać zapisanej gry. Jeśli masz kopię w pliku, możesz ją wczytać.',
   status:
