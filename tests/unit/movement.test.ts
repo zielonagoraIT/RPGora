@@ -7,9 +7,11 @@ import {
   runningPace,
   steadyPace,
   step,
+  stepAround,
   STEP_DURATION_MS,
   type PlayerPlace,
 } from '../../src/core/movement';
+import { drawMap } from './open-map';
 
 /** An open square with a wall at 1, 0. */
 const map = decodeCity({
@@ -46,6 +48,56 @@ describe('step', () => {
 
   it('does nothing when nothing is wanted', () => {
     expect(step(map, middle, [])).toBe(middle);
+  });
+});
+
+describe('stepAround', () => {
+  const walk = (
+    rows: readonly string[],
+    from: PlayerPlace,
+    facing: PlayerPlace['facing'],
+    steps: number,
+  ): PlayerPlace => {
+    const drawn = drawMap(rows);
+    return Array.from({ length: steps }).reduce<PlayerPlace>(
+      (place) => stepAround(drawn, place, [facing]),
+      from,
+    );
+  };
+
+  it('passes someone standing in the way and goes on', () => {
+    const rows = ['.....', '..#..', '.....'];
+    expect(walk(rows, { x: 1, y: 1, facing: 'right' }, 'right', 1)).toMatchObject({ x: 1, y: 2 });
+    expect(walk(rows, { x: 1, y: 1, facing: 'right' }, 'right', 4)).toMatchObject({ x: 4, y: 2 });
+    expect(walk(rows, { x: 3, y: 1, facing: 'left' }, 'left', 4)).toMatchObject({ x: 0, y: 2 });
+  });
+
+  it('passes on the other side when the first one is taken', () => {
+    const rows = ['.....', '..#..', '.#...'];
+    expect(walk(rows, { x: 1, y: 1, facing: 'right' }, 'right', 4)).toMatchObject({ x: 4, y: 0 });
+  });
+
+  it('stops at a wall, also at its corner', () => {
+    const rows = ['...', '..#', '..#', '..#'];
+    const place = { x: 1, y: 1, facing: 'right' } as const;
+    expect(walk(rows, place, 'right', 3)).toEqual(place);
+  });
+
+  it('passes a chess player and the table on the side that is free', () => {
+    const rows = ['....', '..#.', '..#.', '....'];
+    expect(walk(rows, { x: 1, y: 1, facing: 'right' }, 'right', 3)).toMatchObject({ x: 3, y: 0 });
+    expect(walk(rows, { x: 1, y: 2, facing: 'right' }, 'right', 3)).toMatchObject({ x: 3, y: 3 });
+  });
+
+  it('stops when there is no room on either side', () => {
+    const rows = ['.#.', '..#', '.#.'];
+    const place = { x: 1, y: 1, facing: 'right' } as const;
+    expect(walk(rows, place, 'right', 3)).toEqual(place);
+  });
+
+  it('is a common step where nothing stands in the way', () => {
+    expect(stepAround(map, middle, ['left'])).toEqual(step(map, middle, ['left']));
+    expect(stepAround(map, middle, [])).toBe(middle);
   });
 });
 

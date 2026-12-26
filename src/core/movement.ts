@@ -57,6 +57,56 @@ export function directionsTowards(dx: number, dy: number): Facing[] {
   return Math.abs(dx) >= Math.abs(dy) ? [...horizontal, ...vertical] : [...vertical, ...horizontal];
 }
 
+/** The two sides on which one can go around something, by the direction in which it stands. */
+const SIDES: Readonly<Record<Facing, readonly (readonly [side: Facing, other: Facing])[]>> = {
+  down: [
+    ['right', 'left'],
+    ['left', 'right'],
+  ],
+  up: [
+    ['right', 'left'],
+    ['left', 'right'],
+  ],
+  left: [
+    ['down', 'up'],
+    ['up', 'down'],
+  ],
+  right: [
+    ['down', 'up'],
+    ['up', 'down'],
+  ],
+};
+
+/**
+ * Where to step to pass a person, a lamp or a bench. Only things up to two tiles wide count,
+ * like a chess player beside the table: whoever walks into a wall is meant to stop there.
+ */
+function sideStep(map: WalkMap, from: Position, ahead: Facing): Facing | undefined {
+  const obstacle = neighbour(from, ahead);
+  const passing = SIDES[ahead].find(([side, other]) => {
+    const beyond = neighbour(obstacle, other);
+    return (
+      isWalkable(map, neighbour(from, side)) &&
+      isWalkable(map, neighbour(obstacle, side)) &&
+      (isWalkable(map, beyond) || isWalkable(map, neighbour(beyond, other)))
+    );
+  });
+  return passing?.[0];
+}
+
+/** Like `step`, but a small thing in the way does not stop the player, who walks around it. */
+export function stepAround(
+  map: WalkMap,
+  from: PlayerPlace,
+  wanted: readonly Facing[],
+): PlayerPlace {
+  const next = step(map, from, wanted);
+  const [first] = wanted;
+  if (!first || next.x !== from.x || next.y !== from.y) return next;
+  const side = sideStep(map, from, first);
+  return side ? step(map, from, [side]) : next;
+}
+
 /**
  * Takes the first wanted direction that is free. When all are blocked the player stays
  * and turns towards the first one, so the key press still has a visible effect.

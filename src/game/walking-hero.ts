@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import type { WalkMap, Position } from '../core/city-map';
 import type { HatId } from '../core/gear';
 import type { HeroLook } from '../core/hero';
-import { step, type Pace, type PlayerPlace } from '../core/movement';
+import { step, stepAround, type Pace, type PlayerPlace } from '../core/movement';
 import { TILE_SIZE } from '../core/viewport';
 import { seenAt, standAt, walk, type Walker } from '../core/walker';
 import { createPlayer, showPlayer } from './player-sprite';
@@ -14,12 +14,20 @@ export interface Outfit {
   readonly hat?: HatId | undefined;
 }
 
+interface WalkingHeroOptions extends Outfit {
+  readonly place: PlayerPlace;
+  readonly pace: Pace;
+  /** Walks around people, lamps and benches. Off where leaning on things does something. */
+  readonly passesObstacles?: boolean;
+}
+
 /** The hero on any map, steered by the player: the city, or the inside of a building. */
 export class WalkingHero {
   readonly sprite: Phaser.GameObjects.Sprite;
   private readonly map: WalkMap;
   private readonly input: WalkInput;
   private readonly pace: Pace;
+  private readonly passesObstacles: boolean;
   private walker: Walker;
   private stepsInARow = 0;
   private leaning = false;
@@ -29,10 +37,11 @@ export class WalkingHero {
   constructor(
     scene: Phaser.Scene,
     map: WalkMap,
-    { look, hat, place, pace }: Outfit & { place: PlayerPlace; pace: Pace },
+    { look, hat, place, pace, passesObstacles = false }: WalkingHeroOptions,
   ) {
     this.map = map;
     this.pace = pace;
+    this.passesObstacles = passesObstacles;
     this.stepDuration = pace(0);
     this.sprite = createPlayer(scene, look, { hat });
     this.input = new WalkInput(scene);
@@ -56,9 +65,10 @@ export class WalkingHero {
   }
 
   private next(place: PlayerPlace): PlayerPlace {
-    const wanted = this.input.wanted(this.sprite, TILE_SIZE);
-    const next = step(this.map, place, wanted);
-    this.leaning = wanted.length > 0 && next.x === place.x && next.y === place.y;
+    const { directions, goesFurther } = this.input.wanted(this.sprite, TILE_SIZE);
+    const move = this.passesObstacles && goesFurther ? stepAround : step;
+    const next = move(this.map, place, directions);
+    this.leaning = directions.length > 0 && next.x === place.x && next.y === place.y;
     return next;
   }
 

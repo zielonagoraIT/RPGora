@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PNG } from 'pngjs';
 import { enterCity, playerPosition } from './city';
+import { walkTo } from './route';
 import { joystickMiddle, touchScreen } from './touch';
 
 /** Tells whether the picture consists of pairs of equal columns, as it does at zoom 2. */
@@ -36,6 +37,18 @@ test.describe('walk through the city', () => {
     await expect.poll(async () => (await playerPosition(page)).x).toBeLessThan(1);
     await page.keyboard.up('ArrowLeft');
     expect(problems).toEqual([]);
+  });
+
+  test('passes a resident and a figure without stopping or talking', async ({ page }) => {
+    await enterCity(page);
+    // Pani Halina stands at 3, 29 and a figure of Bacchus at 5, 28.
+    for (const row of [28, 29]) {
+      await walkTo(page, 1, row);
+      await page.keyboard.down('ArrowRight');
+      await expect.poll(async () => (await playerPosition(page)).x).toBeGreaterThan(8);
+      await page.keyboard.up('ArrowRight');
+      await expect(page.locator('dialog')).toHaveCount(0);
+    }
   });
 
   test('takes one step for a key let go at once', async ({ page }) => {
@@ -104,6 +117,18 @@ test.describe('walk through the city', () => {
       const stopped = await playerPosition(page);
       await page.waitForTimeout(400);
       expect(await playerPosition(page)).toEqual(stopped);
+    });
+
+    test('passes a resident without stopping', async ({ page }) => {
+      await enterCity(page);
+      await walkTo(page, 1, 29);
+      const { x, y } = await joystickMiddle(page);
+      const fingers = await touchScreen(page);
+      await fingers.touch({ x, y });
+      await fingers.touch({ x: x + 35, y });
+      await expect.poll(async () => (await playerPosition(page)).x).toBeGreaterThan(8);
+      await fingers.touch();
+      await expect(page.locator('dialog')).toHaveCount(0);
     });
 
     test('works under a finger put down anywhere on the map', async ({ page }) => {
