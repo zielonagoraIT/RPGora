@@ -59,6 +59,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 ### Changed
 
 - The button that leaves the backpack, the menu, the collections, the album, the shortcuts, the bus stops and the statistics stays in the top right corner while the window scrolls.
+- The four statistics are described in words that a new player understands.
 - Points given to statistics stay there. Only the trainer Jagoda, on the market square, lets the player share them out again, still for free.
 - The throw button, the toys and the life bar stay on the screen all the time, not only near opponents.
 - On a weak connection the city keeps asking for its missing files and says so, instead of staying empty.
@@ -74,6 +75,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Fixed
 
+- Roofs, stalls and street lamps no longer come out in pieces after an update. A browser could keep an old picture of the city and use it with a new map; every city file now has a fingerprint in its address.
 - On a small phone the button for talking no longer covers the hero and blocks walking.
 - A short press of an arrow key moves the hero on a slow computer too.
 - The game no longer starts in slow motion on a slow computer.
