@@ -1,10 +1,9 @@
 import { postcards, postcardTexts, type Postcard } from './content/postcards';
-import { wayTo } from './content/ways';
 import type { Position } from './core/city-map';
 import { placeInReach } from './core/places';
 import { addFound, splitFound, type Found } from './core/finds';
 import type { Game } from './game/create-game';
-import { showAlbum, showPostcard } from './ui/postcards';
+import { showPostcard } from './ui/postcards';
 
 export interface PostcardOptions {
   readonly ui: HTMLElement;
@@ -18,8 +17,8 @@ export interface PostcardOptions {
 export interface Postcards {
   /** Gives the hero the card lying here, if there is one. */
   readonly collectAt: (position: Position) => void;
-  readonly openAlbum: (position: Position | undefined) => void;
-  readonly count: () => string;
+  /** Shows a card that has been found once more, over the window with the collections. */
+  readonly show: (card: Postcard) => void;
   readonly found: () => readonly Postcard[];
   readonly missing: () => readonly Postcard[];
 }
@@ -33,7 +32,6 @@ export function startPostcards(options: PostcardOptions): Postcards {
 
   game.markPostcards(split().missing);
   return {
-    count,
     found: () => split().found,
     missing: () => split().missing,
     collectAt(position) {
@@ -48,15 +46,8 @@ export function startPostcards(options: PostcardOptions): Postcards {
         onClosed: options.pause(),
       });
     },
-    openAlbum(position) {
-      const { found, missing } = split();
-      showAlbum(ui, {
-        found,
-        missing: missing.map((card) => ({
-          card,
-          way: position && wayTo(position, card),
-        })),
-      });
+    show(card) {
+      showPostcard(ui, card, { button: postcardTexts.back, onClosed: () => undefined });
     },
   };
 }

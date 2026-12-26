@@ -105,9 +105,9 @@ The same picker, `src/ui/stat-picker.ts`, serves the third screen of hero creati
 
 `src/content/items.ts` lists every toy, hat, trinket and amulet with the one certain way to win it: a quest step, a chest, or a number of postcards or figures. There is no chance and nothing to buy. What the hero owns is worked out from the save, like the level, so a thing added later also reaches players who had already done what it takes.
 
-The save keeps only the gear in use: the toy in the hand, a hat, a trinket and an amulet. Saves from before 2026-12-26 also list toys in pockets, which are read past. `gearInUse` in `src/core/gear.ts` leaves out anything the hero does not own. `src/core/powers.ts` adds up what skills and gear change in a fight. A hat is drawn over the hair by `drawHero`, from `src/core/gear-art.ts`. The compass is the only thing that works outside fights: `src/play.ts` shows the way to the nearest missing postcard.
+The save keeps only the gear in use: the toy in the hand, a hat, a trinket and an amulet. Saves from before 2026-12-26 also list toys in pockets, which are read past. `gearInUse` in `src/core/gear.ts` leaves out anything the hero does not own. `src/core/powers.ts` adds up what skills and gear change in a fight. A hat is drawn over the hair by `drawHero`, from `src/core/gear-art.ts`. The compass is the only thing that works outside fights: `src/play.ts` shows the way to the nearest missing postcard as a dot on the minimap, and in words for screen readers.
 
-`src/ui/hero-window.ts` shows the backpack and the hero on two tabs of a window from `src/ui/game-window.ts`. Such a window never scrolls. Touching a picture only fills the bar at the bottom with its name, a short text and at most one golden button for the one thing that can be done now. Keep it so when adding things: a browser test touches every picture on four sizes of the screen and fails when something does not fit.
+`src/ui/hero-window.ts` shows the backpack, the hero, the collections and the game itself on four tabs of a window from `src/ui/game-window.ts`. It is the only window of this kind, opened with the picture of the hero in the corner, in cellars and in the tower too. Such a window never scrolls. Touching a picture only fills the bar at the bottom with its name, a short text and at most one golden button for the one thing that can be done now. Keep it so when adding things: a browser test touches every picture on four sizes of the screen and fails when something does not fit.
 
 `src/play-progress.ts` connects all this with the game. A new level is announced only when no window covers the message.
 
@@ -115,9 +115,9 @@ The save keeps only the gear in use: the toy in the hand, a hat, a trinket and a
 
 `src/content/finds.ts` lists the little figures, the chests with their puzzles, and the sports cards. A figure is picked up by walking past it. A chest waits for a puzzle and names its contents before it is opened: there is no chance in it. The save keeps the ids of found figures and opened chests. Cards, amulets and points follow from them, so nothing is stored twice. `src/core/finds.ts` works with these lists of ids, and with the postcards too.
 
-The figures are our own designs with our own names, because the ones in the real city have authors. The athletes are invented.
+The figures are our own designs with our own names, because the ones in the real city have authors. The athletes are invented. The tab with the game, `src/ui/game-tab.ts`, tells the player what in the city is real and what is not. It also has the level of puzzles, the records and the copy of the save.
 
-`src/core/records.ts` counts the way walked, opponents who gave up, and the longest streak of them without a bump. The records are part of the save and are never sent anywhere. `src/play-finds.ts` connects all this with the windows in `src/ui/collections.ts` and the things drawn on the map by `src/game/ground-markers.ts`.
+`src/core/records.ts` counts the way walked, opponents who gave up, and the longest streak of them without a bump. The records are part of the save and are never sent anywhere. `src/play-finds.ts` connects all this with the tab in `src/ui/collections-tab.ts`, the window with the contents of a chest in `src/ui/loot.ts` and the things drawn on the map by `src/game/ground-markers.ts`.
 
 ## Scenes on the street
 

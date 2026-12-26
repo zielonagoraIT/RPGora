@@ -144,12 +144,18 @@ test.describe('walk through the city', () => {
       expect(await joystickMiddle(page)).toEqual(resting);
     });
 
-    test('steps aside for the menu', async ({ page }) => {
+    test('does not steer behind the backpack', async ({ page }) => {
       await enterCity(page);
-      await page.getByRole('button', { name: 'Menu' }).tap();
-      await expect(page.locator('.joystick')).toBeHidden();
-      await page.getByRole('button', { name: 'Wróć do gry' }).tap();
-      await expect(page.locator('.joystick')).toBeVisible();
+      const { x, y } = await joystickMiddle(page);
+      await page.getByRole('button', { name: /^Plecak/ }).tap();
+      const before = await playerPosition(page);
+      const fingers = await touchScreen(page);
+      await fingers.touch({ x, y });
+      await fingers.touch({ x: x + 35, y });
+      await page.waitForTimeout(600);
+      await fingers.touch();
+      expect(await playerPosition(page)).toEqual(before);
+      await expect(page.getByRole('button', { name: 'Wróć do gry' })).toBeVisible();
     });
   });
 

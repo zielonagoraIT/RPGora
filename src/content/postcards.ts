@@ -84,11 +84,7 @@ export const postcardTexts = {
   newCard: 'Nowa pocztówka!',
   newShortcut: 'Od teraz prowadzi tu skrót.',
   count: (found: number, all: number) => `Pocztówki: ${String(found)} z ${String(all)}`,
-  allFound: 'Masz już wszystkie. Brawo!',
-  albumHint:
-    'Pocztówki czekają przy zabytkach, jedna w innej dzielnicy. Strzałka pokazuje, w którą stronę iść.',
-  missing: 'Jeszcze nieodkryta',
-  keep: 'Do albumu',
-  back: 'Wróć do albumu',
-  close: 'Zamknij album',
+  look: 'Obejrzyj',
+  keep: 'Do kolekcji',
+  back: 'Wróć do kolekcji',
 } as const;

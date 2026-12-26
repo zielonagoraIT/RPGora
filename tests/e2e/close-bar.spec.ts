@@ -6,9 +6,6 @@ const press = (name: string | RegExp) => (page: Page) => page.getByRole('button'
 /** Windows to read and leave: the buttons that lead there and the one that leads out. */
 const windows = [
   { name: 'the backpack', open: [press(/^Plecak/)], out: 'Wróć do gry' },
-  { name: 'the menu', open: [press('Menu')], out: 'Wróć do gry' },
-  { name: 'the collections', open: [press('Menu'), press(/^Kolekcje/)], out: 'Zamknij kolekcje' },
-  { name: 'the album', open: [press('Menu'), press(/^Pocztówki/)], out: 'Zamknij album' },
   { name: 'the statistics', open: [], out: 'Gotowe' },
   { name: 'the shortcuts', open: [press('Skróty')], out: 'Zostaję tutaj' },
 ];

@@ -1,5 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openBackpack, thing, thingInUse, use } from './backpack';
+import {
+  collection,
+  openBackpack,
+  openCollections,
+  openGame,
+  thing,
+  thingInUse,
+  use,
+} from './backpack';
 import { enterCity, playerPosition } from './city';
 
 /** Continues the saved game at this place and with these changes in the save. */
@@ -20,11 +28,6 @@ async function continueAt(
   await page.getByRole('button', { name: 'Graj dalej' }).click();
   await expect(page.locator('#game')).toHaveAttribute('data-player', /.+/);
 }
-
-const openCollections = async (page: Page, count: string): Promise<void> => {
-  await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('button', { name: `Kolekcje: ${count}` }).click();
-};
 
 test('a chest says what is inside, opens with a puzzle and stays open', async ({ page }) => {
   const problems: string[] = [];
@@ -49,9 +52,11 @@ test('a chest says what is inside, opens with a puzzle and stays open', async ({
 
   await page.reload();
   await page.getByRole('button', { name: 'Graj dalej' }).click();
-  await openCollections(page, '2 z 14');
-  await expect(window).toContainText('Karty sportowe: 2 z 6');
-  await expect(window).toContainText('Skrzynki: 1 z 5');
+  await openCollections(page);
+  await expect(collection(page, 'Karty')).toContainText('2 z 6');
+  await expect(collection(page, 'Skrzynki')).toContainText('1 z 5');
+  await window.getByRole('button', { name: 'Tola Wiraż, żużel' }).click();
+  await expect(window).toContainText('cztery okrążenia');
   expect(problems).toEqual([]);
 });
 
@@ -78,13 +83,12 @@ test('the fourth figure brings a hat, and steps are counted', async ({ page }) =
   await page.keyboard.up('ArrowLeft');
   await expect(page.getByRole('status')).toContainText('Nowe w plecaku: Kapelusz winiarza.');
   expect((await playerPosition(page)).x).toBeLessThan(19);
-  await openCollections(page, '4 z 14');
-  const window = page.getByRole('dialog');
-  await expect(window).toContainText('Bachusiki: 4 z 8');
+  const window = await openCollections(page);
+  await expect(collection(page, 'Bachusiki')).toContainText('4 z 8');
+  await window.getByRole('button', { name: 'Gra', exact: true }).click();
+  await window.getByRole('button', { name: 'Moje rekordy' }).click();
   await expect(window).toContainText('5 km');
-  await window.getByRole('button', { name: 'Zamknij kolekcje' }).click();
-  await page.getByRole('button', { name: 'Wróć do gry' }).click();
-  await openBackpack(page);
+  await window.getByRole('button', { name: 'Plecak' }).click();
   await expect(thing(page, 'Kapelusz winiarza')).toBeVisible();
 });
 
@@ -92,7 +96,7 @@ for (const size of [
   { width: 320, height: 568 },
   { width: 568, height: 320 },
 ]) {
-  test(`the toy and the collections fit at ${String(size.width)} pixels`, async ({ page }) => {
+  test(`the toy fits at ${String(size.width)} pixels`, async ({ page }) => {
     await page.setViewportSize(size);
     await continueAt(page, [-2, 45], {
       figures: ['snail', 'cactus', 'umbrella', 'kite'],
@@ -103,14 +107,19 @@ for (const size of [
     const stick = await page.locator('.joystick').boundingBox();
     if (!first) throw new Error('The toy is not on the screen');
     if (stick) expect(stick.x + stick.width).toBeLessThanOrEqual(first.x);
-
-    await openCollections(page, '4 z 14');
-    const close = page.getByRole('button', { name: 'Zamknij kolekcje' });
-    await close.scrollIntoViewIfNeeded();
-    await expect(close).toBeInViewport({ ratio: 1 });
-    const sideways = await page
-      .getByRole('dialog')
-      .evaluate((dialog) => dialog.scrollWidth > dialog.clientWidth);
-    expect(sideways).toBe(false);
   });
 }
+
+test('the level of puzzles changes on the tab with the game', async ({ page }) => {
+  await continueAt(page, [22, 33]);
+  const window = await openGame(page);
+  await window.getByRole('button', { name: 'Zagadki: łatwiejsze' }).click();
+  await window.getByRole('button', { name: 'Zmień na trudniejsze' }).click();
+  await expect(window.getByRole('button', { name: 'Zagadki: trudniejsze' })).toBeVisible();
+  await expect(window.getByRole('button', { name: 'Zmień na łatwiejsze' })).toBeFocused();
+  await window.getByRole('button', { name: 'Wróć do gry' }).click();
+  await page.getByRole('button', { name: 'Otwórz skrzynkę' }).click();
+  await page.getByLabel('Następna liczba').fill('42');
+  await page.getByRole('button', { name: 'Sprawdź' }).click();
+  await expect(page.getByRole('button', { name: 'Dalej' })).toBeVisible();
+});

@@ -10,7 +10,8 @@ import { findTexts } from './content/finds';
 import { fountainScenery } from './content/fountain-quest';
 import { trainer, trainerDialogue, trainerTexts } from './content/trainer';
 import { gearTexts } from './content/items';
-import { questTexts } from './content/pl';
+import { gameTexts, questTexts } from './content/pl';
+import { postcards } from './content/postcards';
 import { scooterTexts } from './content/scooter';
 import { marketSquare } from './content/shortcuts';
 import {
@@ -50,9 +51,8 @@ import type { FightOptions } from './game/fight-layer';
 import { downloadSave } from './storage/save-file';
 import type { SaveStore } from './storage/save-store';
 import { showDialogue } from './ui/dialogue';
-import { element } from './ui/dom';
+import { element, notice, showPanel } from './ui/dom';
 import { showFightPanel } from './ui/fight-panel';
-import { showGameMenu } from './ui/game-menu';
 import { showJoystick } from './ui/joystick';
 import { showPuzzle } from './ui/puzzle-panel';
 import { showQuestMap } from './ui/quest-map';
@@ -75,28 +75,13 @@ export interface PlayOptions {
 export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): void {
   let current = save;
   let position: Position | undefined;
-  let menuOpen = false;
+  let saved = true;
   let openWindows = 0;
   let fighting = false;
   let riding = false;
 
-  const menu = showGameMenu(ui, {
-    hero: save.hero,
-    onBackup: () => {
-      downloadSave(current, new Date());
-    },
-    onAlbum: () => {
-      cards.openAlbum(position);
-    },
-    onCollections: () => {
-      finds.openCollections(position);
-    },
-    onToggle: (open) => {
-      menuOpen = open;
-      game.setPaused(open);
-      guide();
-    },
-  });
+  const warning = notice();
+  showPanel(ui, element('div', { className: 'play' }, warning));
   const fight = showFightPanel(ui, {
     onThrow: game.throwToy,
     onLure: () => {
@@ -110,7 +95,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     onUse: useNearbyPlace,
   });
 
-  const joystick = showJoystick(ui, { surface: gameElement, onSteer: game.steer });
+  showJoystick(ui, { surface: gameElement, onSteer: game.steer });
   const shortcuts = createShortcutButton(openShortcuts);
   const scooter = createScooterButton((on) => {
     riding = on;
@@ -131,9 +116,29 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       fight.hold(toy);
       game.chooseToy(toy);
     },
+    collections: () => ({
+      ...finds.collections(position),
+      postcards: postcards.map((card) => ({
+        card,
+        found: cards.found().includes(card),
+        way: position && wayTo(position, card),
+      })),
+      onPostcard: cards.show,
+    }),
+    gameTab: () => ({
+      level: quest().level ?? 'easy',
+      onLevel: (level) => {
+        setQuest({ ...quest(), level });
+      },
+      records: current.records ?? noRecords,
+      saved,
+      onBackup: () => {
+        downloadSave(current, new Date());
+      },
+    }),
   });
   fight.hold(progress.toyInHand());
-  ui.append(element('div', { className: 'city-buttons' }, shortcuts, progress.button, scooter));
+  ui.append(element('div', { className: 'city-buttons' }, progress.button, shortcuts, scooter));
 
   const quest = (): QuestState => current.quest ?? newQuest;
 
@@ -148,7 +153,10 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       ({ id, done }) => done && open.some((mission) => mission.id === id),
     );
     if (over) finished = missionTexts.finished(over.name);
-    menu.showSaved(saves.store(current));
+    saved = saves.store(current);
+    const text = saved ? '' : gameTexts.notSaved;
+    // Set only on a change, or a screen reader would repeat the warning with every step.
+    if (warning.textContent !== text) warning.textContent = text;
   }
 
   function setQuest(next: QuestState): void {
@@ -162,24 +170,24 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     game.showScenery(fountainScenery(quest()));
     flocks.show();
     game.markTargets(chosenMission(current)?.places ?? [], next);
-    overlay.guide({ ...guidance, compass: compass(), hero: menuOpen ? undefined : position });
-    overlay.offer(menuOpen ? undefined : (underground.action() ?? nearbyPlace()?.action));
-    shortcuts.hidden = !position || menuOpen;
-    progress.button.hidden = shortcuts.hidden;
+    overlay.guide({ ...guidance, compass: compass(), hero: position });
+    overlay.offer(underground.action() ?? nearbyPlace()?.action);
+    shortcuts.hidden = !position;
     scooter.hidden = shortcuts.hidden;
-    joystick.hidden = menuOpen;
   }
 
   /** The way to the nearest card, for a hero who carries the compass. */
-  function compass(): string | undefined {
-    const card = position && nearestOnFoot(cards.missing(), position);
-    if (!card || !position || progress.gear().trinket !== 'compass') return undefined;
-    return gearTexts.compass(wayTo(position, card));
+  function compass(): Guidance['compass'] {
+    if (!position) return undefined;
+    const card = nearestOnFoot(cards.missing(), position);
+    const next = nextStop(cards.missing(), position);
+    if (!card || !next || progress.gear().trinket !== 'compass') return undefined;
+    return { text: gearTexts.compass(wayTo(position, card)), next };
   }
 
   /** Where the quest leads comes first, for example the door rather than the board next to it. */
   function nearbyPlace(): QuestPlace | undefined {
-    if (!position || menuOpen) return undefined;
+    if (!position) return undefined;
     const usable = [
       ...usablePlaces(quest()),
       ...chessResidents,
@@ -284,7 +292,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   }
 
   function openMap(): void {
-    if (!position || menuOpen) return;
+    if (!position) return;
     showQuestMap(ui, {
       hero: position,
       missions: missionsOf(current),
@@ -357,7 +365,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 
   function openPhone(): void {
     const puzzle = puzzleHere(quest(), PHONE);
-    if (puzzle && isPuzzle(puzzle) && !menuOpen) ask(puzzle);
+    if (puzzle && isPuzzle(puzzle)) ask(puzzle);
   }
 
   function ask(id: PuzzleId, place?: QuestPlace): void {
@@ -391,22 +399,17 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     ui,
     game,
     found: save.postcards ?? [],
-    onFound: (postcards) => {
-      keep({ postcards });
-      menu.showPostcards(cards.count());
+    onFound: (found) => {
+      keep({ postcards: found });
     },
     pause: () => closed(),
   });
-  menu.showPostcards(cards.count());
 
   const finds = startFinds({
     ui,
     game,
     save: () => current,
-    keep: (changes) => {
-      keep(changes);
-      menu.showCollections(finds.count());
-    },
+    keep,
     pause: closed,
     announce: progress.announce,
     puzzleHelp: progress.puzzleHelp,
@@ -414,7 +417,6 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       setQuest({ ...quest(), level });
     },
   });
-  menu.showCollections(finds.count());
 
   const street = startStreet({
     ui,

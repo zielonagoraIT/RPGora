@@ -5,7 +5,7 @@ export async function createHero(page: Page, name: string): Promise<void> {
   await page.getByLabel('Imię bohatera').fill(name);
   await page.getByRole('button', { name: 'Dalej' }).click();
   await page.getByRole('button', { name: 'Gotowe' }).click();
-  await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Plecak/ })).toBeVisible();
 }
 
 /** Starts a new game and waits until the hero stands on the market square. */

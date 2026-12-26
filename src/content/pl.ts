@@ -17,8 +17,6 @@ export const texts = {
     'Zegar na ratuszu stanął. Sprawdź dlaczego! Uwaga na gołębie, szczury i natrętne wiadomości.',
   controls:
     'Klawiatura: strzałki lub WASD. Telefon: joystick w rogu albo tam, gdzie położysz palec. Hulajnoga: przycisk z obrazkiem albo klawisz H. Do innej dzielnicy jeździ autobus.',
-  fighting:
-    'Zaczepia Cię gołąb albo wiadomość? Rzucaj zabawkami: spacja albo okrągły przycisk. Zabawkę zmienisz w plecaku.',
   mapSource: 'Mapa: © autorzy OpenStreetMap',
 } as const;
 
@@ -90,14 +88,31 @@ export const replaceTexts = {
   cancel: 'Wróć',
 } as const;
 
-export const menuTexts = {
-  open: 'Menu',
-  autosave: 'Gra zapisuje się sama w tej przeglądarce.',
+/** The tab with what is about the game itself rather than the hero. */
+export const gameTexts = {
+  rows: {
+    walking: 'Jak chodzić?',
+    fighting: 'Jak walczyć?',
+    level: { easy: 'Zagadki: łatwiejsze', hard: 'Zagadki: trudniejsze' },
+    records: 'Moje rekordy',
+    save: 'Zapis gry',
+    truth: 'Co tu jest prawdziwe?',
+  },
+  walking:
+    'Telefon: joystick. Komputer: strzałki lub WASD, a hulajnoga to klawisz H. Do innej dzielnicy jeździ autobus.',
+  fighting:
+    'Rzucaj zabawkami: okrągły przycisk albo spacja. Zabawkę zmienisz w plecaku. Winogrona odciągną szczury.',
+  level: {
+    easy: 'Dla 8–10 lat. Możesz to zmienić w każdej chwili.',
+    hard: 'Dla 11–14 lat. Możesz to zmienić w każdej chwili.',
+  },
+  switchTo: { easy: 'Zmień na łatwiejsze', hard: 'Zmień na trudniejsze' },
+  truth:
+    'Zabytki i ciekawostki. Bachusiki, sportowcy i piwnice są wymyślone. Do prawdziwych piwnic nie wchodź na własną rękę.',
+  autosave: 'Gra zapisuje się sama. Kopię z pliku wczytasz też na innym urządzeniu.',
   notSaved:
     'Ta przeglądarka nie pozwala zapisać gry. Pobierz kopię do pliku, zanim zamkniesz stronę.',
   backup: 'Pobierz kopię do pliku',
-  backupHint: 'Plik z kopią wczytasz na ekranie tytułowym, także na innym urządzeniu.',
-  close: 'Wróć do gry',
 } as const;
 
 export const fileProblems: Record<SaveProblem, string> = {

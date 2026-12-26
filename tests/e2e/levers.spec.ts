@@ -1,11 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openBackpack, thing } from './backpack';
+import { openBackpack, openCollections, thing } from './backpack';
 import { guide, leverHatch, leverQuest } from '../../src/content/lever-cellar';
-import {
-  cellarsWithPieces,
-  cellarsWithSecrets,
-  undergroundTexts,
-} from '../../src/content/underground';
+import { undergroundTexts } from '../../src/content/underground';
 import { continueWith, expectMessage, hold, press, startWith } from './cellars';
 import { readToEnd, talk } from './quest';
 
@@ -67,13 +63,10 @@ test('the cellar with levers gives up its plan and its secret', async ({ page })
   await page.keyboard.down('ArrowDown');
   await expect(page.locator('#game')).toHaveAttribute('data-player', /.+/);
   await page.keyboard.up('ArrowDown');
-  const all = cellarsWithSecrets.length;
-  await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('button', { name: /^Kolekcje/ }).click();
-  await expect(page.getByRole('dialog')).toContainText(
-    undergroundTexts.pieces(1, cellarsWithPieces.length),
-  );
-  await expect(page.getByRole('dialog')).toContainText(undergroundTexts.secrets(1, all));
+  const collections = await openCollections(page);
+  await collections.getByRole('button', { name: 'Piwnica z dźwigniami', exact: true }).click();
+  await expect(collections).toContainText(undergroundTexts.piecePlan(true));
+  await expect(collections).toContainText(undergroundTexts.secret(true));
   expect(problems).toEqual([]);
 });
 

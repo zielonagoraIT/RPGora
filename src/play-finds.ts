@@ -9,6 +9,7 @@ import {
 } from './content/finds';
 import { itemTexts } from './content/items';
 import {
+  cellars,
   cellarsWithPieces,
   cellarsWithSecrets,
   cellarsWithSigns,
@@ -21,10 +22,10 @@ import type { Position } from './core/city-map';
 import { addFound, splitFound } from './core/finds';
 import { placeInReach } from './core/places';
 import type { Level } from './core/puzzle';
-import { noRecords } from './core/records';
 import type { SaveGame } from './core/save';
 import type { Game } from './game/create-game';
-import { showCollections, showLoot } from './ui/collections';
+import type { CollectionsState } from './ui/collections-tab';
+import { showLoot } from './ui/loot';
 import { showPuzzle, type PuzzleHelp } from './ui/puzzle-panel';
 
 export interface FindOptions {
@@ -41,14 +42,16 @@ export interface FindOptions {
   readonly onLevel: (level: Level) => void;
 }
 
+/** Everything on the tab with the collections except the postcards. */
+export type FoundThings = Omit<CollectionsState, 'postcards' | 'onPostcard'>;
+
 export interface Finds {
   /** Gives the hero the little figure standing here, if there is one. */
   readonly collectAt: (position: Position) => void;
   readonly closedChests: () => readonly QuestPlace[];
   /** Asks the puzzle of this chest. False when there is no such chest. */
   readonly openChest: (id: string) => boolean;
-  readonly openCollections: (position: Position | undefined) => void;
-  readonly count: () => string;
+  readonly collections: (position: Position | undefined) => FoundThings;
 }
 
 /** Connects little figures, chests and cards with their windows and the save. */
@@ -58,8 +61,7 @@ export function startFinds(options: FindOptions): Finds {
   const splitChests = () => splitFound(chests, save().chests ?? []);
   const cards = (): readonly SportsCard[] => splitChests().found.flatMap(cardsIn);
 
-  const inCellars = (keyOf: typeof chestKey, among = cellarsWithSecrets): number =>
-    among.filter(({ id }) => save().underground?.includes(keyOf(id))).length;
+  const inCellar = (key: string): boolean => save().underground?.includes(key) ?? false;
 
   const mark = (): void => {
     const { found: open, missing: closed } = splitChests();
@@ -102,11 +104,6 @@ export function startFinds(options: FindOptions): Finds {
   }
 
   return {
-    count: () =>
-      findTexts.menu(
-        splitFigures().found.length + cards().length,
-        figures.length + Object.keys(sportsCards).length,
-      ),
     collectAt(position) {
       const figure = placeInReach(splitFigures().missing, position);
       if (!figure) return;
@@ -120,10 +117,10 @@ export function startFinds(options: FindOptions): Finds {
       if (chest) ask(chest, save().quest?.level ?? 'easy');
       return chest !== undefined;
     },
-    openCollections(position) {
+    collections(position) {
       const wayTo = (place: Position): string | undefined =>
         position && wayBetween(position, place);
-      showCollections(ui, {
+      return {
         figures: figures.map((figure) => ({
           figure,
           found: splitFigures().found.includes(figure),
@@ -136,18 +133,20 @@ export function startFinds(options: FindOptions): Finds {
           open: splitChests().found.includes(chest),
           way: wayTo(chest),
         })),
-        cellars: {
-          pieces: inCellars(pieceKey, cellarsWithPieces),
-          allPieces: cellarsWithPieces.length,
-          secrets: inCellars(chestKey),
-          all: cellarsWithSecrets.length,
-          letters: cellarsWithSigns
-            .filter(({ id }) => save().underground?.includes(glowKey(id)))
-            .map(({ letter = '' }) => letter),
-          signs: cellarsWithSigns.length,
-        },
-        records: save().records ?? noRecords,
-      });
+        cellars: cellars.map((cellar) => ({
+          name: cellar.name,
+          way: wayTo(cellar.hatch),
+          finds: {
+            ...(cellarsWithPieces.includes(cellar) && { piece: inCellar(pieceKey(cellar.id)) }),
+            ...(cellarsWithSecrets.includes(cellar) && { secret: inCellar(chestKey(cellar.id)) }),
+            ...(cellarsWithSigns.includes(cellar) && { sign: inCellar(glowKey(cellar.id)) }),
+          },
+        })),
+        letters: cellarsWithSigns
+          .filter(({ id }) => inCellar(glowKey(id)))
+          .map(({ letter = '' }) => letter),
+        signs: cellarsWithSigns.length,
+      };
     },
   };
 }

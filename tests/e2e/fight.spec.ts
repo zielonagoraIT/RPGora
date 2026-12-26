@@ -94,16 +94,16 @@ test.describe('make-believe combat', () => {
     expect(await playerPosition(page)).toEqual({ x: 2, y: 33 });
   });
 
-  test('waits while the menu is open', async ({ page }) => {
+  test('waits while the backpack is open', async ({ page }) => {
     await meet(page, 'pigeon');
-    await page.getByRole('button', { name: 'Menu' }).click();
+    await openBackpack(page);
     const life = page.getByRole('progressbar', { name: /^Życie/ });
     const before = await valueOf(life);
     await page.waitForTimeout(3000);
     expect(await valueOf(life)).toBe(before);
-    // Space presses the button on the panel instead of throwing.
+    // Space presses the button of the window instead of throwing.
     await page.keyboard.press('Space');
-    await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(life).not.toHaveJSProperty('value', before);
   });
 });

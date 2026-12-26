@@ -345,17 +345,19 @@ const metres = (steps: number): string =>
     : `${(Math.floor(steps / 100) / 10).toLocaleString('pl-PL')} km`;
 
 export const findTexts = {
-  menu: (found: number, all: number) => `Kolekcje: ${String(found)} z ${String(all)}`,
-  heading: 'Kolekcje i rekordy',
-  figures: (found: number, all: number) => `Bachusiki: ${String(found)} z ${String(all)}`,
-  figuresHint:
-    'Te figurki są wymyślone. W prawdziwej Zielonej Górze stoją inne. Poszukaj ich na spacerze!',
-  cards: (found: number, all: number) => `Karty sportowe: ${String(found)} z ${String(all)}`,
-  cardsHint: 'Karty leżą w skrzynkach. Te osoby są wymyślone, ale ciekawostki są prawdziwe.',
-  cardMissing: 'Jeszcze w skrzynce',
-  chests: (open: number, all: number) => `Skrzynki: ${String(open)} z ${String(all)}`,
-  chestsHint: 'Każdą otwiera zagadka. Zawsze wiadomo, co jest w środku.',
-  chestOpen: 'Otwarta',
+  search: (way: string | undefined) => (way ? `Szukaj: ${way}.` : 'Szukaj w mieście.'),
+  rows: {
+    postcards: 'Pocztówki',
+    figures: 'Bachusiki',
+    cards: 'Karty',
+    chests: 'Skrzynki',
+    cellars: 'Piwnice',
+  },
+  count: (found: number, all: number) => `${String(found)} z ${String(all)}`,
+  /** Added to the name of a thing for those who cannot see the picture. */
+  missing: (name: string) => `${name}, do znalezienia`,
+  cardMissing: 'Leży w jednej ze skrzynek.',
+  chestOpen: 'Otwarta!',
   inside: (names: string) => `W środku: ${names}.`,
   twoCards: 'dwie karty sportowe',
   amulet: (name: string) => `amulet „${name}”`,
@@ -363,12 +365,8 @@ export const findTexts = {
   take: 'Do plecaka',
   newFigure: ({ name, description }: Figure, found: number, all: number) =>
     `${name}! ${description} Bachusiki: ${String(found)} z ${String(all)}.`,
-  records: 'Twoje rekordy',
-  recordsHint: 'Rekordy zostają tylko w tym zapisie gry.',
-  walked: 'Droga na własnych nogach',
   metres,
-  chased: 'Przegonione zaczepki',
-  bestStreak: 'Najwięcej przegonionych z rzędu, bez żadnej zaczepki',
+  records: (way: number, chased: number, streak: number) =>
+    `Droga: ${metres(way)}. Przegonione zaczepki: ${String(chased)}. Najwięcej z rzędu, bez żadnej zaczepki: ${String(streak)}.`,
   newStreak: (streak: number) => `Nowy rekord: ${String(streak)} z rzędu!`,
-  close: 'Zamknij kolekcje',
 } as const;
