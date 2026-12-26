@@ -51,18 +51,6 @@ export function lowerStat(stats: Stats, stat: StatId, kept: Stats = plainStats):
   return canLower(stats, stat, kept) ? { ...stats, [stat]: stats[stat] - 1 } : stats;
 }
 
-/** Spends the waiting points for the player, always on what is lowest. */
-export function shareOutPoints(stats: Stats, level: number): Stats {
-  let shared = stats;
-  while (pointsLeft(shared, level) > 0) {
-    const values = shared;
-    const lowest = STAT_IDS.reduce((low, id) => (values[id] < values[low] ? id : low));
-    if (!canRaise(shared, lowest, level)) break;
-    shared = raiseStat(shared, lowest, level);
-  }
-  return shared;
-}
-
 /** The statistics the hero really has. A save edited by hand cannot spend more than there is. */
 export function statsInUse(saved: Stats | undefined, level: number): Stats {
   if (!saved) return plainStats;

@@ -19,9 +19,14 @@ test('the map lets the player choose what the arrow leads to', async ({ page }) 
   const clock = map(page).getByRole('button', { name: /Zegar, który zgubił/ });
   const cellar = map(page).getByRole('button', { name: /Duchy w piwnicy/ });
   await expect(clock).toHaveAttribute('aria-pressed', 'true');
+  await expect(map(page)).toContainText('Misje: 0 z 11');
   await cellar.click();
   await expect(cellar).toHaveAttribute('aria-pressed', 'true');
   await expect(clock).toHaveAttribute('aria-pressed', 'false');
+  // Touching only tells about it. The golden button changes where the arrow leads.
+  await expect(clock).toHaveClass(/chosen/);
+  await map(page).getByRole('button', { name: 'Prowadź' }).click();
+  await expect(cellar).toHaveClass(/chosen/);
   await map(page).getByRole('button', { name: 'Idziemy!' }).click();
   await expect(task(page)).toContainText('Pan Wit');
 
@@ -34,6 +39,7 @@ test('the map lets the player choose what the arrow leads to', async ({ page }) 
   await map(page)
     .getByRole('button', { name: /Skrzynki z zagadkami/ })
     .click();
+  await map(page).getByRole('button', { name: 'Prowadź' }).click();
   await page.keyboard.press('Escape');
   await expect(task(page)).toContainText('Skrzynka');
   expect(problems).toEqual([]);
@@ -49,19 +55,48 @@ test('both maps show the sign of every wine cellar', async ({ page }) => {
   expect((await signs.first().boundingBox())?.height).toBeLessThan(40);
   const isDrawn = (sign: Element) => sign instanceof HTMLImageElement && sign.naturalWidth > 0;
   await expect.poll(() => signs.first().evaluate(isDrawn)).toBe(true);
+  await map(page).getByRole('button', { name: 'Wejście do piwnicy' }).first().click();
   await expect(map(page)).toContainText('Winogrona to wejścia do piwnic winiarskich.');
   await map(page).getByRole('button', { name: 'Wzgórze Winne' }).click();
   await expect(signs).toHaveCount(0);
 });
 
-test('a pin on the map chooses its mission', async ({ page }) => {
+test('no pin hides another one', async ({ page }) => {
   await enterCity(page);
   await openMap(page);
-  await map(page).locator('.map-stage .map-pin', { hasText: '2' }).click();
-  await expect(map(page).getByRole('button', { name: /Duchy w piwnicy/ })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  const pins = map(page).locator('.map-pin');
+  for (const zoom of ['Oddal mapę', 'Oddal mapę']) {
+    const boxes = await pins.evaluateAll((all) =>
+      all.map((pin) => {
+        const { x, y, width } = pin.getBoundingClientRect();
+        return { x: x + width / 2, y: y + width / 2 };
+      }),
+    );
+    expect(boxes.length).toBeGreaterThan(8);
+    boxes.forEach((one, index) => {
+      for (const other of boxes.slice(index + 1)) {
+        expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThan(28);
+      }
+    });
+    await map(page).getByRole('button', { name: zoom }).click();
+  }
+});
+
+test('a mission with a message to read has its pin by the hero', async ({ page }) => {
+  await enterCity(page);
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('rpgora.save') ?? '{}') as object;
+    const quest = { level: 'easy', done: ['meet', 'witnesses'], visited: [], chosen: 'cellar' };
+    localStorage.setItem('rpgora.save', JSON.stringify({ ...save, quest }));
+  });
+  await goTo(page, 2, 33);
+  await openMap(page);
+  await map(page)
+    .getByRole('button', { name: /Zegar, który zgubił/ })
+    .click();
+  await map(page).getByRole('button', { name: 'Prowadź' }).click();
+  await map(page).getByRole('button', { name: 'Idziemy!' }).click();
+  await expect(page.getByRole('button', { name: 'Otwórz telefon' })).toBeVisible();
 });
 
 test('the map shows other districts, comes closer and goes away', async ({ page }) => {
@@ -115,11 +150,17 @@ for (const size of [
     expect(clear).toBe(true);
     await openMap(page);
     await expect(map(page).getByRole('button', { name: 'Idziemy!' })).toBeInViewport({ ratio: 1 });
-    const last = map(page).getByRole('button', { name: /Skrzynki z zagadkami/ });
-    await last.scrollIntoViewIfNeeded();
-    await last.click();
-    await expect(last).toHaveAttribute('aria-pressed', 'true');
-    const sideways = await map(page).evaluate((dialog) => dialog.scrollWidth > dialog.clientWidth);
-    expect(sideways).toBe(false);
+    // Whatever is touched, everything about it is in view.
+    const cut = await map(page).evaluate((dialog) => {
+      const signs = [...dialog.querySelectorAll<HTMLElement>('.map-stage button')];
+      const keys = signs.map(({ dataset }) => dataset.key ?? '');
+      return keys.filter((key) => {
+        dialog.querySelector<HTMLElement>(`[data-key="${key}"]`)?.click();
+        return [dialog, ...dialog.querySelectorAll('.window-body, .info')].some(
+          (part) => part.scrollHeight > part.clientHeight || part.scrollWidth > part.clientWidth,
+        );
+      });
+    });
+    expect(cut).toEqual([]);
   });
 }
