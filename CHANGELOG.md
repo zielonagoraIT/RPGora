@@ -66,9 +66,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - The hero has one toy in the hand, changed only in the backpack. The three pockets and their buttons and keys are gone, and every toy won stays in the backpack.
 - One button with the hero's picture opens everything, also in cellars and in the tower. The menu is gone: the collections and the postcards are pictures on a tab of the backpack, and another tab has the controls, the level of puzzles, the records and the copy of the save.
 - The compass shows the nearest postcard as a dot on the minimap instead of a line of text.
+- The map fills its window. Touching a sign tells about one mission, and one golden button makes the arrow lead there. Blue houses replace the list of shortcuts: they take the hero to every place with a found postcard.
+- A puzzle has one button for hints. Help from logic and intelligence comes under it, after the hints for everybody. The level of puzzles changes on the tab with the game.
+- Hero creation fits on a phone without scrolling, and describes one statistic at a time.
 - Four figures give a winemaker's hat, which keeps rats busy with grapes for longer, instead of a fourth pocket.
 - The throw button and the life bar stay on the screen all the time, not only near opponents.
-- The button that leaves the backpack, the shortcuts, the bus stops and the statistics stays in the top right corner while the window scrolls.
+- The button that leaves the backpack, the map, the bus stops and the statistics stays in the top right corner while the window scrolls.
 - On a weak connection the city keeps asking for its missing files and says so, instead of staying empty.
 - Hero creation has three screens: the look, the name and the statistics.
 - The city and the tower are twice as large on a phone. In the tower the view follows the hero when the room does not fit.

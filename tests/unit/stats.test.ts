@@ -5,7 +5,6 @@ import {
   pointsLeft,
   puzzleHelpFrom,
   raiseStat,
-  shareOutPoints,
   STAT_IDS,
   statsInUse,
   type Stats,
@@ -48,25 +47,6 @@ describe('points for the statistics', () => {
 
   it('do not fill everything even at the highest level planned', () => {
     expect(pointsLeft(plainStats, 9)).toBeLessThan(STAT_IDS.length * 4);
-  });
-});
-
-describe('sharing out for the player', () => {
-  it('spends every point and keeps what the player has chosen', () => {
-    expect(shareOutPoints(plainStats, 1)).toEqual({
-      strength: 2,
-      endurance: 2,
-      energy: 2,
-      intelligence: 1,
-    });
-    const chosen = shareOutPoints(raised(2, 2), 2);
-    expect(chosen).toMatchObject({ strength: 3, endurance: 2, energy: 2 });
-    expect(pointsLeft(chosen, 2)).toBe(0);
-  });
-
-  it('stops when everything is full', () => {
-    const full = shareOutPoints(plainStats, 40);
-    expect(STAT_IDS.map((id) => full[id])).toEqual([5, 5, 5, 5]);
   });
 });
 

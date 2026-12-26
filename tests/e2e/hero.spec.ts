@@ -97,7 +97,7 @@ test.describe('hero creation', () => {
     await expect(page.getByRole('button', { name: 'Nowa gra' })).toBeVisible();
   });
 
-  test('shares out three points, by hand or for the player', async ({ page }) => {
+  test('shares out three points', async ({ page }) => {
     await page.getByRole('button', { name: 'Nowa gra' }).click();
     await page.getByRole('button', { name: 'Dalej' }).click();
     await page.getByLabel('Imię bohatera').fill('Łucja');
@@ -111,9 +111,14 @@ test.describe('hero creation', () => {
     await expect(page.getByRole('button', { name: 'Siła: zabierz punkt' })).toBeFocused();
     await expect(points).toHaveText('Punkty do rozdania: 1');
 
-    await page.getByRole('button', { name: 'Zacznij od nowa' }).click();
-    await expect(points).toHaveText('Punkty do rozdania: 3');
-    await page.getByRole('button', { name: 'Rozdaj za mnie' }).click();
+    // Only the statistic touched last is described.
+    await expect(page.getByText('najwyżej 3 z 5')).toBeVisible();
+    await page.getByRole('button', { name: 'Wytrzymałość', exact: true }).click();
+    await expect(page.getByText('Masz więcej życia')).toBeVisible();
+    await page.getByRole('button', { name: 'Siła: zabierz punkt' }).click();
+    await expect(points).toHaveText('Punkty do rozdania: 2');
+    await page.getByRole('button', { name: 'Wytrzymałość: dodaj punkt' }).click();
+    await page.getByRole('button', { name: 'Energia: dodaj punkt' }).click();
     await expect(points).toHaveText('Wszystkie punkty rozdane.');
     await page.getByRole('button', { name: 'Gotowe' }).click();
     const window = await openHero(page);
@@ -123,18 +128,21 @@ test.describe('hero creation', () => {
   test('can be reached in full on small screens', async ({ page }) => {
     const sizes = [
       { width: 320, height: 568 },
+      { width: 568, height: 320 },
       { width: 844, height: 390 },
     ];
     const fits = async (button: string): Promise<void> => {
       for (const size of sizes) {
         await page.setViewportSize(size);
         const last = page.getByRole('button', { name: button });
-        await last.scrollIntoViewIfNeeded();
         await expect(last).toBeInViewport({ ratio: 1 });
-        const sideways = await page
+        const isCut = await page
           .locator('.panel')
-          .evaluate((panel) => panel.scrollWidth > panel.clientWidth);
-        expect(sideways).toBe(false);
+          .evaluate(
+            (panel) =>
+              panel.scrollWidth > panel.clientWidth || panel.scrollHeight > panel.clientHeight,
+          );
+        expect(isCut, `${button}, ${String(size.width)}`).toBe(false);
       }
     };
     await page.getByRole('button', { name: 'Nowa gra' }).click();

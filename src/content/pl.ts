@@ -137,22 +137,17 @@ export const puzzleTexts = {
   notes: 'Notatki',
   check: 'Sprawdź',
   hint: 'Podpowiedź',
-  logic: 'Logika',
   logicOption: 'Logika: jedna z odpowiedzi na pewno odpada.',
   logicDigits: (digits: string) =>
     digits.length > 1
       ? `Logika: sprawdź wynik. Ostatnie dwie cyfry to ${digits}.`
       : `Logika: sprawdź wynik. Ostatnia cyfra to ${digits}.`,
   logicLimit: (limit: number) => `Logika: wynik jest mniejszy niż ${String(limit)}.`,
-  clever: 'Inteligencja',
   cleverOption: 'Inteligencja: tę odpowiedź też można odrzucić.',
   cleverDigits: (digits: string) => `Inteligencja: wynik zaczyna się od ${digits}.`,
   leave: 'Wrócę później',
   solved: 'Dobrze!',
   wrong: 'Jeszcze nie. Spróbuj inaczej albo weź podpowiedź.',
   empty: 'Najpierw podaj odpowiedź.',
-  switchTo: {
-    easy: 'Zmień zagadki na łatwiejsze',
-    hard: 'Zmień zagadki na trudniejsze',
-  },
+  easier: 'Za trudne? Łatwiejsze zagadki włączysz w plecaku, na zakładce „Gra”.',
 } as const;

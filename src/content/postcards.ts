@@ -82,7 +82,7 @@ export const postcards: readonly Postcard[] = [
 
 export const postcardTexts = {
   newCard: 'Nowa pocztówka!',
-  newShortcut: 'Od teraz prowadzi tu skrót.',
+  newShortcut: 'Od teraz przeniesiesz się tu z mapy.',
   count: (found: number, all: number) => `Pocztówki: ${String(found)} z ${String(all)}`,
   look: 'Obejrzyj',
   keep: 'Do kolekcji',

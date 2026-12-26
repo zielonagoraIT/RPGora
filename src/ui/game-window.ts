@@ -15,6 +15,8 @@ export interface Tab {
   readonly calling?: boolean;
   /** Asked again after every touch. */
   readonly draw: () => { readonly content: readonly HTMLElement[]; readonly info: Info };
+  /** Called when the content is on the page and its size is known. */
+  readonly onShown?: () => void;
 }
 
 export interface GameWindowOptions {
@@ -22,10 +24,13 @@ export interface GameWindowOptions {
   readonly close: string;
   /** Asked again after every touch, because a choice can change what waits. */
   readonly tabs: () => readonly Tab[];
+  /** The number of the tab to begin with. */
+  readonly first?: number;
   readonly onClosed: () => void;
 }
 
 export interface GameWindow {
+  close(): void;
   /** Shows the window anew after something in it was touched. */
   draw(): void;
 }
@@ -40,7 +45,7 @@ export function openGameWindow(root: HTMLElement, options: GameWindowOptions): G
   dialog.classList.add('window');
   dialog.setAttribute('aria-label', options.title);
   const close = closeButton(dialog, options.close, '');
-  let chosen = 0;
+  let chosen = options.first ?? 0;
 
   const tabs = element('div', { className: 'tabs' });
   const body = element('div', { className: 'window-body' });
@@ -81,6 +86,7 @@ export function openGameWindow(root: HTMLElement, options: GameWindowOptions): G
     run = view.info.action?.run;
     action.hidden = !view.info.action;
     action.textContent = view.info.action?.text ?? '';
+    all[chosen]?.onShown?.();
     if (key) find(key)?.focus({ preventScroll: true });
     // The golden button is gone when there is nothing more to do, and would drop the focus.
     if (focused === action && action.hidden) {
@@ -92,7 +98,12 @@ export function openGameWindow(root: HTMLElement, options: GameWindowOptions): G
 
   draw();
   close.focus();
-  return { draw };
+  return {
+    draw,
+    close() {
+      dialog.close();
+    },
+  };
 }
 
 export interface CellOptions {

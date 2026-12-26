@@ -33,7 +33,7 @@ import type { Position } from './core/city-map';
 import { addFound } from './core/finds';
 import { countFight, countStep, noRecords, type Score } from './core/records';
 import { arrowTowards, distance, placeInReach } from './core/places';
-import { LEVELS, type Level } from './core/puzzle';
+import { LEVELS } from './core/puzzle';
 import { newQuest, type QuestState } from './core/quest';
 import type { FightEvent, OpponentKind } from './core/combat';
 import type { PlayerPlace } from './core/movement';
@@ -57,8 +57,8 @@ import { showJoystick } from './ui/joystick';
 import { showPuzzle } from './ui/puzzle-panel';
 import { showQuestMap } from './ui/quest-map';
 import { showQuestOverlay, type Guidance } from './ui/quest-overlay';
+import { showBusStops } from './ui/bus-window';
 import { createScooterButton } from './ui/scooter-button';
-import { createShortcutButton, showShortcuts } from './ui/shortcuts';
 
 /** Shorter ones come too often to be news. */
 const STREAK_WORTH_TELLING = 3;
@@ -96,7 +96,6 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   });
 
   showJoystick(ui, { surface: gameElement, onSteer: game.steer });
-  const shortcuts = createShortcutButton(openShortcuts);
   const scooter = createScooterButton((on) => {
     riding = on;
     game.ride(on);
@@ -138,7 +137,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     }),
   });
   fight.hold(progress.toyInHand());
-  ui.append(element('div', { className: 'city-buttons' }, progress.button, shortcuts, scooter));
+  ui.append(element('div', { className: 'city-buttons' }, progress.button, scooter));
 
   const quest = (): QuestState => current.quest ?? newQuest;
 
@@ -172,8 +171,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     game.markTargets(chosenMission(current)?.places ?? [], next);
     overlay.guide({ ...guidance, compass: compass(), hero: position });
     overlay.offer(underground.action() ?? nearbyPlace()?.action);
-    shortcuts.hidden = !position;
-    scooter.hidden = shortcuts.hidden;
+    scooter.hidden = !position;
   }
 
   /** The way to the nearest card, for a hero who carries the compass. */
@@ -293,6 +291,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 
   function openMap(): void {
     if (!position) return;
+    let destination: Position | undefined;
     showQuestMap(ui, {
       hero: position,
       missions: missionsOf(current),
@@ -300,39 +299,26 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       onChoose: (chosen) => {
         setQuest({ ...quest(), chosen });
       },
-      onClosed: closed(),
-    });
-  }
-
-  /** A postcard proves that the hero has been there on foot, so it also opens the shortcut. */
-  function openShortcuts(): void {
-    const from = position;
-    if (!from) return;
-    let chosen: Position | undefined;
-    const places = [marketSquare, ...cards.found()].map((place) => ({
-      name: place.name,
-      way: wayTo(from, place),
-      onChoose: () => {
-        chosen = place;
+      // A postcard proves that the hero has been there on foot.
+      known: [marketSquare, ...cards.found()],
+      onTravel: (place) => {
+        destination = place;
       },
-    }));
-    showShortcuts(
-      ui,
-      places,
-      closed(() => {
-        if (chosen) goTo(chosen);
+      onClosed: closed(() => {
+        if (destination) goTo(destination);
       }),
-    );
+    });
   }
 
   function waitForBus(stop: BusStop): void {
     let chosen: BusStop | undefined;
     const others = busStops.filter((other) => other !== stop);
-    showShortcuts(
+    showBusStops(
       ui,
+      stop,
       others.map((other) => ({
         name: other.name,
-        way: districtOf(other).name,
+        district: districtOf(other).name,
         onChoose: () => {
           chosen = other;
         },
@@ -340,7 +326,6 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       closed(() => {
         if (chosen) goTo(chosen, chosen);
       }),
-      { heading: busTexts.heading(stop.name), hint: busTexts.hint, close: busTexts.stay },
     );
   }
 
@@ -369,10 +354,8 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   }
 
   function ask(id: PuzzleId, place?: QuestPlace): void {
-    const level = quest().level ?? 'easy';
-    const other: Level = level === 'easy' ? 'hard' : 'easy';
     let next: (() => void) | undefined;
-    showPuzzle(ui, puzzles[id][level], {
+    showPuzzle(ui, puzzles[id][quest().level ?? 'easy'], {
       ...progress.puzzleHelp(),
       onSolved: () => {
         setQuest(solvePuzzle(quest(), id));
@@ -381,15 +364,6 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
           if (puzzleHere(quest(), PHONE)) openPhone();
           else if (place && puzzleHere(quest(), place.id)) talk(place);
         };
-      },
-      otherLevel: {
-        level: other,
-        onSwitch: () => {
-          setQuest({ ...quest(), level: other });
-          next = () => {
-            ask(id, place);
-          };
-        },
       },
       onClosed: closed(() => next?.()),
     });
@@ -413,9 +387,6 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     pause: closed,
     announce: progress.announce,
     puzzleHelp: progress.puzzleHelp,
-    onLevel: (level) => {
-      setQuest({ ...quest(), level });
-    },
   });
 
   const street = startStreet({
@@ -430,9 +401,6 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     },
     onFinished: guide,
     puzzleHelp: progress.puzzleHelp,
-    onLevel: (level) => {
-      setQuest({ ...quest(), level });
-    },
   });
 
   let streak = 0;

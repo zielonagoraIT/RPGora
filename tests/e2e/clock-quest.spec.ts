@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openGame } from './backpack';
 import { enterCity, playerPosition } from './city';
 import { answer, goTo, HALINA, talk, use } from './quest';
 
@@ -89,7 +90,15 @@ test.describe('the clock quest', () => {
   test('lets the player change the level of a puzzle', async ({ page }) => {
     await meet(page, 'Trudniejsze');
     await hearWitnesses(page);
-    await page.getByRole('button', { name: 'Zmień zagadki na łatwiejsze' }).click();
+    const hint = page.getByRole('button', { name: 'Podpowiedź' });
+    while (await hint.isEnabled()) await hint.click();
+    await expect(page.getByText('Za trudne? Łatwiejsze zagadki włączysz w plecaku')).toBeVisible();
+    await page.getByRole('button', { name: 'Wrócę później' }).click();
+    const window = await openGame(page);
+    await window.getByRole('button', { name: 'Zagadki: trudniejsze' }).click();
+    await window.getByRole('button', { name: 'Zmień na łatwiejsze' }).click();
+    await window.getByRole('button', { name: 'Wróć do gry' }).click();
+    await talk(page, 'Porozmawiaj z panią Haliną');
     await expect(page.getByLabel('10:15')).toBeVisible();
     await expect(page.getByText('śpieszy się o 15 minut')).toBeVisible();
   });
