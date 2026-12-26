@@ -1,3 +1,4 @@
+import { cityFile } from '../core/city-files';
 import { postcardTexts, type Postcard } from '../content/postcards';
 import { openDialog } from './dialog';
 import { button, element } from './dom';
@@ -80,7 +81,7 @@ export function showAlbum(root: HTMLElement, { found, missing }: AlbumOptions): 
 
 function picture({ id, picture }: Postcard, className: string): HTMLImageElement {
   const image = element('img', { className });
-  image.src = `city/postcards/${id}.png`;
+  image.src = cityFile(`postcards/${id}.png`);
   image.alt = picture;
   return image;
 }

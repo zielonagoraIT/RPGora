@@ -6,14 +6,14 @@ test('the city opens after a lost connection and a busy server', async ({ page }
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
   let mapRequests = 0;
-  await page.route('**/city/old-town.json', async (route) => {
+  await page.route('**/city/old-town.json?*', async (route) => {
     mapRequests += 1;
     // More than Phaser itself retries.
     if (mapRequests <= 7) await route.abort('connectionreset');
     else await route.continue();
   });
   let spriteRequests = 0;
-  await page.route('**/city/sprites.json', async (route) => {
+  await page.route('**/city/sprites.json?*', async (route) => {
     spriteRequests += 1;
     if (spriteRequests <= 2) await route.fulfill({ status: 503, body: '' });
     else await route.continue();
