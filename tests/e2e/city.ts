@@ -10,7 +10,7 @@ export async function createHero(page: Page, name: string): Promise<void> {
 
 /** Starts a new game and waits until the hero stands on the market square. */
 export async function enterCity(page: Page, name = 'Łucja'): Promise<void> {
-  await page.goto('/');
+  await page.goto('/graj.html');
   await page.getByRole('button', { name: 'Nowa gra' }).click();
   await createHero(page, name);
   await expect(page.locator('#game')).toHaveAttribute('data-player', '2,33');
