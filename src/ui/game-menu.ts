@@ -1,5 +1,6 @@
 import { menuTexts, texts } from '../content/pl';
 import type { Hero } from '../core/hero';
+import { closeBar } from './dialog';
 import { button, element, notice, showPanel } from './dom';
 import { createHeroPortrait } from './hero-portrait';
 
@@ -46,6 +47,7 @@ export function showGameMenu(
   const panel = element(
     'section',
     { className: 'panel' },
+    closeBar(close),
     element(
       'h2',
       { className: 'saved-hero' },
@@ -57,7 +59,7 @@ export function showGameMenu(
     element('p', { text: texts.fighting }),
     status,
     element('p', { className: 'hint', text: menuTexts.backupHint }),
-    element('div', { className: 'actions' }, close, button(menuTexts.backup, onBackup)),
+    element('div', { className: 'actions' }, button(menuTexts.backup, onBackup)),
   );
   panel.hidden = true;
   const open = button(

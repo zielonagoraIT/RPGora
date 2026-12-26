@@ -63,6 +63,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - The four statistics are described in words that a new player understands.
 - Points given to statistics stay there. Only the trainer Jagoda, on the market square, lets the player share them out again, still for free.
 - The throw button, the toys and the life bar stay on the screen all the time, not only near opponents.
+- The button that leaves the backpack, the menu, the collections, the album, the shortcuts, the bus stops and the statistics stays in the top right corner while the window scrolls.
 - On a weak connection the city keeps asking for its missing files and says so, instead of staying empty.
 - Hero creation has three screens: the look, the name and the statistics.
 - The city and the tower are twice as large on a phone. In the tower the view follows the hero when the room does not fit.

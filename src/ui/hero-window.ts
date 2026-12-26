@@ -4,7 +4,7 @@ import type { Hero } from '../core/hero';
 import type { HeroLevel } from '../core/progress';
 import { SKILL_IDS, type SkillId } from '../core/skills';
 import { HIGHEST_STAT, STAT_IDS, type Stats } from '../core/stats';
-import { openDialog } from './dialog';
+import { closeBar, closeButton, openDialog } from './dialog';
 import { button, element } from './dom';
 import { gearSection, type GearChoices, type GearState } from './gear-section';
 import { createHeroPortrait } from './hero-portrait';
@@ -69,13 +69,7 @@ export interface HeroWindowOptions extends GearChoices {
 /** The level, the skills and the backpack, with buttons for everything that can be chosen. */
 export function showHeroWindow(root: HTMLElement, options: HeroWindowOptions): void {
   const dialog = openDialog(root, options.onClosed);
-  const close = button(
-    heroTexts.close,
-    () => {
-      dialog.close();
-    },
-    'primary',
-  );
+  const close = closeButton(dialog, heroTexts.close);
   const content = element('div');
   const thenDraw =
     <Id extends string>(choose: (id: Id) => void, focus: (id: Id) => HTMLElement) =>
@@ -114,9 +108,8 @@ export function showHeroWindow(root: HTMLElement, options: HeroWindowOptions): v
     content.replaceChildren(...levelSection(state), ...stats, ...sections);
   };
   draw();
-  dialog.append(content, element('div', { className: 'actions' }, close));
-  // The button is at the bottom, but reading starts at the top.
-  close.focus({ preventScroll: true });
+  dialog.append(closeBar(close), content);
+  close.focus();
 }
 
 function levelSection({ hero, gear, level: { level, points, next } }: HeroState): HTMLElement[] {

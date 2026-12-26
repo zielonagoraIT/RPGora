@@ -4,8 +4,8 @@ import { undergroundTexts } from '../content/underground';
 import { cardArt, chestArt, figureArt, findColours } from '../core/find-art';
 import { amuletIcons, gearColours } from '../core/gear-art';
 import type { Records } from '../core/records';
-import { openDialog } from './dialog';
-import { button, element } from './dom';
+import { closeBar, closeButton, openDialog } from './dialog';
+import { element } from './dom';
 import { createPicture } from './drawing-picture';
 
 export interface CollectionsState {
@@ -40,6 +40,7 @@ export function showCollections(root: HTMLElement, state: CollectionsState): voi
   const dialog = openDialog(root, () => undefined);
   const close = closeButton(dialog, findTexts.close);
   dialog.append(
+    closeBar(close),
     element('h2', { text: findTexts.heading }),
 
     element('h3', { text: findTexts.figures(count(figures), figures.length) }),
@@ -79,10 +80,8 @@ export function showCollections(root: HTMLElement, state: CollectionsState): voi
     element('h3', { text: findTexts.records }),
     recordList(records),
     element('p', { className: 'hint', text: findTexts.recordsHint }),
-    element('div', { className: 'actions' }, close),
   );
-  // The button is at the bottom, but reading starts at the top.
-  close.focus({ preventScroll: true });
+  close.focus();
 }
 
 /** What was in a chest. */
@@ -110,16 +109,6 @@ export function showLoot(root: HTMLElement, holds: Chest['holds'], onClosed: () 
 
 const count = (things: readonly { readonly found: boolean }[]): number =>
   things.filter(({ found }) => found).length;
-
-function closeButton(dialog: HTMLDialogElement, text: string): HTMLButtonElement {
-  return button(
-    text,
-    () => {
-      dialog.close();
-    },
-    'primary',
-  );
-}
 
 const cardTile = (card: SportsCard, found: boolean): HTMLElement =>
   tile(

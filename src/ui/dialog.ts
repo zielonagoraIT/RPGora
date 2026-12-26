@@ -1,4 +1,4 @@
-import { element } from './dom';
+import { button, element } from './dom';
 
 /**
  * A window above the game. The browser's own dialog keeps the keyboard focus inside, blocks
@@ -13,4 +13,23 @@ export function openDialog(root: HTMLElement, onClosed: () => void): HTMLDialogE
   root.append(dialog);
   dialog.showModal();
   return dialog;
+}
+
+export function closeButton(dialog: HTMLDialogElement, text: string): HTMLButtonElement {
+  return button(
+    text,
+    () => {
+      dialog.close();
+    },
+    'primary',
+  );
+}
+
+/**
+ * Keeps the way out in the top right corner of a panel while everything below it scrolls. It has
+ * to come first in the panel. For windows that are read and left, not for those where the button
+ * is the next step after reading.
+ */
+export function closeBar(close: HTMLButtonElement): HTMLElement {
+  return element('div', { className: 'close-bar' }, close);
 }
