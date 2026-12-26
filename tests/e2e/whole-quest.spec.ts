@@ -72,7 +72,10 @@ test('the whole first quest can be played from the title screen to the end', asy
   await page.getByRole('button', { name: 'Zamknij' }).click();
 
   await defeatImpostor(page);
+  // The chameleon tells it in the tower. Only then does the hero come out.
+  await expect(page.locator('#game')).not.toHaveAttribute('data-player');
   await page.keyboard.press('Escape');
+  await expect(page.locator('#game')).toHaveAttribute('data-player', /.+/);
   await expect(task).toContainText('Zegar ruszył!');
 
   await takeShortcut(page, 'Stary Rynek');

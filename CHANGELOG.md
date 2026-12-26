@@ -58,6 +58,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- After a fight in the tower or the cellar the boss tells the truth on the spot, and only then does the hero come out to the city.
 - The four statistics are described in words that a new player understands.
 - Points given to statistics stay there. Only the trainer Jagoda, on the market square, lets the player share them out again, still for free.
 - The throw button, the toys and the life bar stay on the screen all the time, not only near opponents.

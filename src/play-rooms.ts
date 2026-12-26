@@ -82,14 +82,17 @@ export function startRooms(options: RoomsOptions): Rooms {
     const content = contents[id];
     const { plan, puzzles, tale, texts } = content;
     const bossId = id === GHOSTS ? RAT_KING : id;
-    const finish = (): void => {
+    /** Saved before the tale, so closing the game during it costs nothing. */
+    const finish = (): Promise<void> => {
       setQuest(solvePuzzle(quest(), bossId));
-      showDialogue(ui, tale, { onClosed: pause() });
+      return new Promise((resolve) => {
+        showDialogue(ui, tale, { onClosed: pause(resolve) });
+      });
     };
     const masksOff = quest().progress?.[bossId] ?? 0;
     // The game was closed between the last mask and the end of the fight.
     if (masksOff >= puzzles.length) {
-      finish();
+      void finish();
       return;
     }
     options.onEntered();
@@ -107,10 +110,7 @@ export function startRooms(options: RoomsOptions): Rooms {
         setQuest({ ...quest(), progress: { ...quest().progress, [bossId]: masksOff } });
         say(masksOff < puzzles.length ? texts.right : texts.won);
       },
-      onWon: () => {
-        finish();
-        onLeft();
-      },
+      onWon: finish,
       onLost: () => {
         say(texts.lost);
         onLeft();
