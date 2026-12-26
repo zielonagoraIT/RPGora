@@ -19,7 +19,7 @@ test('the city opens after a lost connection and a busy server', async ({ page }
     else await route.continue();
   });
 
-  await page.goto('/');
+  await page.goto('/graj.html');
   await page.getByRole('button', { name: 'Nowa gra' }).click();
   await createHero(page, 'Łucja');
   await expect(page.getByText(questTexts.weakConnection)).toBeVisible();

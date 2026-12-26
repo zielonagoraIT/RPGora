@@ -39,7 +39,9 @@ export function showTitleScreen(root: HTMLElement, options: TitleScreenOptions):
       message.textContent = problem ? fileProblems[problem] : '';
     }),
   );
-  panel.append(actions, message);
+  const about = element('a', { text: texts.about });
+  about.href = './';
+  panel.append(actions, message, element('p', { className: 'hint' }, about));
   showPanel(root, panel);
 }
 
