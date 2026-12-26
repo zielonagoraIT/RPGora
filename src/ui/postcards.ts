@@ -1,5 +1,5 @@
 import { postcardTexts, type Postcard } from '../content/postcards';
-import { openDialog } from './dialog';
+import { closeBar, closeButton, openDialog } from './dialog';
 import { button, element } from './dom';
 
 export interface AlbumOptions {
@@ -14,13 +14,7 @@ export function showPostcard(
   options: { readonly note?: string; readonly button: string; readonly onClosed: () => void },
 ): void {
   const dialog = openDialog(root, options.onClosed);
-  const close = button(
-    options.button,
-    () => {
-      dialog.close();
-    },
-    'primary',
-  );
+  const close = closeButton(dialog, options.button);
   // A card can appear in the middle of a fight. The key held for throwing bubbles repeats, and
   // without this it would press the button before anyone has seen the picture.
   dialog.addEventListener('keydown', (event) => {
@@ -39,13 +33,7 @@ export function showPostcard(
 /** All cards at a glance. A missing one says which way to go instead of what is on it. */
 export function showAlbum(root: HTMLElement, { found, missing }: AlbumOptions): void {
   const dialog = openDialog(root, () => undefined);
-  const close = button(
-    postcardTexts.close,
-    () => {
-      dialog.close();
-    },
-    'primary',
-  );
+  const close = closeButton(dialog, postcardTexts.close);
   const cards = element('ul', { className: 'album' });
   for (const card of found) {
     const open = button('', () => {
@@ -65,6 +53,7 @@ export function showAlbum(root: HTMLElement, { found, missing }: AlbumOptions): 
     );
   }
   dialog.append(
+    closeBar(close),
     element('h2', {
       text: postcardTexts.count(found.length, found.length + missing.length),
     }),
@@ -73,7 +62,6 @@ export function showAlbum(root: HTMLElement, { found, missing }: AlbumOptions): 
       text: missing.length > 0 ? postcardTexts.albumHint : postcardTexts.allFound,
     }),
     cards,
-    element('div', { className: 'actions' }, close),
   );
   close.focus();
 }

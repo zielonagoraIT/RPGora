@@ -1,5 +1,5 @@
 import { shortcutTexts } from '../content/shortcuts';
-import { openDialog } from './dialog';
+import { closeBar, closeButton, openDialog } from './dialog';
 import { button, element } from './dom';
 
 export interface Shortcut {
@@ -38,18 +38,12 @@ export function showShortcuts(
     go.append(element('span', { text: name }), element('span', { className: 'hint', text: way }));
     list.append(element('li', {}, go));
   }
-  const close = button(
-    texts.close,
-    () => {
-      dialog.close();
-    },
-    'primary',
-  );
+  const close = closeButton(dialog, texts.close);
   dialog.append(
+    closeBar(close),
     element('h2', { text: texts.heading }),
     list,
     element('p', { className: 'hint', text: texts.hint }),
-    element('div', { className: 'actions' }, close),
   );
   close.focus();
 }
