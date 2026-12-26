@@ -40,6 +40,32 @@ export const hatArt: Record<HatId, Record<DrawnFacing, Drawing>> = {
       '.oooooooooooo...',
     ],
   },
+  'winemaker-hat': {
+    down: [
+      '.....oooooo.....',
+      '....oyyyyyyo....',
+      '....oyyyyyyo....',
+      '....oLpLppLo....',
+      '.oooyyyyyyyyooo.',
+      '..oooooooooooo..',
+    ],
+    up: [
+      '.....oooooo.....',
+      '....oyyyyyyo....',
+      '....oyyyyyyo....',
+      '....oLLLLLLo....',
+      '.oooyyyyyyyyooo.',
+      '..oooooooooooo..',
+    ],
+    left: [
+      '....oooooo......',
+      '...oyyyyyyo.....',
+      '...oyyyyyyo.....',
+      '...oLpLLLLo.....',
+      '.ooyyyyyyyyoo...',
+      '..oooooooooo....',
+    ],
+  },
   'vine-wreath': {
     down: [
       '................',

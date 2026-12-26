@@ -6,6 +6,7 @@ import {
   fountainQuest,
   valves,
 } from '../../src/content/fountain-quest';
+import { openBackpack, thing } from './backpack';
 import { enterCity } from './city';
 import { answer, goTo, readToEnd, talk, use } from './quest';
 
@@ -73,8 +74,8 @@ test('the cork flies out, the hero finds it and the concert begins', async ({ pa
   await expect(page.getByText('Możemy zaczynać koncert')).toBeVisible();
   await page.getByRole('button', { name: 'Zamknij' }).click();
   await expect(page.getByRole('status')).toContainText('Misja ukończona: „Fontanna bez wody”');
-  await page.getByRole('button', { name: /^Plecak/ }).click();
-  await expect(page.getByRole('button', { name: 'Korek na sznurku' })).toBeVisible();
+  await openBackpack(page);
+  await expect(thing(page, 'Korek na sznurku')).toBeVisible();
   expect(problems).toEqual([]);
 });
 

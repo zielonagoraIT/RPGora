@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openBackpack, thing } from './backpack';
 import { barrelHatch, cooper } from '../../src/content/barrel-cellar';
 import { undergroundTexts } from '../../src/content/underground';
 import { expectMessage, go, press, startWith } from './cellars';
@@ -53,6 +54,6 @@ test('Pan Cezary gives a little barrel for the plan', async ({ page }) => {
     { place, stats },
   );
   await talk(page, cooper.action);
-  await page.getByRole('button', { name: /^Plecak/ }).click();
-  await expect(page.getByText('Beczułka').first()).toBeVisible();
+  await openBackpack(page);
+  await expect(thing(page, 'Beczułka')).toBeVisible();
 });

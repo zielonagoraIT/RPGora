@@ -62,7 +62,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - After a fight in the tower or the cellar the boss tells the truth on the spot, and only then does the hero come out to the city.
 - The four statistics are described in words that a new player understands.
 - Points given to statistics stay there. Only the trainer Jagoda, on the market square, lets the player share them out again, still for free.
-- The throw button, the toys and the life bar stay on the screen all the time, not only near opponents.
+- The backpack shows the hero with four places for things and all pictures at once, without scrolling. The level, the statistics and the skills have a tab of their own. Touching a picture tells what it is, and there is one golden button for what can be done with it.
+- The hero has one toy in the hand, changed only in the backpack. The three pockets and their buttons and keys are gone, and every toy won stays in the backpack.
+- Four figures give a winemaker's hat, which keeps rats busy with grapes for longer, instead of a fourth pocket.
+- The throw button and the life bar stay on the screen all the time, not only near opponents.
 - The button that leaves the backpack, the menu, the collections, the album, the shortcuts, the bus stops and the statistics stays in the top right corner while the window scrolls.
 - On a weak connection the city keeps asking for its missing files and says so, instead of staying empty.
 - Hero creation has three screens: the look, the name and the statistics.

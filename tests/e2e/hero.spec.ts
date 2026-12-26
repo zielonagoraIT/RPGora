@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { openHero } from './backpack';
 import { createHero, enterCity, playerPosition } from './city';
 
 /** The hero as drawn on the page, for comparing one look with another. */
@@ -115,8 +116,8 @@ test.describe('hero creation', () => {
     await page.getByRole('button', { name: 'Rozdaj za mnie' }).click();
     await expect(points).toHaveText('Wszystkie punkty rozdane.');
     await page.getByRole('button', { name: 'Gotowe' }).click();
-    await page.getByRole('button', { name: 'Plecak', exact: true }).click();
-    await expect(page.getByRole('listitem').filter({ hasText: 'Siła' })).toContainText('2 z 5');
+    const window = await openHero(page);
+    await expect(window.getByRole('button', { name: 'Siła' })).toContainText('2 z 5');
   });
 
   test('can be reached in full on small screens', async ({ page }) => {

@@ -9,7 +9,7 @@ const windows = [
   { name: 'the menu', open: [press('Menu')], out: 'Wróć do gry' },
   { name: 'the collections', open: [press('Menu'), press(/^Kolekcje/)], out: 'Zamknij kolekcje' },
   { name: 'the album', open: [press('Menu'), press(/^Pocztówki/)], out: 'Zamknij album' },
-  { name: 'the statistics', open: [press(/^Plecak/), press(/^Rozdaj punkty/)], out: 'Gotowe' },
+  { name: 'the statistics', open: [], out: 'Gotowe' },
   { name: 'the shortcuts', open: [press('Skróty')], out: 'Zostaję tutaj' },
 ];
 
@@ -22,12 +22,13 @@ const sizes = [
 for (const { name, open, out } of windows) {
   test(`the way out of ${name} stays in the top right corner`, async ({ page }) => {
     await enterCity(page);
-    // One point is left, so the statistics can be opened from the backpack.
-    await page.evaluate(() => {
-      const save = JSON.parse(localStorage.getItem('rpgora.save') ?? '{}') as object;
-      const stats = { strength: 2, endurance: 2, energy: 1, intelligence: 1 };
-      localStorage.setItem('rpgora.save', JSON.stringify({ ...save, stats }));
-    });
+    if (open.length === 0) {
+      // A save from before the statistics opens their window by itself.
+      await page.evaluate(() => {
+        const save = JSON.parse(localStorage.getItem('rpgora.save') ?? '{}') as object;
+        localStorage.setItem('rpgora.save', JSON.stringify({ ...save, stats: undefined }));
+      });
+    }
     await page.reload();
     await press('Graj dalej')(page);
     for (const step of open) await step(page);

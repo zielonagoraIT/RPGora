@@ -99,10 +99,6 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   });
   const fight = showFightPanel(ui, {
     onThrow: game.throwToy,
-    onChoose: (toy) => {
-      game.chooseToy(toy);
-      keep({ toy });
-    },
     onLure: () => {
       game.layLure();
       fight.say(foodTexts.lured);
@@ -131,12 +127,12 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       fight.say(text);
     },
     fighting: () => fighting,
-    onToys: (pockets, inHand) => {
-      fight.arm(pockets, inHand);
-      game.chooseToy(inHand);
+    onToy: (toy) => {
+      fight.hold(toy);
+      game.chooseToy(toy);
     },
   });
-  fight.arm(progress.gear().pockets, progress.toyInHand());
+  fight.hold(progress.toyInHand());
   ui.append(element('div', { className: 'city-buttons' }, shortcuts, progress.button, scooter));
 
   const quest = (): QuestState => current.quest ?? newQuest;

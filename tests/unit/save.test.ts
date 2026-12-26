@@ -99,15 +99,12 @@ describe('parseSave with damaged or foreign text', () => {
   });
 
   it('remembers the gear, and drops things it does not know', () => {
-    const gear = { pockets: ['disc', 'bubbles', 'darts'], hat: 'helmet', trinket: 'compass' };
+    const gear = { hat: 'helmet', trinket: 'compass' };
     expect(parseSave(altered({ gear }))).toMatchObject({ save: { gear } });
     const strange = { pockets: ['cannon', 'disc', 'disc'], hat: 'crown', trinket: 3 };
     expect(parseSave(altered({ gear: strange }))).toMatchObject({ save: { gear: {} } });
     const parsed = parseSave(altered({ gear: strange }));
-    expect(parsed.ok && parsed.save.gear).toEqual({ pockets: ['disc'] });
-    expect(parseSave(altered({ gear: { pockets: 'all' } }))).toMatchObject({
-      save: { gear: { pockets: [] } },
-    });
+    expect(parsed.ok && parsed.save.gear).toEqual({});
     expect(parseSave(altered({ gear: 7 }))).toEqual({ ok: true, save });
   });
 

@@ -16,6 +16,7 @@ import {
 } from '../../src/core/fighter-art';
 import { HAT_IDS } from '../../src/core/gear';
 import { gearColours, hatArt, hatIcon, trinketIcons } from '../../src/core/gear-art';
+import { skillColours, skillIcons } from '../../src/core/skill-art';
 import { masksOf, type OpponentKind } from '../../src/core/combat';
 
 const drawings: Drawing[] = [
@@ -49,6 +50,13 @@ describe('fighter drawings', () => {
     for (const row of things.flat()) {
       expect(row).toHaveLength(16);
       for (const sign of row) expect(sign === '.' || sign in gearColours, sign).toBe(true);
+    }
+  });
+
+  it('of skills are just as tidy', () => {
+    for (const row of Object.values(skillIcons).flat()) {
+      expect(row).toHaveLength(8);
+      for (const sign of row) expect(sign === '.' || sign in skillColours, sign).toBe(true);
     }
   });
 

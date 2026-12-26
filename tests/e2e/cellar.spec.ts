@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openBackpack, openHero, thing } from './backpack';
 import { ratKingPuzzles } from '../../src/content/cellar';
 import { cellarDoor, cellarQuest, winemaker } from '../../src/content/cellar-quest';
 import { clockQuest } from '../../src/content/clock-quest';
@@ -105,8 +106,8 @@ test('the whole second quest can be played from the market square to the end', a
   await talk(page, winemaker.action);
   // The arrow goes on to the next quest.
   await expect(task(page)).toContainText('Pan Bruno');
-  await page.getByRole('button', { name: /^Plecak/ }).click();
-  await expect(page.getByRole('button', { name: 'Papierowa korona' })).toBeVisible();
+  await openBackpack(page);
+  await expect(thing(page, 'Papierowa korona')).toBeVisible();
   expect(problems).toEqual([]);
 });
 
@@ -124,10 +125,11 @@ test('a hero who is too weak learns how to get stronger, and gets stronger', asy
   await expect(page.locator('#game')).toHaveAttribute('data-player', /.+/);
   await page.keyboard.up('ArrowDown');
 
-  await page.getByRole('button', { name: /^Plecak/ }).click();
-  await page.getByRole('button', { name: /^Rozdaj punkty/ }).click();
-  await page.getByRole('button', { name: statsTexts.add(statTexts.strength.name) }).click();
-  await expect(page.getByRole('group', { name: 'Siła' })).toContainText(statsTexts.value(4, 5));
+  const window = await openHero(page);
+  const strength = window.getByRole('button', { name: statTexts.strength.name });
+  await strength.click();
+  await window.getByRole('button', { name: statsTexts.addOne }).click();
+  await expect(strength).toContainText(statsTexts.value(4, 5));
 });
 
 test('grapes from the cellar floor are a bait for the Rat King', async ({ page }) => {

@@ -45,7 +45,7 @@ Fights inside buildings use the same rules. A `RoomPlan` in `src/content` holds 
 
 A kind of opponent is a row of numbers in `opponentKinds`. Optional rules make it special: `likesGrapes`, `greedy` (hits count double while it eats), `callsHelp` and `masks`.
 
-The hero throws toys. `src/core/toys.ts` holds the numbers that make each one play differently, and `src/content/combat.ts` holds their names. To add a toy, add its id and numbers there, a drawing in `src/core/fighter-art.ts`, its texts, and the way to win it in `src/content/items.ts`. The scenes know only which toy is in the hero's hand. The panel shows the three toys in the hero's pockets. The save keeps the last choice.
+The hero throws toys. `src/core/toys.ts` holds the numbers that make each one play differently, and `src/content/combat.ts` holds their names. To add a toy, add its id and numbers there, a drawing in `src/core/fighter-art.ts`, its texts, and the way to win it in `src/content/items.ts`. The scenes know only which toy is in the hero's hand. The round button shows that toy, and the backpack changes it. The save keeps the last choice.
 
 Life is counted in points: a rested hero has 100, and an ordinary hit or bump takes 20, on both sides. Players on the easy level see only a bar, and the hard level adds the numbers, so texts about life never name points.
 
@@ -99,13 +99,15 @@ The city needs four files, and `CityScene` opens only when it has them all. Phas
 
 A save without statistics comes from before them. Its hero starts with 1 in each, which is as strong as every hero was then, and `introduceStats` in `src/play-progress.ts` shows the overdue points once.
 
-The same picker, `src/ui/stat-picker.ts`, serves the third screen of hero creation and the window during the game.
+The same picker, `src/ui/stat-picker.ts`, serves the third screen of hero creation, the window for overdue points and the trainer. A point for a new level is added on the hero's own tab, see Backpack.
 
 ## Backpack
 
 `src/content/items.ts` lists every toy, hat, trinket and amulet with the one certain way to win it: a quest step, a chest, or a number of postcards or figures. There is no chance and nothing to buy. What the hero owns is worked out from the save, like the level, so a thing added later also reaches players who had already done what it takes.
 
-The save keeps only the gear in use: the toys in the pockets, a hat, a trinket and an amulet. There are three pockets, and four after finding four figures: `pocketCount` works that out from the save. `gearInUse` in `src/core/gear.ts` leaves out anything the hero does not own. `src/core/powers.ts` adds up what skills and gear change in a fight. A hat is drawn over the hair by `drawHero`, from `src/core/gear-art.ts`. The compass is the only thing that works outside fights: `src/play.ts` shows the way to the nearest missing postcard.
+The save keeps only the gear in use: the toy in the hand, a hat, a trinket and an amulet. Saves from before 2026-12-26 also list toys in pockets, which are read past. `gearInUse` in `src/core/gear.ts` leaves out anything the hero does not own. `src/core/powers.ts` adds up what skills and gear change in a fight. A hat is drawn over the hair by `drawHero`, from `src/core/gear-art.ts`. The compass is the only thing that works outside fights: `src/play.ts` shows the way to the nearest missing postcard.
+
+`src/ui/hero-window.ts` shows the backpack and the hero on two tabs of a window from `src/ui/game-window.ts`. Such a window never scrolls. Touching a picture only fills the bar at the bottom with its name, a short text and at most one golden button for the one thing that can be done now. Keep it so when adding things: a browser test touches every picture on four sizes of the screen and fails when something does not fit.
 
 `src/play-progress.ts` connects all this with the game. A new level is announced only when no window covers the message.
 

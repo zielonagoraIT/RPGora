@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openBackpack, thingInUse, use } from './backpack';
 import { cityOpponents } from '../../src/content/combat';
 import { cityFood } from '../../src/content/food';
 import { enterCity, playerPosition } from './city';
@@ -31,10 +32,11 @@ const valueOf = (bar: Locator): Promise<number> =>
   bar.evaluate((element) => (element as HTMLProgressElement).value);
 
 test.describe('make-believe combat', () => {
-  test('keeps the toys and the life bar on the screen during a quiet walk', async ({ page }) => {
+  test('keeps the toy and the life bar on the screen during a quiet walk', async ({ page }) => {
     await enterCity(page);
-    await expect(page.getByRole('button', { name: 'Bańka!' })).toBeInViewport({ ratio: 1 });
-    await expect(page.getByRole('button', { name: 'Bumerang' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Rzuć: Bańki mydlane' })).toBeInViewport({
+      ratio: 1,
+    });
     await expect(page.getByRole('progressbar', { name: /^Życie/ })).toBeInViewport({ ratio: 1 });
   });
 
@@ -53,7 +55,7 @@ test.describe('make-believe combat', () => {
 
   test('works with the button on the screen', async ({ page }) => {
     await meet(page, 'spam');
-    const button = page.getByRole('button', { name: 'Bańka!' });
+    const button = page.getByRole('button', { name: 'Rzuć: Bańki mydlane' });
     const message = page.getByRole('status');
     await expect(async () => {
       if (await button.isVisible()) await button.dispatchEvent('pointerdown');
@@ -61,19 +63,17 @@ test.describe('make-believe combat', () => {
     }).toPass({ timeout: 15_000 });
   });
 
-  for (const [key, name, shout] of [
-    ['2', 'Bumerang', 'Bumerang!'],
-    ['3', 'Piankowiec', 'Pianka!'],
+  for (const [name, id] of [
+    ['Bumerang', 'boomerang'],
+    ['Piankowiec', 'darts'],
   ] as const) {
     test(`can be won with another toy: ${name}`, async ({ page }) => {
       await meet(page, 'spam');
-      if (test.info().project.use.hasTouch) await page.getByRole('button', { name }).tap();
-      else await page.keyboard.press(key);
-      await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
-      await expect(page.getByRole('button', { name: shout })).toBeVisible();
+      await openBackpack(page);
+      await use(page, name, 'Weź do ręki');
+      await expect(thingInUse(page, name)).toBeVisible();
+      await page.getByRole('button', { name: 'Wróć do gry' }).click();
+      await expect(page.getByRole('button', { name: `Rzuć: ${name}` })).toBeVisible();
       await page.keyboard.down('Space');
       await expect(page.getByRole('status')).toContainText('papierowy samolocik', {
         timeout: 15_000,
@@ -82,7 +82,7 @@ test.describe('make-believe combat', () => {
 
       // The choice is still there on the next visit.
       const saved = await page.evaluate(() => localStorage.getItem('rpgora.save'));
-      expect(saved).toContain(key === '2' ? '"toy": "boomerang"' : '"toy": "darts"');
+      expect(saved).toContain(`"toy": "${id}"`);
     });
   }
 
@@ -111,7 +111,7 @@ test.describe('make-believe combat', () => {
 test('one thumb leads the hero while the other holds the bubble button', async ({ page }) => {
   test.skip(!test.info().project.use.hasTouch, 'Needs a touch screen');
   await meet(page, 'spam');
-  const box = await page.getByRole('button', { name: 'Bańka!' }).boundingBox();
+  const box = await page.getByRole('button', { name: 'Rzuć: Bańki mydlane' }).boundingBox();
   if (!box) throw new Error('The button is not on the screen');
   const from = await playerPosition(page);
   const fingers = await touchScreen(page);
