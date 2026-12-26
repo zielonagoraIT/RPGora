@@ -73,6 +73,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Fixed
 
+- A resident, a lamp or another small thing in the way no longer stops the hero, who walks around it while a direction is held.
 - On a small phone the button for talking no longer covers the hero and blocks walking.
 - A short press of an arrow key moves the hero on a slow computer too.
 - The game no longer starts in slow motion on a slow computer.

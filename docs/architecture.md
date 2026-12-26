@@ -157,6 +157,8 @@ Streets have their real length, so walking has to be quick. `runningPace` in `sr
 
 On a touch screen the hero follows a joystick. `src/ui/joystick.ts` draws it and listens for a finger on the map, `src/core/joystick.ts` turns the push into directions, and `src/play.ts` hands them to the game. `src/game/walk-input.ts` puts them together with the arrow keys and a held mouse button, so walls, fights and the tower work the same for all three.
 
+In the city a resident, a lamp or a bench does not stop the hero: `stepAround` leads around anything up to two tiles wide while a direction is held. Walls still stop the hero. In rooms and cellars it is off, because there the player pushes things by walking into them. Talks begin only with the button or its key.
+
 The shortcut button leads to the market square and to every landmark whose postcard the hero has. The list comes from the postcards in the save, so shortcuts need nothing saved of their own.
 
 There are two ways to go faster. The scooter button calls `ride`, and `ridingPace` applies until somebody stands in the way: during a fight the hero is on foot and gets back on afterwards. It is a kick scooter without a motor, because children under 13 may not ride an electric one on Polish roads, and the hero always wears a helmet on it. Whether the hero is riding is not saved.

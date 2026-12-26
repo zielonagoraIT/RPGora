@@ -19,6 +19,16 @@ function isForPage(target: EventTarget | null): boolean {
   );
 }
 
+/** What the player wants the hero to do now. */
+export interface Wish {
+  /** Directions to try, best first. */
+  readonly directions: readonly Facing[];
+  /** False when the player points at the very next tile, so whatever stands there is the goal. */
+  readonly goesFurther: boolean;
+}
+
+const further = (directions: readonly Facing[]): Wish => ({ directions, goesFurther: true });
+
 const STEERING = 'steering';
 
 /** Remembers where the joystick points, best direction first, for whichever scene is on. */
@@ -47,27 +57,29 @@ export class WalkInput {
     });
   }
 
-  /** Directions to try, best first, given where the player is drawn in the world. */
-  wanted(player: { readonly x: number; readonly y: number }, tileSize: number): readonly Facing[] {
+  /** Given where the player is drawn in the world. */
+  wanted(player: { readonly x: number; readonly y: number }, tileSize: number): Wish {
     // On a slow computer a short press can start and end between two frames.
     const { tapped } = this;
     this.tapped = undefined;
-    if (this.held.length > 0) return this.held;
-    if (tapped) return [tapped];
+    if (this.held.length > 0) return further(this.held);
+    if (tapped) return further([tapped]);
     const steering = this.scene.registry.get(STEERING) as readonly Facing[] | undefined;
-    if (steering?.length) return steering;
+    if (steering?.length) return further(steering);
     // Phaser also reports presses outside the canvas, and pressing a button must not walk. Fingers
     // are left to the joystick.
     const pointer = this.scene.input.manager.pointers.find(
       ({ isDown, wasTouch, downElement }) =>
         isDown && !wasTouch && downElement === this.scene.game.canvas,
     );
-    if (!pointer) return [];
+    if (!pointer) return further([]);
     const target = pointer.positionToCamera(this.scene.cameras.main) as Phaser.Math.Vector2;
-    return directionsTowards(
-      (target.x - player.x) / tileSize,
-      (target.y - (player.y - tileSize / 2)) / tileSize,
-    );
+    const dx = (target.x - player.x) / tileSize;
+    const dy = (target.y - (player.y - tileSize / 2)) / tileSize;
+    return {
+      directions: directionsTowards(dx, dy),
+      goesFurther: Math.max(Math.abs(dx), Math.abs(dy)) >= 1.5,
+    };
   }
 
   private readonly press = (event: KeyboardEvent): void => {

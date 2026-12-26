@@ -220,6 +220,7 @@ export class CityScene extends Phaser.Scene {
       look,
       hat,
       place,
+      passesObstacles: true,
       pace: (stepsInARow) => this.pace(stepsInARow),
     });
     followOnMap(this, this.map, this.hero.sprite);
