@@ -94,8 +94,12 @@ test('the whole second quest can be played from the market square to the end', a
   await fightUntil(page, 'Ktoś jeszcze chrupie');
   await fightUntil(page, 'W piwnicy jest cicho');
   await expect(page.getByText('Koronę mam z papieru')).toBeVisible();
+  // The rat tells it in the cellar. Only then does the hero come out.
+  await expect(page.locator('#game')).not.toHaveAttribute('data-player');
   await readToEnd(page);
+  await expect(page.locator('#game')).not.toHaveAttribute('data-player');
   await page.getByRole('button', { name: 'Zamknij' }).click();
+  await expect(page.locator('#game')).toHaveAttribute('data-player', /.+/);
 
   await walkTo(page, besideWit.x, besideWit.y);
   await talk(page, winemaker.action);

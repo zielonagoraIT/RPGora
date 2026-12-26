@@ -12,8 +12,11 @@ import { drawRoom } from './room-drawing';
 import { WalkingHero, type Outfit } from './walking-hero';
 
 const CHAMELEON = 'chameleon';
-/** Long enough to see who was under the masks, or to notice that life has run out. */
-const TIME_TO_LEAVE = { won: 3200, lost: 900 };
+/** Long enough to see who was under the masks. */
+const TIME_TO_LOOK = 2700;
+/** Long enough to notice that life has run out. */
+const TIME_TO_REST = 400;
+const FADE = 500;
 /** Quiet between the last guard and the boss. */
 const TIME_BEFORE_BOSS = 1800;
 
@@ -34,10 +37,12 @@ export interface RoomOptions extends FightOptions, Outfit {
   readonly askPuzzle: (mask: number) => Promise<boolean>;
   /** Called with 1 and more. Worth saving at once: a lost fight never puts a mask back. */
   readonly onMaskOff: (masksOff: number) => void;
-  readonly onWon: () => void;
+  /** Lets the boss tell the truth. The hero stays in the room until then, and leaves after it. */
+  readonly onWon: () => Promise<void>;
+  /** Called when a lost fight has taken the hero out of the room. */
   readonly onLost: () => void;
-  /** Called when the hero walks out by the stairs. A room with a door has no way out. */
-  readonly onLeft?: () => void;
+  /** Called when the hero is out after a win, or by the stairs. A room with a door has no stairs. */
+  readonly onLeft: () => void;
 }
 
 /** A fight in a room: guards first, if there are any, and then a boss with puzzles. */
@@ -85,7 +90,12 @@ export class RoomScene extends Phaser.Scene {
           if (isBoss(event.opponent)) void this.ask(event.opponent);
           else if (this.fight.isOver) this.callBoss();
         }
-        if (event.type === 'hero-tired') this.leave('lost');
+        if (event.type === 'hero-tired') {
+          this.over = true;
+          this.time.delayedCall(TIME_TO_REST, () => {
+            this.fadeAway(this.options.onLost);
+          });
+        }
       },
     });
     // Closing the menu resumes the game, but a puzzle on the screen still has to be answered.
@@ -105,7 +115,7 @@ export class RoomScene extends Phaser.Scene {
     const { x, y, facing } = this.hero.place;
     if (moved && this.room.tiles[y]?.[x] === 'stairs') {
       this.over = true;
-      this.options.onLeft?.();
+      this.options.onLeft();
       return;
     }
     this.fight.update(this.hero.sprite, { ...this.hero.position, facing }, delta);
@@ -129,7 +139,12 @@ export class RoomScene extends Phaser.Scene {
       paused.id,
       unmasked === 'chameleon' ? CHAMELEON : fighterTexture({ kind: unmasked, masksOff: 0 }, 0),
     );
-    this.leave('won');
+    this.over = true;
+    this.time.delayedCall(TIME_TO_LOOK, () => {
+      void this.options.onWon().then(() => {
+        this.fadeAway(this.options.onLeft);
+      });
+    });
   }
 
   /** The last guard has gone. */
@@ -140,16 +155,8 @@ export class RoomScene extends Phaser.Scene {
     });
   }
 
-  private leave(result: keyof typeof TIME_TO_LEAVE): void {
-    this.over = true;
-    const time = TIME_TO_LEAVE[result];
-    const fade = 500;
-    this.time.delayedCall(time - fade, () => {
-      this.cameras.main.fadeOut(fade);
-    });
-    this.time.delayedCall(time, () => {
-      if (result === 'won') this.options.onWon();
-      else this.options.onLost();
-    });
+  private fadeAway(then: () => void): void {
+    this.cameras.main.fadeOut(FADE);
+    this.time.delayedCall(FADE, then);
   }
 }
