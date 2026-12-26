@@ -7,7 +7,7 @@ const press = (name: string | RegExp) => (page: Page) => page.getByRole('button'
 const windows = [
   { name: 'the backpack', open: [press(/^Plecak/)], out: 'Wróć do gry' },
   { name: 'the statistics', open: [], out: 'Gotowe' },
-  { name: 'the shortcuts', open: [press('Skróty')], out: 'Zostaję tutaj' },
+  { name: 'the map', open: [press('Mapa')], out: 'Wróć do gry' },
 ];
 
 const sizes = [

@@ -78,15 +78,15 @@ To change what residents say, edit the file of their quest. Claims about the rea
 
 `src/content/missions.ts` lists everything the player can choose on the map: the quests, chess and the chests. A mission says what to do now, where, and whether it is over. The save keeps the chosen one. Without a choice, or when the chosen mission is over, `chosenMission` returns the first unfinished quest. A quest that moves on becomes the chosen one, so the goal on the screen always agrees with what just happened.
 
-Three things show the way to the nearest place of that mission: the arrow on the edge of the minimap (`src/ui/minimap.ts`), an arrow beside the hero, and a large one above the place (`src/game/target-markers.ts`). The first two share the shape in `src/core/arrow-art.ts`. `src/ui/quest-map.ts` is the window with the whole map. Both maps show a picture of the district drawn by `tools/city/overview.ts`, one pixel for each tile. Both also show the board with grapes that stands over every cellar in the city; `cellarSign` in `tools/city/sprites.ts` draws it once for all three. The way is a straight line, not a route through the streets.
+Three things show the way to the nearest place of that mission: the arrow on the edge of the minimap (`src/ui/minimap.ts`), an arrow beside the hero, and a large one above the place (`src/game/target-markers.ts`). The first two share the shape in `src/core/arrow-art.ts`. `src/ui/quest-map.ts` is the window with the whole map, with a tab for each district. It is a window from `src/ui/game-window.ts`, see Backpack: touching a sign tells about one mission, and the golden button makes the arrow lead there. A mission without a place, such as a message to read, has its sign by the hero. Signs that would cover each other move apart. Both maps show a picture of the district drawn by `tools/city/overview.ts`, one pixel for each tile. Both also show the board with grapes that stands over every cellar in the city; `cellarSign` in `tools/city/sprites.ts` draws it once for all three. The way is a straight line, not a route through the streets.
 
-Postcards are not on the map, because finding them is what the compass from the backpack is for.
+The blue houses are places the hero already knows, the market square and those of the found postcards, and the map takes the hero there at once. Postcards still to find are not on the map, because finding them is what the compass from the backpack is for.
 
 ## Levels and skills
 
 `src/core/progress.ts` turns points into a level, and `src/content/progress.ts` says what each quest step, postcard and other discovery is worth. The first win over each kind of opponents gives a few points, and later ones give nothing. The points are not saved, because they follow from the finished steps, the found things and the list of beaten kinds. Bosses and ghosts are missing from that list in older saves, so `beatenKinds` also takes the finished steps as a proof. Players of older versions therefore have the level they deserve, and nothing can be counted twice. A new quest needs only its rows in the table of points. A test keeps the highest level within 85% of all points in the game.
 
-Levels 2 to 5 give one skill each to choose, and later ones an upgrade of a learned skill. The save keeps the chosen ids, and `learnedSkills` allows no more of them than the level does. `upgradedSkills` does the same for upgrades. Logic adds a button to every puzzle, with help worked out from the puzzle itself by `logicHelp`, and the upgrade gives a second piece of help. History adds a question to conversations, or two after the upgrade, with answers in `src/content/history.ts`. Safety on the internet and first aid change a fight through `HeroPowers` in `src/core/combat.ts`, and add advice to its messages.
+Levels 2 to 5 give one skill each to choose, and later ones an upgrade of a learned skill. The save keeps the chosen ids, and `learnedSkills` allows no more of them than the level does. `upgradedSkills` does the same for upgrades. Logic adds help to every puzzle, after the hints for everybody and under the same button, worked out from the puzzle itself by `logicHelp`, and the upgrade gives a second piece of help. History adds a question to conversations, or two after the upgrade, with answers in `src/content/history.ts`. Safety on the internet and first aid change a fight through `HeroPowers` in `src/core/combat.ts`, and add advice to its messages.
 
 ## Weak connections
 
@@ -100,7 +100,7 @@ The city needs four files, and `CityScene` opens only when it has them all. Phas
 
 A save without statistics comes from before them. Its hero starts with 1 in each, which is as strong as every hero was then, and `introduceStats` in `src/play-progress.ts` shows the overdue points once.
 
-The same picker, `src/ui/stat-picker.ts`, serves the third screen of hero creation, the window for overdue points and the trainer. A point for a new level is added on the hero's own tab, see Backpack.
+The same picker, `src/ui/stat-picker.ts`, describes only the statistic touched last, so that all four fit on a phone. It serves the third screen of hero creation, the window for overdue points and the trainer. A point for a new level is added on the hero's own tab, see Backpack.
 
 ## Backpack
 
@@ -162,7 +162,7 @@ On a touch screen the hero follows a joystick. `src/ui/joystick.ts` draws it and
 
 In the city a resident, a lamp or a bench does not stop the hero: `stepAround` leads around anything up to two tiles wide while a direction is held. Walls still stop the hero. In rooms and cellars it is off, because there the player pushes things by walking into them. Talks begin only with the button or its key.
 
-The shortcut button leads to the market square and to every landmark whose postcard the hero has. The list comes from the postcards in the save, so shortcuts need nothing saved of their own.
+The map takes the hero at once to the market square and to every landmark whose postcard the hero has. The list comes from the postcards in the save, so this needs nothing saved of its own.
 
 There are two ways to go faster. The scooter button calls `ride`, and `ridingPace` applies until somebody stands in the way: during a fight the hero is on foot and gets back on afterwards. It is a kick scooter without a motor, because children under 13 may not ride an electric one on Polish roads, and the hero always wears a helmet on it. Whether the hero is riding is not saved.
 

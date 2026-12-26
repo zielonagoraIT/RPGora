@@ -23,8 +23,6 @@ export interface StreetOptions {
   /** Called when a scene has ended, so nobody offers to begin it again. */
   readonly onFinished: () => void;
   readonly puzzleHelp: () => PuzzleHelp;
-  /** Called when the player prefers the other version of the puzzles. */
-  readonly onLevel: (level: Level) => void;
 }
 
 export interface StreetLife {
@@ -86,7 +84,6 @@ export function startStreet(options: StreetOptions): StreetLife {
   }
 
   function ask(id: string, puzzles: Record<Level, Puzzle>, level: Level): void {
-    const other: Level = level === 'easy' ? 'hard' : 'easy';
     let next: (() => void) | undefined;
     showPuzzle(ui, puzzles[level], {
       ...options.puzzleHelp(),
@@ -94,15 +91,6 @@ export function startStreet(options: StreetOptions): StreetLife {
         next = () => {
           finish(id);
         };
-      },
-      otherLevel: {
-        level: other,
-        onSwitch: () => {
-          options.onLevel(other);
-          next = () => {
-            ask(id, puzzles, other);
-          };
-        },
       },
       onClosed: pause(() => next?.()),
     });
