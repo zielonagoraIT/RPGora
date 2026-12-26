@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openBackpack, openHero, thing, thingInUse, use } from './backpack';
 import { enterCity } from './city';
 import { trainer, trainerTexts } from '../../src/content/trainer';
 import { HALINA } from './quest';
@@ -31,19 +32,21 @@ test('a player of an older version finds the earned level and chooses skills', a
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
   await continueWith(page, FINISHED);
-  await page
-    .getByRole('button', { name: 'Plecak, umiejętność do wybrania, punkty do rozdania' })
-    .click();
-  const window = page.getByRole('dialog');
-  await expect(window.getByRole('heading', { name: 'Poziom 4' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Plecak, umiejętność do wybrania, punkty do rozdania' }),
+  ).toBeVisible();
+  const window = await openHero(page);
+  await expect(window.getByRole('heading', { name: 'Łucja, poziom 4' })).toBeVisible();
   // 200 for the quest and 5 for the win over the impostor in it
   await expect(window).toContainText('Punkty: 205. Następny poziom od 300.');
 
   for (const skill of ['Logika', 'Historia', 'Pierwsza pomoc']) {
     await window.getByRole('button', { name: skill }).click();
+    await window.getByRole('button', { name: 'Wybierz' }).click();
   }
   // Level 4 gives three skills, so the last one has to wait.
-  await expect(window.getByRole('button', { name: 'Bezpieczna sieć' })).toHaveCount(0);
+  await window.getByRole('button', { name: 'Bezpieczna sieć' }).click();
+  await expect(window.getByRole('button', { name: 'Wybierz' })).toBeHidden();
   await expect(window).toContainText('na następnym poziomie');
   await window.getByRole('button', { name: 'Wróć do gry' }).click();
   // The skills are chosen, but the points for the statistics still wait.
@@ -52,8 +55,8 @@ test('a player of an older version finds the earned level and chooses skills', a
 
   await page.reload();
   await page.getByRole('button', { name: 'Graj dalej' }).click();
-  await backpack.click();
-  await expect(window.getByText('Masz ją')).toHaveCount(3);
+  await openHero(page);
+  await expect(window.getByRole('button', { name: 'masz ją' })).toHaveCount(3);
   expect(problems).toEqual([]);
 });
 
@@ -71,22 +74,26 @@ test('a save from before the statistics gets its overdue points once', async ({ 
 
   await page.reload();
   await page.getByRole('button', { name: 'Graj dalej' }).click();
-  await page.getByRole('button', { name: /^Plecak/ }).click();
+  const heroWindow = await openHero(page);
   await expect(window).toHaveCount(0);
 
-  // Only what was given just now can be taken back.
-  await page.getByRole('button', { name: 'Rozdaj punkty: 2' }).click();
-  await expect(window.getByRole('button', { name: 'Siła: zabierz punkt' })).toBeDisabled();
-  await window.getByRole('button', { name: 'Energia: dodaj punkt' }).click();
-  await window.getByRole('button', { name: 'Cofnij' }).click();
-  await expect(window.getByRole('status')).toHaveText('Punkty do rozdania: 2');
-  await window.getByRole('button', { name: 'Rozdaj za mnie' }).click();
-  await window.getByRole('button', { name: 'Gotowe' }).click();
-  // The window behind shows it at once, and there is nothing more to give.
-  await expect(page.getByRole('listitem').filter({ hasText: 'Siła' })).toContainText('5 z 5');
-  await expect(page.getByRole('button', { name: /^Rozdaj punkty/ })).toHaveCount(0);
-  await expect(page.getByText('u trenerki Jagody')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Wróć do gry' })).toBeFocused();
+  // Two points are left. Each is added on its own, and the text says that it stays for good.
+  await expect(heroWindow).toContainText('Punkty: 2');
+  const add = heroWindow.getByRole('button', { name: 'Dodaj punkt' });
+  await heroWindow.getByRole('button', { name: 'Siła' }).click();
+  await expect(add).toBeHidden();
+  const energy = heroWindow.getByRole('button', { name: 'Energia' });
+  await energy.click();
+  await expect(heroWindow).toContainText('zostaje na stałe');
+  await add.click();
+  await expect(energy).toContainText('2 z 5');
+  await expect(add).toBeFocused();
+  await add.click();
+  await expect(energy).toContainText('3 z 5');
+  // There is nothing more to give, and the keyboard focus stays on the statistic.
+  await expect(add).toBeHidden();
+  await expect(energy).toBeFocused();
+  await expect(heroWindow).toContainText('u trenerki Jagody');
 });
 
 test('the trainer on the market square lets the hero share out all points again', async ({
@@ -108,8 +115,8 @@ test('the trainer on the market square lets the hero share out all points again'
 
   await page.reload();
   await page.getByRole('button', { name: 'Graj dalej' }).click();
-  await page.getByRole('button', { name: /^Plecak/ }).click();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Energia' })).toContainText('2 z 5');
+  const heroWindow = await openHero(page);
+  await expect(heroWindow.getByRole('button', { name: 'Energia' })).toContainText('2 z 5');
 });
 
 test('intelligence helps with a puzzle', async ({ page }) => {
@@ -169,16 +176,18 @@ test('level 6 makes one skill better, and the choice stays', async ({ page }) =>
   // Two quests, one postcard and the three wins inside them
   const save = { skills: ALL_SKILLS, postcards: ['town-hall'], ...besideHalina };
   await continueWith(page, [...FINISHED, ...CELLAR], save);
-  await page
-    .getByRole('button', { name: 'Plecak, ulepszenie do wybrania, punkty do rozdania' })
-    .click();
-  const window = page.getByRole('dialog');
-  await expect(window.getByRole('heading', { name: 'Poziom 6' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Plecak, ulepszenie do wybrania, punkty do rozdania' }),
+  ).toBeVisible();
+  const window = await openHero(page);
+  await expect(window.getByRole('heading', { name: 'Łucja, poziom 6' })).toBeVisible();
   await expect(window).toContainText('Punkty: 435. Następny poziom od 560.');
   await window.getByRole('button', { name: 'Historia' }).click();
-  await expect(window.getByText('Ulepszona')).toHaveCount(1);
-  await expect(window.getByText('Masz ją')).toHaveCount(3);
-  await expect(window.getByRole('button', { name: 'Logika' })).toHaveCount(0);
+  await window.getByRole('button', { name: 'Ulepsz' }).click();
+  await expect(window.getByRole('button', { name: 'Historia, ulepszona' })).toBeVisible();
+  await expect(window.getByRole('button', { name: 'masz ją' })).toHaveCount(3);
+  await window.getByRole('button', { name: 'Logika' }).click();
+  await expect(window.getByRole('button', { name: 'Ulepsz', exact: true })).toBeHidden();
   await window.getByRole('button', { name: 'Wróć do gry' }).click();
 
   await page.reload();
@@ -285,24 +294,20 @@ test('the backpack gives a new toy, a hat and a compass, and remembers them', as
     postcards: ['town-hall'],
     place: { x: -2, y: 45, facing: 'left' },
   });
-  await page.getByRole('button', { name: /^Plecak/ }).click();
-  const window = page.getByRole('dialog');
+  const window = await openBackpack(page);
   // Three postcards are needed for the helmet, so it only says how to get it.
-  await expect(window.getByRole('button', { name: 'Kask rowerowy' })).toHaveCount(0);
+  await window.getByRole('button', { name: 'Kask rowerowy, do zdobycia' }).click();
   await expect(window).toContainText('Znajdź 3 pocztówki.');
+  await expect(window.getByRole('button', { name: 'Załóż' })).toBeHidden();
 
-  await window.getByRole('button', { name: 'Latający dysk' }).click();
-  await expect(window.getByRole('button', { name: 'Latający dysk' })).toContainText('W ręce');
-  // The disc took the place of the bubbles.
-  await expect(window.getByRole('button', { name: 'Bańki mydlane' })).toHaveAttribute(
-    'aria-pressed',
-    'false',
-  );
-  const cap = window.getByRole('button', { name: 'Czapka listonosza' });
-  await cap.click();
-  await expect(cap).toHaveAttribute('aria-pressed', 'true');
-  await expect(cap).toBeFocused();
-  await window.getByRole('button', { name: 'Kompas' }).click();
+  await use(page, 'Latający dysk', 'Weź do ręki');
+  // There is one toy in the hand, and the hand is never empty.
+  await expect(thingInUse(page, 'Latający dysk')).toBeFocused();
+  await expect(thing(page, 'Bańki mydlane')).toBeVisible();
+  await use(page, 'Czapka listonosza', 'Załóż');
+  await expect(thingInUse(page, 'Czapka listonosza')).toBeVisible();
+  await expect(window.getByRole('button', { name: 'Zdejmij' })).toBeFocused();
+  await use(page, 'Kompas', 'Załóż');
   await window.getByRole('button', { name: 'Wróć do gry' }).click();
 
   const task = page.getByRole('region', { name: 'Zadanie' });
@@ -314,14 +319,18 @@ test('the backpack gives a new toy, a hat and a compass, and remembers them', as
   await page.reload();
   await page.getByRole('button', { name: 'Graj dalej' }).click();
   await expect(task).toContainText('Kompas: pocztówka');
-  await page.getByRole('button', { name: /^Plecak/ }).click();
-  await expect(cap).toHaveAttribute('aria-pressed', 'true');
-  await expect(window.getByRole('button', { name: 'Latający dysk' })).toContainText('W ręce');
+  await openBackpack(page);
+  await expect(thingInUse(page, 'Czapka listonosza')).toBeVisible();
+  await expect(thingInUse(page, 'Latający dysk')).toBeVisible();
+  await use(page, 'Czapka listonosza, w użyciu', 'Zdejmij');
+  await expect(thing(page, 'Czapka listonosza')).toBeVisible();
 });
 
 for (const size of [
   { width: 320, height: 568 },
   { width: 568, height: 320 },
+  { width: 412, height: 800 },
+  { width: 1280, height: 720 },
 ]) {
   test(`the hero window and buttons fit at ${String(size.width)} pixels`, async ({ page }) => {
     await page.setViewportSize(size);
@@ -338,14 +347,29 @@ for (const size of [
     const menu = await page.getByRole('button', { name: 'Menu' }).boundingBox();
     if (!menu) throw new Error('The menu button is not on the screen');
     expect(button.x + button.width <= menu.x || menu.y + menu.height <= button.y).toBe(true);
-    await open.click();
-    await expect(page.getByRole('heading', { name: 'Poziom 4' })).toBeInViewport();
-    const close = page.getByRole('button', { name: 'Wróć do gry' });
-    await close.scrollIntoViewIfNeeded();
-    await expect(close).toBeInViewport({ ratio: 1 });
-    const sideways = await page
-      .getByRole('dialog')
-      .evaluate((dialog) => dialog.scrollWidth > dialog.clientWidth);
-    expect(sideways).toBe(false);
+    // Everything is in view at once, whatever is touched.
+    const window = await openBackpack(page);
+    for (const tab of ['Plecak', 'Postać']) {
+      await window.getByRole('button', { name: tab }).click();
+      // All in one go: there are many pictures, and a separate click on each takes too long.
+      const cut = await window.evaluate((dialog) => {
+        const pictures = (): HTMLButtonElement[] => [
+          ...dialog.querySelectorAll<HTMLButtonElement>('.window-body button'),
+        ];
+        return pictures().flatMap((_, index) => {
+          // The window is drawn anew after every touch.
+          const picture = pictures()[index];
+          picture?.click();
+          const parts = [dialog, ...dialog.querySelectorAll('.window-body, .info')];
+          const fits = parts.every(
+            (part) =>
+              part.scrollHeight <= part.clientHeight && part.scrollWidth <= part.clientWidth,
+          );
+          return fits ? [] : [picture?.getAttribute('aria-label') ?? picture?.textContent];
+        });
+      });
+      expect(cut, tab).toEqual([]);
+      expect(await window.locator('.window-body button').count(), tab).toBeGreaterThan(0);
+    }
   });
 }

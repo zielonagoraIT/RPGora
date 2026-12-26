@@ -15,13 +15,17 @@ export function openDialog(root: HTMLElement, onClosed: () => void): HTMLDialogE
   return dialog;
 }
 
-export function closeButton(dialog: HTMLDialogElement, text: string): HTMLButtonElement {
+export function closeButton(
+  dialog: HTMLDialogElement,
+  text: string,
+  className = 'primary',
+): HTMLButtonElement {
   return button(
     text,
     () => {
       dialog.close();
     },
-    'primary',
+    className,
   );
 }
 

@@ -19,7 +19,7 @@ export const texts = {
   controls:
     'Klawiatura: strzałki lub WASD. Telefon: joystick w rogu albo tam, gdzie położysz palec. Hulajnoga: przycisk z obrazkiem albo klawisz H. Do innej dzielnicy jeździ autobus.',
   fighting:
-    'Zaczepia Cię gołąb albo wiadomość? Rzucaj zabawkami: spacja albo okrągły przycisk. Zabawkę zmienisz klawiszami z cyframi albo małymi przyciskami.',
+    'Zaczepia Cię gołąb albo wiadomość? Rzucaj zabawkami: spacja albo okrągły przycisk. Zabawkę zmienisz w plecaku.',
   mapSource: 'Mapa: © autorzy OpenStreetMap',
 } as const;
 

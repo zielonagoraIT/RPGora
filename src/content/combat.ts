@@ -38,50 +38,40 @@ export const cityOpponents: readonly OpponentPost[] = [
 
 export interface ToyTexts {
   readonly name: string;
-  /** What the round button says. */
-  readonly shout: string;
   readonly description: string;
 }
 
 export const toyTexts: Record<ToyId, ToyTexts> = {
   bubbles: {
     name: 'Bańki mydlane',
-    shout: 'Bańka!',
     description: 'Lecą jedna za drugą.',
   },
   boomerang: {
     name: 'Bumerang',
-    shout: 'Bumerang!',
     description: 'Trafia wszystkich po drodze, zawraca i kręci im w głowach.',
   },
   darts: {
     name: 'Piankowiec',
-    shout: 'Pianka!',
     description: 'Strzela daleko miękkimi strzałkami. Po czterech trzeba chwilę poczekać.',
   },
   balloon: {
     name: 'Balon z wodą',
-    shout: 'Chlup!',
     description: 'Pęka i ochlapuje wszystkich dookoła.',
   },
   disc: {
     name: 'Latający dysk',
-    shout: 'Dysk!',
     description: 'Leci daleko i trafia każdego po drodze, i to podwójnie.',
   },
   giant: {
     name: 'Bańka olbrzymka',
-    shout: 'Bańka XXL!',
     description: 'Leci powoli, ale liczy się za trzy zwykłe.',
   },
   keg: {
     name: 'Beczułka',
-    shout: 'Beczułka!',
     description: 'Turla się powoli, ale przez wszystkich na drodze. Kręci im się potem w głowach.',
   },
   yoyo: {
     name: 'Jo-jo',
-    shout: 'Jo-jo!',
     description: 'Ma krótki sznurek, ale wraca do ręki najszybciej ze wszystkich.',
   },
 };
@@ -89,7 +79,8 @@ export const toyTexts: Record<ToyId, ToyTexts> = {
 export const fightTexts = {
   /** Shown only on devices with a keyboard. */
   throwKey: 'spacja',
-  toys: 'Czym rzucasz?',
+  /** The round button shows only a picture of the toy. */
+  throwToy: (name: string) => `Rzuć: ${name}`,
   life: 'Życie',
   /** Shown only on the harder level. Younger players read the bar alone. */
   lifePoints: (left: number, all: number) => `${String(left)}/${String(all)}`,

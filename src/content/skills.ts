@@ -36,6 +36,8 @@ export const heroTexts = {
   skillWaiting: 'umiejętność do wybrania',
   upgradeWaiting: 'ulepszenie do wybrania',
   pointsWaiting: 'punkty do rozdania',
+  tabs: { backpack: 'Plecak', hero: 'Postać' },
+  title: (name: string, level: number) => `${name}, poziom ${String(level)}`,
   level: (level: number) => `Poziom ${String(level)}`,
   points: (points: number, next: number | undefined) =>
     next === undefined
@@ -44,13 +46,13 @@ export const heroTexts = {
   pointsHint:
     'Punkty dają misje, zagadki, pocztówki, bachusiki, skrzynki i pierwsza wygrana z każdym rodzajem przeciwników.',
   skills: 'Umiejętności',
-  choose: 'Wybierz nową umiejętność. Z czasem zdobędziesz wszystkie.',
+  toChoose: (count: number) => `Do wyboru: ${String(count)}`,
+  toUpgrade: (count: number) => `Do ulepszenia: ${String(count)}`,
+  learn: 'Wybierz',
+  improve: 'Ulepsz',
   nextSkill: 'Nową umiejętność wybierzesz na następnym poziomie.',
-  chooseUpgrade: 'Masz już wszystkie umiejętności. Wybierz jedną, która stanie się lepsza.',
-  nextUpgrade: 'Masz już wszystkie umiejętności. Na następnym poziomie ulepszysz jedną z nich.',
-  allSkills: 'To wszystko, czego można się dziś nauczyć. Brawo!',
-  learned: 'Masz ją',
-  upgraded: 'Ulepszona',
+  learned: (name: string) => `${name}, masz ją`,
+  upgraded: (name: string) => `${name}, ulepszona`,
   upgrade: (text: string) => `Ulepszenie: ${text}`,
   close: 'Wróć do gry',
   newLevel: (level: number) => `Poziom ${String(level)}!`,

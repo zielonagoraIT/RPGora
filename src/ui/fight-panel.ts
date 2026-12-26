@@ -16,8 +16,8 @@ export interface FightPanel {
     readonly grapes: number;
     readonly canLure: boolean;
   }): void;
-  /** Shows the toys at hand, in the order of their keys, and which of them is in use. */
-  arm(toys: readonly ToyId[], chosen: ToyId): void;
+  /** Shows the toy in the hero's hand on the round button. */
+  hold(toy: ToyId): void;
   /** Adds the numbers to the life bar, or leaves the bar alone. */
   showNumbers(shown: boolean): void;
   /** Shows a message for a moment. */
@@ -28,7 +28,6 @@ export interface FightPanel {
 
 export interface FightPanelOptions {
   readonly onThrow: () => void;
-  readonly onChoose: (toy: ToyId) => void;
   readonly onLure: () => void;
 }
 
@@ -38,20 +37,16 @@ const messageTime = (text: string): number => Math.max(4000, text.length * 65);
 /** From this part of full life down the bar changes its colour. */
 const LOW_LIFE = 0.4;
 
-/** The hero's life, the buttons for throwing and changing toys, and short messages. */
+/** The hero's life, the button for throwing, and short messages. */
 export function showFightPanel(root: HTMLElement, options: FightPanelOptions): FightPanel {
-  const { onThrow, onChoose, onLure } = options;
-  let toys: readonly ToyId[] = [];
-  let choices: readonly HTMLButtonElement[] = [];
+  const { onThrow, onLure } = options;
   const lifeBar = element('progress');
   const points = element('span');
   points.hidden = true;
   const life = element('label', { className: 'life', text: fightTexts.life }, points, lifeBar);
   life.hidden = true;
-  const shout = element('span');
   const throwing = button('', () => undefined, 'primary throw');
   onPress(throwing, onThrow);
-  throwing.append(shout, element('small', { text: fightTexts.throwKey }));
 
   const energyBar = element('progress');
   energyBar.max = 10;
@@ -72,32 +67,15 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
   };
   onPress(lure, lay);
 
-  const picker = element('div', { className: 'toys' });
-  picker.setAttribute('role', 'group');
-  picker.setAttribute('aria-label', fightTexts.toys);
-
-  const controls = element('div', { className: 'fight' }, life, energy, lure, picker, throwing);
+  const controls = element('div', { className: 'fight' }, life, energy, lure, throwing);
   const message = element('p', { className: 'fight-message' });
   message.setAttribute('role', 'status');
   root.append(controls, message);
 
-  const mark = (chosen: ToyId): void => {
-    shout.textContent = toyTexts[chosen].shout;
-    choices.forEach((choice, index) => {
-      choice.setAttribute('aria-pressed', String(toys[index] === chosen));
-    });
-  };
-  const choose = (toy: ToyId): void => {
-    mark(toy);
-    say(`${toyTexts[toy].name}. ${toyTexts[toy].description}`);
-    onChoose(toy);
-  };
   window.addEventListener('keydown', (event) => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof Element && event.target.closest('input, dialog')) return;
     if (event.code === 'KeyG') lay();
-    const toy = toys[Number(/^(?:Digit|Numpad)(\d)$/.exec(event.code)?.[1] ?? 0) - 1];
-    if (toy) choose(toy);
   });
 
   let timer: number | undefined;
@@ -109,21 +87,12 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
     }, messageTime(text));
   }
   return {
-    arm(pockets, chosen) {
-      toys = pockets;
-      choices = toys.map((toy, index) => {
-        const choice = button('', () => undefined, 'toy');
-        choice.append(createPicture(toyIcons[toy], fighterColours));
-        choice.setAttribute('aria-label', toyTexts[toy].name);
-        choice.setAttribute('aria-keyshortcuts', String(index + 1));
-        choice.title = toyTexts[toy].name;
-        onPress(choice, () => {
-          choose(toy);
-        });
-        return choice;
-      });
-      picker.replaceChildren(...choices);
-      mark(chosen);
+    hold(toy) {
+      throwing.replaceChildren(
+        createPicture(toyIcons[toy], fighterColours),
+        element('small', { text: fightTexts.throwKey }),
+      );
+      throwing.setAttribute('aria-label', fightTexts.throwToy(toyTexts[toy].name));
     },
     show({ life: left, fullLife, energy: tenths, grapes, canLure }) {
       life.hidden = false;

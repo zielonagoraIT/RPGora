@@ -3,15 +3,12 @@ import { cellarsWithSecrets, chestKey } from '../../src/content/underground';
 import { story } from '../../src/content/story';
 import { chests, figures } from '../../src/content/finds';
 import { plainStats } from '../../src/core/stats';
-import { howToGet, itemTexts, ownedItems, pocketCount } from '../../src/content/items';
+import { howToGet, itemTexts, ownedItems } from '../../src/content/items';
 import { postcards } from '../../src/content/postcards';
 import { plainPowers } from '../../src/core/combat';
 import {
   gearInUse,
-  MORE_POCKETS,
   parseGear,
-  POCKETS,
-  swapToy,
   toggleAmulet,
   toggleHat,
   toggleTrinket,
@@ -57,6 +54,9 @@ describe('owned things', () => {
     const set = figures.map(({ id }) => id);
     expect(ownedItems({ hero, figures: set.slice(1) })).not.toContain('amber');
     expect(ownedItems({ hero, figures: set })).toContain('amber');
+    expect(ownedItems({ hero, figures: ['a', 'b', 'c', 'd'] })).not.toContain('winemaker-hat');
+    expect(ownedItems({ hero, figures: set.slice(0, 3) })).not.toContain('winemaker-hat');
+    expect(ownedItems({ hero, figures: set.slice(0, 4) })).toContain('winemaker-hat');
   });
 
   it('say how to get them unless the hero starts with them', () => {
@@ -68,51 +68,35 @@ describe('owned things', () => {
 describe('gear in use', () => {
   const start = ownedItems({ hero });
 
-  it('is the three first toys until the player changes it', () => {
-    expect(gearInUse(undefined, start)).toEqual({ pockets: ['bubbles', 'boomerang', 'darts'] });
+  it('is nothing until the player changes it', () => {
+    expect(gearInUse(undefined, start)).toEqual({});
   });
 
-  it('leaves out what the hero does not own and fills the pocket', () => {
-    const edited: Gear = { pockets: ['giant', 'darts'], hat: 'helmet', trinket: 'compass' };
-    expect(gearInUse(edited, start)).toEqual({ pockets: ['darts', 'bubbles', 'boomerang'] });
-    expect(gearInUse(edited, all)).toEqual({ ...edited, pockets: ['giant', 'darts', 'bubbles'] });
+  it('leaves out what the hero does not own', () => {
+    const edited: Gear = { hat: 'helmet', trinket: 'compass' };
+    expect(gearInUse(edited, start)).toEqual({});
+    expect(gearInUse(edited, all)).toEqual(edited);
   });
 
-  it('never has more toys than pockets', () => {
-    const edited: Gear = { pockets: ['bubbles', 'darts', 'disc', 'giant'] };
-    expect(gearInUse(edited, all).pockets).toHaveLength(POCKETS);
-  });
-
-  it('has a fourth pocket after four figures', () => {
-    const set = figures.map(({ id }) => id);
-    expect(pocketCount({ hero, figures: ['a', 'b', 'c', 'd'] })).toBe(POCKETS);
-    expect(pocketCount({ hero, figures: set.slice(0, 3) })).toBe(POCKETS);
-    expect(pocketCount({ hero, figures: set.slice(0, 4) })).toBe(MORE_POCKETS);
-    expect(gearInUse(undefined, all, MORE_POCKETS).pockets).toHaveLength(MORE_POCKETS);
-    expect(gearInUse(undefined, start, MORE_POCKETS).pockets).toHaveLength(3);
+  it('forgets the pockets of older versions', () => {
+    expect(parseGear({ pockets: ['darts', 'disc'], hat: 'helmet' })).toEqual({ hat: 'helmet' });
   });
 
   it('hangs an amulet, takes it off and keeps it in the save', () => {
-    const gear = toggleAmulet({ pockets: ['darts'], hat: 'helmet' }, 'feather');
-    expect(gear).toEqual({ pockets: ['darts'], hat: 'helmet', amulet: 'feather' });
+    const gear = toggleAmulet({ hat: 'helmet' }, 'feather');
+    expect(gear).toEqual({ hat: 'helmet', amulet: 'feather' });
     expect(parseGear(gear)).toEqual(gear);
     expect(gearInUse(gear, all).amulet).toBe('feather');
     expect(gearInUse(gear, start).amulet).toBeUndefined();
-    expect(toggleAmulet(gear, 'feather')).toEqual({ pockets: ['darts'], hat: 'helmet' });
-  });
-
-  it('swaps a toy in its place', () => {
-    const gear = gearInUse(undefined, all);
-    expect(swapToy(gear, 'boomerang', 'disc').pockets).toEqual(['bubbles', 'disc', 'darts']);
-    expect(swapToy(gear, 'boomerang', 'darts')).toBe(gear);
+    expect(toggleAmulet(gear, 'feather')).toEqual({ hat: 'helmet' });
   });
 
   it('puts hats and trinkets on and off without touching the rest', () => {
-    const dressed = toggleTrinket(toggleHat({ pockets: ['darts'] }, 'helmet'), 'compass');
-    expect(dressed).toEqual({ pockets: ['darts'], hat: 'helmet', trinket: 'compass' });
+    const dressed = toggleTrinket(toggleHat({}, 'helmet'), 'compass');
+    expect(dressed).toEqual({ hat: 'helmet', trinket: 'compass' });
     expect(toggleHat(dressed, 'vine-wreath').hat).toBe('vine-wreath');
-    expect(toggleHat(dressed, 'helmet')).toEqual({ pockets: ['darts'], trinket: 'compass' });
-    expect(toggleTrinket(dressed, 'compass')).toEqual({ pockets: ['darts'], hat: 'helmet' });
+    expect(toggleHat(dressed, 'helmet')).toEqual({ trinket: 'compass' });
+    expect(toggleTrinket(dressed, 'compass')).toEqual({ hat: 'helmet' });
   });
 });
 
@@ -155,6 +139,10 @@ describe('powers', () => {
       plainPowers.restPerPoint,
     );
     expect(powersOf([], { trinket: 'reflector' }).safeTime).toBeGreaterThan(plainPowers.safeTime);
+  });
+
+  it('keep rats busy for longer with the hat of a winemaker', () => {
+    expect(powersOf([], { hat: 'winemaker-hat' }).lureTime).toBe(plainPowers.lureTime + 3000);
   });
 
   it('come from the things won with pigeons and with the fountain', () => {

@@ -15,8 +15,7 @@ export const statTexts: Record<StatId, StatTexts> = {
   energy: { name: 'Energia', description: 'Szybciej biegasz i częściej rzucasz zabawkami.' },
   intelligence: {
     name: 'Inteligencja',
-    description:
-      'Trudniej Cię zauważyć. Gdy masz tu 3 z 5 lub więcej, dostajesz dodatkową pomoc w zagadkach.',
+    description: 'Trudniej Cię zauważyć. Od 3 z 5 dostajesz też pomoc w zagadkach.',
   },
 };
 
@@ -34,7 +33,10 @@ export const statsTexts = {
   limitAtStart: 'Na początku każda z nich może mieć najwyżej 3 z 5. Więcej dodasz od poziomu 2.',
   forGood:
     'Rozdane punkty zostają na stałe. Od nowa rozdasz je tylko u trenerki Jagody na Starym Rynku.',
-  give: (points: number) => `Rozdaj punkty: ${String(points)}`,
+  points: (points: number) => `Punkty: ${String(points)}`,
+  addOne: 'Dodaj punkt',
+  addedForGood: 'Punkt zostaje na stałe.',
+  shareAgain: 'Punkty rozdasz od nowa u trenerki Jagody na Starym Rynku.',
   notInFight: 'W czasie walki nie da się rozdawać punktów.',
   news: 'Nowość w grze! Twój bohater ma teraz cztery statystyki. Za zdobyte poziomy czekają punkty.',
   done: 'Gotowe',

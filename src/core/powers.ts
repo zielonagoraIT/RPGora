@@ -11,11 +11,13 @@ const EXTRA_HIT = 20;
 /** With this much even a plain toy makes a message give up at once. */
 const BEST_EXTRA_HIT = 40;
 const BEST_HEALING = 1.5;
+/** The smell of grapes on the hat keeps rats busy for longer. */
+const HAT_LURE_TIME = 3000;
 
 /** What the hero's skills, things and statistics change in a fight. */
 export function powersOf(
   skills: readonly SkillId[],
-  { hat, trinket, amulet }: Omit<Gear, 'pockets'> = {},
+  { hat, trinket, amulet }: Gear = {},
   stats: Stats = plainStats,
   upgraded: readonly SkillId[] = [],
 ): HeroPowers {
@@ -52,7 +54,8 @@ export function powersOf(
     safeTime: safeTime * (trinket === 'reflector' ? 1.7 : 1) * (amulet === 'padlock' ? 1.5 : 1),
     haste: quicker * PER_POINT.haste + (amulet === 'horseshoe' ? 0.1 : 0),
     noticedFrom: (1 - cleverer * PER_POINT.unseen) * (hat === 'merchant-hat' ? 0.8 : 1),
-    lureTime: lureTime + cleverer * PER_POINT.lureTime,
+    lureTime:
+      lureTime + cleverer * PER_POINT.lureTime + (hat === 'winemaker-hat' ? HAT_LURE_TIME : 0),
   };
 }
 

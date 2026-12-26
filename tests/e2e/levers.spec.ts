@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openBackpack, thing } from './backpack';
 import { guide, leverHatch, leverQuest } from '../../src/content/lever-cellar';
 import {
   cellarsWithPieces,
@@ -87,8 +88,8 @@ test('Pani Bogna opens the hatch, and gives a yo-yo for the plan', async ({ page
   await expect(task(page)).toContainText('piwnicy z dźwigniami');
   await continueWith(page, after(2), { place: besideGuide });
   await talk(page, guide.action);
-  await page.getByRole('button', { name: /^Plecak/ }).click();
-  await expect(page.getByRole('button', { name: 'Jo-jo' })).toBeVisible();
+  await openBackpack(page);
+  await expect(thing(page, 'Jo-jo')).toBeVisible();
 });
 
 test('what was opened stays open after leaving the cellar', async ({ page }) => {

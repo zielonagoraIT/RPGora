@@ -1,12 +1,5 @@
 import { splitFound } from '../core/finds';
-import {
-  MORE_POCKETS,
-  POCKETS,
-  type AmuletId,
-  type HatId,
-  type ItemId,
-  type TrinketId,
-} from '../core/gear';
+import type { AmuletId, HatId, ItemId, TrinketId } from '../core/gear';
 import type { SaveGame } from '../core/save';
 import type { ToyId } from '../core/toys';
 import { toyTexts } from './combat';
@@ -48,6 +41,7 @@ const sources: Record<ItemId, Source> = {
   giant: { postcards: 6 },
   'cat-eye': { chest: 'chest-west', hint: 'Leży w skrzynce szczurów, na zachód od rynku.' },
   feather: { chest: 'chest-north', hint: 'Leży w skrzynce gołębi, na północ od ratusza.' },
+  'winemaker-hat': { figures: 4 },
   amber: { figures: 8 },
   yoyo: { step: 'levers-ending', hint: 'Pani Bogna da Ci je za kawałek planu podziemi.' },
   'merchant-hat': { step: 'treasure-ending', hint: 'Pani Stefania da Ci go za kronikę kupca.' },
@@ -80,16 +74,15 @@ export function ownedItems(save: SaveGame): readonly ItemId[] {
   });
 }
 
-const FIGURES_FOR_POCKET = 4;
-
-/** How many toys fit in the backpack. */
-export const pocketCount = (save: SaveGame): number =>
-  foundFigures(save) >= FIGURES_FOR_POCKET ? MORE_POCKETS : POCKETS;
-
 const cardsNeeded: Readonly<Record<number, string>> = {
   1: 'Znajdź pierwszą pocztówkę.',
   3: 'Znajdź 3 pocztówki.',
   6: 'Znajdź 6 pocztówek.',
+};
+
+const figuresNeeded: Readonly<Record<number, string>> = {
+  4: 'Znajdź 4 bachusiki.',
+  8: 'Znajdź wszystkie bachusiki, jest ich 8.',
 };
 
 /** What to do to get a thing the hero does not have yet. */
@@ -97,7 +90,7 @@ export function howToGet(id: ItemId): string {
   const source = sources[id];
   if (source === 'start') return '';
   if ('hint' in source) return source.hint;
-  if ('figures' in source) return gearTexts.figuresNeeded(source.figures);
+  if ('figures' in source) return figuresNeeded[source.figures] ?? '';
   return cardsNeeded[source.postcards] ?? '';
 }
 
@@ -133,6 +126,10 @@ const wearableTexts: Record<HatId | TrinketId | AmuletId, ItemTexts> = {
     name: 'Kapelusz kupca',
     description: 'Wygląda poważnie: przeciwnicy zauważają Cię z bliższa.',
   },
+  'winemaker-hat': {
+    name: 'Kapelusz winiarza',
+    description: 'Pachnie winogronami: szczury dłużej się nimi zajmują.',
+  },
   'golden-seed': {
     name: 'Złota pestka',
     description: 'Owoce i warzywa dodają więcej życia.',
@@ -155,17 +152,14 @@ export const itemTexts: Record<ItemId, ItemTexts> = {
 };
 
 export const gearTexts = {
-  toys: (pockets: number) => `Zabawki, kieszenie: ${String(pockets)}`,
-  biggerBackpack: `Znajdź ${String(FIGURES_FOR_POCKET)} bachusiki, a plecak urośnie o czwartą kieszeń.`,
-  newPocket: 'Plecak urósł! Ma teraz cztery kieszenie na zabawki.',
-  figuresNeeded: (count: number) => `Znajdź wszystkie bachusiki, jest ich ${String(count)}.`,
-  toysHint: 'Wybrana zabawka zajmie miejsce tej, którą masz w ręce.',
-  hats: 'Na głowę',
-  trinkets: 'Przy plecaku',
-  amulets: 'Amulet na szyję',
-  inHand: 'W ręce',
-  inPocket: 'W kieszeni',
-  worn: 'Założone',
+  /** The places around the hero. */
+  slots: { toy: 'Broń', hat: 'Głowa', trinket: 'Kieszeń', amulet: 'Szyja' },
+  hold: 'Weź do ręki',
+  wear: 'Załóż',
+  takeOff: 'Zdejmij',
+  /** Added to the name of a thing for those who cannot see the picture. */
+  inUse: (name: string) => `${name}, w użyciu`,
+  missing: (name: string) => `${name}, do zdobycia`,
   newItem: (names: string) => `Nowe w plecaku: ${names}.`,
   compass: (way: string) => `Kompas: pocztówka ${way}`,
 } as const;

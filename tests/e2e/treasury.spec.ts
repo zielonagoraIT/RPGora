@@ -5,6 +5,7 @@ import {
   treasureHatch,
   treasuryQuestions,
 } from '../../src/content/treasury';
+import { openBackpack, thing } from './backpack';
 import { undergroundTexts } from '../../src/content/underground';
 import type { AskingSign } from '../../src/core/underground';
 import { expectMessage, go, press, startWith } from './cellars';
@@ -76,6 +77,6 @@ test('Pani Stefania gives the hat of the merchant for his chronicle', async ({ p
   const done = [...pieces, 'treasure-meet', 'treasure-found'];
   await startWith(page, { chosen: 'treasure', done }, { place, stats });
   await talk(page, chronicler.action);
-  await page.getByRole('button', { name: /^Plecak/ }).click();
-  await expect(page.getByRole('button', { name: 'Kapelusz kupca' })).toBeVisible();
+  await openBackpack(page);
+  await expect(thing(page, 'Kapelusz kupca')).toBeVisible();
 });
