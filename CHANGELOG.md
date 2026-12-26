@@ -18,7 +18,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - The third quest, "Gołębie kontra precle", by the Bacchus monument: three flocks of pigeons to chase away from a pretzel stall, their chief who coos for help, and two puzzles on two levels. It ends with what really keeps pigeons away. A whistle to win.
 - The fourth quest, "Fontanna bez wody", on the square by the philharmonic: three valves to check, two puzzles on two levels, and a giant cork that flies over the square. The fountain runs from then on. A cork amulet to win.
 - A map of the city with everything there is to do: both quests, chess and the chests. Choosing one decides where the arrow leads. It opens with the minimap or the M key.
-- A minimap with an arrow on its edge, an arrow beside the hero, and a larger one above the place to go to.
+- A minimap with an arrow on its edge, a small arrow beside the hero, and a larger one above the place to go to.
 - Both quests can be played in any order, also at the same time.
 - Wine Hill, the second district: vineyards to walk through, the palm house with its old cottage, a gardener, food, opponents and a seventh postcard.
 - A bus between six stops, all that OpenStreetMap has in the two districts: five in the old town and one on Wine Hill. When a goal is in the other district, the arrow leads to the stop.
@@ -58,6 +58,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- The four statistics are described in words that a new player understands.
 - Points given to statistics stay there. Only the trainer Jagoda, on the market square, lets the player share them out again, still for free.
 - The throw button, the toys and the life bar stay on the screen all the time, not only near opponents.
 - On a weak connection the city keeps asking for its missing files and says so, instead of staying empty.
@@ -74,6 +75,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 ### Fixed
 
 - A resident, a lamp or another small thing in the way no longer stops the hero, who walks around it while a direction is held.
+- Roofs, stalls and street lamps no longer come out in pieces after an update. A browser could keep an old picture of the city and use it with a new map; every city file now has a fingerprint in its address.
 - On a small phone the button for talking no longer covers the hero and blocks walking.
 - A short press of an arrow key moves the hero on a slow computer too.
 - The game no longer starts in slow motion on a slow computer.

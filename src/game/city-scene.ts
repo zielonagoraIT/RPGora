@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { cityFile } from '../core/city-files';
 import {
   chooseStart,
   decodeCity,
@@ -166,10 +167,10 @@ export class CityScene extends Phaser.Scene {
 
   /** Without all its files the city cannot open. Files that are already here are not asked for. */
   private requestFiles(): void {
-    this.load.json(this.mapKey, `city/${this.district.id}.json`);
-    this.load.image(TILES, 'city/tiles.png');
-    this.load.image(SPRITES, 'city/sprites.png');
-    this.load.json(FRAMES, 'city/sprites.json');
+    this.load.json(this.mapKey, cityFile(`${this.district.id}.json`));
+    this.load.image(TILES, cityFile('tiles.png'));
+    this.load.image(SPRITES, cityFile('sprites.png'));
+    this.load.json(FRAMES, cityFile('sprites.json'));
   }
 
   /**

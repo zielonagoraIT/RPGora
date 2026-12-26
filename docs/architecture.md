@@ -77,7 +77,7 @@ To change what residents say, edit the file of their quest. Claims about the rea
 
 `src/content/missions.ts` lists everything the player can choose on the map: the quests, chess and the chests. A mission says what to do now, where, and whether it is over. The save keeps the chosen one. Without a choice, or when the chosen mission is over, `chosenMission` returns the first unfinished quest. A quest that moves on becomes the chosen one, so the goal on the screen always agrees with what just happened.
 
-Three things show the way to the nearest place of that mission: the arrow on the edge of the minimap (`src/ui/minimap.ts`), an arrow beside the hero, and a large one above the place (`src/game/target-markers.ts`). `src/ui/quest-map.ts` is the window with the whole map. Both maps show a picture of the district drawn by `tools/city/overview.ts`, one pixel for each tile. The way is a straight line, not a route through the streets.
+Three things show the way to the nearest place of that mission: the arrow on the edge of the minimap (`src/ui/minimap.ts`), an arrow beside the hero, and a large one above the place (`src/game/target-markers.ts`). The first two share the shape in `src/core/arrow-art.ts`. `src/ui/quest-map.ts` is the window with the whole map. Both maps show a picture of the district drawn by `tools/city/overview.ts`, one pixel for each tile. The way is a straight line, not a route through the streets.
 
 Postcards are not on the map, because finding them is what the compass from the backpack is for.
 
@@ -182,6 +182,8 @@ The canvas fills the window. `src/core/viewport.ts` picks a whole-number zoom, s
 ## City
 
 The city is a file of tiles built ahead of time from OpenStreetMap by `tools/city`, not computed in the browser. [The city map](city-map.md) describes it. `src/core` reads the file and decides where one can walk, and `src/game/city-scene.ts` draws the result.
+
+A map holds numbers of tiles in `tiles.png`, so the two must come from the same build. The hosting sends no rules for caching, and a browser may then keep a file for days. `cityFile` in `src/core/city-files.ts` therefore adds a fingerprint of the contents to every address. Always use it to load something from `public/city`. A tab left open during a release still asks for the old address and may get the new file until the page is reloaded.
 
 `createGame` returns `startWalk`, which takes the hero's look, an optional start position and callbacks for every tile the player enters and for what happens in a fight. The game layer therefore never knows about saving.
 

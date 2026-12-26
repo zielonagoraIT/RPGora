@@ -42,7 +42,7 @@ test('the bus gets there also when the map of the district comes late', async ({
   await enterCity(page);
   await goTo(page, 174, -56);
   let requests = 0;
-  await page.route('**/city/wine-hill.json', async (route) => {
+  await page.route('**/city/wine-hill.json?*', async (route) => {
     requests += 1;
     if (requests === 1) await route.fulfill({ status: 503, body: '' });
     else await route.continue();
