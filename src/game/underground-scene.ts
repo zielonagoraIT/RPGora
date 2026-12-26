@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { Position, WalkMap } from '../core/city-map';
 import { createFight, type OpponentPost } from '../core/combat';
 import type { FoodPost } from '../core/food';
+import type { HatId } from '../core/gear';
 import { neighbour, quicker, steadyPace, type Facing, type PlayerPlace } from '../core/movement';
 import { readRoom, type Room } from '../core/room';
 import type { Walls } from '../core/room-art';
@@ -9,6 +10,7 @@ import { LAMP_RADIUS } from '../core/light';
 import { showRoom } from './camera';
 import { Darkness } from './darkness';
 import { FightLayer, type FightOptions } from './fight-layer';
+import { dressPlayer } from './player-sprite';
 import { drawRoom } from './room-drawing';
 import { WalkingHero, type Outfit } from './walking-hero';
 
@@ -51,6 +53,11 @@ export class UndergroundScene extends Phaser.Scene {
   init(options: UndergroundOptions): void {
     this.options = options;
     this.over = false;
+  }
+
+  /** Changes the hat during the visit. */
+  dressHero(hat: HatId | undefined): void {
+    dressPlayer(this, this.options.look, { hat });
   }
 
   create(): void {

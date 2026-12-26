@@ -36,7 +36,7 @@ export const heroTexts = {
   skillWaiting: 'umiejętność do wybrania',
   upgradeWaiting: 'ulepszenie do wybrania',
   pointsWaiting: 'punkty do rozdania',
-  tabs: { backpack: 'Plecak', hero: 'Postać' },
+  tabs: { backpack: 'Plecak', hero: 'Postać', collections: 'Kolekcje', game: 'Gra' },
   title: (name: string, level: number) => `${name}, poziom ${String(level)}`,
   level: (level: number) => `Poziom ${String(level)}`,
   points: (points: number, next: number | undefined) =>

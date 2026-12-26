@@ -51,7 +51,7 @@ export interface Game {
    * back from elsewhere. A hero who loses near `rest` gets up there.
    */
   readonly bringOpponents: (posts: readonly OpponentPost[], rest: Position) => void;
-  /** Puts another hat on the hero in the city, or takes it off. */
+  /** Puts another hat on the hero, or takes it off. */
   readonly dressHero: (hat: HatId | undefined) => void;
   /**
    * Moves the hero within the district. Does nothing when the hero is not in the city. `bus` is
@@ -67,6 +67,7 @@ const PLACES = ['city', 'room', 'underground'] as const;
 
 export function createGame(parent: HTMLElement): Game {
   const city = new CityScene();
+  const room = new RoomScene();
   const underground = new UndergroundScene();
   const game = new Phaser.Game({
     parent,
@@ -75,7 +76,7 @@ export function createGame(parent: HTMLElement): Game {
     scale: { mode: Phaser.Scale.RESIZE },
     // Phaser would otherwise play the first 120 frames in slow motion on a slow computer.
     fps: { panicMax: 0 },
-    scene: [TitleScene, city, RoomScene, underground],
+    scene: [TitleScene, city, room, underground],
   });
   const enter = (
     place: (typeof PLACES)[number],
@@ -130,6 +131,8 @@ export function createGame(parent: HTMLElement): Game {
     },
     dressHero: (hat) => {
       if (isOn('city')) city.dressHero(hat);
+      if (isOn('room')) room.dressHero(hat);
+      if (isOn('underground')) underground.dressHero(hat);
     },
     setPaused: (paused) => {
       rememberPause(game, paused);

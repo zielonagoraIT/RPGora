@@ -24,6 +24,8 @@ import {
 import { pointsLeft, puzzleHelpFrom, raiseStat, statsInUse, type Stats } from './core/stats';
 import { FIRST_TOY, type ToyId } from './core/toys';
 import type { Game } from './game/create-game';
+import type { CollectionsState } from './ui/collections-tab';
+import type { GameTabState } from './ui/game-tab';
 import { createHeroButton, showHeroWindow, type Waiting } from './ui/hero-window';
 import type { PuzzleHelp } from './ui/puzzle-panel';
 import { showStatsWindow } from './ui/stats-window';
@@ -40,6 +42,9 @@ export interface ProgressOptions {
   readonly fighting: () => boolean;
   /** Called when the hero takes another toy in the hand. */
   readonly onToy: (toy: ToyId) => void;
+  /** What the other tabs of the hero's window show. */
+  readonly collections: () => CollectionsState;
+  readonly gameTab: () => GameTabState;
 }
 
 export interface Progress {
@@ -96,6 +101,7 @@ export function startProgress(options: ProgressOptions): Progress {
     keep({ gear: next });
     game.setPowers(powers());
     game.dressHero(next.hat);
+    open.dress(save().hero.look, next.hat);
   };
 
   const openStats = (
@@ -132,6 +138,8 @@ export function startProgress(options: ProgressOptions): Progress {
         gear: gear(),
         toyInHand: toyInHand(),
       }),
+      collections: options.collections,
+      game: options.gameTab,
       onLearn: (skill) => {
         keep({ skills: learnSkill(chosen(), level(), skill) });
         open.call(waiting());
@@ -161,6 +169,7 @@ export function startProgress(options: ProgressOptions): Progress {
     });
   });
   open.call(waiting());
+  open.dress(save().hero.look, gear().hat);
 
   const nextNetTip = inTurn(netTips);
   const nextBetterNetTip = inTurn([...betterNetTips, ...netTips]);

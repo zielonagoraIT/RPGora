@@ -3,11 +3,13 @@ import { neighbour, quicker, steadyPace } from '../core/movement';
 import { addBoss, continueAfterPuzzle, isBoss } from '../core/boss';
 import { createFight, masksOf, type Opponent } from '../core/combat';
 import { chameleon, fighterColours } from '../core/fighter-art';
+import type { HatId } from '../core/gear';
 import { findTile, readRoom, type Room, type RoomPlan } from '../core/room';
 import { showRoom } from './camera';
 import { FightLayer, type FightOptions } from './fight-layer';
 import { addDrawing, fighterTexture } from './fight-textures';
 import { isGamePaused } from './pause';
+import { dressPlayer } from './player-sprite';
 import { drawRoom } from './room-drawing';
 import { WalkingHero, type Outfit } from './walking-hero';
 
@@ -62,6 +64,11 @@ export class RoomScene extends Phaser.Scene {
     this.options = options;
     this.asking = false;
     this.over = false;
+  }
+
+  /** Changes the hat during the visit. */
+  dressHero(hat: HatId | undefined): void {
+    dressPlayer(this, this.options.look, { hat });
   }
 
   create(): void {

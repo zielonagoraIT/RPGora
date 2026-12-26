@@ -142,6 +142,7 @@ export const cellars: readonly Cellar[] = [
 export const cellarsWithSecrets = cellars.filter(({ piece }) => piece);
 
 export const cellarsWithPieces = cellarsWithSecrets.filter(({ isTreasury }) => !isTreasury);
+
 /** The cellars with a letter of the password to the treasury. */
 export const cellarsWithSigns = cellars.filter(({ letter }) => letter);
 
@@ -283,8 +284,14 @@ export const undergroundTexts = {
   glow: (letter: string) => `Świecący znak! To litera ${letter}. Ktoś ukrył w piwnicach hasło.`,
   lit: 'Lampa zapalona! Już nie zgaśnie.',
   allLit: 'Trzecia lampa świeci! Zgrzyt: krata się otwiera.',
+  unknown: 'Nieodkryta piwnica',
+  search: (way: string | undefined) =>
+    `${way ? `Wejście: ${way}. ` : ''}Do środka zaprowadzą Cię misje z mapy.`,
+  piecePlan: (found: boolean) => `Kawałek planu: ${found ? 'jest' : 'jeszcze nie'}.`,
+  secret: (found: boolean) => `Sekret: ${found ? 'jest' : 'jeszcze nie'}.`,
+  /** All of them together, because they make one password. */
   signs: (letters: readonly string[], all: number) =>
-    `Świecące znaki: ${letters.length > 0 ? letters.join(', ') : 'jeszcze żadnego'} (${String(letters.length)} z ${String(all)})`,
+    `Świecące znaki: ${letters.length > 0 ? letters.join(', ') : 'jeszcze żadnego'} (${String(letters.length)} z ${String(all)}).`,
   startAgain: 'Ustaw beczki od nowa',
   again: 'Beczki wróciły na swoje dawne miejsca. Próbuj dalej!',
   treasure: 'Otwórz kronikę kupca',
@@ -305,8 +312,4 @@ export const undergroundTexts = {
   crack: 'Cegły rozsunęły się! Za ścianą jest ukryty pokój.',
   piece: 'Masz kawałek planu podziemi! Wróć schodami do miasta.',
   chest: 'Kufer otwarty! To sekret tej piwnicy.',
-  heading: 'Podziemia',
-  hint: 'Te piwnice są wymyślone. Do prawdziwych nie wchodź na własną rękę.',
-  pieces: (found: number, all: number) => `Kawałki planu: ${String(found)} z ${String(all)}`,
-  secrets: (found: number, all: number) => `Sekrety: ${String(found)} z ${String(all)}`,
 } as const;

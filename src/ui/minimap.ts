@@ -13,8 +13,11 @@ const THERE = 3;
 
 export interface Minimap {
   readonly element: HTMLElement;
-  /** Puts the hero in the middle and points the arrow at the target. */
-  show(hero: Position, target: Position | undefined): void;
+  /**
+   * Puts the hero in the middle and points the arrow at the target. A dot shows the way to
+   * `card`, on the edge when it is further away.
+   */
+  show(hero: Position, target: Position | undefined, card?: Position): void;
 }
 
 /** The surroundings of the hero in a circle. The arrow on its edge always shows where to go. */
@@ -28,14 +31,16 @@ export function createMinimap(): Minimap {
   const arrow = element('span', { className: 'minimap-arrow' });
   arrow.append(drawArrow());
   const hero = element('span', { className: 'minimap-hero' });
+  const cardDot = element('span');
+  const cardWay = element('span', { className: 'minimap-card' }, cardDot);
   // The line of text beside it says the same.
-  const circle = element('span', { className: 'minimap' }, ground, hero, arrow);
+  const circle = element('span', { className: 'minimap' }, ground, hero, cardWay, arrow);
   circle.setAttribute('aria-hidden', 'true');
   let shown = '';
 
   return {
     element: circle,
-    show(from, target) {
+    show(from, target, card) {
       const { id, left, top, width, height } = districtOf(from);
       if (shown !== id) {
         shown = id;
@@ -46,6 +51,12 @@ export function createMinimap(): Minimap {
       const shift = (tiles: number): string => `${String(tiles * TILE)}px`;
       picture.style.translate = `${shift(left - from.x - 0.5)} ${shift(top - from.y - 0.5)}`;
       signs.style.translate = `${shift(-from.x)} ${shift(-from.y)}`;
+      cardWay.hidden = !card;
+      if (card) {
+        const steps = Math.hypot(card.x - from.x, card.y - from.y);
+        cardWay.style.rotate = `${String(bearing(from, card))}deg`;
+        cardDot.style.left = `min(100%, 50% + ${shift(steps)})`;
+      }
       pin.hidden = !target;
       arrow.hidden = !target || distance(from, target) < THERE;
       if (!target) return;

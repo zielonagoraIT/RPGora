@@ -69,7 +69,7 @@ test('a postcard from another district opens a shortcut there', async ({ page })
   await enterCity(page);
   await goTo(page, 546, 50);
   await expect(page.getByRole('dialog')).toContainText('Palmiarnia');
-  await page.getByRole('button', { name: 'Do albumu' }).click();
+  await page.getByRole('button', { name: 'Do kolekcji' }).click();
   for (const [name, place] of [
     ['Stary Rynek', '2,33'],
     ['Palmiarnia', '546,50'],
@@ -107,8 +107,6 @@ test('the scooter goes on and off, and is quicker than running', async ({ page }
 
   await page.keyboard.press('KeyH');
   await expect(scooter).toHaveAttribute('aria-pressed', 'false');
-  await page.getByRole('button', { name: 'Menu' }).click();
-  await expect(scooter).toBeHidden();
 });
 
 test('the buttons leave room for the goal on small screens', async ({ page }) => {
@@ -121,7 +119,7 @@ test('the buttons leave room for the goal on small screens', async ({ page }) =>
     await page.setViewportSize(size);
     const goal = await page.getByRole('region', { name: 'Zadanie' }).boundingBox();
     if (!goal) throw new Error('There is no goal on the screen');
-    for (const name of ['Skróty', 'Plecak', 'Hulajnoga', 'Menu']) {
+    for (const name of ['Skróty', 'Plecak', 'Hulajnoga']) {
       const button = page.getByRole('button', { name });
       await expect(button).toBeInViewport({ ratio: 1 });
       const box = await button.boundingBox();
