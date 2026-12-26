@@ -84,6 +84,8 @@ describe('the city in the repository', () => {
       const saved = Pixels.load(`public/city/${name}.png`);
       expect(Buffer.compare(saved.data, built[name].data), name).toBe(0);
     }
+    const sign = Pixels.load('public/city/cellar-sign.png');
+    expect(Buffer.compare(sign.data, built.cellarSign.data)).toBe(0);
     for (const [id, picture] of Object.entries(built.postcards)) {
       const saved = Pixels.load(`public/city/postcards/${id}.png`);
       expect(Buffer.compare(saved.data, picture.data), id).toBe(0);
@@ -92,6 +94,15 @@ describe('the city in the repository', () => {
       const saved = Pixels.load(`public/city/${id}-overview.png`);
       expect(Buffer.compare(saved.data, picture.data), id).toBe(0);
     }
+  });
+
+  it('has the sign with grapes over the doors of every wine cellar', () => {
+    const { cellarSign, frames, sprites } = built;
+    const hatch = frames['cellar-hatch'];
+    if (!hatch) throw new Error('There is no hatch');
+    const left = hatch.x + (hatch.width - cellarSign.width) / 2;
+    const top = sprites.crop(left, hatch.y, cellarSign.width, cellarSign.height);
+    expect(Buffer.compare(top.data, cellarSign.data)).toBe(0);
   });
 
   it.each(maps)('has a picture for every prop in %s', (_, map) => {

@@ -1,5 +1,6 @@
 import { cityFile } from '../core/city-files';
 import { districtOf } from '../content/districts';
+import { cellars, type Cellar } from '../content/underground';
 import { leadingArrow } from '../core/arrow-art';
 import type { Position } from '../core/city-map';
 import { bearing, distance } from '../core/places';
@@ -21,8 +22,9 @@ export function createMinimap(): Minimap {
   const picture = element('img');
   picture.alt = '';
   picture.draggable = false;
+  const signs = element('span', { className: 'minimap-cellars' }, ...cellars.map(signOf));
   const pin = element('span', { className: 'minimap-pin' });
-  const ground = element('span', { className: 'minimap-ground' }, picture, pin);
+  const ground = element('span', { className: 'minimap-ground' }, picture, signs, pin);
   const arrow = element('span', { className: 'minimap-arrow' });
   arrow.append(drawArrow());
   const hero = element('span', { className: 'minimap-hero' });
@@ -43,6 +45,7 @@ export function createMinimap(): Minimap {
       }
       const shift = (tiles: number): string => `${String(tiles * TILE)}px`;
       picture.style.translate = `${shift(left - from.x - 0.5)} ${shift(top - from.y - 0.5)}`;
+      signs.style.translate = `${shift(-from.x)} ${shift(-from.y)}`;
       pin.hidden = !target;
       arrow.hidden = !target || distance(from, target) < THERE;
       if (!target) return;
@@ -50,6 +53,22 @@ export function createMinimap(): Minimap {
       arrow.style.rotate = `${String(bearing(from, target))}deg`;
     },
   };
+}
+
+/** The board with grapes that stands over every wine cellar in the city. */
+export function cellarSign(): HTMLImageElement {
+  const sign = element('img', { className: 'cellar-sign' });
+  sign.src = cityFile('cellar-sign.png');
+  sign.alt = '';
+  sign.draggable = false;
+  return sign;
+}
+
+function signOf({ hatch }: Cellar): HTMLImageElement {
+  const sign = cellarSign();
+  sign.style.left = `${String(hatch.x * TILE)}px`;
+  sign.style.top = `${String(hatch.y * TILE)}px`;
+  return sign;
 }
 
 function drawArrow(): SVGSVGElement {
