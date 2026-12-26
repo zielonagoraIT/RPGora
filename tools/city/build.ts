@@ -6,6 +6,7 @@ import { isInside } from '../../src/core/districts.ts';
 import { chance, dressCity } from './dress.ts';
 import { LANDMARK_PROPS } from './landmarks.ts';
 import type { OsmElement } from './osm.ts';
+import { drawMarket } from './market.ts';
 import { drawOverview } from './overview.ts';
 import { Pixels } from './pixels.ts';
 import { planCity, type CityPlan, type Spot, type Terrain } from './plan.ts';
@@ -87,6 +88,8 @@ export interface CityFiles {
   readonly postcards: Readonly<Record<string, Pixels>>;
   /** What marks every wine cellar, for the maps in the interface. */
   readonly cellarSign: Pixels;
+  /** The market square on the home page. */
+  readonly market: Pixels;
 }
 
 export function buildCity(): CityFiles {
@@ -121,6 +124,7 @@ export function buildCity(): CityFiles {
     frames,
     postcards: drawPostcards(sheetOfSprites),
     cellarSign: cellarSign(),
+    market: drawMarket(maps['old-town'], tileset.image, sheetOfSprites),
   };
 }
 
@@ -140,12 +144,13 @@ export function formatMap(map: CityFile): string {
 }
 
 if (import.meta.main) {
-  const { maps, overviews, tiles, sprites, frames, postcards, cellarSign } = buildCity();
+  const { maps, overviews, tiles, sprites, frames, postcards, cellarSign, market } = buildCity();
   mkdirSync('public/city/postcards', { recursive: true });
   writeFileSync('public/city/sprites.json', `${JSON.stringify(frames, null, 2)}\n`);
   tiles.save('public/city/tiles.png');
   sprites.save('public/city/sprites.png');
   cellarSign.save('public/city/cellar-sign.png');
+  market.save('public/city/market.png');
   for (const [id, picture] of Object.entries(postcards)) {
     picture.save(`public/city/postcards/${id}.png`);
   }

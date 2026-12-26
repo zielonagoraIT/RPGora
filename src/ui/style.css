@@ -132,6 +132,10 @@ input:focus-visible + span {
   color: #c3bda9;
 }
 
+a {
+  color: inherit;
+}
+
 .notice {
   color: #ffb3a1;
 }

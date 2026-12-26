@@ -30,7 +30,7 @@ test.describe('title screen', () => {
       if (!response.ok()) problems.push(`${String(response.status())} ${response.url()}`);
     });
 
-    await page.goto('/');
+    await page.goto('/graj.html');
 
     await expect(page.getByRole('heading', { name: 'RPGóra' })).toBeVisible();
     const canvas = page.locator('#game canvas');
@@ -40,7 +40,7 @@ test.describe('title screen', () => {
   });
 
   test('fits the screen and follows a change of its size', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/graj.html');
     const canvas = page.locator('#game canvas');
     const panel = page.locator('.panel');
 
