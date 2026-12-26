@@ -41,7 +41,7 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 
 `src/core/combat.ts` holds all rules of a fight as data and pure functions: `advanceFight` takes the fight, the map, the hero's position and the time that passed, and returns the next state with a list of events. `src/game/fight-layer.ts` draws that state on any map, and `src/ui/fight-panel.ts` shows the hero's life and the button for phones. Where opponents wait and what the messages say is in `src/content/combat.ts`.
 
-Fights inside buildings use the same rules. A `RoomPlan` in `src/content` holds a room drawn as text, its guards, its boss and its food, and `src/game/room-scene.ts` plays any of them: `towerPlan` with Podszywacz and `cellarPlan` with the ghosts and the Rat King. `src/core/boss.ts` adds the masks, which come off with puzzles, and `src/core/room.ts` reads the drawing. The scene knows nothing about quests: `enterRoom` takes a function that asks a puzzle and callbacks for a lost mask, a win, a defeat and a way out by the stairs. `src/play-rooms.ts` connects it with the quest.
+Fights inside buildings use the same rules. A `RoomPlan` in `src/content` holds a room drawn as text, its guards, its boss and its food, and `src/game/room-scene.ts` plays any of them: `towerPlan` with Podszywacz and `cellarPlan` with the ghosts and the Rat King. `src/core/boss.ts` adds the masks, which come off with puzzles, and `src/core/room.ts` reads the drawing. The scene knows nothing about quests: `enterRoom` takes a function that asks a puzzle and callbacks for a lost mask, a win, a defeat and a way out by the stairs. After a win the hero stays in the room until the boss has told the truth. `src/play-rooms.ts` connects it with the quest.
 
 A kind of opponent is a row of numbers in `opponentKinds`. Optional rules make it special: `likesGrapes`, `greedy` (hits count double while it eats), `callsHelp` and `masks`.
 
@@ -77,7 +77,7 @@ To change what residents say, edit the file of their quest. Claims about the rea
 
 `src/content/missions.ts` lists everything the player can choose on the map: the quests, chess and the chests. A mission says what to do now, where, and whether it is over. The save keeps the chosen one. Without a choice, or when the chosen mission is over, `chosenMission` returns the first unfinished quest. A quest that moves on becomes the chosen one, so the goal on the screen always agrees with what just happened.
 
-Three things show the way to the nearest place of that mission: the arrow on the edge of the minimap (`src/ui/minimap.ts`), an arrow beside the hero, and a large one above the place (`src/game/target-markers.ts`). `src/ui/quest-map.ts` is the window with the whole map. Both maps show a picture of the district drawn by `tools/city/overview.ts`, one pixel for each tile. The way is a straight line, not a route through the streets.
+Three things show the way to the nearest place of that mission: the arrow on the edge of the minimap (`src/ui/minimap.ts`), an arrow beside the hero, and a large one above the place (`src/game/target-markers.ts`). The first two share the shape in `src/core/arrow-art.ts`. `src/ui/quest-map.ts` is the window with the whole map. Both maps show a picture of the district drawn by `tools/city/overview.ts`, one pixel for each tile. The way is a straight line, not a route through the streets.
 
 Postcards are not on the map, because finding them is what the compass from the backpack is for.
 
