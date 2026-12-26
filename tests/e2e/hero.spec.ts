@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { openHero } from './backpack';
+import { openBackpack, openGame, openHero } from './backpack';
 import { createHero, enterCity, playerPosition } from './city';
 
 /** The hero as drawn on the page, for comparing one look with another. */
@@ -155,8 +155,8 @@ test.describe('saved game', () => {
 
     await expect(page.getByText('Łucja')).toBeVisible();
     await page.getByRole('button', { name: 'Graj dalej' }).click();
-    await page.getByRole('button', { name: 'Menu' }).click();
-    await expect(page.getByRole('heading', { name: 'Łucja' })).toBeVisible();
+    const window = await openBackpack(page);
+    await expect(window.getByRole('heading', { name: 'Łucja' })).toBeVisible();
   });
 
   test('puts the hero back on the same tile', async ({ page }) => {
@@ -196,7 +196,8 @@ test.describe('saved game', () => {
   test('moves to another browser through a file', async ({ page, browser }) => {
     await page.getByRole('button', { name: 'Nowa gra' }).click();
     await createHero(page, 'Łucja');
-    await page.getByRole('button', { name: 'Menu' }).click();
+    const window = await openGame(page);
+    await window.getByRole('button', { name: 'Zapis gry' }).click();
     const downloading = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Pobierz kopię do pliku' }).click();
     const download = await downloading;
@@ -207,8 +208,8 @@ test.describe('saved game', () => {
     const otherPage = await elsewhere.newPage();
     await otherPage.goto(page.url());
     await openSaveFile(otherPage, copy);
-    await otherPage.getByRole('button', { name: 'Menu' }).click();
-    await expect(otherPage.getByRole('heading', { name: 'Łucja' })).toBeVisible();
+    const there = await openBackpack(otherPage);
+    await expect(there.getByRole('heading', { name: 'Łucja' })).toBeVisible();
     await elsewhere.close();
   });
 

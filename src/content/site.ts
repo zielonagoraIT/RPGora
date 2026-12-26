@@ -300,7 +300,7 @@ export const parentsPage = {
     {
       heading: 'Co dzieje się z danymi',
       paragraphs: [
-        'Postęp gry zapisuje się tylko w przeglądarce, w której gra dziecko. Imię bohatera też tam zostaje. Gdy wyczyścisz dane przeglądarki, zapis zniknie, dlatego w menu gry można pobrać kopię do pliku.',
+        'Postęp gry zapisuje się tylko w przeglądarce, w której gra dziecko. Imię bohatera też tam zostaje. Gdy wyczyścisz dane przeglądarki, zapis zniknie, dlatego w plecaku, na zakładce „Gra”, można pobrać kopię do pliku.',
         'Strona nie używa ciasteczek ani narzędzi śledzących. Jak każdy serwer, nasz zapisuje w dzienniku adres IP i czas wejścia. Na tej podstawie liczymy tylko, ile razy otwarto stronę i grę.',
       ],
     },

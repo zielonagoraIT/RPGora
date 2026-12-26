@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openBackpack, openHero, thing, thingInUse, use } from './backpack';
+import { chests, figures } from '../../src/content/finds';
+import { postcards } from '../../src/content/postcards';
+import { cellars, chestKey, glowKey, pieceKey } from '../../src/content/underground';
 import { enterCity } from './city';
 import { trainer, trainerTexts } from '../../src/content/trainer';
 import { HALINA } from './quest';
@@ -312,6 +315,7 @@ test('the backpack gives a new toy, a hat and a compass, and remembers them', as
 
   const task = page.getByRole('region', { name: 'Zadanie' });
   await expect(task).toContainText(/Kompas: pocztówka . \d+ m/);
+  await expect(page.locator('.minimap-card')).toBeVisible();
   await page.keyboard.down('Space');
   await expect(page.getByRole('status')).toContainText('Gołąb obraził się', { timeout: 15_000 });
   await page.keyboard.up('Space');
@@ -334,7 +338,13 @@ for (const size of [
 ]) {
   test(`the hero window and buttons fit at ${String(size.width)} pixels`, async ({ page }) => {
     await page.setViewportSize(size);
-    await continueWith(page, FINISHED);
+    // The texts about things that have been found are the longest ones.
+    await continueWith(page, FINISHED, {
+      postcards: postcards.map(({ id }) => id),
+      figures: figures.map(({ id }) => id),
+      chests: chests.slice(1).map(({ id }) => id),
+      underground: cellars.slice(1).flatMap(({ id }) => [pieceKey(id), chestKey(id), glowKey(id)]),
+    });
     const open = page.getByRole('button', { name: 'umiejętność do wybrania' });
     const [button, goal] = [
       await open.boundingBox(),
@@ -344,12 +354,9 @@ for (const size of [
     const apart = goal.x + goal.width <= button.x || goal.y + goal.height <= button.y;
     expect(button.x + button.width).toBeLessThanOrEqual(size.width);
     expect(apart).toBe(true);
-    const menu = await page.getByRole('button', { name: 'Menu' }).boundingBox();
-    if (!menu) throw new Error('The menu button is not on the screen');
-    expect(button.x + button.width <= menu.x || menu.y + menu.height <= button.y).toBe(true);
     // Everything is in view at once, whatever is touched.
     const window = await openBackpack(page);
-    for (const tab of ['Plecak', 'Postać']) {
+    for (const tab of ['Plecak', 'Postać', 'Kolekcje', 'Gra']) {
       await window.getByRole('button', { name: tab }).click();
       // All in one go: there are many pictures, and a separate click on each takes too long.
       const cut = await window.evaluate((dialog) => {

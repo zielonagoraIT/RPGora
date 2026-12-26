@@ -1,12 +1,7 @@
 import { cityFile } from '../core/city-files';
-import { postcardTexts, type Postcard } from '../content/postcards';
-import { closeBar, closeButton, openDialog } from './dialog';
-import { button, element } from './dom';
-
-export interface AlbumOptions {
-  readonly found: readonly Postcard[];
-  readonly missing: readonly { readonly card: Postcard; readonly way: string | undefined }[];
-}
+import type { Postcard } from '../content/postcards';
+import { closeButton, openDialog } from './dialog';
+import { element } from './dom';
 
 /** One card in full. `button` says where closing it leads. */
 export function showPostcard(
@@ -22,8 +17,10 @@ export function showPostcard(
     if (event.repeat && (event.code === 'Space' || event.code === 'Enter')) event.preventDefault();
   });
   if (options.note) dialog.append(element('p', { className: 'tagline', text: options.note }));
+  const picture = postcardPicture(card, card.picture);
+  picture.className = 'postcard';
   dialog.append(
-    picture(card, 'postcard'),
+    picture,
     element('h2', { text: card.name }),
     element('p', { text: card.fact }),
     element('div', { className: 'actions' }, close),
@@ -31,45 +28,9 @@ export function showPostcard(
   close.focus();
 }
 
-/** All cards at a glance. A missing one says which way to go instead of what is on it. */
-export function showAlbum(root: HTMLElement, { found, missing }: AlbumOptions): void {
-  const dialog = openDialog(root, () => undefined);
-  const close = closeButton(dialog, postcardTexts.close);
-  const cards = element('ul', { className: 'album' });
-  for (const card of found) {
-    const open = button('', () => {
-      showPostcard(root, card, { button: postcardTexts.back, onClosed: () => undefined });
-    });
-    open.append(picture(card, 'stamp'), element('span', { text: card.name }));
-    cards.append(element('li', {}, open));
-  }
-  for (const { card, way } of missing) {
-    cards.append(
-      element(
-        'li',
-        { className: 'missing' },
-        element('span', { text: card.name }),
-        element('span', { className: 'hint', text: way ?? postcardTexts.missing }),
-      ),
-    );
-  }
-  dialog.append(
-    closeBar(close),
-    element('h2', {
-      text: postcardTexts.count(found.length, found.length + missing.length),
-    }),
-    element('p', {
-      className: 'hint',
-      text: missing.length > 0 ? postcardTexts.albumHint : postcardTexts.allFound,
-    }),
-    cards,
-  );
-  close.focus();
-}
-
-function picture({ id, picture }: Postcard, className: string): HTMLImageElement {
-  const image = element('img', { className });
+export function postcardPicture({ id }: Postcard, alt: string): HTMLImageElement {
+  const image = element('img');
   image.src = cityFile(`postcards/${id}.png`);
-  image.alt = picture;
+  image.alt = alt;
   return image;
 }

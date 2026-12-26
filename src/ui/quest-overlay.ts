@@ -9,7 +9,7 @@ export interface Guidance {
   /** Which way to go, for example "↗ Pani Zofia, 45 m". */
   readonly direction?: string | undefined;
   /** What the compass shows, when the hero carries one. */
-  readonly compass?: string | undefined;
+  readonly compass?: { readonly text: string; readonly next: Position } | undefined;
   readonly showPhone: boolean;
   /** Missing while the hero is not in the city. */
   readonly hero?: Position | undefined;
@@ -36,7 +36,8 @@ export function showQuestOverlay(
 ): QuestOverlay {
   const goal = element('p');
   const direction = element('p', { className: 'direction' });
-  const compass = element('p', { className: 'hint' });
+  // The minimap shows the same to those who can see it.
+  const compass = element('p', { className: 'unseen' });
   const phone = button(questTexts.phone, onPhone, 'primary');
   const minimap = createMinimap();
   const map = button('', onMap, 'map-button');
@@ -70,11 +71,13 @@ export function showQuestOverlay(
       goal.textContent = guidance.goal;
       direction.textContent = guidance.direction ?? '';
       direction.hidden = !guidance.direction;
-      compass.textContent = guidance.compass ?? '';
+      compass.textContent = guidance.compass?.text ?? '';
       compass.hidden = !guidance.compass;
       phone.hidden = !guidance.showPhone;
       map.hidden = !guidance.hero;
-      if (guidance.hero) minimap.show(guidance.hero, guidance.target);
+      if (guidance.hero) {
+        minimap.show(guidance.hero, guidance.target, guidance.compass?.next);
+      }
     },
     offer(text) {
       use.hidden = !text;
