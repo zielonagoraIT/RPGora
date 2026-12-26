@@ -1,3 +1,4 @@
+import { cityFile } from '../core/city-files';
 import { districtOf } from '../content/districts';
 import type { Position } from '../core/city-map';
 import { bearing, distance } from '../core/places';
@@ -50,4 +51,4 @@ export function createMinimap(): Minimap {
 }
 
 /** Drawn by tools/city, one pixel for each tile. */
-export const overviewOf = (district: string): string => `city/${district}-overview.png`;
+export const overviewOf = (district: string): string => cityFile(`${district}-overview.png`);

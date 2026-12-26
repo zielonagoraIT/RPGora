@@ -181,6 +181,8 @@ The canvas fills the window. `src/core/viewport.ts` picks a whole-number zoom, s
 
 The city is a file of tiles built ahead of time from OpenStreetMap by `tools/city`, not computed in the browser. [The city map](city-map.md) describes it. `src/core` reads the file and decides where one can walk, and `src/game/city-scene.ts` draws the result.
 
+A map holds numbers of tiles in `tiles.png`, so the two must come from the same build. The hosting sends no rules for caching, and a browser may then keep a file for days. `cityFile` in `src/core/city-files.ts` therefore adds a fingerprint of the contents to every address. Always use it to load something from `public/city`. A tab left open during a release still asks for the old address and may get the new file until the page is reloaded.
+
 `createGame` returns `startWalk`, which takes the hero's look, an optional start position and callbacks for every tile the player enters and for what happens in a fight. The game layer therefore never knows about saving.
 
 ## Tests
