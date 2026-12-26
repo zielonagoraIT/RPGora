@@ -8,6 +8,7 @@ import { cityFile } from '../../src/core/city-files';
 describe('the address of a city file', () => {
   it('changes with what is in the file', () => {
     const names = [
+      'cellar-sign.png',
       'tiles.png',
       'sprites.png',
       'sprites.json',

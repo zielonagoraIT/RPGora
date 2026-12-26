@@ -39,6 +39,21 @@ test('the map lets the player choose what the arrow leads to', async ({ page }) 
   expect(problems).toEqual([]);
 });
 
+test('both maps show the sign of every wine cellar', async ({ page }) => {
+  await enterCity(page);
+  await expect(page.locator('.minimap .cellar-sign')).toHaveCount(6);
+  await openMap(page);
+  const signs = map(page).locator('.map-stage .cellar-sign');
+  await expect(signs).toHaveCount(6);
+  // Small, so that it does not hide the streets.
+  expect((await signs.first().boundingBox())?.height).toBeLessThan(40);
+  const isDrawn = (sign: Element) => sign instanceof HTMLImageElement && sign.naturalWidth > 0;
+  await expect.poll(() => signs.first().evaluate(isDrawn)).toBe(true);
+  await expect(map(page)).toContainText('Winogrona to wejścia do piwnic winiarskich.');
+  await map(page).getByRole('button', { name: 'Wzgórze Winne' }).click();
+  await expect(signs).toHaveCount(0);
+});
+
 test('a pin on the map chooses its mission', async ({ page }) => {
   await enterCity(page);
   await openMap(page);

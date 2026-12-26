@@ -25,7 +25,7 @@ export const missionTexts = {
   open: 'Mapa',
   key: 'M',
   heading: 'Mapa misji',
-  hint: 'Wybierz misję. Strzałka i minimapa pokażą drogę.',
+  hint: 'Wybierz misję. Strzałka i minimapa pokażą drogę. Winogrona to wejścia do piwnic winiarskich.',
   chosen: 'Prowadzi strzałka',
   done: 'Ukończona',
   start: 'Idziemy!',

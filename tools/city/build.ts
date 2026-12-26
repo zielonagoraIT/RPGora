@@ -10,7 +10,7 @@ import { drawOverview } from './overview.ts';
 import { Pixels } from './pixels.ts';
 import { planCity, type CityPlan, type Spot, type Terrain } from './plan.ts';
 import { drawPostcards } from './postcards.ts';
-import { drawSprites, type Frame } from './sprites.ts';
+import { cellarSign, drawSprites, type Frame } from './sprites.ts';
 import { drawTileset } from './tileset.ts';
 
 /** Furniture of the street that a player walks around. A parasol table takes three tiles. */
@@ -85,6 +85,8 @@ export interface CityFiles {
   readonly sprites: Pixels;
   readonly frames: Readonly<Record<string, Frame>>;
   readonly postcards: Readonly<Record<string, Pixels>>;
+  /** What marks every wine cellar, for the maps in the interface. */
+  readonly cellarSign: Pixels;
 }
 
 export function buildCity(): CityFiles {
@@ -118,6 +120,7 @@ export function buildCity(): CityFiles {
     sprites: image,
     frames,
     postcards: drawPostcards(sheetOfSprites),
+    cellarSign: cellarSign(),
   };
 }
 
@@ -137,11 +140,12 @@ export function formatMap(map: CityFile): string {
 }
 
 if (import.meta.main) {
-  const { maps, overviews, tiles, sprites, frames, postcards } = buildCity();
+  const { maps, overviews, tiles, sprites, frames, postcards, cellarSign } = buildCity();
   mkdirSync('public/city/postcards', { recursive: true });
   writeFileSync('public/city/sprites.json', `${JSON.stringify(frames, null, 2)}\n`);
   tiles.save('public/city/tiles.png');
   sprites.save('public/city/sprites.png');
+  cellarSign.save('public/city/cellar-sign.png');
   for (const [id, picture] of Object.entries(postcards)) {
     picture.save(`public/city/postcards/${id}.png`);
   }

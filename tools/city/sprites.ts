@@ -277,7 +277,30 @@ function chessTable(): Pixels {
   return table.outline(OUTLINE);
 }
 
-/** Two slanting wooden doors in a low brick frame, one of them ajar. */
+/** A bunch of grapes on a light board. The same at every wine cellar, and on both maps. */
+export function cellarSign(): Pixels {
+  const board = new Pixels(28, 26);
+  const [grape, leaf] = [hex('#8a4bb5'), hex('#5a9a48')];
+  board.rect(1, 1, 26, 24, hex('#7a4f2c')).rect(3, 3, 22, 20, hex('#fbf0cf'));
+  board
+    .rect(13, 4, 2, 4, hex('#7a4f2c'))
+    .ellipse(18, 6, 3.6, 2, leaf)
+    .ellipse(9.5, 6.5, 3, 1.8, leaf);
+  for (const [y, row] of [
+    [10, [7, 11.5, 16, 20.5]],
+    [14, [9, 13.75, 18.5]],
+    [18, [11.5, 16]],
+    [21, [13.75]],
+  ] as const) {
+    for (const x of row) {
+      board.ellipse(x, y, 2.7, 2.5, shade(grape, 0.7)).ellipse(x, y - 0.4, 2.1, 1.9, grape);
+      board.rect(Math.round(x) - 1, y - 2, 1, 1, WHITE);
+    }
+  }
+  return board.outline(OUTLINE);
+}
+
+/** Two slanting wooden doors in a low brick frame, one of them ajar, below the sign on its posts. */
 function cellarHatch(): Pixels {
   const wood = hex('#a8743f');
   const board = new Pixels(32, 24);
@@ -286,7 +309,10 @@ function cellarHatch(): Pixels {
   board.rect(4, 6, 24, 15, DARK).rect(4, 6, 11, 15, wood).rect(20, 6, 8, 15, shade(wood, 0.8));
   for (const x of [7, 11, 23]) board.rect(x, 6, 1, 15, shade(wood, 0.65));
   for (const y of [9, 17]) board.rect(4, y, 11, 1, SLATE).rect(20, y, 8, 1, SLATE);
-  return board.rect(13, 13, 1, 2, GOLD).outline(OUTLINE);
+  board.rect(13, 13, 1, 2, GOLD).outline(OUTLINE);
+  const whole = new Pixels(32, 54);
+  for (const x of [4, 25]) whole.rect(x, 20, 3, 14, hex('#7a4f2c'));
+  return whole.outline(OUTLINE).draw(board, 0, 30).draw(cellarSign(), 2, 0);
 }
 
 /** A palm behind glass, so its colours are pale. */

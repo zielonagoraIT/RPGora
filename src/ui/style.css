@@ -603,7 +603,7 @@ progress::-moz-progress-bar {
   background: #1d2433;
 }
 
-.minimap-ground img {
+.minimap-ground > img {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -630,6 +630,28 @@ progress::-moz-progress-bar {
     width: 4.25rem;
     height: 4.25rem;
   }
+}
+
+/* Boards stand on their posts, so the place itself is below them. */
+.cellar-sign {
+  position: absolute;
+  translate: -50% -100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.minimap-cellars {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.minimap-cellars > .cellar-sign {
+  width: 0.875rem;
+}
+
+.map-stage .cellar-sign {
+  width: 1.75rem;
 }
 
 /* Everything below is placed by its middle, in the middle of the circle. */
@@ -706,7 +728,7 @@ progress::-moz-progress-bar {
   -webkit-user-select: none;
 }
 
-.map-stage img {
+.map-stage > img {
   display: block;
   width: 100%;
   height: 100%;

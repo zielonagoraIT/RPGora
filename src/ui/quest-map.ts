@@ -1,11 +1,12 @@
 import { busStops } from '../content/bus';
 import { districtOf, districts, type District } from '../content/districts';
 import { missionTexts, type Mission, type MissionId } from '../content/missions';
+import { cellars } from '../content/underground';
 import { nearestOnFoot, nextStop, wayTo } from '../content/ways';
 import type { Position } from '../core/city-map';
 import { openDialog } from './dialog';
 import { button, element } from './dom';
-import { overviewOf } from './minimap';
+import { cellarSign, overviewOf } from './minimap';
 
 /** CSS pixels for each tile. One more step out shows the whole district instead. */
 const SCALES = [2, 3, 5] as const;
@@ -101,6 +102,10 @@ export function showQuestMap(root: HTMLElement, options: QuestMapOptions): void 
     const stops = busStops
       .filter(isShown)
       .map((stop) => put(element('span', { className: 'map-stop', text: 'A' }), stop));
+    const entrances = cellars
+      .map(({ hatch }) => hatch)
+      .filter(isShown)
+      .map((hatch) => put(cellarSign(), hatch));
     const pins = missions.flatMap((mission, index) =>
       placesOf(mission, current, hero)
         .filter(isShown)
@@ -114,7 +119,7 @@ export function showQuestMap(root: HTMLElement, options: QuestMapOptions): void 
           return put(pin, place);
         }),
     );
-    const signs = element('div', {}, ...stops, ...pins);
+    const signs = element('div', {}, ...stops, ...entrances, ...pins);
     signs.setAttribute('aria-hidden', 'true');
     stage.replaceChildren(picture);
     if (isShown(hero)) {
