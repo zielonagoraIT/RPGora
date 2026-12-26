@@ -679,24 +679,12 @@ progress::-moz-progress-bar {
 }
 
 /* The point of the arrow touches the edge of the box that turns. */
-.minimap-arrow::before,
-.minimap-arrow::after {
-  content: '';
+.minimap-arrow svg {
   position: absolute;
   top: 50%;
   right: 0;
-  width: 1.375rem;
-  height: 1.75rem;
-  background: #2e1d1d;
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  width: 1.5rem;
   translate: 0 -50%;
-}
-
-.minimap-arrow::after {
-  right: 0.25rem;
-  width: 0.9375rem;
-  height: 1.125rem;
-  background: #ffd24a;
 }
 
 .quest-map {

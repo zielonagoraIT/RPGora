@@ -1,6 +1,7 @@
 import { cityFile } from '../core/city-files';
 import { districtOf } from '../content/districts';
 import { cellars, type Cellar } from '../content/underground';
+import { leadingArrow } from '../core/arrow-art';
 import type { Position } from '../core/city-map';
 import { bearing, distance } from '../core/places';
 import { element } from './dom';
@@ -25,6 +26,7 @@ export function createMinimap(): Minimap {
   const pin = element('span', { className: 'minimap-pin' });
   const ground = element('span', { className: 'minimap-ground' }, picture, signs, pin);
   const arrow = element('span', { className: 'minimap-arrow' });
+  arrow.append(drawArrow());
   const hero = element('span', { className: 'minimap-hero' });
   // The line of text beside it says the same.
   const circle = element('span', { className: 'minimap' }, ground, hero, arrow);
@@ -67,6 +69,20 @@ function signOf({ hatch }: Cellar): HTMLImageElement {
   sign.style.left = `${String(hatch.x * TILE)}px`;
   sign.style.top = `${String(hatch.y * TILE)}px`;
   return sign;
+}
+
+function drawArrow(): SVGSVGElement {
+  const { width, height, corners, outline, colours } = leadingArrow;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${String(width)} ${String(height)}`);
+  const shape = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+  shape.setAttribute('points', corners.join(' '));
+  shape.setAttribute('fill', colours.fill);
+  shape.setAttribute('stroke', colours.outline);
+  shape.setAttribute('stroke-width', String(outline));
+  shape.setAttribute('stroke-linejoin', 'round');
+  svg.append(shape);
+  return svg;
 }
 
 /** Drawn by tools/city, one pixel for each tile. */
