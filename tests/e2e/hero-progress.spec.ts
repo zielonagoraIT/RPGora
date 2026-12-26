@@ -351,18 +351,25 @@ for (const size of [
     const window = await openBackpack(page);
     for (const tab of ['Plecak', 'Postać']) {
       await window.getByRole('button', { name: tab }).click();
-      const pictures = window.locator('.window-body button');
-      for (let index = 0; index < (await pictures.count()); index += 1) {
-        await pictures.nth(index).click();
-        const hidden = await window.evaluate(
-          (dialog) =>
-            [dialog, ...dialog.querySelectorAll('.window-body, .info')].filter(
-              (part) =>
-                part.scrollHeight > part.clientHeight || part.scrollWidth > part.clientWidth,
-            ).length,
-        );
-        expect(hidden, `${tab}, ${String(index)}`).toBe(0);
-      }
+      // All in one go: there are many pictures, and a separate click on each takes too long.
+      const cut = await window.evaluate((dialog) => {
+        const pictures = (): HTMLButtonElement[] => [
+          ...dialog.querySelectorAll<HTMLButtonElement>('.window-body button'),
+        ];
+        return pictures().flatMap((_, index) => {
+          // The window is drawn anew after every touch.
+          const picture = pictures()[index];
+          picture?.click();
+          const parts = [dialog, ...dialog.querySelectorAll('.window-body, .info')];
+          const fits = parts.every(
+            (part) =>
+              part.scrollHeight <= part.clientHeight && part.scrollWidth <= part.clientWidth,
+          );
+          return fits ? [] : [picture?.getAttribute('aria-label') ?? picture?.textContent];
+        });
+      });
+      expect(cut, tab).toEqual([]);
+      expect(await window.locator('.window-body button').count(), tab).toBeGreaterThan(0);
     }
   });
 }
