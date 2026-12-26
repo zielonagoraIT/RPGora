@@ -1,15 +1,18 @@
 import Phaser from 'phaser';
+import { leadingArrow } from '../core/arrow-art';
 import { exactDistance, type Position } from '../core/city-map';
 import { bearing } from '../core/places';
 import { TILE_SIZE } from '../core/viewport';
 
 const TEXTURE = 'target-marker';
 const LEADER = 'target-leader';
-/** Drawn larger than it is seen, so it stays smooth. */
-const LEADER_SCALE = 1 / 4;
+/** Drawn this many times larger than it is seen, so it stays smooth. */
+const LEADER_DETAIL = 4;
+/** The way is worth seeing, but the city matters more. */
+const LEADER_ALPHA = 0.85;
 
 /** How far from the middle of the hero the leading arrow floats, in tiles. */
-const LEADER_REACH = 2.25;
+const LEADER_REACH = 1.75;
 /** Closer than this the place itself is on the screen of any phone. */
 const LEADER_FROM = 5;
 
@@ -39,7 +42,8 @@ export class TargetMarkers {
     drawTextures(scene);
     this.leader = scene.add
       .image(0, 0, LEADER)
-      .setScale(LEADER_SCALE)
+      .setScale(1 / LEADER_DETAIL)
+      .setAlpha(LEADER_ALPHA)
       .setDepth(Number.MAX_SAFE_INTEGER)
       .setVisible(false);
     this.draw();
@@ -99,12 +103,30 @@ function drawTextures(scene: Phaser.Scene): void {
   pen.fillStyle(0xffd24a).fillRect(4, 1, 3, 6).fillRect(1, 6, 9, 2).fillRect(3, 8, 5, 2);
   pen.fillRect(5, 10, 1, 1);
   pen.generateTexture(TEXTURE, 11, 12);
-  pen.clear();
-  // Points to the right, which is where an angle of 0 leads.
-  pen.fillStyle(0x2e1d1d).fillTriangle(2, 2, 78, 40, 2, 78);
-  pen.fillStyle(0xffd24a).fillTriangle(14, 20, 60, 40, 14, 60);
-  pen.generateTexture(LEADER, 80, 80);
-  // It turns to any angle, which would tear the edges of whole pixels.
-  scene.textures.get(LEADER).setFilter(Phaser.Textures.FilterMode.LINEAR);
   pen.destroy();
+  drawLeader(scene);
+}
+
+function drawLeader(scene: Phaser.Scene): void {
+  const { width, height, corners, outline, colours } = leadingArrow;
+  const texture = scene.textures.createCanvas(
+    LEADER,
+    width * LEADER_DETAIL,
+    height * LEADER_DETAIL,
+  );
+  if (!texture) return;
+  const pen = texture.context;
+  pen.scale(LEADER_DETAIL, LEADER_DETAIL);
+  pen.beginPath();
+  for (const [x, y] of corners) pen.lineTo(x, y);
+  pen.closePath();
+  pen.lineJoin = 'round';
+  pen.lineWidth = outline;
+  pen.strokeStyle = colours.outline;
+  pen.fillStyle = colours.fill;
+  pen.fill();
+  pen.stroke();
+  texture.refresh();
+  // It turns to any angle, which would tear the edges of whole pixels.
+  texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
 }
