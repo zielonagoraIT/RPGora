@@ -40,8 +40,7 @@ test('a chest says what is inside, opens with a puzzle and stays open', async ({
   await window.getByRole('button', { name: 'Sprawdź' }).click();
   await expect(window).toContainText('Jeszcze nie.');
 
-  await window.getByRole('button', { name: 'Zmień zagadki na trudniejsze' }).click();
-  await window.getByLabel('Następna liczba').fill('42');
+  await window.getByLabel('Następna liczba').fill('10');
   await window.getByRole('button', { name: 'Sprawdź' }).click();
   await window.getByRole('button', { name: 'Dalej' }).click();
   await expect(window).toContainText('Tola Wiraż, żużel');

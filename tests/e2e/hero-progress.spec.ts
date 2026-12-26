@@ -29,6 +29,12 @@ async function continueWith(
   await expect(page.locator('#game')).toHaveAttribute('data-player', /.+/);
 }
 
+/** One button gives them all, one by one, until there are no more. */
+async function takeEveryHint(page: Page): Promise<void> {
+  const hint = page.getByRole('button', { name: 'Podpowiedź' });
+  while (await hint.isEnabled()) await hint.click();
+}
+
 const besideHalina = { place: { x: HALINA[0], y: HALINA[1], facing: 'up' } };
 
 test('a player of an older version finds the earned level and chooses skills', async ({ page }) => {
@@ -112,7 +118,7 @@ test('the trainer on the market square lets the hero share out all points again'
   const window = page.getByRole('dialog', { name: 'Statystyki' });
   await window.getByRole('button', { name: 'Zacznij od nowa' }).click();
   await expect(window.getByRole('status')).toHaveText('Punkty do rozdania: 6');
-  await window.getByRole('button', { name: 'Rozdaj za mnie' }).click();
+  await window.getByRole('button', { name: 'Energia: dodaj punkt' }).click();
   await window.getByRole('button', { name: 'Gotowe' }).click();
   await expect(page.locator('dialog')).toHaveCount(0);
 
@@ -127,10 +133,9 @@ test('intelligence helps with a puzzle', async ({ page }) => {
     stats: { strength: 1, endurance: 1, energy: 1, intelligence: 3 },
   });
   await page.getByRole('button', { name: 'Otwórz telefon' }).click();
-  const help = page.getByRole('button', { name: 'Inteligencja' });
-  await help.click();
+  await takeEveryHint(page);
+  await expect(page.getByText('Inteligencja: tę odpowiedź')).toBeVisible();
   await expect(page.getByLabel('Dzień dobry!')).toBeDisabled();
-  await expect(help).toBeDisabled();
 });
 
 test('solving a puzzle brings a new level', async ({ page }) => {
@@ -153,12 +158,13 @@ test('solving a puzzle brings a new level', async ({ page }) => {
 test('logic crosses out a wrong answer', async ({ page }) => {
   await continueWith(page, ['meet', 'witnesses'], { skills: ['logic'] });
   await page.getByRole('button', { name: 'Otwórz telefon' }).click();
-  await page.getByRole('button', { name: 'Logika' }).click();
-  await expect(page.getByLabel('Zegar na wieży nie działa.')).toBeDisabled();
-  await expect(page.getByText('na pewno odpada')).toBeVisible();
-  // Its help does not use up the ordinary hints.
+  // The hints for everybody come first.
   await page.getByRole('button', { name: 'Podpowiedź' }).click();
   await expect(page.getByText('Oszust chce, żeby ktoś działał szybko')).toBeVisible();
+  await expect(page.getByLabel('Zegar na wieży nie działa.')).toBeEnabled();
+  await takeEveryHint(page);
+  await expect(page.getByLabel('Zegar na wieży nie działa.')).toBeDisabled();
+  await expect(page.getByText('na pewno odpada')).toBeVisible();
 });
 
 test('history adds a question to a conversation', async ({ page }) => {
@@ -232,13 +238,10 @@ test('upgraded logic helps twice in one puzzle', async ({ page }) => {
     chests: ['chest-west'],
   });
   await page.getByRole('button', { name: 'Otwórz telefon' }).click();
-  const logic = page.getByRole('button', { name: 'Logika' });
-  await logic.click();
+  await takeEveryHint(page);
+  await expect(page.getByText('na pewno odpada')).toHaveCount(2);
   await expect(page.getByLabel('Zegar na wieży nie działa.')).toBeDisabled();
-  await expect(page.getByLabel('Dzień dobry!')).toBeEnabled();
-  await logic.click();
   await expect(page.getByLabel('Dzień dobry!')).toBeDisabled();
-  await expect(logic).toBeDisabled();
 });
 
 test('the first win over an opponent may bring a new level, the next one gives nothing', async ({

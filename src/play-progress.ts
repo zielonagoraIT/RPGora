@@ -187,6 +187,7 @@ export function startProgress(options: ProgressOptions): Progress {
     puzzleHelp: () => ({
       logic: hasUpgraded('logic') ? 2 : has('logic') ? 1 : 0,
       clever: puzzleHelpFrom(stats()),
+      hard: save().quest?.level === 'hard',
     }),
     introduceStats() {
       if (save().stats || introduced) return;

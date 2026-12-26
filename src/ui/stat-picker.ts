@@ -7,7 +7,6 @@ import {
   plainStats,
   pointsLeft,
   raiseStat,
-  shareOutPoints,
   STAT_IDS,
   statLimit,
   type StatId,
@@ -41,45 +40,51 @@ export function createStatPicker({
   onChange,
 }: StatPickerOptions) {
   let stats = first;
+  let touched: StatId = STAT_IDS[0];
   const left = element('p', { className: 'tagline' });
   left.setAttribute('role', 'status');
-  const change = (next: Stats): void => {
+  // One description at a time, so all four fit on a small screen.
+  const about = element('p', { className: 'hint stat-about' });
+  about.setAttribute('aria-live', 'polite');
+  const change = (id: StatId, next: Stats): void => {
+    touched = id;
     stats = next;
     refresh();
     onChange(stats);
   };
 
   const row = (id: StatId) => {
-    const { name, description } = statTexts[id];
+    const { name } = statTexts[id];
     const value = element('span', { className: 'stat-value' });
     const take = button('−', () => {
-      change(lowerStat(stats, id, kept));
+      change(id, lowerStat(stats, id, kept));
       // A disabled button would drop the keyboard focus.
       if (take.disabled) add.focus();
     });
     const add = button('+', () => {
-      change(raiseStat(stats, id, level));
+      change(id, raiseStat(stats, id, level));
       if (add.disabled) take.focus();
     });
     take.setAttribute('aria-label', statsTexts.take(name));
     add.setAttribute('aria-label', statsTexts.add(name));
-    const line = element(
-      'div',
-      { className: 'stat' },
-      element('strong', { text: name }),
-      take,
-      value,
-      add,
-      element('span', { className: 'hint', text: description }),
+    const tell = button(
+      name,
+      () => {
+        touched = id;
+        refresh();
+      },
+      'stat-name',
     );
+    const line = element('div', { className: 'stat' }, tell, take, value, add);
     line.setAttribute('role', 'group');
     line.setAttribute('aria-label', name);
     return {
       line,
       refresh() {
+        tell.setAttribute('aria-pressed', String(id === touched));
         value.replaceChildren(
           statBoxes(stats[id]),
-          element('span', { text: statsTexts.value(stats[id], HIGHEST_STAT) }),
+          element('span', { className: 'unseen', text: statsTexts.value(stats[id], HIGHEST_STAT) }),
         );
         take.disabled = !canLower(stats, id, kept);
         add.disabled = !canRaise(stats, id, level);
@@ -87,32 +92,29 @@ export function createStatPicker({
     };
   };
   const rows = STAT_IDS.map(row);
-  const shareOut = button(statsTexts.shareOut, () => {
-    change(shareOutPoints(stats, level));
-    if (shareOut.disabled) startAgain.focus();
+  // A new hero has so few points that the minus is enough.
+  const startAgain = button(statsTexts.startAgain, () => {
+    change(touched, kept);
   });
-  const startAgain = button(kept === plainStats ? statsTexts.startAgain : statsTexts.undo, () => {
-    change(kept);
-    shareOut.focus();
-  });
+  startAgain.hidden = kept !== plainStats || level === 1;
 
   function refresh(): void {
-    const points = pointsLeft(stats, level);
-    left.textContent = statsTexts.left(points);
+    left.textContent = statsTexts.left(pointsLeft(stats, level));
+    const { name, description } = statTexts[touched];
+    const isFull = stats[touched] === statLimit(level) && statLimit(level) < HIGHEST_STAT;
+    about.replaceChildren(
+      element('strong', { text: name }),
+      element('span', { text: isFull ? statsTexts.limitAtStart : description }),
+    );
     for (const line of rows) line.refresh();
-    shareOut.disabled = points === 0;
-    startAgain.disabled = !STAT_IDS.some((id) => canLower(stats, id, kept));
   }
   refresh();
   return element(
     'div',
     { className: 'stats' },
     left,
-    // Above the rows, because on a phone they reach below the edge of the screen.
-    element('div', { className: 'actions' }, shareOut, startAgain),
     ...rows.map(({ line }) => line),
-    ...(statLimit(level) < HIGHEST_STAT
-      ? [element('p', { className: 'hint', text: statsTexts.limitAtStart })]
-      : []),
+    about,
+    startAgain,
   );
 }

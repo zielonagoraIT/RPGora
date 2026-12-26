@@ -1,12 +1,5 @@
 import { puzzleTexts, questTexts } from '../content/pl';
-import {
-  cleverHelp,
-  isRightAnswer,
-  logicHelp,
-  type Answer,
-  type Level,
-  type Puzzle,
-} from '../core/puzzle';
+import { cleverHelp, isRightAnswer, logicHelp, type Answer, type Puzzle } from '../core/puzzle';
 import { openDialog } from './dialog';
 import { button, element, notice } from './dom';
 
@@ -16,14 +9,14 @@ export interface PuzzleHelp {
   readonly logic?: number;
   /** Pieces of help from the hero's intelligence. */
   readonly clever?: number;
+  /** True for the harder puzzles. The last hint says where to change them. */
+  readonly hard?: boolean;
 }
 
 export interface PuzzleOptions extends PuzzleHelp {
   /** Called at the right answer, before the player reads the explanation. */
   readonly onSolved: () => void;
   readonly onWrong?: () => void;
-  /** Offers the other version of the puzzle. */
-  readonly otherLevel?: { readonly level: Level; readonly onSwitch: () => void };
   /** Called last, however the window was closed. */
   readonly onClosed: () => void;
 }
@@ -46,7 +39,7 @@ export function showPuzzle(
   puzzle: Puzzle,
   options: PuzzleOptions,
 ): PuzzleWindow {
-  const { onSolved, onWrong, logic = 0, clever = 0, otherLevel, onClosed } = options;
+  const { onSolved, onWrong, logic = 0, clever = 0, hard = false, onClosed } = options;
   const dialog = openDialog(root, onClosed);
   const field = puzzle.kind === 'number' ? numberField(puzzle.label) : optionsField(puzzle);
   const message = notice();
@@ -57,47 +50,45 @@ export function showPuzzle(
     hints.append(element('li', { text }));
     hints.lastElementChild?.scrollIntoView({ block: 'nearest' });
   };
-  let hintsShown = 0;
+  /** Everybody gets the hints. Those from skills and statistics come after them. */
+  const helps: readonly (() => void)[] = [
+    ...puzzle.hints.map((hint) => () => {
+      showHint(hint);
+    }),
+    ...logicHelp(puzzle, logic).map((help) => () => {
+      if ('wrongOption' in help) {
+        field.ruleOut?.(help.wrongOption);
+        showHint(puzzleTexts.logicOption);
+      } else {
+        showHint(
+          'lessThan' in help
+            ? puzzleTexts.logicLimit(help.lessThan)
+            : puzzleTexts.logicDigits(help.lastDigits),
+        );
+      }
+    }),
+    ...cleverHelp(puzzle, clever, logic).map((help) => () => {
+      if ('firstDigits' in help) {
+        showHint(puzzleTexts.cleverDigits(help.firstDigits));
+      } else {
+        field.ruleOut?.(help.wrongOption);
+        showHint(puzzleTexts.cleverOption);
+      }
+    }),
+    ...(hard
+      ? [
+          () => {
+            showHint(puzzleTexts.easier);
+          },
+        ]
+      : []),
+  ];
+  let given = 0;
   const hintButton = button(puzzleTexts.hint, () => {
-    const hint = puzzle.hints[hintsShown++];
-    hintButton.disabled = hintsShown >= puzzle.hints.length;
-    if (hint) showHint(hint);
+    helps[given++]?.();
+    hintButton.disabled = given >= helps.length;
   });
-  /** Gives its help piece by piece. Missing when there is none for this puzzle. */
-  const helpButton = <Help>(
-    label: string,
-    helps: readonly Help[],
-    give: (help: Help) => void,
-  ): HTMLButtonElement[] => {
-    if (helps.length === 0) return [];
-    let given = 0;
-    const help = button(label, () => {
-      const next = helps[given++];
-      help.disabled = given >= helps.length;
-      if (next !== undefined) give(next);
-    });
-    return [help];
-  };
-  const logicButton = helpButton(puzzleTexts.logic, logicHelp(puzzle, logic), (help) => {
-    if ('wrongOption' in help) {
-      field.ruleOut?.(help.wrongOption);
-      showHint(puzzleTexts.logicOption);
-    } else {
-      showHint(
-        'lessThan' in help
-          ? puzzleTexts.logicLimit(help.lessThan)
-          : puzzleTexts.logicDigits(help.lastDigits),
-      );
-    }
-  });
-  const cleverButton = helpButton(puzzleTexts.clever, cleverHelp(puzzle, clever, logic), (help) => {
-    if ('firstDigits' in help) {
-      showHint(puzzleTexts.cleverDigits(help.firstDigits));
-    } else {
-      field.ruleOut?.(help.wrongOption);
-      showHint(puzzleTexts.cleverOption);
-    }
-  });
+  hintButton.disabled = helps.length === 0;
 
   const form = element(
     'form',
@@ -113,26 +104,7 @@ export function showPuzzle(
   const leave = button(puzzleTexts.leave, () => {
     dialog.close();
   });
-  form.append(
-    element(
-      'div',
-      { className: 'actions' },
-      ...[check, hintButton, ...logicButton, ...cleverButton, leave],
-    ),
-  );
-  if (otherLevel) {
-    form.append(
-      button(
-        puzzleTexts.switchTo[otherLevel.level],
-        () => {
-          dialog.close();
-          otherLevel.onSwitch();
-        },
-        'quiet',
-      ),
-    );
-  }
-
+  form.append(element('div', { className: 'actions' }, ...[check, hintButton, leave]));
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const answer = field.read();

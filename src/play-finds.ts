@@ -38,8 +38,6 @@ export interface FindOptions {
   /** Says this together with what else is new. */
   readonly announce: (text: string) => void;
   readonly puzzleHelp: () => PuzzleHelp;
-  /** Called when the player prefers the other version of the puzzles. */
-  readonly onLevel: (level: Level) => void;
 }
 
 /** Everything on the tab with the collections except the postcards. */
@@ -74,7 +72,6 @@ export function startFinds(options: FindOptions): Finds {
   mark();
 
   function ask(chest: Chest, level: Level): void {
-    const other: Level = level === 'easy' ? 'hard' : 'easy';
     let next: (() => void) | undefined;
     const puzzle = chest.puzzles[level];
     showPuzzle(
@@ -88,15 +85,6 @@ export function startFinds(options: FindOptions): Finds {
           next = () => {
             showLoot(ui, chest.holds, pause());
           };
-        },
-        otherLevel: {
-          level: other,
-          onSwitch: () => {
-            options.onLevel(other);
-            next = () => {
-              ask(chest, other);
-            };
-          },
         },
         onClosed: pause(() => next?.()),
       },

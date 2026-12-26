@@ -26,10 +26,7 @@ export const statsTexts = {
   value: (value: number, highest: number) => `${String(value)} z ${String(highest)}`,
   add: (name: string) => `${name}: dodaj punkt`,
   take: (name: string) => `${name}: zabierz punkt`,
-  shareOut: 'Rozdaj za mnie',
   startAgain: 'Zacznij od nowa',
-  /** Takes back only the points given since the window was opened. */
-  undo: 'Cofnij',
   limitAtStart: 'Na początku każda z nich może mieć najwyżej 3 z 5. Więcej dodasz od poziomu 2.',
   forGood:
     'Rozdane punkty zostają na stałe. Od nowa rozdasz je tylko u trenerki Jagody na Starym Rynku.',

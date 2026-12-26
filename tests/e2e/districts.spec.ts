@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { enterCity, playerPosition } from './city';
-import { goTo, talk } from './quest';
+import { takeShortcut, goTo, talk } from './quest';
 
 const player = (page: Page) => page.locator('#game');
 
@@ -70,14 +70,11 @@ test('a postcard from another district opens a shortcut there', async ({ page })
   await goTo(page, 546, 50);
   await expect(page.getByRole('dialog')).toContainText('Palmiarnia');
   await page.getByRole('button', { name: 'Do kolekcji' }).click();
-  for (const [name, place] of [
-    ['Stary Rynek', '2,33'],
-    ['Palmiarnia', '546,50'],
+  for (const [name, district, place] of [
+    ['Stary Rynek', 'Stare Miasto', '2,33'],
+    ['Palmiarnia', 'Wzgórze Winne', '546,50'],
   ] as const) {
-    await page.getByRole('button', { name: 'Skróty' }).click();
-    const way = page.getByRole('dialog').getByRole('button', { name });
-    await expect(way).toContainText('autobusem na');
-    await way.click();
+    await takeShortcut(page, name, district);
     await expect(player(page)).toHaveAttribute('data-player', place);
   }
 });
@@ -119,7 +116,7 @@ test('the buttons leave room for the goal on small screens', async ({ page }) =>
     await page.setViewportSize(size);
     const goal = await page.getByRole('region', { name: 'Zadanie' }).boundingBox();
     if (!goal) throw new Error('There is no goal on the screen');
-    for (const name of ['Skróty', 'Plecak', 'Hulajnoga']) {
+    for (const name of ['Plecak', 'Hulajnoga']) {
       const button = page.getByRole('button', { name });
       await expect(button).toBeInViewport({ ratio: 1 });
       const box = await button.boundingBox();
