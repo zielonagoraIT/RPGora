@@ -90,6 +90,8 @@ describe('the city in the repository', () => {
       const saved = Pixels.load(`public/city/postcards/${id}.png`);
       expect(Buffer.compare(saved.data, picture.data), id).toBe(0);
     }
+    const market = Pixels.load('public/city/market.png');
+    expect(Buffer.compare(market.data, built.market.data)).toBe(0);
     for (const [id, picture] of Object.entries(built.overviews)) {
       const saved = Pixels.load(`public/city/${id}-overview.png`);
       expect(Buffer.compare(saved.data, picture.data), id).toBe(0);

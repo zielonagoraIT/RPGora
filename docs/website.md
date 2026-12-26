@@ -1,0 +1,32 @@
+# The website
+
+`index.html` is the home page, `rodzice.html` is for parents and `graj.html` is the game. The reasons for this split are in [ADR 0009](adr/0009-home-page.md).
+
+## One source of truth
+
+The website is the one place that describes the game to players and parents, so it must never disagree with the game. Three things keep it that way:
+
+- **Counted, not written.** Names of quests, residents, facts on postcards, statistics and all numbers come from `src/content` when the site is built.
+- **Missing texts stop the build.** `questTeasers` in `src/content/site.ts` needs a line for every quest, so a new quest cannot be forgotten.
+- **One file for the rest.** `src/content/site.ts` holds news, plans and the page for parents, and `src/content/site-texts.ts` the other texts of the home page.
+
+| What              | When it changes                                | Who decides        |
+| ----------------- | ---------------------------------------------- | ------------------ |
+| `news`            | In every pull request that players will notice | Whoever changes it |
+| Texts about facts | In the pull request that changes the fact      | Whoever changes it |
+| `plans`           | When the owner changes a promise               | The owner          |
+| `parentsPage`     | Together with the thing it describes           | The owner approves |
+
+Never show plans as finished. Pages elsewhere, such as the one on ruxgame.com, should link here instead of describing the game again.
+
+## How it is built
+
+`src/site/pages.ts` turns the texts into HTML, and a small plugin in `vite.config.ts` puts it into the files during the build. The pages can therefore be read without scripts, also by search engines.
+
+`src/site/home.ts` adds what needs a browser: portraits, the light in the cellar, and the button that goes on with a saved game. The pigeons follow `src/core/market.ts`, and `src/site/market-scene.ts` draws them over `public/city/market.png`, which `npm run city:build` draws from the map. The home page does not load Phaser or the map of the city.
+
+The address `graj.html#start` skips the title screen. It opens the saved game, or the hero creator when there is none.
+
+## Visits
+
+There are no counting scripts and no cookies. The game has its own address, so the ordinary log of the server is enough to count how often each page was opened.
