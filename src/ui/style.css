@@ -2228,6 +2228,7 @@ dialog.chess {
   text-align: left;
 }
 
+.paste input,
 .paste textarea {
   box-sizing: border-box;
   width: 100%;

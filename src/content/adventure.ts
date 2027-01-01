@@ -5,6 +5,7 @@ import type {
   AdventureStep,
   Path,
 } from '../core/adventure';
+import type { OpenedLink, SignedLink } from '../core/adventure-link';
 import type { TextRule } from '../core/foreign-text';
 import { cluesFor, type AdventureGame, type Role } from '../core/adventure-game';
 import type { Position } from '../core/city-map';
@@ -46,8 +47,13 @@ export const adventureTexts = {
   saveFile: 'Zapisz plik',
   /** In this order, because the pasted text is gone once the adventure begins. */
   nextSteps:
-    'Zapisz plik. Przejdź przygodę na próbę i dopiero wtedy wyślij plik uczniom. Wczytają go przyciskiem „Wybierz plik”.',
+    'Zapisz plik i przejdź przygodę na próbę. Dopiero wtedy wyślij uczniom plik albo link. Plik wczytają przyciskiem „Wybierz plik”, a link od razu otworzy przygodę. Do zrobienia linku potrzebny jest kod nauczyciela.',
+  haveFile: 'Mam gotowy plik',
+  makeLink: 'Zrób link',
   saved: (title: string) => `Masz zaczętą przygodę: „${title}”.`,
+  /** There is room for one adventure, so a new one takes the place of the old. */
+  savedWithLink: (title: string) =>
+    `Masz zaczętą przygodę: „${title}”. „Graj dalej” wraca do niej, a „Zacznij” zaczyna przygodę z linku od początku.`,
   goOn: 'Graj dalej',
   who: 'Kto gra?',
   whoHint:
@@ -87,6 +93,53 @@ export const adventureTexts = {
   hints: 'Podpowiedzi',
   explanation: 'Wyjaśnienie',
   ending: 'Zakończenie',
+} as const;
+
+/** For making links and opening them. */
+export const linkTexts = {
+  heading: 'Link dla klasy',
+  code: 'Kod nauczyciela',
+  make: 'Zrób link',
+  noCode:
+    'Nie masz kodu? Dostają go nauczyciele, których znamy. Kod jest darmowy. Napisz do nas, skąd jesteś i czego uczysz.',
+  contact: 'Napisz do nas po kod',
+  keepSecret:
+    'Kod jest tylko dla Ciebie, nie dawaj go uczniom. Gra go nie zapamiętuje. Gdy ktoś go pozna, daj nam znać, a wyłączymy ten kod i jego linki.',
+  ready: 'Link gotowy. Uczniowie nie potrzebują kodu.',
+  link: 'Link do przygody',
+  copy: 'Skopiuj link',
+  test: 'Otwórz link i sprawdź go, zanim wyślesz go uczniom.',
+  checking: 'Sprawdzam link…',
+  notOpened: 'Nie udało się otworzyć przygody',
+  again: 'Spróbuj jeszcze raz',
+  toGame: 'Przejdź do gry',
+  offline: 'Nie udało się sprawdzić kodu. Sprawdź internet i spróbuj jeszcze raz.',
+} as const;
+
+export const signProblems: Record<Extract<SignedLink, { ok: false }>['problem'], string> = {
+  'bad-code': 'W kodzie jest błąd. Skopiuj go jeszcze raz w całości.',
+  'unknown-code': 'Ten kod teraz nie działa. Napisz do nas.',
+  'too-long': 'Ta przygoda jest za długa na link. Wyślij uczniom plik.',
+};
+
+export const openProblems: Record<Extract<OpenedLink, { ok: false }>['problem'], string> = {
+  broken: 'Ten link jest uszkodzony albo nie jest z RPGóry. Poproś nauczyciela o nowy.',
+  'unknown-code': 'Ten link już nie działa. Poproś nauczyciela o nowy.',
+};
+
+/** For whoever gives the codes out. No button leads to this screen. */
+export const codeTexts = {
+  heading: 'Nowy kod nauczyciela',
+  intro: 'Kod powstaje na tym urządzeniu i nigdzie się nie zapisuje. Skopiuj go od razu.',
+  create: 'Utwórz kod',
+  another: 'Utwórz następny',
+  code: 'Kod, tylko dla nauczyciela',
+  copyCode: 'Skopiuj kod',
+  key: 'Klucz, do wpisania na listę w grze',
+  keyHint: 'Klucz może zobaczyć każdy. Kod zacznie działać, gdy jego klucz będzie na liście.',
+  copyKey: 'Skopiuj klucz',
+  number: (number: string) => `Numer kodu: ${number}. Zapisz u siebie, kto go dostał.`,
+  failed: 'Ta przeglądarka nie umie utworzyć kodu.',
 } as const;
 
 const ruleTexts: Record<TextRule, string> = {

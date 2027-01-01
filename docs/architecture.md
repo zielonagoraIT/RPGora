@@ -82,6 +82,8 @@ To change what residents say, edit the file of their quest. Claims about the rea
 
 `src/ui/adventure-screen.ts` opens the file, and shows its answers only after a warning. The feature is not finished, so no button leads to that screen, only the address `graj.html#przygoda`. See [the decision](adr/0010-adventures-from-files.md).
 
+A teacher with a personal code can also turn an adventure into a link. `src/core/adventure-link.ts` packs and signs it, and opens it only when the key of that code is in `public/teacher-keys.json`, which `src/storage/teacher-keys.ts` asks for every time. `src/ui/adventure-link-screen.ts` makes links and new codes. See [how to give out a code](adr/0011-links-with-teacher-codes.md).
+
 ## Map and the way to a mission
 
 `src/content/missions.ts` lists everything the player can choose on the map: the quests, chess and the chests. A mission says what to do now, where, and whether it is over. The save keeps the chosen one. Without a choice, or when the chosen mission is over, `chosenMission` returns the first unfinished quest. A quest that moves on becomes the chosen one, so the goal on the screen always agrees with what just happened.

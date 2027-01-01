@@ -1,7 +1,8 @@
-import { parsePastedAdventure } from './core/adventure';
+import { parseAdventure, parsePastedAdventure, type Adventure } from './core/adventure';
 import type { AdventureGame } from './core/adventure-game';
+import { createTeacherCode, LINK_START, openLink, signAdventure } from './core/adventure-link';
 import type { SaveGame } from './core/save';
-import { adventurePlaces } from './content/adventure';
+import { adventurePlaces, linkTexts, openProblems, signProblems } from './content/adventure';
 import { createGame } from './game/create-game';
 import { startPlay } from './play';
 import { startAdventure } from './play-adventure';
@@ -9,7 +10,9 @@ import { downloadAdventure, readAdventureFile } from './storage/adventure-file';
 import { createAdventureStore } from './storage/adventure-store';
 import { downloadSave, readSaveFile } from './storage/save-file';
 import { createSaveStore } from './storage/save-store';
+import { loadTeacherKeys } from './storage/teacher-keys';
 import { watchForUpdates } from './storage/updates';
+import { showCodeMaker, showLinkProblem, showOpeningLink } from './ui/adventure-link-screen';
 import { showAdventurePicker } from './ui/adventure-screen';
 import { showHeroCreator } from './ui/hero-creator';
 import { showMapSource } from './ui/map-source';
@@ -94,10 +97,11 @@ function play(save: SaveGame): void {
 }
 
 /** Not finished: no button leads here yet, only the address. */
-function openAdventure(): void {
+function openAdventure(linked?: Adventure): void {
   const saved = adventures.load();
   const isOpen = saved && saved.done < saved.adventure.steps.length;
   showAdventurePicker(ui, {
+    linked,
     saved: isOpen
       ? {
           title: saved.adventure.title,
@@ -120,7 +124,9 @@ function openAdventure(): void {
         onDone: (hero, stats) => {
           begin({ hero, stats });
         },
-        onBack: openAdventure,
+        onBack: () => {
+          openAdventure(linked);
+        },
       });
     },
     onFile: (file) => readAdventureFile(file, adventurePlaces),
@@ -128,11 +134,44 @@ function openAdventure(): void {
     onSaveFile: (adventure) => {
       downloadAdventure(adventure, new Date());
     },
-    onBack: () => {
-      history.replaceState(null, '', location.pathname);
-      openTitle();
+    onLink: async (adventure, code) => {
+      const keys = await loadTeacherKeys();
+      if (!keys) return { ok: false, problem: linkTexts.offline };
+      const made = await signAdventure(adventure, code, keys);
+      if (!made.ok) return { ok: false, problem: signProblems[made.problem] };
+      return { ok: true, link: `${location.origin}${location.pathname}${made.hash}` };
     },
+    onBack: leaveAdventure,
   });
+}
+
+function leaveAdventure(): void {
+  history.replaceState(null, '', location.pathname);
+  openTitle();
+}
+
+/** The address stays as it is, so reloading the page opens the same link again. */
+async function openLinked(): Promise<void> {
+  showOpeningLink(ui);
+  const problem = (text: string): void => {
+    showLinkProblem(ui, text, { onBack: leaveAdventure });
+  };
+  const keys = await loadTeacherKeys();
+  if (!keys) {
+    showLinkProblem(ui, linkTexts.offline, {
+      onAgain: () => void openLinked(),
+      onBack: leaveAdventure,
+    });
+    return;
+  }
+  const opened = await openLink(location.hash, keys);
+  if (!opened.ok) {
+    problem(openProblems[opened.problem]);
+    return;
+  }
+  const parsed = parseAdventure(opened.text, adventurePlaces);
+  if (parsed.ok) openAdventure(parsed.adventure);
+  else problem(openProblems.broken);
 }
 
 function playAdventure(start: AdventureGame): void {
@@ -160,7 +199,13 @@ function goOnWithAdventure(): void {
 if (location.hash === '#start') start();
 else if (location.hash === '#przygoda') openAdventure();
 else if (location.hash === '#przygoda-dalej') goOnWithAdventure();
+else if (location.hash.startsWith(LINK_START)) void openLinked();
+else if (location.hash === '#kod-nauczyciela') showCodeMaker(ui, createTeacherCode);
 else openTitle();
+// A link opened in a tab that already shows the game changes only the end of the address.
+window.addEventListener('hashchange', () => {
+  if (location.hash.startsWith(LINK_START)) location.reload();
+});
 showMapSource(document.body);
 watchForUpdates(() => {
   // Every step is saved, so whoever is playing goes on from the same place.
