@@ -82,26 +82,31 @@ type Fields = Readonly<Record<string, unknown>>;
  * The result is built anew from checked values, so nothing unexpected can come along.
  */
 export function parseAdventure(text: string, places: readonly string[]): ParsedAdventure {
-  const refuse = (type: 'not-json' | 'not-adventure' | 'newer-version' | 'too-large') =>
-    ({ ok: false, problems: [{ at: [], reason: { type } }] }) as const;
-  if (text.length > MAX_ADVENTURE_LENGTH) return refuse('too-large');
+  if (text.length > MAX_ADVENTURE_LENGTH) return refuseAdventure('too-large');
   let data: unknown;
   try {
     // Some editors begin a file with an invisible mark.
     data = JSON.parse(text.replace(/^\uFEFF/, ''));
   } catch {
-    return refuse('not-json');
+    return refuseAdventure('not-json');
   }
   if (!isFields(data) || data.format !== FORMAT || !Number.isSafeInteger(data.version)) {
-    return refuse('not-adventure');
+    return refuseAdventure('not-adventure');
   }
-  if (Number(data.version) > ADVENTURE_VERSION) return refuse('newer-version');
-  if (data.version !== ADVENTURE_VERSION) return refuse('not-adventure');
+  if (Number(data.version) > ADVENTURE_VERSION) return refuseAdventure('newer-version');
+  if (data.version !== ADVENTURE_VERSION) return refuseAdventure('not-adventure');
 
   const reader = new Reader();
   const adventure = reader.adventure(data, places);
   const { problems } = reader;
   return problems.length > 0 ? { ok: false, problems } : { ok: true, adventure };
+}
+
+/** Refuses the file as a whole, before anything in it could be read. */
+export function refuseAdventure(
+  type: 'not-json' | 'not-adventure' | 'newer-version' | 'too-large',
+): ParsedAdventure {
+  return { ok: false, problems: [{ at: [], reason: { type } }] };
 }
 
 /**

@@ -2166,3 +2166,29 @@ dialog.chess {
     min-height: 3.5rem;
   }
 }
+
+/* A long word from a file must not push the panel wider than the screen. */
+.panel:has(.foreign),
+.panel .notes {
+  overflow-wrap: anywhere;
+}
+
+.foreign {
+  padding: 0.5rem;
+  border: 2px dashed #c3bda9;
+  font-size: 0.875rem;
+}
+
+.panel h4 {
+  margin: 0.75rem 0 0;
+  font-size: 1rem;
+  text-align: left;
+}
+
+.whole-adventure .step {
+  margin: 1.5rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 2px solid #d9a441;
+  color: #d9a441;
+  text-align: left;
+}

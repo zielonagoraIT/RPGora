@@ -5,6 +5,45 @@ import { postcards } from './postcards';
 /** Where people from an adventure can stand: by the landmarks with postcards. */
 export const adventurePlaces: readonly string[] = postcards.map(({ id }) => id);
 
+export const placeName = (place: string): string =>
+  postcards.find(({ id }) => id === place)?.name ?? place;
+
+export const adventureTexts = {
+  heading: 'Przygoda z pliku',
+  pick: 'Wybierz plik, który masz od nauczyciela albo rodzica. Plik zostaje na tym urządzeniu.',
+  open: 'Wybierz plik',
+  openOther: 'Inny plik',
+  back: 'Wróć',
+  /** The game cannot know who the author is, so it says only what is certain. */
+  foreign: 'Przygoda spoza RPGóry. Twórcy gry jej nie sprawdzali.',
+  subject: (subject: string, minutes: number) => `${subject}, około ${String(minutes)}\u00a0min`,
+  start: 'Zacznij',
+  about: 'O przygodzie',
+  notYet: 'Tę część dopiero budujemy.',
+  problems: 'W tym pliku są błędy',
+  forAuthor: 'Autor przygody może wkleić ten opis swojemu AI i poprosić o poprawiony plik.',
+  copy: 'Skopiuj opis błędów',
+  copied: 'Skopiowane.',
+  notCopied: 'Nie udało się skopiować. Zaznacz tekst i skopiuj go ręcznie.',
+  copyHeading: 'Gra RPGóra znalazła błędy w pliku z przygodą. Popraw je i podaj cały plik od nowa:',
+  people: 'Kogo spotkasz',
+  personAt: (name: string, place: string) => `${name}: ${place}`,
+  spoiler: 'Dalej są wszystkie zagadki z odpowiedziami. Jeśli chcesz grać, nie zaglądaj!',
+  reveal: 'Pokaż odpowiedzi',
+  check:
+    'Gra nie sprawdza, czy teksty są dobre dla dzieci ani czy odpowiedzi są prawdziwe. Przejdź przygodę, zanim dasz ją dzieciom. W pliku nie może być nazwisk ani danych uczniów.',
+  intro: 'Początek',
+  step: (number: number, goal: string) => `Krok ${String(number)}. ${goal}`,
+  question: 'Pytanie',
+  options: 'Odpowiedzi do wyboru',
+  answer: 'Dobra odpowiedź',
+  cluesA: 'Widzi gracz A',
+  cluesB: 'Widzi gracz B',
+  hints: 'Podpowiedzi',
+  explanation: 'Wyjaśnienie',
+  ending: 'Zakończenie',
+} as const;
+
 const ruleTexts: Record<TextRule, string> = {
   characters: 'usuń podział wiersza, niewidoczne znaki i nietypowe ozdobniki',
   address: 'usuń adres strony, e-mail albo znak @',

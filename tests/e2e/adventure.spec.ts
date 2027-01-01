@@ -1,0 +1,56 @@
+import { expect, test, type Page } from '@playwright/test';
+import { exampleAdventure } from '../example-adventure';
+
+async function openFile(page: Page, text: string): Promise<void> {
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'przygoda.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(text),
+  });
+}
+
+const withTitle = (title: string): string => JSON.stringify({ ...exampleAdventure(), title });
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/graj.html#przygoda');
+});
+
+test('an adventure shows its answers only after a warning', async ({ page }) => {
+  await openFile(page, JSON.stringify(exampleAdventure()));
+  await expect(page.getByRole('heading', { name: 'Jabłka dla wszystkich' })).toBeVisible();
+  await expect(page.getByText('Przygoda spoza RPGóry')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Zacznij' })).toBeFocused();
+  await expect(page.locator('.panel')).toBeInViewport({ ratio: 1 });
+
+  await page.getByRole('button', { name: 'O przygodzie' }).click();
+  const about = page.getByRole('dialog');
+  await expect(about.getByText('Hela, sadowniczka: Ratusz')).toBeVisible();
+  await expect(about.getByText('nie zaglądaj')).toBeVisible();
+  await expect(about.getByText('Liczba jabłek: 15')).toHaveCount(0);
+
+  await about.getByRole('button', { name: 'Pokaż odpowiedzi' }).click();
+  await expect(about.getByText('Liczba jabłek: 15')).toBeVisible();
+  await about.getByRole('button', { name: 'Wróć' }).click();
+  await expect(about).toHaveCount(0);
+});
+
+test('a file with mistakes says what to correct', async ({ page }) => {
+  await openFile(page, withTitle('Wejdź na zla-strona.pl'));
+  await expect(page.getByText('title: usuń adres strony')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Zacznij' })).toHaveCount(0);
+
+  await openFile(page, withTitle('Poprawiona'));
+  await expect(page.getByRole('heading', { name: 'Poprawiona' })).toBeVisible();
+});
+
+test('markup in a file stays plain text', async ({ page }) => {
+  await openFile(page, withTitle('<img src=x onerror=alert(1)>'));
+  await expect(page.getByRole('heading', { name: '<img src=x' })).toBeVisible();
+  await expect(page.locator('.panel img')).toHaveCount(0);
+});
+
+test('players do not see an unfinished feature', async ({ page }) => {
+  await page.getByRole('button', { name: 'Wróć' }).click();
+  await expect(page.getByRole('button', { name: 'Nowa gra' })).toBeVisible();
+  await expect(page.getByText(/przygod/i)).toHaveCount(0);
+});

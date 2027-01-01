@@ -1,58 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { adventurePlaces, describeProblem } from '../../src/content/adventure';
-import { ADVENTURE_VERSION, MAX_ADVENTURE_LENGTH, parseAdventure } from '../../src/core/adventure';
+import { MAX_ADVENTURE_LENGTH, parseAdventure } from '../../src/core/adventure';
 import { isRightAnswer } from '../../src/core/puzzle';
-
-const texts = {
-  title: 'Worki',
-  question: 'Ile to razem?',
-  cluesA: ['Są trzy worki.'],
-  cluesB: ['W każdym jest pięć jabłek.'],
-  hints: ['Dodaj worki.', 'Pomnóż 3 przez 5.'],
-  explanation: ['3 razy 5 to 15.'],
-};
-const options = [
-  { text: '1/2', right: true },
-  { text: '1/3', right: false },
-  { text: '1/4', right: false },
-];
-
-const example = () => ({
-  format: 'rpgora-adventure',
-  version: ADVENTURE_VERSION,
-  title: 'Jabłka dla wszystkich',
-  subject: 'Matematyka, klasa 4',
-  minutes: 30,
-  intro: ['Ktoś pomieszał jabłka!'],
-  people: [
-    { id: 'hela', name: 'Hela, sadowniczka', place: 'town-hall' },
-    { id: 'olek', name: 'Olek, kucharz', place: 'theatre' },
-  ],
-  steps: [
-    {
-      id: 'worki',
-      person: 'hela',
-      goal: 'Policz jabłka z Helą.',
-      says: ['Pomożesz mi liczyć?'],
-      puzzle: { kind: 'number', ...texts, label: 'Liczba jabłek', answer: '15' },
-    },
-    {
-      id: 'ciasto',
-      person: 'olek',
-      goal: 'Podziel ciasto z Olkiem.',
-      says: ['Jak to pokroić?'],
-      puzzle: { kind: 'one', ...texts, options },
-    },
-  ],
-  ending: ['Starczyło dla wszystkich!'],
-});
+import { exampleAdventure, options, texts } from '../example-adventure';
 
 const read = (data: unknown) => parseAdventure(JSON.stringify(data), adventurePlaces);
 
 /** What the author is told about the example with one thing changed. `at` is like "steps.0.id". */
 function problemsAfter(at: string, value: unknown): readonly string[] {
   // Through text, because a clone would keep the parts that both steps share.
-  const data: unknown = JSON.parse(JSON.stringify(example()));
+  const data: unknown = JSON.parse(JSON.stringify(exampleAdventure()));
   const names = at.split('.');
   const last = names.pop() ?? '';
   const parent = names.reduce<unknown>((inner, name) => Reflect.get(inner as object, name), data);
@@ -67,7 +24,7 @@ function problemsOf(text: string): readonly string[] {
 
 describe('a correct adventure', () => {
   it('is read with its puzzles and the clues of both players', () => {
-    const parsed = read(example());
+    const parsed = read(exampleAdventure());
     if (!parsed.ok) throw new Error('The example was refused');
     const [first, second] = parsed.adventure.steps;
     expect(parsed.adventure.people.map(({ place }) => place)).toEqual(['town-hall', 'theatre']);
@@ -82,7 +39,7 @@ describe('a correct adventure', () => {
   });
 
   it('can begin with the invisible mark of some editors', () => {
-    expect(problemsOf(`\uFEFF${JSON.stringify(example())}`)).toEqual([]);
+    expect(problemsOf(`\uFEFF${JSON.stringify(exampleAdventure())}`)).toEqual([]);
   });
 });
 
@@ -148,17 +105,17 @@ describe('mistakes of the author', () => {
   );
 
   it('lists all of them at once, but never endlessly', () => {
-    const { title, ending, ...rest } = example();
+    const { title, ending, ...rest } = exampleAdventure();
     expect([title, ending]).toBeDefined();
     expect(problemsOf(JSON.stringify(rest))).toHaveLength(2);
     const junk = Object.fromEntries(Array.from({ length: 5000 }, (_, i) => [`x${String(i)}`, 0]));
-    expect(problemsOf(JSON.stringify({ ...example(), ...junk }))).toHaveLength(20);
+    expect(problemsOf(JSON.stringify({ ...exampleAdventure(), ...junk }))).toHaveLength(20);
   });
 });
 
 describe('a malicious file', () => {
   it('cannot add fields, not even special ones', () => {
-    const text = JSON.stringify(example()).replace('{', '{"__proto__":{"admin":true},');
+    const text = JSON.stringify(exampleAdventure()).replace('{', '{"__proto__":{"admin":true},');
     expect(problemsOf(text)).toEqual([expect.stringContaining('__proto__: gra nie zna')]);
     expect({}).not.toHaveProperty('admin');
   });
