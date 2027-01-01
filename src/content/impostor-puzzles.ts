@@ -108,8 +108,9 @@ export const impostorTale: Dialogue = {
   speaker: 'Podszywacz bez masek',
   lines: [
     'Nie krzycz, proszę… Tak naprawdę jestem tylko kameleonem. Udaję innych, bo wstydzę się siebie.',
-    'Bachusik umie nakręcać miejski zegar. Schowałem go tutaj, bo chciałem cofnąć czas i zacząć od nowa.',
-    'Coś jednak przekręciłem i zegar stanął. Przepraszam! Bachusik już biegnie na rynek.',
+    'Bachusik umie nakręcać miejski zegar, a ja chciałem cofnąć czas i zacząć od nowa.',
+    'Coś jednak przekręciłem i o trzeciej zegar stanął. Uciekłem w przebraniu listonosza, z bachusikiem w torbie.',
+    'Przepraszam! Bachusik już biegnie na rynek.',
     'Nikogo więcej nie będę udawać. No… może czasem liść.',
   ],
 };

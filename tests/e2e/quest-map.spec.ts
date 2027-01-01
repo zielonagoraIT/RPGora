@@ -86,7 +86,12 @@ test('a mission with a message to read has its pin by the hero', async ({ page }
   await enterCity(page);
   await page.evaluate(() => {
     const save = JSON.parse(localStorage.getItem('rpgora.save') ?? '{}') as object;
-    const quest = { level: 'easy', done: ['meet', 'witnesses'], visited: [], chosen: 'cellar' };
+    const quest = {
+      level: 'easy',
+      done: ['meet', 'witnesses', 'suspect'],
+      visited: [],
+      chosen: 'cellar',
+    };
     localStorage.setItem('rpgora.save', JSON.stringify({ ...save, quest }));
   });
   await goTo(page, 2, 33);

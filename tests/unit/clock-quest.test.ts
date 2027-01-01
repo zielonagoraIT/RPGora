@@ -111,24 +111,26 @@ it('has a puzzle for every mask of Podszywacz', () => {
   expect(impostorPuzzles).toHaveLength(masksOf('impostor'));
 });
 
-describe('the clock arithmetic', () => {
+describe('the time when the clock stopped', () => {
   const minutes = (hours: number, rest: number): number => hours * 60 + rest;
-  const stopped = minutes(10, 15);
+  const stopped = minutes(3, 0);
+  const afternoon = minutes(15, 0);
 
-  it('agrees for every honest witness', () => {
+  it('is what every witness says', () => {
     // Easy: a watch 15 minutes fast, a watch 10 minutes slow.
-    expect(minutes(10, 30) - 15).toBe(stopped);
-    expect(minutes(10, 5) + 10).toBe(stopped);
-    // Hard: a watch that showed 8:50 at 9:00, a round of 25 and 30 minutes, a clock an hour ahead.
-    expect(minutes(10, 5) + (minutes(9, 0) - minutes(8, 50))).toBe(stopped);
-    expect(minutes(9, 20) + 25 + 30).toBe(stopped);
-    expect(minutes(11, 15) - 60).toBe(stopped);
+    expect(minutes(3, 15) - 15).toBe(stopped);
+    expect(minutes(2, 50) + 10).toBe(stopped);
+    // Hard: a watch that showed 1:50 at 2:00, a round of 25 and 30 minutes, a clock an hour ahead.
+    expect(minutes(2, 50) + (minutes(2, 0) - minutes(1, 50))).toBe(stopped);
+    expect(minutes(14, 5) + 25 + 30).toBe(afternoon);
+    expect(minutes(16, 0) - 60).toBe(afternoon);
   });
 
-  it('is the answer the puzzles accept', () => {
-    expect(isRightAnswer(puzzles.time.hard, '10:15')).toBe(true);
-    const { easy } = puzzles.time;
-    if (easy.kind !== 'one') throw new Error('The easy version offers options');
-    expect(easy.options.find(({ right }) => right)?.text).toBe('10:15');
+  it.each(LEVELS)('is what the hands show and the %s puzzle accepts', (level) => {
+    const puzzle = puzzles.time[level];
+    if (puzzle.kind !== 'one') throw new Error('The puzzle offers options');
+    expect(puzzle.notes?.[0]).toContain('3:00');
+    const right = puzzle.options.findIndex(({ text }) => text.includes('3:00'));
+    expect(isRightAnswer(puzzle, [right])).toBe(true);
   });
 });

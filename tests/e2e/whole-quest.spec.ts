@@ -58,7 +58,11 @@ test('the whole first quest can be played from the title screen to the end', asy
   await talk(page, 'Porozmawiaj z Olkiem');
   await walkTo(page, ...HALINA);
   await talk(page, 'Porozmawiaj z panią Haliną');
-  await answer(page, ['10:15']);
+  await answer(page, ['3:00']);
+  await page.getByRole('button', { name: 'Dalej' }).click();
+  await readToEnd(page);
+  await page.getByRole('button', { name: 'Zamknij' }).click();
+  await answer(page, ['Ktoś przebrany']);
   await page.getByRole('button', { name: 'Dalej' }).click();
   await answer(page, ['5 minut', 'Podaj hasło', 'ratvsz']);
   await page.getByRole('button', { name: 'Dalej' }).click();

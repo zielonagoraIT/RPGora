@@ -8,8 +8,8 @@ import { currentStep, type QuestStep, type QuestState } from '../core/quest';
  * docs/facts.md. The hero's gender is unknown, so no text may assume one.
  */
 
-export type StepId = 'meet' | 'witnesses' | 'message' | 'lock' | 'impostor' | 'ending';
-export type PuzzleId = 'time' | 'message' | 'year';
+export type StepId = 'meet' | 'witnesses' | 'suspect' | 'message' | 'lock' | 'impostor' | 'ending';
+export type PuzzleId = 'time' | 'suspect' | 'message' | 'year';
 /** The fight in the tower counts as a puzzle of three parts, one for each mask. */
 export const IMPOSTOR = 'impostor';
 
@@ -28,6 +28,7 @@ export const clockQuest: readonly ClockStep[] = [
     visits: ['zofia', 'marek', 'olek'],
     puzzle: { id: 'time', at: 'halina' },
   },
+  { id: 'suspect', visits: [], puzzle: { id: 'suspect', at: 'halina' } },
   { id: 'message', visits: [], puzzle: { id: 'message', at: PHONE } },
   { id: 'lock', visits: [], puzzle: { id: 'year', at: 'tower-door' } },
   { id: 'impostor', visits: [], puzzle: { id: IMPOSTOR, at: 'tower-door' } },
@@ -138,6 +139,7 @@ export const questPlaces: readonly QuestPlace[] = [...residents, ...things];
 export const goals: Record<StepId, string> = {
   meet: 'Zegar na ratuszu stanął! Porozmawiaj z zegarmistrzynią.',
   witnesses: 'Ustal, o której stanął zegar.',
+  suspect: 'Ustal, kto wybiegł z ratusza, gdy stanął zegar.',
   message: 'Sprawdź nową wiadomość w telefonie.',
   lock: 'Otwórz drzwi ceglanej wieży. Najpierw przeczytaj tablicę.',
   impostor: 'Wejdź do wieży i zdejmij maski Podszywaczowi.',
@@ -149,67 +151,93 @@ export interface Dialogue {
   readonly lines: readonly string[];
 }
 
-/** What the three witnesses say, and what lands in the player's notes. */
-const testimonies: Record<string, Record<Level, { said: readonly string[]; note: string }>> = {
+interface Testimony {
+  readonly said: readonly string[];
+  /** Notes for the two puzzles: when the clock stopped, and who ran away at that moment. */
+  readonly time: string;
+  readonly seen: string;
+}
+
+/**
+ * The clock stopped at 3:00 and its hands say so. The witnesses confirm that nobody has moved them,
+ * and two of them were with the real postman when a false one left the town hall.
+ */
+const testimonies: Record<string, Record<Level, Testimony>> = {
   zofia: {
     easy: {
       said: [
-        'Zegar ucichł, gdy układałam tulipany.',
-        'Mój zegarek pokazywał wtedy 10:30. Tylko że on zawsze śpieszy się o 15 minut!',
+        'Zegar ucichł, gdy układałam tulipany. Mój zegarek pokazywał 3:15, ale on śpieszy się o 15 minut!',
+        'W tej samej chwili pan Marek wybiegł z ratusza. Z torby wystawał mu listek winogron.',
       ],
-      note: 'Pani Zofia: zegarek pokazywał 10:30, ale śpieszy się o 15 minut.',
+      time: 'Pani Zofia: zegarek pokazywał 3:15, ale śpieszy się o 15 minut.',
+      seen: 'Pani Zofia: pan Marek wybiegł z ratusza. Z torby wystawał mu listek winogron.',
     },
     hard: {
       said: [
-        'Zegar ucichł, gdy układałam tulipany. Mój zegarek pokazywał wtedy 10:05.',
-        'Czy chodzi dobrze? Hm, gdy radio podało godzinę 9:00, on pokazywał 8:50.',
+        'Zegar ucichł, gdy układałam tulipany. Mój zegarek pokazywał wtedy 2:50.',
+        'Czy chodzi dobrze? Hm, gdy radio podało godzinę 2:00, on pokazywał 1:50.',
+        'W tej samej chwili pan Marek wybiegł z ratusza. Zawołał: „Dzień dobry, pani Krysiu!” Dziwne, przecież zna mnie od lat.',
       ],
-      note: 'Pani Zofia: zegarek pokazywał 10:05. O 9:00 według radia pokazywał 8:50.',
+      time: 'Pani Zofia: zegarek pokazywał 2:50. O 2:00 według radia pokazywał 1:50.',
+      seen: 'Pani Zofia: pan Marek wybiegł z ratusza i zawołał do niej „pani Krysiu”.',
     },
   },
   marek: {
     easy: {
       said: [
-        'Niosłem list, a tu nagle cisza. Żadnego tykania!',
-        'Spojrzałem na zegarek: 10:05. Ale on spóźnia się o 10 minut.',
+        'Niosłem list, a tu nagle cisza! Spojrzałem na zegarek: 2:50. Ale on spóźnia się o 10 minut.',
+        'Stałem wtedy z Olkiem, daleko od ratusza. Pokazywał mi swoją hulajnogę.',
       ],
-      note: 'Pan Marek: zegarek pokazywał 10:05, ale spóźnia się o 10 minut.',
+      time: 'Pan Marek: zegarek pokazywał 2:50, ale spóźnia się o 10 minut.',
+      seen: 'Pan Marek: stał wtedy z Olkiem, daleko od ratusza.',
     },
     hard: {
       said: [
-        'Wyszedłem z listami punktualnie o 9:20.',
+        'Wyszedłem z listami punktualnie o 14:05.',
         'Pierwsza ulica zajęła mi 25 minut, a druga pół godziny. Oddałem ostatni list i wtedy zegar ucichł.',
+        'Ten list był dla Olka. Staliśmy razem, daleko od ratusza.',
       ],
-      note: 'Pan Marek: wyszedł o 9:20, potem 25 minut i jeszcze pół godziny.',
+      time: 'Pan Marek: wyszedł o 14:05, potem 25 minut i jeszcze pół godziny.',
+      seen: 'Pan Marek: oddawał wtedy list Olkowi, daleko od ratusza.',
     },
   },
   olek: {
     easy: {
       said: [
-        'Ja wiem! Zegar stanął o trzeciej!',
-        'Skąd wiem? No przecież wskazówki pokazują trzecią. Popatrz na wieżę!',
+        'Ja wiem! Zegar stanął o trzeciej! Wskazówki się zatrzymały, więc wciąż pokazują tamtą chwilę.',
+        'Gdzie byłem? Z panem Markiem, daleko od ratusza. Spodobała mu się moja hulajnoga!',
       ],
-      note: 'Olek: zegar stanął o 3:00, bo tak pokazują wskazówki.',
+      time: 'Olek: o 3:00, bo zatrzymane wskazówki wciąż pokazują tamtą chwilę.',
+      seen: 'Olek: pokazywał wtedy panu Markowi hulajnogę, daleko od ratusza.',
     },
     hard: {
       said: [
-        'Mój telefon pokazywał wtedy 11:15.',
+        'Mój telefon pokazywał wtedy 16:00.',
         'Aha, mam w nim czas z Wilna, bo gram z kuzynką, która tam mieszka. U niej jest zawsze o godzinę później niż u nas.',
+        'Pan Marek właśnie dawał mi list. Sprawdź, mam go jeszcze w kieszeni!',
       ],
-      note: 'Olek: telefon pokazywał 11:15, ale to czas z Wilna, o godzinę późniejszy.',
+      time: 'Olek: telefon pokazywał 16:00, ale to czas z Wilna, o godzinę późniejszy.',
+      seen: 'Olek: dostał wtedy list od pana Marka, daleko od ratusza.',
     },
   },
 };
 
-const notesFor = (level: Level): string[] =>
-  Object.values(testimonies).map((versions) => versions[level].note);
+const notesFor = (level: Level, about: 'time' | 'seen'): string[] =>
+  Object.values(testimonies).map((versions) => versions[level][about]);
+
+const TOWER_NOTE = 'Zegar na ratuszu: wskazówki stoją na 3:00.';
 
 const TIME_EXPLANATION = [
-  'Zegar stanął o 10:15. Świadkowie mówili co innego, ale po przeliczeniu wszystko się zgadza.',
+  'Zegar stanął o 3:00, dokładnie tak, jak pokazują wskazówki. Zatrzymany zegar zostaje na chwili, w której stanął.',
+];
+
+const SUSPECT_EXPLANATION = [
+  'Nikt nie może być w dwóch miejscach naraz. Pan Marek był z Olkiem, więc z ratusza wybiegł ktoś przebrany za niego. Podszywacz!',
+  'W internecie bywa tak samo. Znajome imię i zdjęcie nie dowodzą, kto naprawdę pisze.',
 ];
 
 const MESSAGE_EXPLANATION = [
-  'To oszustwo! Taka próba wyłudzenia nazywa się phishing. Prawdziwy urząd nie prosi o hasło w wiadomości.',
+  'To oszustwo! Znowu ktoś udaje kogoś innego. Taka próba wyłudzenia nazywa się phishing. Prawdziwy urząd nie prosi o hasło w wiadomości.',
   'Gdy dostaniesz coś takiego, nie klikaj i pokaż to dorosłemu. Podejrzany SMS można też przesłać za darmo na numer 8080, do zespołu CERT Polska.',
   'Nadawca niechcący dołączył zdjęcie: wysoka wieża z cegły. Tam trzeba go szukać!',
 ];
@@ -225,39 +253,82 @@ export const puzzles: Record<PuzzleId, Record<Level, Puzzle>> = {
       kind: 'one',
       title: 'Kiedy stanął zegar?',
       question: 'O której naprawdę stanął zegar na ratuszu?',
-      notes: notesFor('easy'),
+      notes: [TOWER_NOTE, ...notesFor('easy', 'time')],
       options: [
-        { text: '3:00', right: false },
-        { text: '10:15', right: true },
-        { text: '10:30', right: false },
-        { text: '10:45', right: false },
+        { text: '2:50', right: false },
+        { text: '3:00', right: true },
+        { text: '3:15', right: false },
+        { text: '3:30', right: false },
       ],
       hints: [
-        'Dwoje świadków patrzyło na własne zegarki. Każdy z tych zegarków trzeba poprawić.',
-        'Zegarek, który się śpieszy, pokazuje za dużo. Odejmij minuty.',
-        'Od 10:30 odejmij 15 minut. Do 10:05 dodaj 10 minut. Co wychodzi?',
+        'Zatrzymany zegar pokazuje chwilę, w której stanął. Sprawdź, czy świadkowie to potwierdzają.',
+        'Zegarek, który się śpieszy, pokazuje za dużo. Odejmij minuty. Gdy się spóźnia, dodaj.',
+        'Od 3:15 odejmij 15 minut. Do 2:50 dodaj 10 minut. Co wychodzi?',
       ],
       explanation: [
         ...TIME_EXPLANATION,
-        'Olek podał godzinę z wieży. Zepsuty zegar nie mówi jednak, kiedy się zepsuł.',
+        'Dwa zegarki mówiły co innego, ale po poprawieniu oba wskazują 3:00. Nikt więc nie przestawił wskazówek.',
       ],
     },
     hard: {
-      kind: 'number',
+      kind: 'one',
       title: 'Kiedy stanął zegar?',
-      question: 'O której naprawdę stanął zegar na ratuszu?',
-      notes: notesFor('hard'),
-      label: 'Godzina i minuty, na przykład 12:00',
-      answer: '10:15',
+      question:
+        'Policz godzinę według każdego świadka. Czyje zeznanie nie zgadza się z zegarem na wieży?',
+      notes: [TOWER_NOTE, ...notesFor('hard', 'time')],
+      options: [
+        { text: 'Pani Zofii', right: false },
+        { text: 'Pana Marka', right: false },
+        { text: 'Olka', right: false },
+        { text: 'Niczyje, zegar stanął o 3:00', right: true },
+      ],
       hints: [
-        'Policz osobno dla każdego świadka. Powinna wyjść ta sama godzina.',
-        'Zegarek pani Zofii o 9:00 pokazywał 8:50. O ile minut się spóźnia?',
-        'Pan Marek: 9:20 i 25 minut to 9:45. Dodaj jeszcze pół godziny.',
+        'Policz osobno dla każdego świadka. Pamiętaj, że 15:00 to trzecia po południu.',
+        'Zegarek pani Zofii o 2:00 pokazywał 1:50. O ile minut się spóźnia?',
+        'Pan Marek: 14:05 i 25 minut to 14:30. Dodaj jeszcze pół godziny.',
       ],
       explanation: [
         ...TIME_EXPLANATION,
-        'Zgodność trzech niezależnych świadków to mocny dowód. Tak pracują też historycy.',
+        'Troje świadków potwierdza to niezależnie od siebie, więc nikt nie przestawił wskazówek. Tak pracują też historycy.',
       ],
+    },
+  },
+  suspect: {
+    easy: {
+      kind: 'one',
+      title: 'Kto wybiegł z ratusza?',
+      question: 'Kto wybiegł z ratusza o 3:00, gdy stanął zegar?',
+      notes: notesFor('easy', 'seen'),
+      options: [
+        { text: 'Pan Marek', right: false },
+        { text: 'Olek', right: false },
+        { text: 'Ktoś przebrany za pana Marka', right: true },
+        { text: 'Pani Zofia', right: false },
+      ],
+      hints: [
+        'Gdzie był wtedy pan Marek? Kto jeszcze to potwierdza?',
+        'Czy można być w dwóch miejscach naraz?',
+      ],
+      explanation: SUSPECT_EXPLANATION,
+    },
+    hard: {
+      kind: 'many',
+      title: 'Kto wybiegł z ratusza?',
+      question: 'Zaznacz 2 dowody, że listonosz przy ratuszu nie był panem Markiem.',
+      notes: notesFor('hard', 'seen'),
+      options: [
+        { text: 'Miał taką samą bluzę jak pan Marek.', right: false },
+        { text: 'Olek był w tej samej chwili z panem Markiem.', right: true },
+        { text: 'Niósł torbę na listy.', right: false },
+        { text: 'Pomylił imię pani Zofii.', right: true },
+        { text: 'Bardzo się śpieszył.', right: false },
+      ],
+      hints: [
+        'Dowód to coś, czego nie da się pogodzić z prawdziwym panem Markiem.',
+        'Bluzę i torbę łatwo podrobić, a śpieszyć się może każdy. Takie ślady niczego nie rozstrzygają.',
+        'Kto widział pana Marka gdzie indziej? I czego prawdziwy pan Marek by nie pomylił?',
+      ],
+      explanation: SUSPECT_EXPLANATION,
     },
   },
   message: {
@@ -384,15 +455,20 @@ function halinaSays(
   switch (step) {
     case 'meet':
       return [
-        `Cześć, ${heroName}! Dobrze, że jesteś. Zegar na ratuszu stanął!`,
-        'Wskazówki pokazują trzecią, a przecież jest dopiero przedpołudnie.',
+        `Cześć, ${heroName}! Dobrze, że jesteś. Zegar na ratuszu stanął wczoraj po południu!`,
         'W dodatku zniknął mały bachusik, który pilnował w mieście czasu.',
-        'Muszę wiedzieć, o której zegar stanął. Troje świadków podaje trzy różne godziny. Pomożesz?',
+        'Wskazówki stoją na trzeciej. Tylko czy nikt ich potem nie przestawił?',
+        'Troje świadków słyszało, jak zegar ucichł, ale każdy podaje inną godzinę. Sprawdzisz to?',
       ];
     case 'witnesses':
       return state.visited.length < 3
         ? ['Porozmawiaj z panią Zofią, panem Markiem i Olkiem. Żółte strzałki pokażą Ci drogę.']
         : ['Masz już wszystkie zeznania? Świetnie. Policzmy to razem.'];
+    case 'suspect':
+      return [
+        'A więc trzecia, wskazówki mówią prawdę! W tej samej chwili ktoś wybiegł z ratusza.',
+        'Pewnie zabrał bachusika. Kto to był? Zajrzyjmy jeszcze raz do zeznań.',
+      ];
     case 'message':
       return ['Telefon Ci zadzwonił. Zajrzyj do niego, ale ostrożnie.'];
     case 'lock':
@@ -407,6 +483,7 @@ function halinaSays(
     case 'ending':
       return [
         'Tik-tak! Słyszysz? Zegar znowu chodzi, a bachusik wrócił na miejsce. Dziękuję Ci!',
+        'Pan Marek śmieje się, że jego sobowtór mógł chociaż roznieść listy.',
         'Tylko… spójrz na wieżę. Zamiast godziny widać na niej liczbę: 1852.',
         'To nie godzina, to rok! Zegar chce nam coś pokazać. Muszę to zbadać.',
         'Odpocznij i pozwiedzaj miasto. Gdy rozgryzę tę zagadkę, znowu będę potrzebować Twojej pomocy.',
@@ -420,7 +497,7 @@ function doorSays(step: StepId | undefined): readonly string[] {
   if (step === 'lock') return ['Ciężkie drzwi. Trzyma je zamek z cyframi.'];
   if (step === 'impostor') {
     return [
-      'Drzwi są otwarte. W środku ktoś chichocze, raz głosem pani Haliny, a raz Twoim własnym…',
+      'Drzwi są otwarte. W środku ktoś chichocze, raz głosem pana Marka, a raz Twoim własnym…',
       'To Podszywacz! Bańki go męczą, a dobre odpowiedzi zdejmują mu maski. Ma ich trzy.',
     ];
   }
