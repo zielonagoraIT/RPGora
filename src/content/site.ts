@@ -109,6 +109,10 @@ export interface News {
 export const news: readonly News[] = [
   {
     date: '2027-01-01',
+    text: 'Łatwiej znaleźć tablicę przy Wieży Łaziennej: prowadzi do niej strzałka, a drzwi i pocztówka podpowiadają.',
+  },
+  {
+    date: '2027-01-01',
     text: 'Przygoda z zegarem opowiedziana od nowa: nowe zeznania i śledztwo, kto uciekł z ratusza.',
   },
   {

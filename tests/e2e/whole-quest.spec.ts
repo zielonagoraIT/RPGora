@@ -67,8 +67,12 @@ test('the whole first quest can be played from the title screen to the end', asy
   await answer(page, ['5 minut', 'Podaj hasło', 'ratvsz']);
   await page.getByRole('button', { name: 'Dalej' }).click();
 
-  await walkTo(page, 68, 74);
-  await talk(page, 'Podejdź do drzwi');
+  // Straight to the door, past the board with the year.
+  await expect(task).toContainText('Tablica');
+  await walkTo(page, 69, 74);
+  await use(page, 'Podejdź do drzwi');
+  await expect(page.getByText('Rozejrzyj się wokół wieży')).toBeVisible();
+  await page.getByRole('button', { name: 'Rozwiąż zagadkę' }).click();
   await page.getByLabel('Rok').fill('1487');
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Dalej' }).click();

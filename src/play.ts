@@ -185,7 +185,10 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     return { text: gearTexts.compass(wayTo(position, card)), next };
   }
 
-  /** Where the quest leads comes first, for example the door rather than the board next to it. */
+  /**
+   * Where the quest leads comes first, and so does a waiting puzzle: the door of the tower can be
+   * tried even while the arrow still leads to the board next to it.
+   */
   function nearbyPlace(): QuestPlace | undefined {
     if (!position) return undefined;
     const usable = [
@@ -199,7 +202,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     const wanted = (chosenMission(current)?.places ?? []).map(({ id }) => id);
     return (
       placeInReach(
-        usable.filter(({ id }) => wanted.includes(id)),
+        usable.filter(({ id }) => wanted.includes(id) || puzzleHere(quest(), id)),
         position,
       ) ?? placeInReach(usable, position)
     );

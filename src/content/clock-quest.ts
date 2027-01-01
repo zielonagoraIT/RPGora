@@ -1,7 +1,7 @@
 import type { HeroLook } from '../core/hero';
 import type { Place } from '../core/places';
 import type { Level, Puzzle } from '../core/puzzle';
-import { currentStep, type QuestStep, type QuestState } from '../core/quest';
+import { currentStep, unseenClues, type QuestStep, type QuestState } from '../core/quest';
 
 /**
  * The first quest, "Zegar, który zgubił godzinę". Every historical claim here has its source in
@@ -30,7 +30,7 @@ export const clockQuest: readonly ClockStep[] = [
   },
   { id: 'suspect', visits: [], puzzle: { id: 'suspect', at: 'halina' } },
   { id: 'message', visits: [], puzzle: { id: 'message', at: PHONE } },
-  { id: 'lock', visits: [], puzzle: { id: 'year', at: 'tower-door' } },
+  { id: 'lock', visits: [], clues: ['plaque'], puzzle: { id: 'year', at: 'tower-door' } },
   { id: 'impostor', visits: [], puzzle: { id: IMPOSTOR, at: 'tower-door' } },
   { id: 'ending', visits: ['halina'] },
 ];
@@ -441,7 +441,7 @@ function linesAt(
     case 'plaque':
       return PLAQUE[level];
     case 'tower-door':
-      return doorSays(step);
+      return doorSays(step, unseenClues(clockQuest, state).length === 0);
     default:
       return witnessSays(place, step, level);
   }
@@ -493,8 +493,15 @@ function halinaSays(
   }
 }
 
-function doorSays(step: StepId | undefined): readonly string[] {
-  if (step === 'lock') return ['Ciężkie drzwi. Trzyma je zamek z cyframi.'];
+function doorSays(step: StepId | undefined, hasReadBoard: boolean): readonly string[] {
+  if (step === 'lock') {
+    return hasReadBoard
+      ? ['Ciężkie drzwi. Trzyma je zamek z cyframi.']
+      : [
+          'Ciężkie drzwi. Trzyma je zamek z cyframi, a nad nim napis: „W którym roku powstałam?”',
+          'Skąd to wiedzieć? Rozejrzyj się wokół wieży. Gdzieś blisko musi być o niej informacja.',
+        ];
+  }
   if (step === 'impostor') {
     return [
       'Drzwi są otwarte. W środku ktoś chichocze, raz głosem pana Marka, a raz Twoim własnym…',

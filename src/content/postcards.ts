@@ -34,7 +34,7 @@ export const postcards: readonly Postcard[] = [
     id: 'baths-tower',
     name: 'Wieża Łazienna',
     picture: 'Ceglana wieża z ciemnym dachem i małą zieloną iglicą',
-    fact: 'Nazwa wieży pochodzi od łaźni, która stała w pobliżu. Łaźnia to miejsce, do którego dawniej chodziło się kąpać.',
+    fact: 'Nazwa wieży pochodzi od łaźni, która stała w pobliżu. Łaźnia to miejsce, do którego dawniej chodziło się kąpać. Chcesz wiedzieć, kiedy powstała wieża? Poszukaj tablicy obok jej drzwi.',
     x: 78,
     y: 75,
   },
