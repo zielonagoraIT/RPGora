@@ -1,5 +1,6 @@
 import { adventureTexts as texts, describeProblem, placeName } from '../content/adventure';
 import type { Adventure, AdventureStep, ParsedAdventure } from '../core/adventure';
+import { ROLES, type Role } from '../core/adventure-game';
 import { closeBar, closeButton, openDialog } from './dialog';
 import { button, element, notice, showPanel } from './dom';
 import { filePicker } from './file-picker';
@@ -7,11 +8,14 @@ import { filePicker } from './file-picker';
 export interface AdventurePickerOptions {
   readonly onFile: (file: File) => Promise<ParsedAdventure>;
   readonly onBack: () => void;
+  readonly onStart: (adventure: Adventure, role: Role) => void;
+  /** An adventure begun before and not finished. */
+  readonly saved?: { readonly title: string; readonly onContinue: () => void } | undefined;
 }
 
 /** Asks for a file with an adventure, then shows the adventure or what is wrong with the file. */
 export function showAdventurePicker(root: HTMLElement, options: AdventurePickerOptions): void {
-  const { onFile, onBack } = options;
+  const { onFile, onBack, onStart, saved } = options;
   const open = async (file: File): Promise<void> => {
     const parsed = await onFile(file);
     if (parsed.ok) showReady(parsed.adventure);
@@ -20,11 +24,10 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
   const back = (): HTMLButtonElement => button(texts.back, onBack);
 
   function showReady(adventure: Adventure): void {
-    const message = notice();
     const start = button(
       texts.start,
       () => {
-        message.textContent = texts.notYet;
+        showRoles(adventure);
       },
       'primary',
     );
@@ -42,9 +45,24 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
         { className: 'actions' },
         ...[start, about, ...filePicker(texts.openOther, open), back()],
       ),
-      message,
     );
     showPanel(root, panel, start);
+  }
+
+  function showRoles(adventure: Adventure): void {
+    const roles = ROLES.map((role) =>
+      button(texts.roles[role], () => {
+        onStart(adventure, role);
+      }),
+    );
+    const panel = element(
+      'section',
+      { className: 'panel' },
+      element('h2', { text: texts.who }),
+      element('p', { text: texts.whoHint }),
+      element('div', { className: 'actions' }, ...roles),
+    );
+    showPanel(root, panel, roles[0]);
   }
 
   function showProblems(problems: readonly string[]): void {
@@ -81,8 +99,14 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
     'section',
     { className: 'panel' },
     element('h2', { text: texts.heading }),
-    element('p', { text: texts.pick }),
-    element('div', { className: 'actions' }, ...filePicker(texts.open, open, 'primary'), back()),
+    element('p', { text: saved ? texts.saved(saved.title) : texts.pick }),
+    element(
+      'div',
+      { className: 'actions' },
+      ...(saved ? [button(texts.goOn, saved.onContinue, 'primary')] : []),
+      ...filePicker(saved ? texts.openOther : texts.open, open, saved ? '' : 'primary'),
+      back(),
+    ),
   );
   showPanel(root, panel);
 }
@@ -90,6 +114,21 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
 const isThere = (item: HTMLElement | undefined): item is HTMLElement => item !== undefined;
 
 const foreignLabel = (): HTMLElement => element('p', { className: 'foreign', text: texts.foreign });
+
+/** Asks first, because the button is easy to touch by accident. */
+export function confirmEnd(
+  root: HTMLElement,
+  { onEnd, onClosed }: { readonly onEnd: () => void; readonly onClosed: () => void },
+): void {
+  const dialog = openDialog(root, onClosed);
+  const stay = closeButton(dialog, texts.stay);
+  dialog.append(
+    foreignLabel(),
+    element('p', { text: texts.endQuestion }),
+    element('div', { className: 'actions' }, stay, button(texts.end, onEnd)),
+  );
+  stay.focus();
+}
 
 /** False when the browser forbids it, for example on a page without HTTPS. */
 async function copyText(text: string): Promise<boolean> {

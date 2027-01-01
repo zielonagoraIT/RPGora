@@ -40,7 +40,8 @@ export type Path = readonly (string | number)[];
 
 export type AdventureReason =
   | { readonly type: 'not-json' | 'not-adventure' | 'newer-version' | 'too-large' }
-  | { readonly type: 'missing' | 'unknown-field' | 'repeated' }
+  | { readonly type: 'missing' | 'repeated' }
+  | { readonly type: 'unknown-field'; readonly known: readonly string[] }
   | { readonly type: 'expected'; readonly what: 'text' | 'list' | 'object' | 'yes-no' }
   | { readonly type: 'number' | 'count'; readonly least: number; readonly most: number }
   | { readonly type: 'too-long'; readonly most: number }
@@ -66,8 +67,6 @@ const FORMAT = 'rpgora-adventure';
 export const MAX_ADVENTURE_LENGTH = 100_000;
 /** More would only hide the first ones. */
 const MAX_PROBLEMS = 20;
-/** An unknown field is named in the message, and its name can be anything. */
-const MAX_FIELD_NAME = 30;
 
 const NAME = 40;
 const LINE = 200;
@@ -100,6 +99,19 @@ export function parseAdventure(text: string, places: readonly string[]): ParsedA
   const adventure = reader.adventure(data, places);
   const { problems } = reader;
   return problems.length > 0 ? { ok: false, problems } : { ok: true, adventure };
+}
+
+/** The text of a file that reads back as the same adventure. */
+export function serialiseAdventure({ steps, ...rest }: Adventure): string {
+  return JSON.stringify({
+    format: FORMAT,
+    version: ADVENTURE_VERSION,
+    ...rest,
+    steps: steps.map(({ puzzle, cluesA, cluesB, ...step }) => ({
+      ...step,
+      puzzle: { ...puzzle, cluesA, cluesB },
+    })),
+  });
 }
 
 /** Refuses the file as a whole, before anything in it could be read. */
@@ -340,10 +352,8 @@ class Reader {
   }
 
   private onlyFields(data: Fields, at: Path, known: readonly string[]): void {
-    for (const name of Object.keys(data)) {
-      if (known.includes(name)) continue;
-      this.note([...at, name.slice(0, MAX_FIELD_NAME)], { type: 'unknown-field' });
-    }
+    if (Object.keys(data).every((name) => known.includes(name))) return;
+    this.note(at, { type: 'unknown-field', known });
   }
 
   private isThere(value: unknown, at: Path): boolean {

@@ -1,5 +1,16 @@
-import type { AdventureProblem, AdventureReason, Path } from '../core/adventure';
+import type {
+  Adventure,
+  AdventureProblem,
+  AdventureReason,
+  AdventureStep,
+  Path,
+} from '../core/adventure';
 import type { TextRule } from '../core/foreign-text';
+import { cluesFor, type AdventureGame, type Role } from '../core/adventure-game';
+import type { Position } from '../core/city-map';
+import { toLook, type HeroLook } from '../core/hero';
+import type { Puzzle } from '../core/puzzle';
+import type { Dialogue, Resident } from './clock-quest';
 import { postcards } from './postcards';
 
 /** Where people from an adventure can stand: by the landmarks with postcards. */
@@ -19,7 +30,24 @@ export const adventureTexts = {
   subject: (subject: string, minutes: number) => `${subject}, około ${String(minutes)}\u00a0min`,
   start: 'Zacznij',
   about: 'O przygodzie',
-  notYet: 'Tę część dopiero budujemy.',
+  saved: (title: string) => `Masz zaczętą przygodę: „${title}”.`,
+  goOn: 'Graj dalej',
+  who: 'Kto gra?',
+  whoHint:
+    'We dwoje każdy gra na swoim urządzeniu i widzi inne wskazówki. Jedna osoba jest graczem A, a druga graczem B.',
+  roles: { solo: 'Gram solo', a: 'Gracz A', b: 'Gracz B' } satisfies Record<Role, string>,
+  /** Always on the screen during the adventure. */
+  note: 'Przygoda spoza RPGóry',
+  talk: (name: string) => `Porozmawiaj: ${name}`,
+  compare: 'Druga osoba widzi inne wskazówki. Porównajcie je!',
+  notNow: (goal: string) => `Cześć! Ja poczekam, a Twoje zadanie to teraz: ${goal}`,
+  thanks: 'Udało się! Dzięki za pomoc.',
+  finished: 'Koniec przygody! Możesz ją zakończyć.',
+  end: 'Zakończ przygodę',
+  /** On the button beside the goal, where a phone has no room for more. */
+  endShort: 'Zakończ',
+  endQuestion: 'Kończymy przygodę? Twoja zwykła gra czeka tak, jak ją zostawiasz.',
+  stay: 'Wróć do gry',
   problems: 'W tym pliku są błędy',
   forAuthor: 'Autor przygody może wkleić ten opis swojemu AI i poprosić o poprawiony plik.',
   copy: 'Skopiuj opis błędów',
@@ -58,12 +86,61 @@ const expectedTexts = {
   'yes-no': 'wpisz true albo false, bez cudzysłowu',
 } as const;
 
+/** People from files have no look of their own, so the first one always gets the first of these. */
+const looks: readonly HeroLook[] = [
+  ['honey', 'bob', 'brown', 'yellow', 'denim'],
+  ['peach', 'fringe', 'ginger', 'blue', 'sand'],
+  ['bronze', 'long', 'black', 'violet', 'olive'],
+  ['porcelain', 'short', 'blond', 'red', 'black'],
+  ['cocoa', 'bob', 'black', 'white', 'burgundy'],
+  ['peach', 'long', 'pink', 'green', 'denim'],
+  ['honey', 'short', 'blue', 'yellow', 'olive'],
+].map(([skin, hairStyle, hairColour, top, trousers]) =>
+  toLook({ skin, hairStyle, hairColour, top, trousers }),
+);
+
+/** Where somebody stands by a landmark: where its postcard lies in the ordinary game. */
+export function spotBy(place: string): Position | undefined {
+  // The postcard lies in a corner of the theatre, where a person would stand in the way.
+  if (place === 'theatre') return { x: 105, y: -208 };
+  return postcards.find(({ id }) => id === place);
+}
+
+/** The people of an adventure, each by their landmark. */
+export const adventureResidents = ({ people }: Adventure): readonly Resident[] =>
+  people.flatMap(({ id, name, place }, index) => {
+    const spot = spotBy(place);
+    const look = looks[index % looks.length];
+    if (!spot || !look) return [];
+    // "Pola, kucharka" is called "Pola" where there is little room.
+    const shortName = name.split(',')[0] ?? name;
+    const { x, y } = spot;
+    return [{ id, name, shortName, action: adventureTexts.talk(shortName), look, x, y }];
+  });
+
+/** The puzzle of a step with the clues this player may see. */
+export function puzzleOf(step: AdventureStep, role: Role): Puzzle {
+  const notes = [...cluesFor(step, role), ...(role === 'solo' ? [] : [adventureTexts.compare])];
+  return { ...step.puzzle, notes };
+}
+
+export function adventureDialogue(
+  { adventure, done }: AdventureGame,
+  { id, name }: Resident,
+): Dialogue {
+  const step = adventure.steps[done];
+  if (!step) return { speaker: name, lines: [adventureTexts.thanks] };
+  const lines = step.person === id ? step.says : [adventureTexts.notNow(step.goal)];
+  return { speaker: name, lines };
+}
+
 /**
- * Tells the author what to correct. The names of fields stay as they are in the file, because the
+ * Tells the author what to correct. It never quotes the file: its texts could pretend to be orders
+ * for the AI that gets this description. The names of fields stay as they are in the file, because the
  * author often passes this text to the AI that has written it.
  */
 export function describeProblem({ at, reason }: AdventureProblem): string {
-  const place = describePath(at);
+  const place = describePath(at) || (reason.type === 'unknown-field' ? 'cały plik' : '');
   const what = describeReason(reason);
   return `${place ? `${place}: ${what}` : what}.`;
 }
@@ -100,7 +177,7 @@ function describeReason(reason: AdventureReason): string {
     case 'missing':
       return 'brakuje tego pola albo jest puste';
     case 'unknown-field':
-      return 'gra nie zna tego pola, usuń je';
+      return `usuń dodatkowe pola, zostaw tylko: ${reason.known.join(', ')}`;
     case 'repeated':
       return 'to się powtarza, a każde musi być inne';
     case 'expected':

@@ -76,7 +76,9 @@ To change what residents say, edit the file of their quest. Claims about the rea
 
 ## Adventures from files
 
-`src/core/adventure.ts` reads an adventure that a teacher or a parent has written, often with the help of an AI. It trusts nothing in the file and lists every mistake, and `src/content/adventure.ts` describes each one in Polish for the author. `src/core/foreign-text.ts` says what no text from outside may contain. People of an adventure stand by the landmarks with postcards, so an id of a postcard can never be renamed. `src/ui/adventure-screen.ts` opens the file, and shows its answers only after a warning. The feature is not finished, so no button leads to that screen, only the address `graj.html#przygoda`. See [the decision](adr/0010-adventures-from-files.md).
+`src/core/adventure.ts` reads an adventure that a teacher or a parent has written, often with the help of an AI. It trusts nothing in the file and lists every mistake, and `src/content/adventure.ts` describes each one in Polish for the author. `src/core/foreign-text.ts` says what no text from outside may contain. People of an adventure stand by the landmarks with postcards, so an id of a postcard can never be renamed. `src/play-adventure.ts` plays it in the ordinary city, with its opponents and food but without its quests, chests and cellars. `src/core/adventure-game.ts` keeps how far the players have got in a save of its own, together with a copy of the hero, and nothing is ever written back to the ordinary save. Two players on two devices choose to be A or B and see different clues; the devices do not talk to each other, so the players have to.
+
+`src/ui/adventure-screen.ts` opens the file, and shows its answers only after a warning. The feature is not finished, so no button leads to that screen, only the address `graj.html#przygoda`. See [the decision](adr/0010-adventures-from-files.md).
 
 ## Map and the way to a mission
 

@@ -2173,6 +2173,11 @@ dialog.chess {
   overflow-wrap: anywhere;
 }
 
+.tracker .note {
+  color: #c3bda9;
+  font-size: 0.8125rem;
+}
+
 .foreign {
   padding: 0.5rem;
   border: 2px dashed #c3bda9;

@@ -1,4 +1,5 @@
 import { gearTexts, itemTexts, ownedItems } from './content/items';
+import { outfitOf } from './content/outfit';
 import { heroLevel } from './content/progress';
 import { betterNetTips, firstAidTips, heroTexts, netTips } from './content/skills';
 import type { FightEvent, HeroPowers } from './core/combat';
@@ -10,7 +11,6 @@ import {
   type Gear,
   type ItemId,
 } from './core/gear';
-import { powersOf } from './core/powers';
 import type { SaveGame } from './core/save';
 import {
   learnedSkills,
@@ -22,7 +22,7 @@ import {
   type SkillId,
 } from './core/skills';
 import { pointsLeft, puzzleHelpFrom, raiseStat, statsInUse, type Stats } from './core/stats';
-import { FIRST_TOY, type ToyId } from './core/toys';
+import type { ToyId } from './core/toys';
 import type { Game } from './game/create-game';
 import type { CollectionsState } from './ui/collections-tab';
 import type { GameTabState } from './ui/game-tab';
@@ -87,11 +87,8 @@ export function startProgress(options: ProgressOptions): Progress {
   const hasUpgraded = (skill: SkillId): boolean => upgraded().includes(skill);
   const owned = (): readonly ItemId[] => ownedItems(save());
   const gear = (): Gear => gearInUse(save().gear, owned());
-  const powers = (): HeroPowers => powersOf(skills(), gear(), stats(), upgraded());
-  const toyInHand = (): ToyId => {
-    const { toy } = save();
-    return toy && owned().includes(toy) ? toy : FIRST_TOY;
-  };
+  const powers = (): HeroPowers => outfitOf(save()).powers;
+  const toyInHand = (): ToyId => outfitOf(save()).toy;
 
   const take = (toy: ToyId): void => {
     keep({ toy });
