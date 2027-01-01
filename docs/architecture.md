@@ -20,10 +20,10 @@ flowchart TD
 | Layer         | Responsibility                                                        | Must not use                      |
 | ------------- | --------------------------------------------------------------------- | --------------------------------- |
 | `src/core`    | Rules and calculations as plain functions and data                    | Phaser, the browser, other layers |
-| `src/content` | Texts, quests, dialogues and puzzles                                  | Phaser, `game`, `ui`              |
-| `src/ui`      | Text panels and menus in HTML                                         | Phaser, `game`                    |
+| `src/content` | Texts, quests, dialogues and puzzles                                  | Phaser, `game`, `ui`, `storage`   |
+| `src/ui`      | Text panels and menus in HTML                                         | Phaser, `game`, `storage`         |
 | `src/storage` | Keeping saves in the browser and in files                             | Phaser, `game`, `ui`, `content`   |
-| `src/game`    | Drawing the city, input, sound                                        | `ui`                              |
+| `src/game`    | Drawing the city and input                                            | `ui`, `storage`                   |
 | `src/site`    | The home page and the pages for adults, see [The website](website.md) | Phaser, `game`, `ui`              |
 
 `eslint.config.js` enforces the last column, so a forbidden import fails the build.
@@ -197,6 +197,12 @@ A map holds numbers of tiles in `tiles.png`, so the two must come from the same 
 | Unit    | Vitest     | `src/core` and the save store with a coverage threshold, and the city builder |
 | Browser | Playwright | The production build at desktop and phone sizes, in Chromium                  |
 
-`tests/e2e/whole-quest.spec.ts` plays the first quest from the title screen to the end with the keyboard, including the walk between places and the fight. `tests/e2e/cellar.spec.ts` does the same with the second quest. They take minutes, so they run only at desktop size. Shorter tests cover the same steps on a phone. On GitHub they have a machine of their own, next to the one for the other browser tests.
+`tests/e2e/whole-quest.spec.ts` plays the first quest from the title screen to the end with the keyboard, including the walk between places and the fight. `tests/e2e/cellar.spec.ts` does the same with the second quest. They take minutes, so they run only at desktop size. Shorter tests cover the same steps on a phone. On GitHub they have a machine of their own, next to the two that share the other browser tests.
 
 Safari and Firefox are not covered automatically yet.
+
+GitHub's machines can be half as fast as usual, so a test that passes here may run out of time there. Three habits prevent that:
+
+- Give a long browser test `test.slow()`.
+- Lead the hero from inside the page with `tests/e2e/route.ts`, not with key presses timed from outside.
+- Check messages with `expectMessage` from `tests/e2e/cellars.ts`, because the end of a fight can replace one before the test has seen it.

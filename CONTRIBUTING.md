@@ -5,6 +5,9 @@
 3. Run `npm run check` and `npm run test:e2e`. The first also runs by itself before every push.
 4. Update `CHANGELOG.md` when players or developers would notice the change. When players would, also add a line to `news` in `src/content/site.ts`.
 5. Open a pull request that says what changed and why. It merges when CI is green.
+6. A merge to `main` publishes the game by itself. Wait for the deploy job and look at [the live game](https://rpgora.cowzg.pl). To take a release back, merge a revert.
+
+The server has refused browsers that call themselves `HeadlessChrome`, so look at the live game with Playwright's `devices['Desktop Chrome']`. It also drops some connections from cloud machines: try again before you look for a mistake. If only the deploy job fails for that reason, run that job again.
 
 ## Conventions
 

@@ -2,11 +2,18 @@
 
 [![CI](https://github.com/zielonagoraIT/RPGora/actions/workflows/ci.yml/badge.svg)](https://github.com/zielonagoraIT/RPGora/actions/workflows/ci.yml)
 
-RPGóra is a tile-based browser RPG for children aged 8 to 14, set on the real map of Zielona Góra in Poland. Players will walk the old town at a scale of one tile per metre, solve puzzles and uncover the city's history. The game is in Polish, runs without accounts or installation, and keeps progress in the player's own browser.
+RPGóra is a tile-based browser RPG for children aged 8 to 14, set on the real map of Zielona Góra in Poland. Players walk real streets at a scale of one tile per metre, solve puzzles and uncover the city's history. The game is in Polish, runs without accounts or installation, and keeps progress in the player's own browser.
 
 ## Status
 
-You can walk through 400 by 540 metres of the old town, from the market square along the promenade to the museum, with a keyboard, a mouse or a joystick on a touch screen. You create your own hero, and the game remembers you and your place in the city. Cheeky pigeons and pushy messages get in the way, and soap bubbles, a boomerang and foam darts make them give up. The first quest, about a clock that lost an hour, leads from the market square to an old tower and can be played to the end. Two residents at the market square teach chess with short tasks and play whole games on two levels.
+The game is an early beta, live at [rpgora.cowzg.pl](https://rpgora.cowzg.pl). It can be played to the end with a keyboard, a mouse or a joystick on a touch screen.
+
+- **City:** two districts joined by a bus, the old town (400 by 540 metres) and Wine Hill, with five cellars to explore below the old town.
+- **Quests:** nine, in almost any order, with puzzles on two levels for ages 8 to 10 and 11 to 14. Little scenes on the streets, chests and chess with two residents fill the time between them.
+- **Hero:** created by the player, with nine levels, four statistics, four skills and a backpack of things won for certain, never by chance.
+- **Combat:** make-believe. Soap bubbles and other toys make pigeons, rats, ghosts and pushy messages give up.
+
+So far only automated tests have checked how difficult it is. Trials with children come next. What is planned after that is in `plans` in [`src/content/site.ts`](src/content/site.ts), and the home page shows the same list.
 
 ## Run it
 
@@ -33,7 +40,7 @@ The game is written by [Claude Code](https://claude.com/claude-code), an AI codi
 
 - [Architecture](docs/architecture.md): the layers and how the rules between them are enforced
 - [The city map](docs/city-map.md): how OpenStreetMap becomes tiles, and how to add a district
-- [The website](docs/website.md): the home page, the page for parents, and how they stay true
+- [The website](docs/website.md): the home page, the pages for parents and schools, and how they stay true
 - [Historical facts](docs/facts.md): what the game says about the real city, and the sources
 - [Decisions](docs/adr): what was chosen, why, and what it costs
 - [Contributing](CONTRIBUTING.md): how a change gets in
