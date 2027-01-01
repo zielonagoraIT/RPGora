@@ -24,6 +24,8 @@ export interface QuestOverlay {
 }
 
 export interface QuestOverlayOptions {
+  /** Stays at the bottom of the goal all the time. */
+  readonly note?: string;
   readonly onMap: () => void;
   readonly onPhone: () => void;
   readonly onUse: () => void;
@@ -32,7 +34,7 @@ export interface QuestOverlayOptions {
 /** What is on the screen while walking: the goal at the top and the talk button at the bottom. */
 export function showQuestOverlay(
   root: HTMLElement,
-  { onMap, onPhone, onUse }: QuestOverlayOptions,
+  { note, onMap, onPhone, onUse }: QuestOverlayOptions,
 ): QuestOverlay {
   const goal = element('p');
   const direction = element('p', { className: 'direction' });
@@ -47,6 +49,7 @@ export function showQuestOverlay(
   map.hidden = true;
   const way = element('div', {}, direction, compass, phone);
   const tracker = element('section', { className: 'tracker' }, goal, map, way);
+  if (note) tracker.append(element('p', { className: 'note', text: note }));
   tracker.setAttribute('aria-label', questTexts.tracker);
 
   const action = element('span');

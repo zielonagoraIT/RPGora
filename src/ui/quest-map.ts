@@ -1,6 +1,6 @@
 import { busStops } from '../content/bus';
 import { districtOf, districts } from '../content/districts';
-import { missionTexts, type Mission, type MissionId } from '../content/missions';
+import { missionTexts, type Mission } from '../content/missions';
 import { cellars } from '../content/underground';
 import { nearestOnFoot, nextStop, wayTo } from '../content/ways';
 import type { Position } from '../core/city-map';
@@ -17,11 +17,16 @@ export interface KnownPlace extends Position {
   readonly name: string;
 }
 
+/** A mission of the city, or an adventure from a file. */
+export type MapMission = Omit<Mission, 'id'> & { readonly id: string };
+
 export interface QuestMapOptions {
+  /** Instead of the number of finished missions. */
+  readonly title?: string;
   readonly hero: Position;
-  readonly missions: readonly Mission[];
-  readonly chosen: () => MissionId | undefined;
-  readonly onChoose: (mission: MissionId) => void;
+  readonly missions: readonly MapMission[];
+  readonly chosen: () => string | undefined;
+  readonly onChoose: (mission: string) => void;
   /** Where the hero has already been and can go at once. */
   readonly known: readonly KnownPlace[];
   /** Called just before the window closes. */
@@ -48,7 +53,7 @@ export function showQuestMap(root: HTMLElement, options: QuestMapOptions): void 
   let zoom = 2;
   let middle: Position = hero;
 
-  const current = (): Mission | undefined => missions.find(({ id }) => id === chosen());
+  const current = (): MapMission | undefined => missions.find(({ id }) => id === chosen());
   let touched = missionSigns()[0]?.key;
 
   const stage = element('div', { className: 'map-stage' });
@@ -75,7 +80,9 @@ export function showQuestMap(root: HTMLElement, options: QuestMapOptions): void 
   );
 
   const window = openGameWindow(root, {
-    title: missionTexts.title(missions.filter(({ done }) => done).length, missions.length),
+    title:
+      options.title ??
+      missionTexts.title(missions.filter(({ done }) => done).length, missions.length),
     close: missionTexts.close,
     onClosed,
     first: districts.indexOf(district),

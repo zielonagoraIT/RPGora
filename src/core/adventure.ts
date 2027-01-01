@@ -40,7 +40,8 @@ export type Path = readonly (string | number)[];
 
 export type AdventureReason =
   | { readonly type: 'not-json' | 'not-adventure' | 'newer-version' | 'too-large' }
-  | { readonly type: 'missing' | 'unknown-field' | 'repeated' }
+  | { readonly type: 'missing' | 'repeated' }
+  | { readonly type: 'unknown-field'; readonly known: readonly string[] }
   | { readonly type: 'expected'; readonly what: 'text' | 'list' | 'object' | 'yes-no' }
   | { readonly type: 'number' | 'count'; readonly least: number; readonly most: number }
   | { readonly type: 'too-long'; readonly most: number }
@@ -66,12 +67,17 @@ const FORMAT = 'rpgora-adventure';
 export const MAX_ADVENTURE_LENGTH = 100_000;
 /** More would only hide the first ones. */
 const MAX_PROBLEMS = 20;
-/** An unknown field is named in the message, and its name can be anything. */
-const MAX_FIELD_NAME = 30;
 
-const NAME = 40;
-const LINE = 200;
-const OPTION = 80;
+/** In characters. The prompt for authors quotes these, so that an AI keeps to them. */
+export const TEXT_LIMITS = {
+  title: 60,
+  subject: 80,
+  name: 40,
+  goal: 100,
+  line: 200,
+  label: 40,
+  option: 80,
+} as const;
 const LINES = [1, 4] as const;
 const KINDS = ['number', 'one', 'many'] as const;
 
@@ -102,6 +108,28 @@ export function parseAdventure(text: string, places: readonly string[]): ParsedA
   return problems.length > 0 ? { ok: false, problems } : { ok: true, adventure };
 }
 
+/**
+ * Finds the adventure in an answer of an AI, which likes to add a sentence or a frame of its own.
+ * What is found goes through the same checks as a file.
+ */
+export function parsePastedAdventure(text: string, places: readonly string[]): ParsedAdventure {
+  const [first, last] = [text.indexOf('{'), text.lastIndexOf('}')];
+  return parseAdventure(first < 0 ? text : text.slice(first, last + 1), places);
+}
+
+/** The text of a file that reads back as the same adventure. */
+export function serialiseAdventure({ steps, ...rest }: Adventure): string {
+  return JSON.stringify({
+    format: FORMAT,
+    version: ADVENTURE_VERSION,
+    ...rest,
+    steps: steps.map(({ puzzle, cluesA, cluesB, ...step }) => ({
+      ...step,
+      puzzle: { ...puzzle, cluesA, cluesB },
+    })),
+  });
+}
+
 /** Refuses the file as a whole, before anything in it could be read. */
 export function refuseAdventure(
   type: 'not-json' | 'not-adventure' | 'newer-version' | 'too-large',
@@ -123,8 +151,8 @@ class Reader {
       ['format', 'version', 'title', 'subject', 'minutes', 'intro', 'people', 'steps', 'ending'],
     );
     const adventure: Adventure = {
-      title: this.text(data.title, ['title'], 60),
-      subject: this.text(data.subject, ['subject'], 80),
+      title: this.text(data.title, ['title'], TEXT_LIMITS.title),
+      subject: this.text(data.subject, ['subject'], TEXT_LIMITS.subject),
       minutes: this.minutes(data.minutes, ['minutes']),
       intro: this.lines(data.intro, ['intro']),
       people: this.list(data.people, ['people'], [1, places.length], (item, at) =>
@@ -141,7 +169,7 @@ class Reader {
     const data = this.fields(value, at, ['id', 'name', 'place']);
     return {
       id: this.id(data.id, [...at, 'id']),
-      name: this.text(data.name, [...at, 'name'], NAME),
+      name: this.text(data.name, [...at, 'name'], TEXT_LIMITS.name),
       place: this.oneOf(data.place, [...at, 'place'], places) ?? '',
     };
   }
@@ -151,7 +179,7 @@ class Reader {
     return {
       id: this.id(data.id, [...at, 'id']),
       person: this.id(data.person, [...at, 'person']),
-      goal: this.text(data.goal, [...at, 'goal'], 100),
+      goal: this.text(data.goal, [...at, 'goal'], TEXT_LIMITS.goal),
       says: this.lines(data.says, [...at, 'says']),
       ...this.puzzle(data.puzzle, [...at, 'puzzle']),
     };
@@ -167,8 +195,8 @@ class Reader {
       ...['cluesA', 'cluesB', 'hints', 'explanation'],
     ]);
     const texts = {
-      title: this.text(data.title, [...at, 'title'], 60),
-      question: this.text(data.question, [...at, 'question'], LINE),
+      title: this.text(data.title, [...at, 'title'], TEXT_LIMITS.title),
+      question: this.text(data.question, [...at, 'question'], TEXT_LIMITS.line),
       hints: this.lines(data.hints, [...at, 'hints'], [1, 3]),
       explanation: this.lines(data.explanation, [...at, 'explanation']),
     };
@@ -178,7 +206,7 @@ class Reader {
         : {
             kind: 'number',
             ...texts,
-            label: kind ? this.text(data.label, [...at, 'label'], NAME) : '',
+            label: kind ? this.text(data.label, [...at, 'label'], TEXT_LIMITS.label) : '',
             answer: kind ? this.answer(data.answer, [...at, 'answer']) : '',
           };
     return {
@@ -195,7 +223,10 @@ class Reader {
       if (this.isThere(data.right, [...place, 'right']) && typeof data.right !== 'boolean') {
         this.note([...place, 'right'], { type: 'expected', what: 'yes-no' });
       }
-      return { text: this.text(data.text, [...place, 'text'], OPTION), right: data.right === true };
+      return {
+        text: this.text(data.text, [...place, 'text'], TEXT_LIMITS.option),
+        right: data.right === true,
+      };
     });
     // Counting makes sense only when every option could be read.
     if (this.problems.length > before) return options;
@@ -308,7 +339,7 @@ class Reader {
   }
 
   private lines(value: unknown, at: Path, count: readonly [number, number] = LINES) {
-    return this.list(value, at, count, (item, place) => this.text(item, place, LINE));
+    return this.list(value, at, count, (item, place) => this.text(item, place, TEXT_LIMITS.line));
   }
 
   private list<Item>(
@@ -340,10 +371,8 @@ class Reader {
   }
 
   private onlyFields(data: Fields, at: Path, known: readonly string[]): void {
-    for (const name of Object.keys(data)) {
-      if (known.includes(name)) continue;
-      this.note([...at, name.slice(0, MAX_FIELD_NAME)], { type: 'unknown-field' });
-    }
+    if (Object.keys(data).every((name) => known.includes(name))) return;
+    this.note(at, { type: 'unknown-field', known });
   }
 
   private isThere(value: unknown, at: Path): boolean {

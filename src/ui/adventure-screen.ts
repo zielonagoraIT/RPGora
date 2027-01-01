@@ -1,17 +1,25 @@
+import { adventurePrompt } from '../content/adventure-prompt';
 import { adventureTexts as texts, describeProblem, placeName } from '../content/adventure';
 import type { Adventure, AdventureStep, ParsedAdventure } from '../core/adventure';
+import { ROLES, type Role } from '../core/adventure-game';
 import { closeBar, closeButton, openDialog } from './dialog';
 import { button, element, notice, showPanel } from './dom';
 import { filePicker } from './file-picker';
 
 export interface AdventurePickerOptions {
   readonly onFile: (file: File) => Promise<ParsedAdventure>;
+  /** Reads what an author has pasted from an AI. */
+  readonly onPaste: (text: string) => ParsedAdventure;
+  readonly onSaveFile: (adventure: Adventure) => void;
   readonly onBack: () => void;
+  readonly onStart: (adventure: Adventure, role: Role) => void;
+  /** An adventure begun before and not finished. */
+  readonly saved?: { readonly title: string; readonly onContinue: () => void } | undefined;
 }
 
 /** Asks for a file with an adventure, then shows the adventure or what is wrong with the file. */
 export function showAdventurePicker(root: HTMLElement, options: AdventurePickerOptions): void {
-  const { onFile, onBack } = options;
+  const { onFile, onPaste, onSaveFile, onBack, onStart, saved } = options;
   const open = async (file: File): Promise<void> => {
     const parsed = await onFile(file);
     if (parsed.ok) showReady(parsed.adventure);
@@ -19,17 +27,65 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
   };
   const back = (): HTMLButtonElement => button(texts.back, onBack);
 
-  function showReady(adventure: Adventure): void {
+  /** For adults: the prompt to copy, and a place for what the AI has answered. */
+  function showCreate(): void {
     const message = notice();
+    const prompt = element('pre', { text: adventurePrompt });
+    prompt.tabIndex = 0;
+    const whole = element(
+      'details',
+      { className: 'prompt' },
+      element('summary', { text: texts.showPrompt }),
+      prompt,
+    );
+    const copy = button(
+      texts.copyPrompt,
+      () => {
+        void copyText(adventurePrompt).then((copied) => {
+          message.textContent = copied ? texts.copied : texts.notCopied;
+          // Somebody who has to copy by hand needs to see it.
+          if (!copied) whole.open = true;
+        });
+      },
+      'primary',
+    );
+    const answer = element('textarea');
+    answer.rows = 4;
+    answer.spellcheck = false;
+    const check = button(texts.checkPasted, () => {
+      const parsed = onPaste(answer.value);
+      if (parsed.ok) showReady(parsed.adventure, true);
+      else showProblems(parsed.problems.map(describeProblem), true);
+    });
+    const panel = element(
+      'section',
+      { className: 'panel' },
+      closeBar(back()),
+      element('h2', { text: texts.create }),
+      element('ol', { className: 'notes' }, ...texts.howTo.map((text) => element('li', { text }))),
+      element('p', { className: 'foreign', text: texts.noNames }),
+      element('div', { className: 'actions' }, copy),
+      message,
+      whole,
+      element('label', { className: 'paste' }, element('span', { text: texts.pasteHere }), answer),
+      element('div', { className: 'actions' }, check),
+    );
+    showPanel(root, panel, copy);
+  }
+
+  function showReady(adventure: Adventure, isMine = false): void {
     const start = button(
       texts.start,
       () => {
-        message.textContent = texts.notYet;
+        showRoles(adventure);
       },
       'primary',
     );
     const about = button(texts.about, () => {
       showAbout(root, adventure);
+    });
+    const saveFile = button(texts.saveFile, () => {
+      onSaveFile(adventure);
     });
     const panel = element(
       'section',
@@ -40,14 +96,32 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
       element(
         'div',
         { className: 'actions' },
-        ...[start, about, ...filePicker(texts.openOther, open), back()],
+        ...[start, about],
+        ...(isMine ? [saveFile] : filePicker(texts.openOther, open)),
+        back(),
       ),
-      message,
+      ...(isMine ? [element('p', { className: 'hint', text: texts.nextSteps })] : []),
     );
     showPanel(root, panel, start);
   }
 
-  function showProblems(problems: readonly string[]): void {
+  function showRoles(adventure: Adventure): void {
+    const roles = ROLES.map((role) =>
+      button(texts.roles[role], () => {
+        onStart(adventure, role);
+      }),
+    );
+    const panel = element(
+      'section',
+      { className: 'panel' },
+      element('h2', { text: texts.who }),
+      element('p', { text: texts.whoHint }),
+      element('div', { className: 'actions' }, ...roles),
+    );
+    showPanel(root, panel, roles[0]);
+  }
+
+  function showProblems(problems: readonly string[], isPasted = false): void {
     const list = element(
       'ul',
       { className: 'notes' },
@@ -60,7 +134,9 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
         message.textContent = copied ? texts.copied : texts.notCopied;
       });
     });
-    const [openOther, ...input] = filePicker(texts.openOther, open, 'primary');
+    const [openOther, ...input] = isPasted
+      ? [button(texts.pasteAgain, showCreate, 'primary')]
+      : filePicker(texts.openOther, open, 'primary');
     const panel = element(
       'section',
       { className: 'panel' },
@@ -81,8 +157,15 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
     'section',
     { className: 'panel' },
     element('h2', { text: texts.heading }),
-    element('p', { text: texts.pick }),
-    element('div', { className: 'actions' }, ...filePicker(texts.open, open, 'primary'), back()),
+    element('p', { text: saved ? texts.saved(saved.title) : texts.pick }),
+    element(
+      'div',
+      { className: 'actions' },
+      ...(saved ? [button(texts.goOn, saved.onContinue, 'primary')] : []),
+      ...filePicker(saved ? texts.openOther : texts.open, open, saved ? '' : 'primary'),
+      button(texts.create, showCreate),
+      back(),
+    ),
   );
   showPanel(root, panel);
 }
@@ -90,6 +173,21 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
 const isThere = (item: HTMLElement | undefined): item is HTMLElement => item !== undefined;
 
 const foreignLabel = (): HTMLElement => element('p', { className: 'foreign', text: texts.foreign });
+
+/** Asks first, because the button is easy to touch by accident. */
+export function confirmEnd(
+  root: HTMLElement,
+  { onEnd, onClosed }: { readonly onEnd: () => void; readonly onClosed: () => void },
+): void {
+  const dialog = openDialog(root, onClosed);
+  const stay = closeButton(dialog, texts.stay);
+  dialog.append(
+    foreignLabel(),
+    element('p', { text: texts.endQuestion }),
+    element('div', { className: 'actions' }, stay, button(texts.end, onEnd)),
+  );
+  stay.focus();
+}
 
 /** False when the browser forbids it, for example on a page without HTTPS. */
 async function copyText(text: string): Promise<boolean> {

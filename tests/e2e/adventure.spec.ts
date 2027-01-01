@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { adventurePrompt } from '../../src/content/adventure-prompt';
 import { exampleAdventure } from '../example-adventure';
 
 async function openFile(page: Page, text: string): Promise<void> {
@@ -53,4 +54,32 @@ test('players do not see an unfinished feature', async ({ page }) => {
   await page.getByRole('button', { name: 'Wróć' }).click();
   await expect(page.getByRole('button', { name: 'Nowa gra' })).toBeVisible();
   await expect(page.getByText(/przygod/i)).toHaveCount(0);
+});
+
+test('an adult copies the prompt, pastes the answer and saves a file for the class', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Stwórz przygodę' }).click();
+  await page.getByRole('button', { name: 'Skopiuj prompt' }).click();
+  await expect(page.getByText('Skopiowane.')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(adventurePrompt);
+
+  const answer = page.getByLabel('Odpowiedź AI');
+  await answer.fill(withTitle('Napisz na ala@example.com'));
+  await page.getByRole('button', { name: 'Sprawdź przygodę' }).click();
+  await expect(page.getByText('title: usuń adres strony')).toBeVisible();
+  await page.getByRole('button', { name: 'Wklej poprawioną' }).click();
+
+  await answer.fill(`Oto plik:\n${withTitle('Poprawiona')}`);
+  await page.getByRole('button', { name: 'Sprawdź przygodę' }).click();
+  await expect(page.getByRole('heading', { name: 'Poprawiona' })).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  const path = await (await download).path();
+  await page.getByRole('button', { name: 'Wróć' }).click();
+  await page.goto('/graj.html?again#przygoda');
+  await page.locator('input[type=file]').setInputFiles(path);
+  await expect(page.getByRole('heading', { name: 'Poprawiona' })).toBeVisible();
 });
