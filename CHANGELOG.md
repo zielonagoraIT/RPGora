@@ -87,6 +87,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Fixed
 
+- After a release, browsers could keep showing the old game for hours or days. The game now notices a newer version at the start and on coming back to the tab, and reloads itself without losing progress.
+- The last button of a conversation says what comes next, "Rozwiąż zagadkę" or "Wejdź do środka", instead of "Zamknij".
 - A resident, a lamp or another small thing in the way no longer stops the hero, who walks around it while a direction is held.
 - Roofs, stalls and street lamps no longer come out in pieces after an update. A browser could keep an old picture of the city and use it with a new map; every city file now has a fingerprint in its address.
 - On a small phone the button for talking no longer covers the hero and blocks walking.

@@ -14,6 +14,8 @@ export interface DialogueOptions {
   readonly look?: HeroLook | undefined;
   /** Asked after the last line. Without choices a plain button ends the conversation. */
   readonly ending?: { readonly question: string; readonly choices: readonly DialogueChoice[] };
+  /** What the last button says when something follows the conversation. */
+  readonly finish?: string | undefined;
   /** Questions the player may ask at the end, one after another, with lines for the answers. */
   readonly asides?: readonly { readonly question: string; readonly lines: readonly string[] }[];
   /** Called once the player has read everything, but not when they leave early. */
@@ -26,7 +28,14 @@ export interface DialogueOptions {
 export function showDialogue(
   root: HTMLElement,
   { speaker, lines }: Dialogue,
-  { look, ending, asides = [], onRead, onClosed }: DialogueOptions,
+  {
+    look,
+    ending,
+    finish: finishText = questTexts.finish,
+    asides = [],
+    onRead,
+    onClosed,
+  }: DialogueOptions,
 ): void {
   const dialog = openDialog(root, onClosed);
   const text = element('p', { className: 'line' });
@@ -62,7 +71,7 @@ export function showDialogue(
     } else {
       const next = last
         ? button(
-            questTexts.finish,
+            finishText,
             () => {
               finish();
             },

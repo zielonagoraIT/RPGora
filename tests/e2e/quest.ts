@@ -38,9 +38,16 @@ export async function use(page: Page, action: string): Promise<void> {
   await readToEnd(page);
 }
 
+/** The button under the last line. It says what follows, so its name differs. */
+export async function finish(page: Page): Promise<void> {
+  await page.getByRole('dialog').getByRole('button', { name: FINISH }).click();
+}
+
+const FINISH = /^(Zamknij|Rozwiąż zagadkę|Wejdź do środka)$/;
+
 export async function talk(page: Page, action: string): Promise<void> {
   await use(page, action);
-  await page.getByRole('button', { name: 'Zamknij' }).click();
+  await finish(page);
 }
 
 export async function answer(page: Page, options: readonly string[]): Promise<void> {

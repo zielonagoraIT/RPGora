@@ -3,6 +3,7 @@ import { createGame } from './game/create-game';
 import { startPlay } from './play';
 import { downloadSave, readSaveFile } from './storage/save-file';
 import { createSaveStore } from './storage/save-store';
+import { watchForUpdates } from './storage/updates';
 import { showHeroCreator } from './ui/hero-creator';
 import { showMapSource } from './ui/map-source';
 import { showReplaceWarning } from './ui/replace-warning';
@@ -13,6 +14,7 @@ const ui = requireElement('ui');
 const gameElement = requireElement('game');
 const game = createGame(gameElement);
 const saves = createSaveStore(() => window.localStorage);
+let playing = false;
 
 function requireElement(id: string): HTMLElement {
   const element = document.getElementById(id);
@@ -78,6 +80,7 @@ function confirmReplacing(saved: SaveGame | undefined, proceed: () => void): voi
 }
 
 function play(save: SaveGame): void {
+  playing = true;
   startPlay({ save, saves, game, gameElement, ui });
 }
 
@@ -85,3 +88,8 @@ function play(save: SaveGame): void {
 if (location.hash === '#start') start();
 else openTitle();
 showMapSource(document.body);
+watchForUpdates(() => {
+  // Every step is saved, so whoever is playing goes on from the same place.
+  if (playing) history.replaceState(null, '', '#start');
+  location.reload();
+});

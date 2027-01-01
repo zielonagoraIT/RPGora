@@ -61,7 +61,7 @@ test('the whole first quest can be played from the title screen to the end', asy
   await answer(page, ['3:00']);
   await page.getByRole('button', { name: 'Dalej' }).click();
   await readToEnd(page);
-  await page.getByRole('button', { name: 'Zamknij' }).click();
+  await page.getByRole('button', { name: 'Rozwiąż zagadkę' }).click();
   await answer(page, ['Ktoś przebrany']);
   await page.getByRole('button', { name: 'Dalej' }).click();
   await answer(page, ['5 minut', 'Podaj hasło', 'ratvsz']);
@@ -73,7 +73,7 @@ test('the whole first quest can be played from the title screen to the end', asy
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Dalej' }).click();
   await readToEnd(page);
-  await page.getByRole('button', { name: 'Zamknij' }).click();
+  await page.getByRole('button', { name: 'Wejdź do środka' }).click();
 
   await defeatImpostor(page);
   // The chameleon tells it in the tower. Only then does the hero come out.

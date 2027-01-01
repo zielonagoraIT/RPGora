@@ -43,7 +43,7 @@ test.describe('the clock quest', () => {
 
     // Halina asks the next question at once.
     await readToEnd(page);
-    await page.getByRole('button', { name: 'Zamknij' }).click();
+    await page.getByRole('button', { name: 'Rozwiąż zagadkę' }).click();
     await answer(page, ['Ktoś przebrany']);
     await expect(page.getByText('w dwóch miejscach naraz')).toBeVisible();
     await page.getByRole('button', { name: 'Dalej' }).click();
@@ -80,7 +80,7 @@ test.describe('the clock quest', () => {
     await answer(page, ['zegar stanął o 3:00']);
     await page.getByRole('button', { name: 'Dalej' }).click();
     await readToEnd(page);
-    await page.getByRole('button', { name: 'Zamknij' }).click();
+    await page.getByRole('button', { name: 'Rozwiąż zagadkę' }).click();
     await answer(page, ['Olek był', 'Pomylił imię']);
     await page.getByRole('button', { name: 'Dalej' }).click();
     await answer(page, ['5 minut', 'Potwierdź swoje hasło', '1000 zł', 'kontopomoc', 'dorosłemu']);
