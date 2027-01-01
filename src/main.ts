@@ -1,9 +1,12 @@
 import type { SaveGame } from './core/save';
+import { adventurePlaces } from './content/adventure';
 import { createGame } from './game/create-game';
 import { startPlay } from './play';
+import { readAdventureFile } from './storage/adventure-file';
 import { downloadSave, readSaveFile } from './storage/save-file';
 import { createSaveStore } from './storage/save-store';
 import { watchForUpdates } from './storage/updates';
+import { showAdventurePicker } from './ui/adventure-screen';
 import { showHeroCreator } from './ui/hero-creator';
 import { showMapSource } from './ui/map-source';
 import { showReplaceWarning } from './ui/replace-warning';
@@ -84,8 +87,20 @@ function play(save: SaveGame): void {
   startPlay({ save, saves, game, gameElement, ui });
 }
 
+/** Not finished: no button leads here yet, only the address. */
+function openAdventure(): void {
+  showAdventurePicker(ui, {
+    onFile: (file) => readAdventureFile(file, adventurePlaces),
+    onBack: () => {
+      history.replaceState(null, '', location.pathname);
+      openTitle();
+    },
+  });
+}
+
 /** The home page has its own button to start with, so its visitors skip the title screen. */
 if (location.hash === '#start') start();
+else if (location.hash === '#przygoda') openAdventure();
 else openTitle();
 showMapSource(document.body);
 watchForUpdates(() => {

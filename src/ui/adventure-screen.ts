@@ -1,0 +1,167 @@
+import { adventureTexts as texts, describeProblem, placeName } from '../content/adventure';
+import type { Adventure, AdventureStep, ParsedAdventure } from '../core/adventure';
+import { closeBar, closeButton, openDialog } from './dialog';
+import { button, element, notice, showPanel } from './dom';
+import { filePicker } from './file-picker';
+
+export interface AdventurePickerOptions {
+  readonly onFile: (file: File) => Promise<ParsedAdventure>;
+  readonly onBack: () => void;
+}
+
+/** Asks for a file with an adventure, then shows the adventure or what is wrong with the file. */
+export function showAdventurePicker(root: HTMLElement, options: AdventurePickerOptions): void {
+  const { onFile, onBack } = options;
+  const open = async (file: File): Promise<void> => {
+    const parsed = await onFile(file);
+    if (parsed.ok) showReady(parsed.adventure);
+    else showProblems(parsed.problems.map(describeProblem));
+  };
+  const back = (): HTMLButtonElement => button(texts.back, onBack);
+
+  function showReady(adventure: Adventure): void {
+    const message = notice();
+    const start = button(
+      texts.start,
+      () => {
+        message.textContent = texts.notYet;
+      },
+      'primary',
+    );
+    const about = button(texts.about, () => {
+      showAbout(root, adventure);
+    });
+    const panel = element(
+      'section',
+      { className: 'panel' },
+      element('h2', { text: adventure.title }),
+      element('p', { text: texts.subject(adventure.subject, adventure.minutes) }),
+      foreignLabel(),
+      element(
+        'div',
+        { className: 'actions' },
+        ...[start, about, ...filePicker(texts.openOther, open), back()],
+      ),
+      message,
+    );
+    showPanel(root, panel, start);
+  }
+
+  function showProblems(problems: readonly string[]): void {
+    const list = element(
+      'ul',
+      { className: 'notes' },
+      ...problems.map((text) => element('li', { text })),
+    );
+    const message = notice();
+    const copy = button(texts.copy, () => {
+      const text = [texts.copyHeading, ...problems.map((problem) => `- ${problem}`)].join('\n');
+      void copyText(text).then((copied) => {
+        message.textContent = copied ? texts.copied : texts.notCopied;
+      });
+    });
+    const [openOther, ...input] = filePicker(texts.openOther, open, 'primary');
+    const panel = element(
+      'section',
+      { className: 'panel' },
+      element('h2', { text: texts.problems }),
+      list,
+      element('p', { className: 'hint', text: texts.forAuthor }),
+      element(
+        'div',
+        { className: 'actions' },
+        ...[openOther, ...input, copy, back()].filter(isThere),
+      ),
+      message,
+    );
+    showPanel(root, panel, openOther);
+  }
+
+  const panel = element(
+    'section',
+    { className: 'panel' },
+    element('h2', { text: texts.heading }),
+    element('p', { text: texts.pick }),
+    element('div', { className: 'actions' }, ...filePicker(texts.open, open, 'primary'), back()),
+  );
+  showPanel(root, panel);
+}
+
+const isThere = (item: HTMLElement | undefined): item is HTMLElement => item !== undefined;
+
+const foreignLabel = (): HTMLElement => element('p', { className: 'foreign', text: texts.foreign });
+
+/** False when the browser forbids it, for example on a page without HTTPS. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Tells who waits in the adventure. Everything else would spoil it, so it comes after a warning. */
+function showAbout(root: HTMLElement, adventure: Adventure): void {
+  const dialog = openDialog(root, () => undefined);
+  const reveal = button(texts.reveal, () => {
+    secret.replaceChildren(
+      element('p', { className: 'hint', text: texts.check }),
+      ...section(texts.intro, adventure.intro),
+      ...adventure.steps.flatMap((step, index) => describeStep(step, index + 1)),
+      ...section(texts.ending, adventure.ending),
+    );
+    close.focus();
+  });
+  const secret = element(
+    'div',
+    { className: 'whole-adventure' },
+    element('p', { text: texts.spoiler }),
+    reveal,
+  );
+  const close = closeButton(dialog, texts.back, '');
+  dialog.append(
+    closeBar(close),
+    element('h2', { text: adventure.title }),
+    element('p', { text: texts.subject(adventure.subject, adventure.minutes) }),
+    foreignLabel(),
+    ...section(
+      texts.people,
+      adventure.people.map(({ name, place }) => texts.personAt(name, placeName(place))),
+    ),
+    secret,
+  );
+  close.focus();
+}
+
+function describeStep(step: AdventureStep, number: number): HTMLElement[] {
+  const { puzzle, goal, says, cluesA, cluesB } = step;
+  const answers =
+    puzzle.kind === 'number'
+      ? [`${puzzle.label}: ${puzzle.answer}`]
+      : puzzle.options.filter(({ right }) => right).map(({ text }) => text);
+  return [
+    element('h3', { className: 'step', text: texts.step(number, goal) }),
+    list(says),
+    ...section(texts.question, [puzzle.title, puzzle.question]),
+    ...(puzzle.kind === 'number'
+      ? []
+      : section(
+          texts.options,
+          puzzle.options.map(({ text }) => text),
+        )),
+    ...section(texts.answer, answers),
+    ...section(texts.cluesA, cluesA),
+    ...section(texts.cluesB, cluesB),
+    ...section(texts.hints, puzzle.hints),
+    ...section(texts.explanation, puzzle.explanation),
+  ];
+}
+
+const section = (heading: string, lines: readonly string[]): HTMLElement[] => [
+  element('h4', { text: heading }),
+  list(lines),
+];
+
+const list = (lines: readonly string[]): HTMLElement =>
+  element('ul', { className: 'notes' }, ...lines.map((text) => element('li', { text })));

@@ -74,6 +74,10 @@ The fourth, `src/content/fountain-quest.ts`, changes the city. `fountainScenery`
 
 To change what residents say, edit the file of their quest. Claims about the real city need an entry in [Historical facts](facts.md).
 
+## Adventures from files
+
+`src/core/adventure.ts` reads an adventure that a teacher or a parent has written, often with the help of an AI. It trusts nothing in the file and lists every mistake, and `src/content/adventure.ts` describes each one in Polish for the author. `src/core/foreign-text.ts` says what no text from outside may contain. People of an adventure stand by the landmarks with postcards, so an id of a postcard can never be renamed. `src/ui/adventure-screen.ts` opens the file, and shows its answers only after a warning. The feature is not finished, so no button leads to that screen, only the address `graj.html#przygoda`. See [the decision](adr/0010-adventures-from-files.md).
+
 ## Map and the way to a mission
 
 `src/content/missions.ts` lists everything the player can choose on the map: the quests, chess and the chests. A mission says what to do now, where, and whether it is over. The save keeps the chosen one. Without a choice, or when the chosen mission is over, `chosenMission` returns the first unfinished quest. A quest that moves on becomes the chosen one, so the goal on the screen always agrees with what just happened.

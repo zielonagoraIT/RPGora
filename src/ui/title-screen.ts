@@ -2,6 +2,7 @@ import { fileProblems, texts } from '../content/pl';
 import type { Hero } from '../core/hero';
 import type { SaveProblem } from '../core/save';
 import { button, element, notice, showPanel } from './dom';
+import { filePicker } from './file-picker';
 import { createHeroPortrait } from './hero-portrait';
 
 export interface TitleScreenOptions {
@@ -34,7 +35,7 @@ export function showTitleScreen(root: HTMLElement, options: TitleScreenOptions):
   }
   actions.append(
     button(texts.newGame, onNewGame, savedHero ? '' : 'primary'),
-    ...filePicker(async (file) => {
+    ...filePicker(texts.openFile, async (file) => {
       const problem = await onFile(file);
       message.textContent = problem ? fileProblems[problem] : '';
     }),
@@ -49,21 +50,4 @@ function savedHeroLine({ name, look }: Hero): HTMLElement {
   const portrait = createHeroPortrait();
   portrait.show(look);
   return element('p', { className: 'saved-hero' }, portrait.canvas, element('b', { text: name }));
-}
-
-/** The browser's own file input cannot be translated, so a normal button opens it. */
-function filePicker(onPick: (file: File) => Promise<void>): HTMLElement[] {
-  const input = element('input');
-  input.type = 'file';
-  input.accept = '.json,application/json';
-  input.hidden = true;
-  input.addEventListener('change', () => {
-    const file = input.files?.[0];
-    // Cleared so that picking the same file again still counts as a change.
-    if (file) void onPick(file).finally(() => (input.value = ''));
-  });
-  const open = button(texts.openFile, () => {
-    input.click();
-  });
-  return [open, input];
 }
