@@ -8,6 +8,9 @@ const executablePath = process.env.CHROMIUM_PATH;
 export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: isCI,
+  // Machines of GitHub differ in speed by half. At the usual 30 seconds a slow one failed tests that
+  // had passed on the same code minutes before.
+  timeout: isCI ? 60_000 : 30_000,
   reporter: isCI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${String(port)}`,
