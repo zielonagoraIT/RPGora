@@ -7,6 +7,7 @@ import {
   puzzleAt,
   solve,
   targets,
+  unseenClues,
   visit,
   type QuestPlan,
   type QuestState,
@@ -46,6 +47,22 @@ describe('a quest', () => {
   it('counts a repeated visit once', () => {
     const once = visitAll(newQuest, 'smith', 'guard');
     expect(visit(plan, once, 'guard')).toBe(once);
+  });
+
+  it('leads to a clue first, but lets the puzzle be solved without it', () => {
+    const withClue: QuestPlan = [
+      { id: 'open', visits: ['guard'], clues: ['board'], puzzle: { id: 'code', at: 'door' } },
+    ];
+    expect(targets(withClue, newQuest)).toEqual(['guard']);
+    const ready = visit(withClue, newQuest, 'guard');
+    expect(targets(withClue, ready)).toEqual(['board']);
+    expect(unseenClues(withClue, ready)).toEqual(['board']);
+    expect(solve(withClue, ready, 'code').done).toEqual(['open']);
+
+    const read = visit(withClue, ready, 'board');
+    expect(targets(withClue, read)).toEqual(['door']);
+    expect(unseenClues(withClue, read)).toEqual([]);
+    expect(solve(withClue, read, 'code').visited).toEqual([]);
   });
 
   it('ends after the last puzzle', () => {

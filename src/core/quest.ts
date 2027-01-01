@@ -7,6 +7,8 @@ import { LEVELS, type Level } from './puzzle';
 export interface QuestStep {
   readonly id: string;
   readonly visits: readonly string[];
+  /** Places that help with the puzzle. The way leads there first, but nobody has to go. */
+  readonly clues?: readonly string[];
   readonly puzzle?: { readonly id: string; readonly at: string };
 }
 
@@ -56,25 +58,42 @@ export function catchUp(plans: readonly QuestPlan[], state: QuestState): QuestSt
 
 /** Where the player should go now. */
 export function targets(plan: QuestPlan, state: QuestState): readonly string[] {
-  const step = currentStep(plan, state);
-  if (!step) return [];
-  const left = step.visits.filter((place) => !state.visited.includes(place));
-  return left.length === 0 && step.puzzle ? [step.puzzle.at] : left;
+  const puzzle = openPuzzle(plan, state);
+  if (!puzzle) return unvisited(currentStep(plan, state)?.visits, state);
+  const clues = unseenClues(plan, state);
+  return clues.length > 0 ? clues : [puzzle.at];
 }
 
-/** The puzzle waiting at this place, once everything before it is done. */
+const unvisited = (places: readonly string[] = [], state: QuestState): readonly string[] =>
+  places.filter((place) => !state.visited.includes(place));
+
+/** The puzzle of the current step, once everything before it is done. */
+function openPuzzle<Step extends QuestStep>(
+  plan: readonly Step[],
+  state: QuestState,
+): Step['puzzle'] | undefined {
+  const step = currentStep(plan, state);
+  return unvisited(step?.visits, state).length === 0 ? step?.puzzle : undefined;
+}
+
+/** Places that would help with the current step and have not been visited yet. */
+export function unseenClues(plan: QuestPlan, state: QuestState): readonly string[] {
+  return unvisited(currentStep(plan, state)?.clues, state);
+}
+
+/** The puzzle waiting at this place. Clues may still be unseen: some players know the answer. */
 export function puzzleAt<Step extends QuestStep>(
   plan: readonly Step[],
   state: QuestState,
   place: string,
 ): PuzzleIn<Step> | undefined {
-  const puzzle = currentStep(plan, state)?.puzzle;
-  return puzzle?.at === place && targets(plan, state).includes(place) ? puzzle.id : undefined;
+  const puzzle = openPuzzle(plan, state);
+  return puzzle?.at === place ? puzzle.id : undefined;
 }
 
 export function visit(plan: QuestPlan, state: QuestState, place: string): QuestState {
   const step = currentStep(plan, state);
-  if (!step?.visits.includes(place) || state.visited.includes(place)) return state;
+  if (!step || !placesOf(step).includes(place) || state.visited.includes(place)) return state;
   const next = { ...state, visited: [...state.visited, place] };
   const finished = !step.puzzle && targets(plan, next).length === 0;
   return finished ? finish(next, step) : next;
@@ -86,13 +105,15 @@ export function solve(plan: QuestPlan, state: QuestState, puzzle: string): Quest
   return finish(state, step);
 }
 
+const placesOf = ({ visits, clues = [] }: QuestStep): readonly string[] => [...visits, ...clues];
+
 /** Other quests may be under way too, so only what belongs to this step is forgotten. */
 function finish({ progress, ...state }: QuestState, step: QuestStep): QuestState {
   const left = Object.entries(progress ?? {}).filter(([puzzle]) => puzzle !== step.puzzle?.id);
   return {
     ...state,
     done: [...state.done, step.id],
-    visited: state.visited.filter((place) => !step.visits.includes(place)),
+    visited: state.visited.filter((place) => !placesOf(step).includes(place)),
     ...(left.length > 0 && { progress: Object.fromEntries(left) }),
   };
 }

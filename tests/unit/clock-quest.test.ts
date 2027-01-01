@@ -86,6 +86,17 @@ describe('the texts of the clock quest', () => {
   });
 });
 
+it('tells whoever has missed the board by the tower to look around', () => {
+  const door = questPlaces.find(({ id }) => id === 'tower-door');
+  if (!door) throw new Error('The tower has no door');
+  const steps = clockQuest.map(({ id }) => id);
+  const done = steps.slice(0, steps.indexOf('lock'));
+  const doorSays = (visited: string[]): string =>
+    dialogueAt(door, { level: 'easy', done, visited }, 'Łucja').lines.join(' ');
+  expect(doorSays([])).toContain('Rozejrzyj się wokół wieży');
+  expect(doorSays(['plaque'])).not.toContain('Rozejrzyj się');
+});
+
 describe.each(LEVELS)('the %s puzzles', (level) => {
   const all = [...Object.values(puzzles), ...impostorPuzzles].map((versions) => versions[level]);
 
