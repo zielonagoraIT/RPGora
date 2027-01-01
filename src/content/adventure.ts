@@ -30,6 +30,23 @@ export const adventureTexts = {
   subject: (subject: string, minutes: number) => `${subject}, około ${String(minutes)}\u00a0min`,
   start: 'Zacznij',
   about: 'O przygodzie',
+  create: 'Stwórz przygodę',
+  howTo: [
+    'Skopiuj prompt i wklej go do swojego AI.',
+    'Ustalcie razem plan. Sprawdź fakty i wyniki, bo AI się myli.',
+    'Gotową odpowiedź AI wklej poniżej.',
+  ],
+  /** Names are the most likely thing to slip into a lesson plan. */
+  noNames: 'Nie podawaj AI imion, nazwisk ani innych danych uczniów.',
+  copyPrompt: 'Skopiuj prompt',
+  showPrompt: 'Zobacz cały prompt',
+  pasteHere: 'Odpowiedź AI',
+  checkPasted: 'Sprawdź przygodę',
+  pasteAgain: 'Wklej poprawioną',
+  saveFile: 'Zapisz plik',
+  /** In this order, because the pasted text is gone once the adventure begins. */
+  nextSteps:
+    'Zapisz plik. Przejdź przygodę na próbę i dopiero wtedy wyślij plik uczniom. Wczytają go przyciskiem „Wybierz plik”.',
   saved: (title: string) => `Masz zaczętą przygodę: „${title}”.`,
   goOn: 'Graj dalej',
   who: 'Kto gra?',

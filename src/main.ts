@@ -1,10 +1,11 @@
+import { parsePastedAdventure } from './core/adventure';
 import type { AdventureGame } from './core/adventure-game';
 import type { SaveGame } from './core/save';
 import { adventurePlaces } from './content/adventure';
 import { createGame } from './game/create-game';
 import { startPlay } from './play';
 import { startAdventure } from './play-adventure';
-import { readAdventureFile } from './storage/adventure-file';
+import { downloadAdventure, readAdventureFile } from './storage/adventure-file';
 import { createAdventureStore } from './storage/adventure-store';
 import { downloadSave, readSaveFile } from './storage/save-file';
 import { createSaveStore } from './storage/save-store';
@@ -123,6 +124,10 @@ function openAdventure(): void {
       });
     },
     onFile: (file) => readAdventureFile(file, adventurePlaces),
+    onPaste: (text) => parsePastedAdventure(text, adventurePlaces),
+    onSaveFile: (adventure) => {
+      downloadAdventure(adventure, new Date());
+    },
     onBack: () => {
       history.replaceState(null, '', location.pathname);
       openTitle();

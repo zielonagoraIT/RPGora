@@ -2197,3 +2197,44 @@ dialog.chess {
   color: #d9a441;
   text-align: left;
 }
+
+.prompt {
+  margin: 0.5rem 0;
+  text-align: left;
+}
+
+.prompt summary {
+  min-height: 2.75rem;
+  line-height: 2.75rem;
+  cursor: pointer;
+}
+
+.prompt pre {
+  max-height: 40dvh;
+  margin: 0;
+  overflow: auto;
+  padding: 0.5rem;
+  background: #141926;
+  font: inherit;
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.paste {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+  text-align: left;
+}
+
+.paste textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem;
+  border: 2px solid #d9a441;
+  background: #f4ecd8;
+  color: #1d2433;
+  font: inherit;
+  resize: vertical;
+}
