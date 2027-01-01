@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  catchUp,
   currentStep,
   newQuest,
   parseQuest,
@@ -76,6 +77,20 @@ describe('a quest', () => {
     const finished: QuestState = { done: ['meet', 'ask', 'open'], visited: [] };
     const longer: QuestPlan = [...plan, { id: 'fight', visits: ['cellar'] }];
     expect(targets(longer, finished)).toEqual(['cellar']);
+  });
+
+  it('lets nobody go back when a later release puts a step in the middle', () => {
+    const longer: QuestPlan = [
+      ...plan.slice(0, 2),
+      { id: 'think', visits: [], puzzle: { id: 'who', at: 'smith' } },
+      ...plan.slice(2),
+    ];
+    const past: QuestState = { done: ['meet', 'ask', 'open'], visited: [] };
+    expect(currentStep(longer, catchUp([longer], past))).toBeUndefined();
+    const before: QuestState = { done: ['meet', 'ask'], visited: [] };
+    expect(catchUp([longer], before)).toBe(before);
+    expect(currentStep(longer, before)?.id).toBe('think');
+    expect(catchUp([longer], newQuest)).toBe(newQuest);
   });
 });
 

@@ -13,8 +13,9 @@ import { HELP_POINTS, streetScenes } from './street';
 export const stepPoints: Record<StepId, number> = {
   meet: 10,
   witnesses: 30,
-  message: 30,
-  lock: 30,
+  suspect: 20,
+  message: 20,
+  lock: 20,
   impostor: 60,
   ending: 40,
   'cellar-meet': 40,

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openGame } from './backpack';
 import { enterCity, playerPosition } from './city';
-import { answer, goTo, HALINA, talk, use } from './quest';
+import { answer, goTo, HALINA, readToEnd, talk, use } from './quest';
 
 async function meet(page: Page, level: string): Promise<void> {
   await enterCity(page);
@@ -33,12 +33,19 @@ test.describe('the clock quest', () => {
     await expect(task).toContainText('Ustal, o której stanął zegar.');
     await hearWitnesses(page);
 
-    await answer(page, ['10:30']);
+    await answer(page, ['3:15']);
     await expect(page.getByRole('alert')).toContainText('Jeszcze nie');
     await page.getByRole('button', { name: 'Podpowiedź' }).click();
-    await expect(page.getByText('Każdy z tych zegarków trzeba poprawić')).toBeVisible();
-    await answer(page, ['10:15']);
+    await expect(page.getByText('Sprawdź, czy świadkowie to potwierdzają')).toBeVisible();
+    await answer(page, ['3:00']);
     await expect(page.getByRole('heading', { name: 'Dobrze!' })).toBeVisible();
+    await page.getByRole('button', { name: 'Dalej' }).click();
+
+    // Halina asks the next question at once.
+    await readToEnd(page);
+    await page.getByRole('button', { name: 'Zamknij' }).click();
+    await answer(page, ['Ktoś przebrany']);
+    await expect(page.getByText('w dwóch miejscach naraz')).toBeVisible();
     await page.getByRole('button', { name: 'Dalej' }).click();
 
     // The message arrives by itself, and waits in the phone when the player leaves it.
@@ -70,8 +77,11 @@ test.describe('the clock quest', () => {
   test('can be finished on the harder level', async ({ page }) => {
     await meet(page, 'Trudniejsze');
     await hearWitnesses(page);
-    await page.getByLabel('Godzina i minuty').fill('1015');
-    await page.getByRole('button', { name: 'Sprawdź' }).click();
+    await answer(page, ['zegar stanął o 3:00']);
+    await page.getByRole('button', { name: 'Dalej' }).click();
+    await readToEnd(page);
+    await page.getByRole('button', { name: 'Zamknij' }).click();
+    await answer(page, ['Olek był', 'Pomylił imię']);
     await page.getByRole('button', { name: 'Dalej' }).click();
     await answer(page, ['5 minut', 'Potwierdź swoje hasło', '1000 zł', 'kontopomoc', 'dorosłemu']);
     await page.getByRole('button', { name: 'Dalej' }).click();
@@ -99,7 +109,7 @@ test.describe('the clock quest', () => {
     await window.getByRole('button', { name: 'Zmień na łatwiejsze' }).click();
     await window.getByRole('button', { name: 'Wróć do gry' }).click();
     await talk(page, 'Porozmawiaj z panią Haliną');
-    await expect(page.getByLabel('10:15')).toBeVisible();
+    await expect(page.getByLabel('3:00')).toBeVisible();
     await expect(page.getByText('śpieszy się o 15 minut')).toBeVisible();
   });
 

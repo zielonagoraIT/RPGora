@@ -60,6 +60,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- The first quest tells its story anew. The stopped clock was right all along: it stopped at 3:00, as its hands show, and the witnesses confirm it. A new puzzle then asks who ran out of the town hall at that moment. Players who are already past this place go on from where they were.
 - After a fight in the tower or the cellar the boss tells the truth on the spot, and only then does the hero come out to the city.
 - The four statistics are described in words that a new player understands.
 - Points given to statistics stay there. Only the trainer Jagoda, on the market square, lets the player share them out again, still for free.

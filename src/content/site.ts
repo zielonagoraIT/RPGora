@@ -108,6 +108,10 @@ export interface News {
 /** The newest first. Add a line in the same pull request as anything players will notice. */
 export const news: readonly News[] = [
   {
+    date: '2027-01-01',
+    text: 'Przygoda z zegarem opowiedziana od nowa: nowe zeznania i śledztwo, kto uciekł z ratusza.',
+  },
+  {
     date: '2026-12-26',
     text: 'Tablice z winogronami pokazują wejścia do piwnic. Bohater sam omija ławki i latarnie.',
   },

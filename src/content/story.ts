@@ -65,6 +65,7 @@ import {
 } from './dark-cellar';
 import type { Level, Puzzle } from '../core/puzzle';
 import {
+  catchUp,
   currentStep,
   puzzleAt,
   solve,
@@ -236,6 +237,13 @@ export const visitPlace = (state: QuestState, place: string): QuestState =>
 
 export const solvePuzzle = (state: QuestState, puzzle: string): QuestState =>
   moveOn(state, (steps) => solve(steps, state, puzzle));
+
+/** Progress from a save of an older version, whose quests could have fewer steps. */
+export const catchUpStory = (state: QuestState): QuestState =>
+  catchUp(
+    quests.map(({ steps }) => steps),
+    state,
+  );
 
 /** A quest that has moved on becomes the chosen one, so the goal agrees with what just happened. */
 function moveOn(state: QuestState, act: (steps: QuestPlan) => QuestState): QuestState {

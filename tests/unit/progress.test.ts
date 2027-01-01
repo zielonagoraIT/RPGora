@@ -12,7 +12,7 @@ import { chests, figures } from '../../src/content/finds';
 import { postcards } from '../../src/content/postcards';
 import { beatenKinds, FIRST_WIN_POINTS, heroLevel, stepPoints } from '../../src/content/progress';
 import { streetScenes } from '../../src/content/street';
-import { questPlaces, story, type StepId } from '../../src/content/story';
+import { catchUpStory, questPlaces, story, type StepId } from '../../src/content/story';
 import { opponentKinds } from '../../src/core/combat';
 import { defaultLook } from '../../src/core/hero';
 import { levelAt, sumPoints } from '../../src/core/progress';
@@ -65,6 +65,16 @@ describe('the level of a saved hero', () => {
 
   it('counts what players of older versions have already done', () => {
     expect(heroLevel(saved(steps, [])).level).toBe(4);
+  });
+
+  it('never falls for a save from before the false postman was looked for', () => {
+    const older = { meet: 10, witnesses: 30, message: 30, lock: 30, impostor: 60, ending: 40 };
+    const ids = Object.keys(older);
+    for (const count of ids.keys()) {
+      const done = ids.slice(0, count + 1);
+      const { points } = heroLevel(saved([...catchUpStory({ done, visited: [] }).done], []));
+      expect(points, done.join()).toBeGreaterThanOrEqual(sumPoints(older, done));
+    }
   });
 
   it('grows by the same amount with each big quest, and with each small one', () => {

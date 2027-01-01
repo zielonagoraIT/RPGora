@@ -15,6 +15,7 @@ import { postcards } from './content/postcards';
 import { scooterTexts } from './content/scooter';
 import { marketSquare } from './content/shortcuts';
 import {
+  catchUpStory,
   dialogueAt,
   isPuzzle,
   isWanted,
@@ -73,7 +74,7 @@ export interface PlayOptions {
 
 /** Connects the city, the quest, the windows and the save while a hero is being played. */
 export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): void {
-  let current = save;
+  let current: SaveGame = { ...save, quest: catchUpStory(save.quest ?? newQuest) };
   let position: Position | undefined;
   let saved = true;
   let openWindows = 0;

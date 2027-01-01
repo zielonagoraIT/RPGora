@@ -5,7 +5,7 @@ import { postcards } from '../../src/content/postcards';
 import { cellars, chestKey, glowKey, pieceKey } from '../../src/content/underground';
 import { enterCity } from './city';
 import { trainer, trainerTexts } from '../../src/content/trainer';
-import { HALINA } from './quest';
+import { HALINA, readToEnd } from './quest';
 
 const FINISHED = ['meet', 'witnesses', 'message', 'lock', 'impostor', 'ending'];
 
@@ -129,7 +129,7 @@ test('the trainer on the market square lets the hero share out all points again'
 });
 
 test('intelligence helps with a puzzle', async ({ page }) => {
-  await continueWith(page, ['meet', 'witnesses'], {
+  await continueWith(page, ['meet', 'witnesses', 'suspect'], {
     stats: { strength: 1, endurance: 1, energy: 1, intelligence: 3 },
   });
   await page.getByRole('button', { name: 'Otwórz telefon' }).click();
@@ -145,10 +145,12 @@ test('solving a puzzle brings a new level', async ({ page }) => {
   });
   await page.getByRole('button', { name: 'Porozmawiaj z panią Haliną' }).click();
   await page.getByRole('button', { name: 'Zamknij' }).click();
-  await page.getByLabel('10:15').check();
+  await page.getByLabel('3:00').check();
   await page.getByRole('button', { name: 'Sprawdź' }).click();
   await page.getByRole('button', { name: 'Dalej' }).click();
-  // The next puzzle opens at once, and the news waits until it is put away.
+  // The next conversation begins at once, and the news waits until it is over.
+  await readToEnd(page);
+  await page.getByRole('button', { name: 'Zamknij' }).click();
   await page.getByRole('button', { name: 'Wrócę później' }).click();
   await expect(page.getByRole('status')).toContainText('Poziom 2!');
   await expect(page.getByRole('status')).toContainText('Nowe w plecaku: Latający dysk.');
@@ -156,7 +158,7 @@ test('solving a puzzle brings a new level', async ({ page }) => {
 });
 
 test('logic crosses out a wrong answer', async ({ page }) => {
-  await continueWith(page, ['meet', 'witnesses'], { skills: ['logic'] });
+  await continueWith(page, ['meet', 'witnesses', 'suspect'], { skills: ['logic'] });
   await page.getByRole('button', { name: 'Otwórz telefon' }).click();
   // The hints for everybody come first.
   await page.getByRole('button', { name: 'Podpowiedź' }).click();
@@ -214,7 +216,7 @@ test('level 6 makes one skill better, and the choice stays', async ({ page }) =>
 
 test('upgraded logic helps twice in one puzzle', async ({ page }) => {
   // Enough points for level 6 while the first quest still waits for an answer
-  await continueWith(page, ['meet', 'witnesses', ...CELLAR], {
+  await continueWith(page, ['meet', 'witnesses', 'suspect', ...CELLAR], {
     skills: ALL_SKILLS,
     upgrades: ['logic'],
     postcards: [

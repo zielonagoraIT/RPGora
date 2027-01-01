@@ -40,6 +40,20 @@ export function currentStep<Step extends QuestStep>(
   return plan.find(({ id }) => !state.done.includes(id));
 }
 
+/**
+ * A later release can also put a step in the middle. Whoever has gone past that place keeps going
+ * forward: every step before the last finished one counts as finished.
+ */
+export function catchUp(plans: readonly QuestPlan[], state: QuestState): QuestState {
+  const isDone = ({ id }: QuestStep): boolean => state.done.includes(id);
+  const skipped = plans.flatMap((plan) =>
+    plan
+      .filter((step, index) => !isDone(step) && plan.slice(index + 1).some(isDone))
+      .map(({ id }) => id),
+  );
+  return skipped.length > 0 ? { ...state, done: [...state.done, ...skipped] } : state;
+}
+
 /** Where the player should go now. */
 export function targets(plan: QuestPlan, state: QuestState): readonly string[] {
   const step = currentStep(plan, state);
