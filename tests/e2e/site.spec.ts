@@ -70,7 +70,11 @@ test('teachers see real tasks and an example of their own adventure', async ({ p
   await page.goto('/');
   await page.getByRole('banner').getByRole('link', { name: 'Dla szkół' }).click();
   await expect(page.getByRole('heading', { name: 'Czego uczą misje' })).toBeVisible();
-  await expect(page.getByText('W przygotowaniu')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Napisz do nas po kod' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Stwórz przygodę' })).toHaveAttribute(
+    'href',
+    './graj.html#przygoda',
+  );
   await page.getByText('Pokaż odpowiedź').click();
   await expect(page.getByText('4 butelki.')).toBeVisible();
   expect(await spill(page)).toBeLessThanOrEqual(0);

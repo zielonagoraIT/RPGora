@@ -50,10 +50,11 @@ test('markup in a file stays plain text', async ({ page }) => {
   await expect(page.locator('.panel img')).toHaveCount(0);
 });
 
-test('players do not see an unfinished feature', async ({ page }) => {
+test('the title screen leads to adventures and back', async ({ page }) => {
   await page.getByRole('button', { name: 'Wróć' }).click();
   await expect(page.getByRole('button', { name: 'Nowa gra' })).toBeVisible();
-  await expect(page.getByText(/przygod/i)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Przygoda od nauczyciela' }).click();
+  await expect(page.getByRole('heading', { name: 'Przygoda z pliku' })).toBeVisible();
 });
 
 test('an adult copies the prompt, pastes the answer and saves a file for the class', async ({

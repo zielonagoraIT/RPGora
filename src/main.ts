@@ -64,6 +64,9 @@ function openTitle(): void {
     onNewGame: () => {
       confirmReplacing(saved, createHero);
     },
+    onAdventure: () => {
+      openAdventure();
+    },
     onFile: async (file) => {
       const parsed = await readSaveFile(file);
       if (!parsed.ok) return parsed.problem;
@@ -96,7 +99,6 @@ function play(save: SaveGame): void {
   startPlay({ save, saves, game, gameElement, ui });
 }
 
-/** Not finished: no button leads here yet, only the address. */
 function openAdventure(linked?: Adventure): void {
   const saved = adventures.load();
   const isOpen = saved && saved.done < saved.adventure.steps.length;

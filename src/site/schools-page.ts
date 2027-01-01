@@ -47,11 +47,15 @@ function taskText(task: Puzzle): string {
 }
 
 function ownAdventures(): string {
-  const { heading, stage, intro, steps, example } = schoolsPage.adventures;
+  const { heading, stage, intro, steps, create, code, example } = schoolsPage.adventures;
   return `<div class="part own"><p class="stage">${stage}</p>
   <h2>${prose(heading)}</h2>
   ${paragraph(intro)}
   <ol>${each(steps, (step) => `<li>${prose(step)}</li>`)}</ol>
+  <p class="next">${link('./graj.html#przygoda', create, 'button quiet')}</p>
+  <h3>${prose(code.heading)}</h3>
+  ${each(code.paragraphs, (text) => paragraph(text))}
+  <p>${link(links.contact, code.contact)}</p>
   <h3>${prose(example.heading)}</h3>
   <p><b>${prose(example.question)}</b></p>
   <div class="pair">${each(
