@@ -28,6 +28,7 @@ import {
   visitPlace,
   type PuzzleId,
 } from './content/story';
+import { openCellarAt } from './content/underground';
 import { beatenKinds, FIRST_WIN_POINTS } from './content/progress';
 import { nearestOnFoot, nextStop, wayTo } from './content/ways';
 import type { Position } from './core/city-map';
@@ -233,6 +234,14 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     };
   }
 
+  /** What the last button of a conversation here promises. Closing the window is not the point. */
+  function whatFollows(place: string): string | undefined {
+    const after = visitPlace(quest(), place);
+    const puzzle = puzzleHere(after, place);
+    if (openCellarAt(place, after) || (puzzle && isRoom(puzzle))) return questTexts.enter;
+    return puzzle && isPuzzle(puzzle) ? questTexts.toPuzzle : undefined;
+  }
+
   function talk(place: QuestPlace): void {
     const { hero } = current;
     // Any quest can be the first one.
@@ -254,6 +263,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       asides: progress.has('history')
         ? historyAt(place.id, quest().level ?? 'easy', progress.hasUpgraded('history'))
         : [],
+      finish: whatFollows(place.id),
       onRead: () => {
         read = true;
         setQuest(visitPlace(quest(), place.id));

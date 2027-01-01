@@ -19,7 +19,7 @@ async function standAtDoor(page: Page, progress: number): Promise<void> {
   await page.getByRole('button', { name: 'Graj dalej' }).click();
   await page.getByRole('button', { name: 'Podejdź do drzwi' }).click();
   await page.getByRole('button', { name: 'Dalej' }).click();
-  await page.getByRole('button', { name: 'Zamknij' }).click();
+  await page.getByRole('button', { name: 'Wejdź do środka' }).click();
 }
 
 test.describe('the door of the tower', () => {

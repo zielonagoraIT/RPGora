@@ -144,13 +144,13 @@ test('solving a puzzle brings a new level', async ({ page }) => {
     quest: { level: 'easy', done: ['meet'], visited: ['zofia', 'marek', 'olek'] },
   });
   await page.getByRole('button', { name: 'Porozmawiaj z panią Haliną' }).click();
-  await page.getByRole('button', { name: 'Zamknij' }).click();
+  await page.getByRole('button', { name: 'Rozwiąż zagadkę' }).click();
   await page.getByLabel('3:00').check();
   await page.getByRole('button', { name: 'Sprawdź' }).click();
   await page.getByRole('button', { name: 'Dalej' }).click();
   // The next conversation begins at once, and the news waits until it is over.
   await readToEnd(page);
-  await page.getByRole('button', { name: 'Zamknij' }).click();
+  await page.getByRole('button', { name: 'Rozwiąż zagadkę' }).click();
   await page.getByRole('button', { name: 'Wrócę później' }).click();
   await expect(page.getByRole('status')).toContainText('Poziom 2!');
   await expect(page.getByRole('status')).toContainText('Nowe w plecaku: Latający dysk.');

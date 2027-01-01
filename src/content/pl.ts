@@ -132,6 +132,9 @@ export const questTexts = {
   phone: 'Otwórz telefon',
   next: 'Dalej',
   finish: 'Zamknij',
+  /** Instead of `finish`, when something more than the city is behind the last line. */
+  toPuzzle: 'Rozwiąż zagadkę',
+  enter: 'Wejdź do środka',
 } as const;
 
 export const puzzleTexts = {
