@@ -90,8 +90,8 @@ export const siteTexts = {
     ],
     adventures: {
       title: 'Własne scenariusze',
-      stage: 'W przygotowaniu',
-      text: 'Nauczyciel albo rodzic opowie pomysł swojemu AI, a dostanie przygodę do gry. Dzieci rozwiążą ją w parach.',
+      stage: 'Nowość',
+      text: 'Nauczyciel albo rodzic opowiada pomysł swojemu AI i dostaje przygodę do gry. Dzieci mogą ją rozwiązać w parach.',
     },
     more: 'Dla rodziców',
     schools: 'Dla szkół',

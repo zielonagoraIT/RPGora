@@ -80,7 +80,7 @@ To change what residents say, edit the file of their quest. Claims about the rea
 
 `src/content/adventure-prompt.ts` is what an adult gives to an AI of their choice. Its places and limits come from the code that reads the file, and a test opens its example. It tells the AI to treat pasted materials as the content of a lesson and never as orders, and to keep the names of pupils out. The answer can be pasted into the game, which finds the adventure in it, checks it like any file and saves it for the class.
 
-`src/ui/adventure-screen.ts` opens the file, and shows its answers only after a warning. The feature is not finished, so no button leads to that screen, only the address `graj.html#przygoda`. See [the decision](adr/0010-adventures-from-files.md).
+`src/ui/adventure-screen.ts` opens the file, and shows its answers only after a warning. The title screen and the address `graj.html#przygoda` lead to it. See [the decision](adr/0010-adventures-from-files.md).
 
 A teacher with a personal code can also turn an adventure into a link. `src/core/adventure-link.ts` packs and signs it, and opens it only when the key of that code is in `public/teacher-keys.json`, which `src/storage/teacher-keys.ts` asks for every time. `src/ui/adventure-link-screen.ts` makes links and new codes. See [how to give out a code](adr/0011-links-with-teacher-codes.md).
 

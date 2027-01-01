@@ -11,13 +11,15 @@ export interface TitleScreenOptions {
   readonly saveUnreadable: boolean;
   readonly onContinue: () => void;
   readonly onNewGame: () => void;
+  /** Opens adventures written by teachers and parents. */
+  readonly onAdventure: () => void;
   /** Resolves to a problem to show, or to nothing when the file was accepted. */
   readonly onFile: (file: File) => Promise<SaveProblem | undefined>;
 }
 
 /** Shows the title as HTML, which stays sharp at any size and works with screen readers. */
 export function showTitleScreen(root: HTMLElement, options: TitleScreenOptions): void {
-  const { savedHero, saveUnreadable, onContinue, onNewGame, onFile } = options;
+  const { savedHero, saveUnreadable, onContinue, onNewGame, onAdventure, onFile } = options;
   const message = notice(saveUnreadable ? texts.saveUnreadable : '');
   const actions = element('div', { className: 'actions' });
   const panel = element(
@@ -39,6 +41,7 @@ export function showTitleScreen(root: HTMLElement, options: TitleScreenOptions):
       const problem = await onFile(file);
       message.textContent = problem ? fileProblems[problem] : '';
     }),
+    button(texts.adventure, onAdventure),
   );
   const about = element('a', { text: texts.about });
   about.href = './';

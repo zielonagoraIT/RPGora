@@ -109,6 +109,10 @@ export interface News {
 export const news: readonly News[] = [
   {
     date: '2027-01-01',
+    text: 'Nauczyciel albo rodzic może ułożyć własną przygodę. Zagrasz w nią solo albo w parze.',
+  },
+  {
+    date: '2027-01-01',
     text: 'Łatwiej znaleźć tablicę przy Wieży Łaziennej: prowadzi do niej strzałka, a drzwi i pocztówka podpowiadają.',
   },
   {
@@ -140,10 +144,6 @@ export const news: readonly News[] = [
 /** Promises. Only Marcin decides what is on this list. */
 export const plans = [
   { when: 'Teraz', what: ['Sprawdzamy wczesną betę i poprawiamy to, co przeszkadza w grze.'] },
-  {
-    when: 'Następne',
-    what: ['Przygody, które nauczyciel albo rodzic ułoży sam, na przykład do lekcji o ułamkach.'],
-  },
   {
     when: 'Później',
     what: [
@@ -226,15 +226,24 @@ export const schoolsPage = {
   },
   adventures: {
     heading: 'Nudna lekcja może zmienić się we wspólną grę',
-    stage: 'W przygotowaniu',
+    stage: 'Nowość',
     intro:
-      'Pracujemy nad scenariuszami, które ułoży nauczyciel albo rodzic. Nie trzeba umieć programować. Tak to ma działać:',
+      'Przygodę do swojej lekcji ułożysz razem z AI. Nie trzeba umieć programować. Tak to działa:',
     steps: [
-      'Kopiujesz nasz prompt do swojego AI i piszesz, czego ma być lekcja.',
+      'W grze wybierasz „Stwórz przygodę”. Kopiujesz nasz prompt do swojego AI i piszesz, czego ma być lekcja. Nie podawaj danych uczniów.',
       'Dostajesz plan przygody: miejsca, postacie i zagadki. Poprawiasz go, aż Ci pasuje, i sprawdzasz odpowiedzi.',
-      'AI zamienia plan w plik, a Ty wczytujesz go do gry.',
-      'Dzieci grają w parach. Każde widzi inne wskazówki, więc muszą ze sobą rozmawiać.',
+      'AI zamienia plan w plik, a Ty wklejasz go do gry. Gra powie, co trzeba poprawić w zapisie, ale nie sprawdzi faktów ani wyników. Przejdź przygodę przed lekcją.',
+      'Wysyłasz uczniom plik albo link. Mogą grać solo albo w parach, na dwóch urządzeniach. W parze każde widzi inne wskazówki, więc muszą ze sobą rozmawiać.',
     ],
+    create: 'Stwórz przygodę',
+    code: {
+      heading: 'Link dla klasy i kod nauczyciela',
+      paragraphs: [
+        'Plik działa od razu i bez kodu. Link jest wygodniejszy: uczeń otwiera go i gra, bez kodu i bez konta.',
+        'Link prowadzi pod adres naszej gry, dlatego mogą go zrobić tylko nauczyciele, których znamy. Każdy dostaje od nas osobisty kod, za darmo. Napisz do nas, skąd jesteś i czego uczysz.',
+      ],
+      contact: 'Napisz do nas po kod',
+    },
     example: {
       heading: 'Przykład: ułamki, klasa 5',
       question: 'Ile butelek soku trzeba kupić na piknik?',
@@ -278,7 +287,10 @@ export const parentsPage = {
       text: 'Gra jest za darmo. Nie ma w niej reklam, płatności ani losowych nagród.',
     },
     { title: 'Konto', text: 'Niepotrzebne. Nie pytamy o nazwisko, adres ani e-mail.' },
-    { title: 'Inni gracze', text: 'Twoje dziecko gra samo. W grze nie ma czatu ani obcych osób.' },
+    {
+      title: 'Inni gracze',
+      text: 'Nie ma czatu i nikt obcy nie spotka w grze Twojego dziecka. Przygodę może jednak ułożyć ktoś spoza naszego studia, na przykład nauczyciel. Piszemy o tym niżej.',
+    },
     { title: 'Sprzęt', text: 'Komputer, tablet albo telefon z przeglądarką. Nic nie instalujesz.' },
   ],
   sections: [
@@ -292,10 +304,12 @@ export const parentsPage = {
       ],
     },
     {
-      heading: 'Własne scenariusze',
+      heading: 'Przygody od nauczycieli i rodziców',
       paragraphs: [
-        'Pracujemy nad tym, żeby przygodę mógł ułożyć także rodzic, na przykład na urodziny albo do powtórki przed klasówką. Opowiesz pomysł swojemu AI, a ono przygotuje plik do gry.',
-        'Dzieci zagrają w parach i będą musiały się dogadać, bo każde zobaczy inne wskazówki. Tego jeszcze nie ma w grze.',
+        'Przygodę możesz ułożyć także Ty, na przykład na urodziny albo do powtórki przed klasówką. Opowiadasz pomysł swojemu AI, a ono przygotowuje plik do gry. Dzieci grają solo albo w parach. W parze każde widzi inne wskazówki, więc muszą się dogadać.',
+        'Takich przygód nie piszemy i nie sprawdzamy, dlatego gra oznacza je napisem „Przygoda spoza RPGóry”. Przyjmuje sam tekst, bez zdjęć, i odrzuca plik, w którym znajdzie adres strony, e-mail albo numer telefonu. Nie oceni jednak, czy treść jest dobra dla dziecka.',
+        'Całą przygodę, razem z odpowiedziami, przeczytasz pod przyciskiem „O przygodzie”, zanim dziecko zacznie grać.',
+        'Plik może wczytać każdy. Link do przygody zrobi tylko nauczyciel, któremu daliśmy osobisty kod. Gdy taki kod trafi w niepowołane ręce, możemy go wyłączyć razem z jego linkami.',
       ],
     },
     {
@@ -309,6 +323,7 @@ export const parentsPage = {
       heading: 'Co dzieje się z danymi',
       paragraphs: [
         'Postęp gry zapisuje się tylko w przeglądarce, w której gra dziecko. Imię bohatera też tam zostaje. Gdy wyczyścisz dane przeglądarki, zapis zniknie, dlatego w plecaku, na zakładce „Gra”, można pobrać kopię do pliku.',
+        'Przygoda z pliku albo z linku też zostaje w przeglądarce. Jej treść nie trafia na nasz serwer.',
         'Strona nie używa ciasteczek ani narzędzi śledzących. Jak każdy serwer, nasz zapisuje w dzienniku adres IP i czas wejścia. Na tej podstawie liczymy tylko, ile razy otwarto stronę i grę.',
       ],
     },
@@ -327,6 +342,7 @@ export const parentsPage = {
     },
   ],
   play: 'Zobacz grę',
+  create: 'Stwórz przygodę',
   schools: 'Zobacz zadania z gry i przykład scenariusza',
   contact: 'Napisz do nas',
 } as const;
