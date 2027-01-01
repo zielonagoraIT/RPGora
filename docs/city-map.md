@@ -21,6 +21,7 @@ flowchart LR
 | `postcards.ts` | The pictures on the postcards, made from the same sprites           |
 | `overview.ts`  | The small picture of each district for the map and the minimap      |
 | `sprites.ts`   | How things taller than one tile are drawn                           |
+| `market.ts`    | The picture of the market square on the home page                   |
 
 ## Common changes
 

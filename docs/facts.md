@@ -1,6 +1,6 @@
 # Historical facts
 
-Every claim about the real world that the player reads, with its sources. A fact with one source is unconfirmed until a second one supports it. Sources were read on 2026-12-24.
+Every claim about the real world that the player reads, with its sources. A fact with one source is unconfirmed until a second one supports it. Sources were read on 24 and 25 December 2026.
 
 The pages about 8080 were read as search extracts, because they refuse automated visits. The pages about QR codes and BLIK were read the same way. The pages about sports were also read as search extracts, except those on Wikipedia.
 
