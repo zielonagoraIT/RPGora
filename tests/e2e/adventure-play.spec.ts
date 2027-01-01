@@ -37,6 +37,8 @@ async function goTo(page: Page, landmark: string): Promise<void> {
 }
 
 test('a whole adventure leaves the ordinary game as it was', async ({ page }) => {
+  // A whole game from the start to the end, which takes GitHub nearly half a minute.
+  test.slow();
   await enterCity(page);
   const before = await page.evaluate(() => localStorage.getItem('rpgora.save'));
   await page.goto('/graj.html?adventure#przygoda');

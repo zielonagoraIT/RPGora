@@ -2,6 +2,8 @@ import { adventurePrompt } from '../content/adventure-prompt';
 import { adventureTexts as texts, describeProblem, placeName } from '../content/adventure';
 import type { Adventure, AdventureStep, ParsedAdventure } from '../core/adventure';
 import { ROLES, type Role } from '../core/adventure-game';
+import { showLinkMaker, type LinkMaker } from './adventure-link-screen';
+import { copyText } from './copy';
 import { closeBar, closeButton, openDialog } from './dialog';
 import { button, element, notice, showPanel } from './dom';
 import { filePicker } from './file-picker';
@@ -11,19 +13,28 @@ export interface AdventurePickerOptions {
   /** Reads what an author has pasted from an AI. */
   readonly onPaste: (text: string) => ParsedAdventure;
   readonly onSaveFile: (adventure: Adventure) => void;
+  /** Makes a link to the adventure with the code of a teacher. */
+  readonly onLink: LinkMaker;
   readonly onBack: () => void;
   readonly onStart: (adventure: Adventure, role: Role) => void;
   /** An adventure begun before and not finished. */
   readonly saved?: { readonly title: string; readonly onContinue: () => void } | undefined;
+  /** An adventure from a link, shown at once. */
+  readonly linked?: Adventure | undefined;
 }
 
 /** Asks for a file with an adventure, then shows the adventure or what is wrong with the file. */
 export function showAdventurePicker(root: HTMLElement, options: AdventurePickerOptions): void {
-  const { onFile, onPaste, onSaveFile, onBack, onStart, saved } = options;
+  const { onFile, onPaste, onSaveFile, onLink, onBack, onStart, saved, linked } = options;
   const open = async (file: File): Promise<void> => {
     const parsed = await onFile(file);
     if (parsed.ok) showReady(parsed.adventure);
     else showProblems(parsed.problems.map(describeProblem));
+  };
+  const openMine = async (file: File): Promise<void> => {
+    const parsed = await onFile(file);
+    if (parsed.ok) showReady(parsed.adventure, 'mine');
+    else showProblems(parsed.problems.map(describeProblem), true);
   };
   const back = (): HTMLButtonElement => button(texts.back, onBack);
 
@@ -54,7 +65,7 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
     answer.spellcheck = false;
     const check = button(texts.checkPasted, () => {
       const parsed = onPaste(answer.value);
-      if (parsed.ok) showReady(parsed.adventure, true);
+      if (parsed.ok) showReady(parsed.adventure, 'mine');
       else showProblems(parsed.problems.map(describeProblem), true);
     });
     const panel = element(
@@ -68,12 +79,12 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
       message,
       whole,
       element('label', { className: 'paste' }, element('span', { text: texts.pasteHere }), answer),
-      element('div', { className: 'actions' }, check),
+      element('div', { className: 'actions' }, check, ...filePicker(texts.haveFile, openMine)),
     );
     showPanel(root, panel, copy);
   }
 
-  function showReady(adventure: Adventure, isMine = false): void {
+  function showReady(adventure: Adventure, from: 'file' | 'mine' | 'link' = 'file'): void {
     const start = button(
       texts.start,
       () => {
@@ -87,19 +98,26 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
     const saveFile = button(texts.saveFile, () => {
       onSaveFile(adventure);
     });
+    const makeLink = button(texts.makeLink, () => {
+      showLinkMaker(root, (code) => onLink(adventure, code));
+    });
+    const isMine = from === 'mine';
+    const others = {
+      mine: [saveFile, makeLink],
+      file: filePicker(texts.openOther, open),
+      // Whoever opens the link again on the next day wants to go on from the same place.
+      link: saved ? [button(texts.goOn, saved.onContinue)] : [],
+    };
     const panel = element(
       'section',
       { className: 'panel' },
       element('h2', { text: adventure.title }),
       element('p', { text: texts.subject(adventure.subject, adventure.minutes) }),
       foreignLabel(),
-      element(
-        'div',
-        { className: 'actions' },
-        ...[start, about],
-        ...(isMine ? [saveFile] : filePicker(texts.openOther, open)),
-        back(),
-      ),
+      ...(from === 'link' && saved
+        ? [element('p', { text: texts.savedWithLink(saved.title) })]
+        : []),
+      element('div', { className: 'actions' }, ...[start, about], ...others[from], back()),
       ...(isMine ? [element('p', { className: 'hint', text: texts.nextSteps })] : []),
     );
     showPanel(root, panel, start);
@@ -153,6 +171,10 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
     showPanel(root, panel, openOther);
   }
 
+  if (linked) {
+    showReady(linked, 'link');
+    return;
+  }
   const panel = element(
     'section',
     { className: 'panel' },
@@ -187,16 +209,6 @@ export function confirmEnd(
     element('div', { className: 'actions' }, stay, button(texts.end, onEnd)),
   );
   stay.focus();
-}
-
-/** False when the browser forbids it, for example on a page without HTTPS. */
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /** Tells who waits in the adventure. Everything else would spoil it, so it comes after a warning. */
