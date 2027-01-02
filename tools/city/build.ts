@@ -12,7 +12,8 @@ import { Pixels } from './pixels.ts';
 import { planCity, type CityPlan, type Spot, type Terrain } from './plan.ts';
 import { drawPostcards } from './postcards.ts';
 import { cellarSign, drawSprites, type Frame } from './sprites.ts';
-import { drawTileset } from './tileset.ts';
+import { drawTileset, roofTile } from './tileset.ts';
+import { drawTownHall } from './town-hall.ts';
 import { closeMap, insideOf, WALKING_AREAS } from './walking-area.ts';
 
 /** Furniture of the street that a player walks around. A parasol table takes three tiles. */
@@ -100,7 +101,7 @@ function walkingAreaOf(id: DistrictId, region: Region) {
 
 export function buildCity(): CityFiles {
   const sheet = Pixels.load('art/kenney/rpg-urban-pack.png');
-  const tileset = drawTileset(sheet);
+  const tileset = drawTileset(sheet, [drawTownHall(roofTile(sheet, 'orange', 'light'))]);
   const sheetOfSprites = drawSprites(sheet);
   const { image, frames } = sheetOfSprites;
   const buildMap = ({ id, start, left, top, width, height }: District): CityFile => {

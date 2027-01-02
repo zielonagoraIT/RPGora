@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { oldTown } from '../../src/content/districts';
-import { decodeCity, type CityFile, type Position } from '../../src/core/city-map';
+import { decodeCity, isWalkable, type CityFile, type Position } from '../../src/core/city-map';
 import { buildCity, formatMap } from '../../tools/city/build';
 import { storeys } from '../../tools/city/dress';
 import type { OsmElement } from '../../tools/city/osm';
@@ -141,6 +141,16 @@ describe('the city in the repository', () => {
     const left = hatch.x + (hatch.width - cellarSign.width) / 2;
     const top = sprites.crop(left, hatch.y, cellarSign.width, cellarSign.height);
     expect(Buffer.compare(top.data, cellarSign.data)).toBe(0);
+  });
+
+  it('has a town hall with straight walls where the hero stops', () => {
+    const city = decodeCity(built.maps['old-town']);
+    const free = (y: number, from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, i) => isWalkable(city, { x: from + i, y }));
+    expect(free(26, -9, 5)).not.toContain(true);
+    expect(free(27, -9, 5)).not.toContain(false);
+    expect(free(23, 6, 13)).not.toContain(true);
+    expect(free(24, 6, 13)).not.toContain(false);
   });
 
   it.each(maps)('has a picture for every prop in %s', (_, map) => {

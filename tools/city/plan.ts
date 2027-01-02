@@ -1,5 +1,6 @@
 import type { Position } from '../../src/core/city-map.ts';
 import type { Region } from '../../src/core/districts.ts';
+import { LANDMARK_OUTLINES } from './landmarks.ts';
 import { project, type OsmElement } from './osm.ts';
 import { fillPolygon, strokeLine, type Visit } from './raster.ts';
 
@@ -98,6 +99,11 @@ function streetTerrain(tags: OsmElement['tags']): Terrain {
     : 'slabs';
 }
 
+function ringsOf(id: number, lines: OsmElement['lines']): (readonly Position[])[] {
+  const corrected = LANDMARK_OUTLINES[id];
+  return corrected ? [corrected] : lines.map((line) => line.map(project));
+}
+
 /** The closest tile that passes the test, or nothing when it is too far away. */
 function nearest(x: number, y: number, test: (x: number, y: number) => boolean) {
   let best: Position | undefined;
@@ -151,7 +157,7 @@ export function planCity(
     .filter(({ type }) => type !== 'node')
     // Underground car parks and other things a walker cannot see.
     .filter(({ tags }) => tags.location !== 'underground' && !tags.layer?.startsWith('-'))
-    .map(({ id, tags, lines }) => ({ id, tags, rings: lines.map((line) => line.map(project)) }));
+    .map(({ id, tags, lines }) => ({ id, tags, rings: ringsOf(id, lines) }));
   const isArea = ({ tags, rings }: (typeof shapes)[number]) =>
     tags.area === 'yes' || rings.length > 1;
 
@@ -180,6 +186,14 @@ export function planCity(
       const lineWidth = Number(shape.tags.width) || (STREET_WIDTHS[kind] ?? 3);
       for (const line of shape.rings) strokeLine(line, lineWidth, paintStreet(shape.tags));
     }
+  }
+  // Where a corrected building leaves a strip that OpenStreetMap covers, the paving goes on.
+  for (const { id, lines } of elements) {
+    if (LANDMARK_OUTLINES[id])
+      fillPolygon(
+        lines.map((line) => line.map(project)),
+        paint('slabs'),
+      );
   }
   for (const { tags, rings } of shapes) {
     if (tags.landuse === 'flowerbed') fillPolygon(rings, paint('flowers'));

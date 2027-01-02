@@ -260,14 +260,14 @@ export const streetScenes: readonly StreetSceneText[] = [
           kind: 'one',
           title: 'Podejrzany kod QR',
           question:
-            'Na słupie ktoś przykleił kartkę: „Zeskanuj kod i wygraj hulajnogę! Tylko dziś!”. Co powinien zrobić pan Antoni?',
+            'Na słupie ktoś przykleił kartkę: „Zeskanuj kod i wygraj deskorolkę! Tylko dziś!”. Co powinien zrobić pan Antoni?',
           options: [
             { text: 'Zeskanować szybko, zanim ktoś go wyprzedzi', right: false },
             { text: 'Nie skanować, bo nie wiadomo, kto to przykleił', right: true },
             { text: 'Zeskanować i podać tylko adres, bez hasła', right: false },
           ],
           hints: [
-            'Czy wiadomo, kto rozdaje te hulajnogi?',
+            'Czy wiadomo, kto rozdaje te deskorolki?',
             'Komu zależy na tym, żeby się śpieszyć?',
           ],
           explanation: [

@@ -1,6 +1,7 @@
 import { busStops } from '../../src/content/bus.ts';
-import type { Prop } from '../../src/core/city-map.ts';
+import type { Position, Prop } from '../../src/core/city-map.ts';
 import type { Roof, Wall } from './tileset.ts';
+import { TOWN_HALL, TOWN_HALL_OUTLINE } from './town-hall.ts';
 
 export interface Look {
   readonly wall: Wall;
@@ -13,13 +14,11 @@ export interface Look {
 
 /**
  * Buildings people know by sight, by their OpenStreetMap id. Colours follow photographs listed
- * in docs/city-map.md. Everything else gets an ordinary look in dress.ts.
+ * in docs/city-map.md. The town hall is painted in town-hall.ts. Everything else gets an ordinary look in dress.ts.
  */
 export const LANDMARK_LOOKS: Readonly<Record<number, Look>> = {
   // Palm house. Glass above low plastered walls
   252049873: { wall: 'cream', roof: 'glass', windows: 'tall', levels: 2 },
-  // Town hall
-  251224507: { wall: 'cream', roof: 'orange', windows: 'plain', levels: 3 },
   // Baths Tower, popularly the Hunger Tower. The sprite covers it.
   541760702: { wall: 'brick', roof: 'brown', windows: 'plain' },
   // Church of Our Lady of Częstochowa: white walls with dark timber framing
@@ -32,10 +31,14 @@ export const LANDMARK_LOOKS: Readonly<Record<number, Look>> = {
   223672157: { wall: 'white', roof: 'orange', windows: 'tall', levels: 4 },
 };
 
+/** Outlines that replace those from OpenStreetMap, in metres from the anchor. */
+export const LANDMARK_OUTLINES: Readonly<Record<number, readonly Position[]>> = {
+  [TOWN_HALL]: TOWN_HALL_OUTLINE,
+};
+
 /** Parts that rise above the roofs, in metres from the anchor. `y` is where the part stands. */
 export const LANDMARK_PROPS: readonly Prop[] = [
   { kind: 'town-hall-tower', x: 7, y: -2 },
-  { kind: 'pediment', x: -3, y: 23 },
   { kind: 'baths-tower', x: 72, y: 73 },
   // The quest reads it; `plaque` in src/content/clock-quest.ts has the same position.
   { kind: 'plaque', x: 66, y: 72 },
