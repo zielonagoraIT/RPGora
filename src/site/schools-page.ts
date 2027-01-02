@@ -1,7 +1,7 @@
-import { lessons, links, questTeasers, schoolsPage as texts, type Lesson } from '../content/site';
+import { lessons, questTeasers, schoolsPage as texts, type Lesson } from '../content/site';
 import { quests } from '../content/story';
 import { footer, plainHeader } from './home-page';
-import { each, escape, link, paragraph, portrait, prose, type Asset } from './html';
+import { contactLink, each, escape, link, paragraph, portrait, prose, type Asset } from './html';
 
 const create = (): string => link('./graj.html#przygoda', texts.create, 'button');
 
@@ -51,7 +51,7 @@ function steps(): string {
   <ol>${each(list, ({ title, text }) => `<li><h3>${prose(title)}</h3>${paragraph(text)}</li>`)}</ol>
   <div class="code"><h3>${prose(code.heading)}</h3>
   ${paragraph(code.text)}
-  <p>${link(links.contact, code.contact)}</p></div>
+  <p>${contactLink(code.contact)}</p></div>
 </div></section>`;
 }
 
@@ -86,6 +86,6 @@ function invitation(): string {
   return `<section class="invitation band"><div class="wrap">
   <h2>${prose(heading)}</h2>
   ${paragraph(text, 'lead')}
-  <p class="next">${create()} ${link(links.contact, contact, 'button quiet')}</p>
+  <p class="next">${create()} ${contactLink(contact, 'button quiet')}</p>
 </div></section>`;
 }

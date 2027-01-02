@@ -62,6 +62,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- Links for writing to us show an e-mail address once they are used, in place of leading to ruxgame.com. The address is not in the pages as plain text.
 - The page for schools is much shorter: what the class gets, two phones with different clues, three steps and ready quests, with pictures taken from the game by `npm run site:pictures`.
 - The town hall looks like the real one: straight cream walls with three round windows under a low triangle, flower boxes and creepers, a red tiled roof, and a slender tower with an open helmet. The clock still shows three.
 - The news on the home page are three short sentences about the biggest things to play. Small improvements stay in this file.
