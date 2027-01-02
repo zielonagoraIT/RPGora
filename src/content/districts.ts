@@ -16,7 +16,7 @@ export interface District extends Region {
 export const oldTown: District = {
   id: 'old-town',
   name: 'Stare Miasto',
-  ...{ left: -130, top: -410, width: 400, height: 540 },
+  ...{ left: -130, top: -382, width: 380, height: 512 },
   // In front of the southern wall of the town hall.
   start: { x: 2, y: 33 },
 };

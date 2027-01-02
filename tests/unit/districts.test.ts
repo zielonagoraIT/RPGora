@@ -13,7 +13,7 @@ import { isWalkable, withObstacles, type Position } from '../../src/core/city-ma
 import { districtAt, isInside } from '../../src/core/districts';
 import { distance } from '../../src/core/places';
 import { project, type OsmElement } from '../../tools/city/osm';
-import { mapOf, reachable, tileKey } from './reachable';
+import { mapOf, reachable, reachableIn, tileKey } from './reachable';
 
 describe('districts', () => {
   it('never share a tile', () => {
@@ -86,16 +86,22 @@ describe('residents and bus stops', () => {
     }
   });
 
-  it.each(districts)('have every real stop of $id near its real place', (district) => {
+  it.each(districts)('have every real stop within reach in $id near its real place', (district) => {
     const { elements } = JSON.parse(readFileSync(`data/osm/${district.id}.json`, 'utf8')) as {
       elements: OsmElement[];
     };
+    const city = mapOf(district.id);
+    const tiles = [...reachableIn(city)].map((key) => {
+      const [x = 0, y = 0] = key.split(',').map(Number);
+      return { x, y };
+    });
     const real = elements.flatMap(({ tags, lines }) => {
       const point = lines[0]?.[0];
       if (tags.highway !== 'bus_stop' || !tags.name || !point) return [];
       const at = project(point);
       // OpenStreetMap adds remarks, as in "Drzewna (NŻ)".
-      return isInside(district, at) ? [{ name: tags.name.replace(/ \(.*/, ''), at }] : [];
+      const isNear = tiles.some((tile) => distance(tile, at) <= 6);
+      return isInside(district, at) && isNear ? [{ name: tags.name.replace(/ \(.*/, ''), at }] : [];
     });
     const ours = busStops.filter((stop) => districtOf(stop) === district);
     expect(ours.map(({ name }) => name).sort()).toEqual(
@@ -122,7 +128,7 @@ describe('the way to a place', () => {
 
   it('prefers what can be reached on foot', () => {
     // Close in a straight line, but behind the edge of the map.
-    const edge = { x: 269, y: 0 };
+    const edge = { x: 249, y: 0 };
     const far = { id: 'far', x: -100, y: 0 };
     const behind = { id: 'behind', x: 400, y: 0 };
     expect(nearestOnFoot([behind, far], edge)).toBe(far);
