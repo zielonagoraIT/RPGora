@@ -6,7 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
-- A calmer beginning for new players: first a short walk with a hint how to do it, then the first quest with the first toy. More missions come to the map little by little, and the boomerang and the foam darts are won. "Znam już grę" skips it, and saved games keep everything.
+- A calmer beginning for new players: first a short walk with a hint how to do it, then the first quest with the first toy. More missions come to the map little by little, and the boomerang and the foam darts are won. "Znam już grę" skips it, and saved games keep everything. Advice about walking and throwing speaks of fingers or of keys, whichever the player uses, also on tablets.
 - The hedge maze by the palm house, which can be walked to its middle, and the playground beside it with a slide and animals on springs.
 - "O grze" on the tab of the backpack with the game. It opens the home page, whose button "Graj dalej" leads back to the same place. When the browser refuses to save, the page opens in a new tab, so the game is not lost.
 - Adventures written by teachers and parents. The game reads a file, refuses anything but plain text and describes mistakes in Polish. Such an adventure can be played alone or by two players with different clues. A prompt to copy helps adults write one with an AI, whose answer can be pasted into the game and saved as a file. Teachers with a personal code can make a link for the class, signed in the browser, and a code can be switched off. The button "Wczytaj z pliku" on the title screen opens them, and the pages for parents and schools describe them.

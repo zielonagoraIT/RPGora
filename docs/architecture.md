@@ -90,6 +90,8 @@ A teacher with a personal code can also turn an adventure into a link. `src/core
 
 A new game is saved with `guided: true`, and `src/content/beginning.ts` says what that changes. The hero starts a short walk away from the first quest, with no toy, and the screen shows only how to walk. Nobody bothers a hero who holds `'nothing'`, a rule of `src/core/combat.ts`. The first finished step brings the bubbles, the buttons and the scenes on the street. The other two toys that older heroes had from the start are won: one in a chest, one for the first help.
 
+Advice speaks of fingers or of keys. `usesTouch` in `src/ui/controls.ts` goes by what the player used last, because a tablet can have a keyboard, and before that by the question that shows the joystick. On tablets the lesson stands beside the joystick in larger letters.
+
 `missionsOnMap` in `src/content/missions.ts` shows the missions little by little, after a number of finished steps of any quests. It hides them but locks nothing: talking to somebody begins their mission as usual, and then it is on the map too.
 
 Saves without the mark are from before the lessons and have everything at once. So do adventures from files, and a player who presses "Znam już grę", which takes the mark away.

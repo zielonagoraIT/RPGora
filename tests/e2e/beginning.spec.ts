@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openBackpack, thing } from './backpack';
+import { findThing, openBackpack } from './backpack';
 import { createHero } from './city';
 import { readToEnd } from './quest';
 import { walkTo } from './route';
@@ -35,7 +35,7 @@ test('a new hero walks first, then gets a toy and the first mission', async ({ p
   await expect(toy).toBeVisible();
   await expect(lesson).toBeHidden();
   await openBackpack(page);
-  await expect(thing(page, 'Bumerang, do zdobycia')).toBeVisible();
+  await expect(await findThing(page, 'Bumerang, do zdobycia')).toBeVisible();
   expect(problems).toEqual([]);
 });
 
@@ -68,6 +68,8 @@ for (const size of [
 
 test('advice follows what the player uses', async ({ page }) => {
   const touch = test.info().project.use.hasTouch ?? false;
+  // A small phone leaves these words out.
+  await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('/graj.html');
   const [fingers, keys] = [page.getByText('położysz palec'), page.getByText('strzałki lub WASD')];
   await expect(touch ? fingers : keys).toBeVisible();

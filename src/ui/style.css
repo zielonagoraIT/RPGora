@@ -2139,7 +2139,10 @@ dialog.chess {
 /* Held sideways, a phone has the fight on one side and the joystick on the other. */
 @media (max-height: 28rem) {
   .fight-message {
+    /* The goal reaches as low as this, and the message is gone in a moment. */
+    z-index: 1;
     top: 6rem;
+    pointer-events: none;
     max-width: calc(100vw - 21rem);
   }
 }
