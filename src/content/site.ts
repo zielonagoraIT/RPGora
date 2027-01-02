@@ -105,40 +105,14 @@ export interface News {
   readonly text: string;
 }
 
-/** The newest first. Add a line in the same pull request as anything players will notice. */
+/**
+ * The newest first, in one short sentence each. Only big things that change how children play:
+ * a new one pushes out the oldest. Fixes and small improvements go only to CHANGELOG.md.
+ */
 export const news: readonly News[] = [
-  {
-    date: '2027-01-01',
-    text: 'Nauczyciel albo rodzic może ułożyć własną przygodę. Zagrasz w nią solo albo w parze.',
-  },
-  {
-    date: '2027-01-01',
-    text: 'Łatwiej znaleźć tablicę przy Wieży Łaziennej: prowadzi do niej strzałka, a drzwi i pocztówka podpowiadają.',
-  },
-  {
-    date: '2027-01-01',
-    text: 'Przygoda z zegarem opowiedziana od nowa: nowe zeznania i śledztwo, kto uciekł z ratusza.',
-  },
-  {
-    date: '2026-12-26',
-    text: 'Tablice z winogronami pokazują wejścia do piwnic. Bohater sam omija ławki i latarnie.',
-  },
-  {
-    date: '2026-12-25',
-    text: 'Pięć piwnic do zwiedzania: dźwignie, klucze, ciemność, beczki i skarbiec na koniec.',
-  },
-  {
-    date: '2026-12-25',
-    text: 'Dwie nowe misje, o gołębiach i o fontannie. Do tego mapa, na której wybierasz następną.',
-  },
-  {
-    date: '2026-12-24',
-    text: 'Wzgórze Winne, czyli druga dzielnica. Dojedziesz tam autobusem, a po mieście deskorolką.',
-  },
-  {
-    date: '2026-12-24',
-    text: 'Szachy z mieszkańcami, kolekcje i skrzynki z zagadkami.',
-  },
+  { date: '2027-01-01', text: 'Zagraj w przygodę od nauczyciela albo rodzica.' },
+  { date: '2026-12-25', text: 'Zwiedzaj pięć piwnic i znajdź skarbiec.' },
+  { date: '2026-12-24', text: 'Pojedź autobusem do nowej dzielnicy: na Wzgórze Winne.' },
 ];
 
 /** Promises. Only Marcin decides what is on this list. */
