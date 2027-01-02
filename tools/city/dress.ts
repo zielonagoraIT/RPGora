@@ -191,6 +191,11 @@ export function dressCity(plan: CityPlan, tiles: Tileset): Layers {
   const edges: string[] = [];
   for (let y = 0; y < height; y += 1) {
     const cells = Array.from({ length: width }, (_, x) => {
+      const painted = tiles.pictureAt(x + region.left, y + region.top);
+      // A painted wall may reach a part of a metre further than the building, but not over others.
+      if (painted && [0, painted.building].includes(idAt(x, y))) {
+        return [painted.open ? groundTile(x, y) : -1, painted.number, groundEdge(x, y)] as const;
+      }
       if (!idAt(x, y)) return [groundTile(x, y), -1, groundEdge(x, y)] as const;
       return [-1, ...houseTiles(x, y)] as const;
     });

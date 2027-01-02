@@ -48,23 +48,58 @@ function lantern(
   board.rect(left - 2, top + height - 1, width + 4, 2, shade(colour, 1.35));
 }
 
-/** Octagonal cream shaft with a clock under a tall dark helmet of stacked lanterns. */
+/**
+ * Octagonal cream shaft with a clock under a dark helmet of open lanterns, each with a bulging
+ * roof of its own. The hands show three, which is the answer to a puzzle of the first quest.
+ */
 function townHallTower(): Pixels {
-  const board = new Pixels(84, 252);
-  board.rect(8, 188, 68, 62, CREAM).rect(6, 184, 72, 5, shade(CREAM, 1.08));
-  board.rect(14, 104, 56, 82, CREAM).rect(11, 101, 62, 4, shade(CREAM, 1.1));
-  for (const y of [198, 222]) for (const x of [20, 40, 58]) arch(board, x, y, 6, 12, SLATE);
-  for (const x of [22, 34, 46, 58]) arch(board, x, 138, 5, 40, shade(CREAM, 0.78));
-  board.rect(28, 104, 1, 80, shade(CREAM, 0.85)).rect(56, 104, 1, 80, shade(CREAM, 0.75));
-  clock(board, 42, 119, 10);
-  board.taper(42, 86, 100, 40, 66, SLATE).rect(9, 99, 66, 2, shade(SLATE, 1.4));
-  lantern(board, 42, 70, 38, 17, SLATE);
-  board.taper(42, 60, 70, 24, 42, SLATE);
-  lantern(board, 42, 45, 24, 15, SLATE);
-  board.taper(42, 35, 45, 10, 28, shade(SLATE, 1.1));
-  lantern(board, 42, 25, 12, 10, COPPER);
-  board.taper(42, 10, 25, 2, 14, COPPER).rect(42, 3, 1, 8, GOLD).rect(43, 3, 4, 2, GOLD);
-  return board.shadeRight(57, 0.82).outline(OUTLINE);
+  const board = new Pixels(72, 300);
+  const sky = hex('#a9bccb');
+  // The shaft: a wide middle side and two narrower ones that turn away.
+  board.rect(10, 112, 52, 186, CREAM).rect(10, 112, 12, 186, shade(CREAM, 1.07));
+  board.rect(50, 112, 12, 186, shade(CREAM, 0.78));
+  board.rect(22, 112, 1, 186, shade(CREAM, 0.88)).rect(49, 112, 1, 186, shade(CREAM, 0.7));
+  for (const y of [158, 212, 262]) {
+    board.rect(8, y, 56, 3, shade(CREAM, 1.1)).rect(8, y + 3, 56, 1, shade(CREAM, 0.7));
+  }
+  for (const y of [170, 224]) {
+    arch(board, 26, y, 8, 34, shade(CREAM, 0.86));
+    arch(board, 38, y, 8, 34, shade(CREAM, 0.86));
+    arch(board, 14, y, 5, 34, shade(CREAM, 0.94));
+    arch(board, 53, y, 5, 34, shade(CREAM, 0.68));
+  }
+  arch(board, 33, 274, 7, 14, SLATE);
+  board.rect(24, 120, 24, 24, shade(CREAM, 1.12));
+  clock(board, 36, 132, 10);
+
+  board.rect(6, 108, 60, 3, shade(SLATE, 1.5)).rect(8, 111, 56, 3, shade(CREAM, 0.7));
+  board.taper(36, 98, 107, 42, 58, SLATE);
+  // Each lantern: posts with the sky between them, under a roof that bulges.
+  const storey = (top: number, width: number, height: number, posts: number) => {
+    const left = 36 - width / 2;
+    board.rect(left, top, width, height, sky);
+    const step = (width - 3) / posts;
+    for (let post = 0; post <= posts; post += 1) {
+      board.rect(Math.round(left + post * step), top, 3, height, SLATE);
+    }
+    board.rect(left, top, width, 2, SLATE).rect(left, top + height - 5, width, 1, SLATE);
+    board.rect(left - 2, top + height - 1, width + 4, 2, shade(SLATE, 1.5));
+  };
+  storey(80, 38, 18, 4);
+  board.ellipse(36, 78, 22, 6, SLATE).rect(14, 78, 44, 2, shade(SLATE, 1.5));
+  board.taper(36, 66, 74, 26, 36, SLATE);
+  storey(48, 24, 18, 3);
+  board.ellipse(36, 46, 15, 6, SLATE).rect(21, 46, 30, 2, shade(SLATE, 1.5));
+  board.taper(36, 37, 42, 14, 20, shade(SLATE, 1.1));
+  storey(28, 12, 10, 2);
+  board.ellipse(36, 25, 8, 5, COPPER).taper(36, 9, 22, 2, 7, COPPER);
+  board.ellipse(36, 10, 2, 2, GOLD).rect(36, 1, 1, 8, GOLD).rect(37, 2, 4, 2, GOLD);
+  for (let y = 0; y < 108; y += 1) {
+    for (let x = 42; x < 72; x += 1) {
+      if (board.get(x, y)[3]) board.set(x, y, shade(board.get(x, y), 0.85));
+    }
+  }
+  return board.outline(OUTLINE);
 }
 
 /** Rough red brick, few openings, and a small green spire on a dark hood. */
@@ -151,18 +186,6 @@ function theatreFront(): Pixels {
   for (let x = 65; x < 126; x += 17) {
     board.rect(x, 70, 9, 22, hex('#6d7f98')).rect(x, 95, 9, 21, hex('#6e3b34'));
   }
-  return board.outline(OUTLINE);
-}
-
-/** The low triangle above the southern wall of the town hall. */
-function pediment(): Pixels {
-  const board = new Pixels(100, 28);
-  board.taper(50, 3, 22, 6, 94, hex('#efe0b9')).rect(3, 22, 94, 4, WHITE);
-  for (let i = 0; i < 20; i += 1) {
-    const reach = Math.round(3 + (i * 44) / 19);
-    board.rect(50 - reach, 3 + i, 4, 2, WHITE).rect(46 + reach, 3 + i, 4, 2, WHITE);
-  }
-  board.ellipse(50, 15, 5, 4, SLATE);
   return board.outline(OUTLINE);
 }
 
@@ -520,7 +543,6 @@ export function drawSprites(sheet: Pixels): SpriteSheet {
     'church-tower': churchTower(),
     'cathedral-tower': cathedralTower(),
     'theatre-front': theatreFront(),
-    pediment: pediment(),
     gable: gable(),
     bacchus: bacchus(),
     'tree-1': tree(hex('#6fae56'), 1),

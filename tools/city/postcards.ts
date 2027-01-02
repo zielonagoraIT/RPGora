@@ -23,9 +23,11 @@ export function drawPostcards({ image, frames }: SpriteSheet): Record<PostcardId
   };
 
   const townHall = view('#8fcdea', '#d8f0fa');
-  townHall.draw(sprite('town-hall-tower'), 78, 8);
+  const rooftops = hex('#d97742');
+  roof(townHall, 30, 132, 180, 28, shade(rooftops, 0.85));
+  townHall.draw(sprite('town-hall-tower'), 84, 5);
   // Only the rooftops in front, or the clock would be hidden.
-  roof(townHall, 14, 138, 212, 22, hex('#cd7f4a'));
+  roof(townHall, 14, 149, 212, 11, rooftops);
   frame(townHall);
 
   const bathsTower = view('#f3c58b', '#fbe9c6');
