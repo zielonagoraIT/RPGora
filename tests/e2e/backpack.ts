@@ -1,4 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
+import { gearTexts, itemTexts } from '../../src/content/items';
+import { AMULET_IDS, HAT_IDS, TRINKET_IDS, type ItemId } from '../../src/core/gear';
 
 export async function openBackpack(page: Page): Promise<Locator> {
   await page.getByRole('button', { name: /^Plecak/ }).click();
@@ -33,8 +35,26 @@ export const thing = (page: Page, name: string): Locator =>
 /** The same thing when it is worn or held. */
 export const thingInUse = (page: Page, name: string): Locator => thing(page, `${name}, w użyciu`);
 
+/** The name of the tab with this thing. */
+function shelfOf(name: string): string {
+  const { toy, hat, trinket, amulet } = gearTexts.slots;
+  const isOneOf = (ids: readonly ItemId[]) => ids.some((id) => name.startsWith(itemTexts[id].name));
+  if (isOneOf(HAT_IDS)) return hat;
+  if (isOneOf(TRINKET_IDS)) return trinket;
+  return isOneOf(AMULET_IDS) ? amulet : toy;
+}
+
+/** Opens the tab of the backpack with this thing. */
+export async function findThing(page: Page, name: string): Promise<Locator> {
+  await thing(page, shelfOf(name)).click();
+  return thing(page, name);
+}
+
+export const findInUse = (page: Page, name: string): Promise<Locator> =>
+  findThing(page, `${name}, w użyciu`);
+
 /** Touches a thing and presses the golden button. */
 export async function use(page: Page, name: string, action: string): Promise<void> {
-  await thing(page, name).click();
+  await (await findThing(page, name)).click();
   await page.getByRole('dialog').getByRole('button', { name: action, exact: true }).click();
 }

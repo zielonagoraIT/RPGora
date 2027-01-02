@@ -64,6 +64,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- Tabs in the backpack: toys, hats, amulets and things for the pocket are apart, with larger pictures. Touching a place on the hero opens its tab.
 - Opponents, toys, food, little figures, chests, sports cards and everything in the backpack are drawn in twice as much detail.
 - The new graphics are marked as a milestone among the news on the home page.
 - Trees, benches and street lamps are larger next to the hero. A tree, or anything else that hides the hero, turns half transparent for as long as the hero is behind it.

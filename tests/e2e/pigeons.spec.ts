@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openBackpack, thing } from './backpack';
+import { findThing, openBackpack } from './backpack';
 import { baker, flocks, pigeonQuest, restByStall } from '../../src/content/pigeon-quest';
 import { enterCity } from './city';
 import { answer, goTo, talk, use } from './quest';
@@ -64,7 +64,7 @@ test('the last flock flies away, then the chief, and the crumbs are swept', asyn
   await page.getByRole('button', { name: 'Dalej' }).click();
   await expect(page.getByRole('status')).toContainText('Misja ukończona: „Gołębie kontra precle”');
   await openBackpack(page);
-  await expect(thing(page, 'Gwizdek Gruchacza')).toBeVisible();
+  await expect(await findThing(page, 'Gwizdek Gruchacza')).toBeVisible();
   expect(problems).toEqual([]);
 });
 

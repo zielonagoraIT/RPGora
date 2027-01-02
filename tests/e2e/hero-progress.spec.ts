@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openBackpack, openHero, thing, thingInUse, use } from './backpack';
+import { findInUse, findThing, openBackpack, openHero, thing, thingInUse, use } from './backpack';
 import { chests, figures } from '../../src/content/finds';
 import { postcards } from '../../src/content/postcards';
 import { cellars, chestKey, glowKey, pieceKey } from '../../src/content/underground';
@@ -304,7 +304,7 @@ test('the backpack gives a new toy, a hat and a compass, and remembers them', as
   });
   const window = await openBackpack(page);
   // Three postcards are needed for the helmet, so it only says how to get it.
-  await window.getByRole('button', { name: 'Kask rowerowy, do zdobycia' }).click();
+  await (await findThing(page, 'Kask rowerowy, do zdobycia')).click();
   await expect(window).toContainText('Znajdź 3 pocztówki.');
   await expect(window.getByRole('button', { name: 'Załóż' })).toBeHidden();
 
@@ -312,6 +312,8 @@ test('the backpack gives a new toy, a hat and a compass, and remembers them', as
   // There is one toy in the hand, and the hand is never empty.
   await expect(thingInUse(page, 'Latający dysk')).toBeFocused();
   await expect(thing(page, 'Bańki mydlane')).toBeVisible();
+  // Each tab has things for one place on the hero.
+  await expect(thing(page, 'Czapka listonosza')).toHaveCount(0);
   await use(page, 'Czapka listonosza', 'Załóż');
   await expect(thingInUse(page, 'Czapka listonosza')).toBeVisible();
   await expect(window.getByRole('button', { name: 'Zdejmij' })).toBeFocused();
@@ -329,10 +331,10 @@ test('the backpack gives a new toy, a hat and a compass, and remembers them', as
   await page.getByRole('button', { name: 'Graj dalej' }).click();
   await expect(task).toContainText('Kompas: pocztówka');
   await openBackpack(page);
-  await expect(thingInUse(page, 'Czapka listonosza')).toBeVisible();
-  await expect(thingInUse(page, 'Latający dysk')).toBeVisible();
+  await expect(await findInUse(page, 'Czapka listonosza')).toBeVisible();
+  await expect(await findInUse(page, 'Latający dysk')).toBeVisible();
   await use(page, 'Czapka listonosza, w użyciu', 'Zdejmij');
-  await expect(thing(page, 'Czapka listonosza')).toBeVisible();
+  await expect(await findThing(page, 'Czapka listonosza')).toBeVisible();
 });
 
 for (const size of [
@@ -365,19 +367,26 @@ for (const size of [
       await window.getByRole('button', { name: tab }).click();
       // All in one go: there are many pictures, and a separate click on each takes too long.
       const cut = await window.evaluate((dialog) => {
-        const pictures = (): HTMLButtonElement[] => [
-          ...dialog.querySelectorAll<HTMLButtonElement>('.window-body button'),
+        const find = (sign: string): HTMLButtonElement[] => [
+          ...dialog.querySelectorAll<HTMLButtonElement>(sign),
         ];
-        return pictures().flatMap((_, index) => {
-          // The window is drawn anew after every touch.
-          const picture = pictures()[index];
-          picture?.click();
-          const parts = [dialog, ...dialog.querySelectorAll('.window-body, .info')];
-          const fits = parts.every(
-            (part) =>
-              part.scrollHeight <= part.clientHeight && part.scrollWidth <= part.clientWidth,
-          );
-          return fits ? [] : [picture?.getAttribute('aria-label') ?? picture?.textContent];
+        const touchAll = (sign: string): (string | null | undefined)[] =>
+          find(sign).flatMap((_, index) => {
+            // The window is drawn anew after every touch.
+            const picture = find(sign)[index];
+            picture?.click();
+            const parts = [dialog, ...dialog.querySelectorAll('.window-body, .info')];
+            const fits = parts.every(
+              (part) =>
+                part.scrollHeight <= part.clientHeight && part.scrollWidth <= part.clientWidth,
+            );
+            return fits ? [] : [picture?.getAttribute('aria-label') ?? picture?.textContent];
+          });
+        const shelves = find('.shelves button');
+        if (shelves.length === 0) return touchAll('.window-body button');
+        return shelves.flatMap((_, index) => {
+          find('.shelves button')[index]?.click();
+          return touchAll('.bag button');
         });
       });
       expect(cut, tab).toEqual([]);

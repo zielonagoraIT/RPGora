@@ -17,7 +17,8 @@ const CORK = '#d8a070';
 export const hatIcons = Object.fromEntries(
   HAT_IDS.map((id) => [
     id,
-    sketch(19, 14, (brush) => {
+    // Only the helmet has straps below.
+    sketch(19, id === 'helmet' ? 14 : 11, (brush) => {
       drawHat(brush, id, { x: 9.5, y: 10.6 }, 'down');
     }),
   ]),

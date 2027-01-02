@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openBackpack, openCollections, thing } from './backpack';
+import { findThing, openBackpack, openCollections } from './backpack';
 import { guide, leverHatch, leverQuest } from '../../src/content/lever-cellar';
 import { undergroundTexts } from '../../src/content/underground';
 import { continueWith, expectMessage, hold, press, startWith } from './cellars';
@@ -82,7 +82,7 @@ test('Pani Bogna opens the hatch, and gives a yo-yo for the plan', async ({ page
   await continueWith(page, after(2), { place: besideGuide });
   await talk(page, guide.action);
   await openBackpack(page);
-  await expect(thing(page, 'Jo-jo')).toBeVisible();
+  await expect(await findThing(page, 'Jo-jo')).toBeVisible();
 });
 
 test('what was opened stays open after leaving the cellar', async ({ page }) => {
