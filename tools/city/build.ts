@@ -129,11 +129,11 @@ export function buildCity(): CityFiles {
     const plan = planCity(elements, region, walkingArea);
     const houses = drawHouses(plan, tileset);
     const { props, blocked } = placeProps(plan, houses);
-    const closed = walkingArea && closeMap(plan, blocked, walkingArea, start);
+    const access = walkingArea && closeMap(plan, blocked, walkingArea, start);
     const map = {
       ...region,
       start,
-      ...dressCity(plan, tileset, houses, closed),
+      ...dressCity(plan, tileset, houses, access),
       blocked: blocked.map(encodeRow),
       props,
     };

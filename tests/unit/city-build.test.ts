@@ -89,13 +89,22 @@ describe('the walking area', () => {
     const plan = planCity([], region);
     const roadAt = plan.roadAt.map((row) => row.map((_, x) => x === 4));
     const blocked = plan.roadAt.map((row) => row.map(() => 0));
-    const closed = closeMap({ ...plan, roadAt }, blocked, insideOf(outline, region), {
+    // A tree on closed ground is neither open nor closed, so no railing goes around it.
+    const tree = blocked[1];
+    if (tree) tree[6] = 1;
+    const access = closeMap({ ...plan, roadAt }, blocked, insideOf(outline, region), {
       x: 11,
       y: 21,
     });
     // Behind the road everything is closed, also what lies inside the outline.
     expect(blocked).toEqual(Array.from({ length: 3 }, () => [0, 0, 0, 0, 1, 1, 1, 1]));
-    expect(closed[1]).toEqual([false, false, false, false, true, true, true, true]);
+    expect(access[1]).toEqual([
+      ...new Array<string>(4).fill('open'),
+      'closed',
+      'closed',
+      undefined,
+      'closed',
+    ]);
   });
 });
 

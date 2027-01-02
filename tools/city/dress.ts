@@ -4,6 +4,7 @@ import type { Houses } from './houses.ts';
 import { LANDMARK_LOOKS, THREE_STOREY_CENTRE, type Look } from './landmarks.ts';
 import type { Building, CityPlan, Terrain } from './plan.ts';
 import { SIDE, type EdgeStyle, type Roof, type Tileset, type Wall } from './tileset.ts';
+import type { Access } from './walking-area.ts';
 
 /** In the order in which the ground next to a house is looked for: first in front of it. */
 const NEIGHBOURS = [
@@ -73,7 +74,7 @@ export function dressCity(
   plan: CityPlan,
   tiles: Tileset,
   houses: Houses,
-  closed: readonly (readonly boolean[])[] = [],
+  access: readonly (readonly Access[])[] = [],
 ): Layers {
   const { region, terrain, buildingAt } = plan;
   const height = terrain.length;
@@ -104,8 +105,8 @@ export function dressCity(
       flowers: 'grass',
       water: 'shore',
     };
-    if (closed[y]?.[x]) {
-      const fence = sides((nx, ny) => closed[ny]?.[nx] === false && !idAt(nx, ny), x, y);
+    if (access[y]?.[x] === 'closed') {
+      const fence = sides((nx, ny) => access[ny]?.[nx] === 'open', x, y);
       if (fence) return edge('fence', fence);
     }
     const style = kind && bordered[kind];
