@@ -18,8 +18,11 @@ export const texts = {
     'Nie udało się odczytać zapisanej gry. Jeśli masz kopię w pliku, możesz ją wczytać.',
   status:
     'Zegar na ratuszu stanął. Sprawdź dlaczego! Uwaga na gołębie, szczury i natrętne wiadomości.',
-  controls:
-    'Klawiatura: strzałki lub WASD. Telefon: joystick w rogu albo tam, gdzie położysz palec. Deskorolka: przycisk z obrazkiem albo klawisz H. Do innej dzielnicy jeździ autobus.',
+  controls: {
+    touch:
+      'Chodzenie: joystick w rogu albo tam, gdzie położysz palec. Deskorolka: przycisk z obrazkiem. Do innej dzielnicy jeździ autobus.',
+    keys: 'Chodzenie: strzałki lub WASD. Deskorolka: przycisk z obrazkiem albo klawisz H. Do innej dzielnicy jeździ autobus.',
+  },
   mapSource: 'Mapa: © autorzy OpenStreetMap',
 } as const;
 
@@ -102,10 +105,15 @@ export const gameTexts = {
     truth: 'Co tu jest prawdziwe?',
     about: texts.about,
   },
-  walking:
-    'Telefon: joystick. Komputer: strzałki lub WASD, a deskorolka to klawisz H. Do innej dzielnicy jeździ autobus.',
-  fighting:
-    'Rzucaj zabawkami: okrągły przycisk albo spacja. Zabawkę zmienisz w plecaku. Winogrona odciągną szczury.',
+  walking: {
+    touch: 'Przesuwaj złote kółko albo połóż palec na mapie. Do innej dzielnicy jeździ autobus.',
+    keys: 'Strzałki lub WASD, a deskorolka to klawisz H. Do innej dzielnicy jeździ autobus.',
+  },
+  fighting: {
+    touch:
+      'Rzucaj zabawkami: okrągły przycisk po prawej. Zabawkę zmienisz w plecaku. Winogrona odciągną szczury.',
+    keys: 'Rzucaj zabawkami: spacja. Zabawkę zmienisz w plecaku. Winogrona (klawisz G) odciągną szczury.',
+  },
   level: {
     easy: 'Dla 8–10 lat. Możesz to zmienić w każdej chwili.',
     hard: 'Dla 11–14 lat. Możesz to zmienić w każdej chwili.',

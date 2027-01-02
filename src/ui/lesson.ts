@@ -6,10 +6,7 @@ export interface Lesson {
   readonly show: (text: string | undefined) => void;
 }
 
-/** The same question decides in the style sheet whether there is a joystick. */
-export const hasJoystick = (): boolean => window.matchMedia('(pointer: coarse)').matches;
-
-/** Tells a new player how to walk, in the corner where the toy will be later. */
+/** Tells a new player how to walk, close to where the hands or the eyes are. */
 export function showLesson(root: HTMLElement, onSkip: () => void): Lesson {
   const text = element('p');
   text.setAttribute('role', 'note');

@@ -28,7 +28,7 @@ export const beginningTexts = {
   onward: 'Świetnie! Idź tam, gdzie pokazuje strzałka.',
   skip: 'Znam już grę',
   gift: 'Weź te bańki mydlane, bo w mieście rozrabiają gołębie!',
-  fightByTouch: 'Ktoś Cię zaczepia! Naciśnij okrągły przycisk.',
+  fightByTouch: 'Ktoś Cię zaczepia! Naciśnij okrągły przycisk po prawej.',
   fightByKeys: 'Ktoś Cię zaczepia! Naciśnij spację.',
   newMissions: 'Na mapie są nowe misje!',
 } as const;

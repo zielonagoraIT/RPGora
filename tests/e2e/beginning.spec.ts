@@ -43,6 +43,10 @@ for (const size of [
   { width: 320, height: 568 },
   { width: 568, height: 320 },
   { width: 412, height: 803 },
+  // An iPad mini, a common iPad held sideways and a large one
+  { width: 744, height: 1133 },
+  { width: 1180, height: 820 },
+  { width: 1024, height: 1366 },
 ]) {
   test(`the lesson fits at ${String(size.width)} pixels`, async ({ page }) => {
     await page.setViewportSize(size);
@@ -57,5 +61,23 @@ for (const size of [
     expect(box.y > size.height / 2 + 32 || box.x > size.width / 2 + 16).toBe(true);
     const stick = await page.locator('.joystick').boundingBox();
     if (stick) expect(box.x).toBeGreaterThanOrEqual(stick.x + stick.width);
+    // On a tablet the words stand right beside the joystick they speak of.
+    if (stick && size.width > 704) expect(box.x - stick.x - stick.width).toBeLessThan(40);
   });
 }
+
+test('advice follows what the player uses', async ({ page }) => {
+  const touch = test.info().project.use.hasTouch ?? false;
+  await page.goto('/graj.html');
+  const [fingers, keys] = [page.getByText('położysz palec'), page.getByText('strzałki lub WASD')];
+  await expect(touch ? fingers : keys).toBeVisible();
+  await expect(touch ? keys : fingers).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Nowa gra' }).click();
+  await createHero(page, 'Łucja');
+  const lesson = page.getByRole('note');
+  await expect(lesson).toContainText(touch ? 'złote kółko' : 'WASD');
+  // A tablet with a keyboard: one step with a key, and the words are about keys.
+  await page.keyboard.press('ArrowUp', { delay: 100 });
+  await expect(lesson).toContainText('WASD');
+});

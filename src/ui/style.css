@@ -2045,6 +2045,30 @@ dialog.chess {
   min-height: 2.75rem;
 }
 
+/* On a tablet or a computer the corner is far from the eyes, and there is room for larger text. */
+@media (min-width: 44rem) and (min-height: 28.01rem) {
+  .lesson {
+    right: auto;
+    left: 50%;
+    width: max-content;
+    max-width: 22rem;
+    font-size: 1.25rem;
+    transform: translateX(-50%);
+  }
+
+  .fight-message {
+    font-size: 1.25rem;
+  }
+}
+
+/* Right beside the joystick it speaks of. */
+@media (min-width: 44rem) and (min-height: 28.01rem) and (pointer: coarse) {
+  .lesson {
+    left: calc(max(0.75rem, env(safe-area-inset-left)) + 8.5rem);
+    transform: none;
+  }
+}
+
 /* Below the quest goal, on every screen. */
 .fight-message {
   position: fixed;

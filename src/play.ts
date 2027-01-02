@@ -62,7 +62,8 @@ import type { SaveStore } from './storage/save-store';
 import { showDialogue } from './ui/dialogue';
 import { element, notice, showPanel } from './ui/dom';
 import { showFightPanel } from './ui/fight-panel';
-import { hasJoystick, showLesson } from './ui/lesson';
+import { usesTouch } from './ui/controls';
+import { showLesson } from './ui/lesson';
 import { showJoystick } from './ui/joystick';
 import { showPuzzle } from './ui/puzzle-panel';
 import { showQuestMap } from './ui/quest-map';
@@ -164,7 +165,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     progress.button.hidden = !ready;
     skateboard.hidden = !position || !ready;
     // Both would take the same corner of a small screen.
-    lesson.show(position && !offer ? lessonFor(current, hasJoystick()) : undefined);
+    lesson.show(position && !offer ? lessonFor(current, usesTouch()) : undefined);
   }
 
   const flocks = startFlocks({ game, quest, setQuest });
@@ -476,7 +477,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     onFightChanged: (report) => {
       const isFirst = report.fighting && !fighting && !current.beaten && current.guided;
       if (isFirst) {
-        fight.say(hasJoystick() ? beginningTexts.fightByTouch : beginningTexts.fightByKeys);
+        fight.say(usesTouch() ? beginningTexts.fightByTouch : beginningTexts.fightByKeys);
       }
       fighting = report.fighting;
       fight.show(report);
