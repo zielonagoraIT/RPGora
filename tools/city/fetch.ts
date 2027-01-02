@@ -18,7 +18,7 @@ interface RawElement {
 
 const USED_TAGS = [
   'amenity', 'area', 'artwork_type', 'building', 'building:levels', 'highway', 'landuse', 'layer',
-  'leisure', 'location', 'man_made', 'name', 'natural', 'surface', 'tunnel', 'width',
+  'leisure', 'location', 'man_made', 'name', 'natural', 'playground', 'surface', 'tunnel', 'width',
 ]; // prettier-ignore
 
 async function fetchDistrict(district: District): Promise<void> {

@@ -4,6 +4,7 @@ import { encodeRow, type CityFile, type Prop } from '../../src/core/city-map.ts'
 import { oldTown, wineHill, type District, type DistrictId } from '../../src/content/districts.ts';
 import { isInside, type Region } from '../../src/core/districts.ts';
 import { chance, dressCity } from './dress.ts';
+import { drawHouses, type Houses } from './houses.ts';
 import { LANDMARK_PROPS } from './landmarks.ts';
 import type { OsmElement } from './osm.ts';
 import { drawMarket } from './market.ts';
@@ -27,7 +28,9 @@ const HALF_WIDTHS: Readonly<Record<string, number>> = {
   'bus-stop': 1,
 };
 const PLANTER_SPACING = 14;
-const OBSTACLES = new Set<Terrain | undefined>(['water', 'vines']);
+/** Nobody can stand on a tile when houses take more of it than this. */
+const MOST = 0.5;
+const OBSTACLES = new Set<Terrain | undefined>(['water', 'vines', 'hedge']);
 
 const KINDS: Readonly<Record<Spot['kind'], string>> = {
   tree: 'tree',
@@ -37,14 +40,20 @@ const KINDS: Readonly<Record<Spot['kind'], string>> = {
   cafe: 'parasol',
   figure: 'figure',
   fountain: 'fountain',
+  seesaw: 'seesaw',
+  slide: 'slide',
 };
 
 const family = (kind: string) => kind.replace(/-\d$/, '');
 
-function placeProps(plan: CityPlan): { props: Prop[]; blocked: number[][] } {
+function placeProps(plan: CityPlan, houses: Houses): { props: Prop[]; blocked: number[][] } {
   const { left, top } = plan.region;
   const blocked = plan.buildingAt.map((row, y) =>
-    row.map((id, x) => (id || OBSTACLES.has(plan.terrain[y]?.[x]) ? 1 : 0)),
+    row.map((id, x) => {
+      // A corner of a house at an angle can take most of a tile whose middle is free.
+      const isCovered = (houses.at(x, y)?.share ?? 0) > MOST;
+      return id || isCovered || OBSTACLES.has(plan.terrain[y]?.[x]) ? 1 : 0;
+    }),
   );
   const props: Prop[] = [];
 
@@ -82,6 +91,8 @@ function placeProps(plan: CityPlan): { props: Prop[]; blocked: number[][] } {
 
 export interface CityFiles {
   readonly maps: Readonly<Record<DistrictId, CityFile>>;
+  /** The houses of each district, cut into tiles. */
+  readonly houses: Readonly<Record<DistrictId, Pixels>>;
   /** Each district from far above. */
   readonly overviews: Readonly<Record<DistrictId, Pixels>>;
   readonly tiles: Pixels;
@@ -94,46 +105,64 @@ export interface CityFiles {
   readonly market: Pixels;
 }
 
-function walkingAreaOf(id: DistrictId, region: Region) {
-  const outline = WALKING_AREAS[id];
-  return outline && insideOf(outline, region);
-}
+const walkingAreaOf = (id: DistrictId, region: Region) => insideOf(WALKING_AREAS[id], region);
 
 export function buildCity(): CityFiles {
   const sheet = Pixels.load('art/kenney/rpg-urban-pack.png');
   const tileset = drawTileset(sheet, [drawTownHall(roofTile(sheet, 'orange', 'light'))]);
   const sheetOfSprites = drawSprites(sheet);
   const { image, frames } = sheetOfSprites;
-  const buildMap = ({ id, start, left, top, width, height }: District): CityFile => {
+  const buildMap = ({
+    id,
+    start,
+    left,
+    top,
+    width,
+    height,
+  }: District): { readonly map: CityFile; readonly houses: Pixels } => {
     const region = { left, top, width, height };
     const { elements } = JSON.parse(readFileSync(`data/osm/${id}.json`, 'utf8')) as {
       elements: OsmElement[];
     };
     const walkingArea = walkingAreaOf(id, region);
     const plan = planCity(elements, region, walkingArea);
-    const { props, blocked } = placeProps(plan);
-    const access = walkingArea && closeMap(plan, blocked, walkingArea, start);
-    return {
+    const houses = drawHouses(plan, tileset);
+    const { props, blocked } = placeProps(plan, houses);
+    const access = closeMap(plan, blocked, walkingArea, start);
+    const map = {
       ...region,
       start,
-      ...dressCity(plan, tileset, access),
+      ...dressCity(plan, tileset, houses, access),
       blocked: blocked.map(encodeRow),
       props,
     };
+    return { map, houses: houses.image };
   };
-  const maps = { 'old-town': buildMap(oldTown), 'wine-hill': buildMap(wineHill) };
+  const [town, hill] = [buildMap(oldTown), buildMap(wineHill)];
+  const maps = { 'old-town': town.map, 'wine-hill': hill.map };
   return {
     maps,
+    houses: { 'old-town': town.houses, 'wine-hill': hill.houses },
     overviews: {
-      'old-town': drawOverview(maps['old-town'], tileset.image, walkingAreaOf('old-town', oldTown)),
-      'wine-hill': drawOverview(maps['wine-hill'], tileset.image),
+      'old-town': drawOverview(
+        town.map,
+        tileset.image,
+        town.houses,
+        walkingAreaOf('old-town', oldTown),
+      ),
+      'wine-hill': drawOverview(
+        hill.map,
+        tileset.image,
+        hill.houses,
+        walkingAreaOf('wine-hill', wineHill),
+      ),
     },
     tiles: tileset.image,
     sprites: image,
     frames,
     postcards: drawPostcards(sheetOfSprites),
     cellarSign: cellarSign(),
-    market: drawMarket(maps['old-town'], tileset.image, sheetOfSprites),
+    market: drawMarket(town.map, tileset.image, town.houses, sheetOfSprites),
   };
 }
 
@@ -153,7 +182,8 @@ export function formatMap(map: CityFile): string {
 }
 
 if (import.meta.main) {
-  const { maps, overviews, tiles, sprites, frames, postcards, cellarSign, market } = buildCity();
+  const { maps, houses, overviews, tiles, sprites, frames, postcards, cellarSign, market } =
+    buildCity();
   mkdirSync('public/city/postcards', { recursive: true });
   writeFileSync('public/city/sprites.json', `${JSON.stringify(frames, null, 2)}\n`);
   tiles.save('public/city/tiles.png');
@@ -162,6 +192,9 @@ if (import.meta.main) {
   market.save('public/city/market.png');
   for (const [id, picture] of Object.entries(postcards)) {
     picture.save(`public/city/postcards/${id}.png`);
+  }
+  for (const [id, picture] of Object.entries(houses)) {
+    picture.saveWithPalette(`public/city/${id}-houses.png`);
   }
   for (const [id, picture] of Object.entries(overviews)) {
     picture.save(`public/city/${id}-overview.png`);

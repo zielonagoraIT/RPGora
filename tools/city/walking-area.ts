@@ -6,10 +6,10 @@ import { fillPolygon } from './raster.ts';
 
 /**
  * The part of a district that is open to the hero, in metres from the anchor. In the old town it
- * is the pedestrian zone with its landmarks, so nobody has to cross a street. A district without
- * an outline is open up to the edges of its map. See docs/adr/0012-pedestrian-old-town.md.
+ * is the pedestrian zone with its landmarks, and on Wine Hill the park with the vineyards and the
+ * bus stop, so nobody has to cross a street. See docs/adr/0012-pedestrian-old-town.md.
  */
-export const WALKING_AREAS: Readonly<Partial<Record<DistrictId, readonly Position[]>>> = {
+export const WALKING_AREAS: Readonly<Record<DistrictId, readonly Position[]>> = {
   'old-town': (
     [
       // The philharmonic and the blocks behind it
@@ -44,6 +44,32 @@ export const WALKING_AREAS: Readonly<Partial<Record<DistrictId, readonly Positio
       [-103, -103],
       [-112, -106],
       [-112, -222],
+    ] as const
+  ).map(([x, y]) => ({ x, y })),
+  'wine-hill': (
+    [
+      // The park up to Zarugiewicza street
+      [400, -70],
+      [652, -70],
+      [600, -30],
+      [604, -8],
+      [645, 30],
+      [650, 42],
+      // Around the eastern vineyard, without the gardens behind it
+      [611, 112],
+      [570, 126],
+      [556, 118],
+      [542, 132],
+      [522, 157],
+      // The bus stop
+      [536, 170],
+      [532, 176],
+      [518, 174],
+      // Back along the pavement of Wrocławska street
+      [466, 134],
+      [420, 112],
+      [400, 92],
+      [400, -70],
     ] as const
   ).map(([x, y]) => ({ x, y })),
 };

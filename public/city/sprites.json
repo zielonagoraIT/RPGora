@@ -196,5 +196,17 @@
     "y": 547,
     "width": 16,
     "height": 16
+  },
+  "seesaw": {
+    "x": 356,
+    "y": 547,
+    "width": 20,
+    "height": 22
+  },
+  "slide": {
+    "x": 377,
+    "y": 547,
+    "width": 44,
+    "height": 42
   }
 }
