@@ -10,12 +10,12 @@ The website is the one place that describes the game to players and parents, so 
 - **Missing texts stop the build.** `questTeasers` in `src/content/site.ts` needs a line for every quest, so a new quest cannot be forgotten.
 - **One file for the rest.** `src/content/site.ts` holds news, plans and the pages for parents and schools, and `src/content/site-texts.ts` the other texts of the home page.
 
-| What                         | When it changes                                | Who decides        |
-| ---------------------------- | ---------------------------------------------- | ------------------ |
-| `news`                       | In every pull request that players will notice | Whoever changes it |
-| Texts about facts            | In the pull request that changes the fact      | Whoever changes it |
-| `plans`                      | When the owner changes a promise               | The owner          |
-| `parentsPage`, `schoolsPage` | Together with the thing it describes           | The owner approves |
+| What                         | When it changes                                                          | Who decides        |
+| ---------------------------- | ------------------------------------------------------------------------ | ------------------ |
+| `news`                       | When there is something big and new to play; it replaces the oldest line | Whoever changes it |
+| Texts about facts            | In the pull request that changes the fact                                | Whoever changes it |
+| `plans`                      | When the owner changes a promise                                         | The owner          |
+| `parentsPage`, `schoolsPage` | Together with the thing it describes                                     | The owner approves |
 
 Never show plans as finished. Pages elsewhere, such as the one on ruxgame.com, should link here instead of describing the game again.
 

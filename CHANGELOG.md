@@ -62,6 +62,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 ### Changed
 
 - The old town is smaller: the pedestrian zone with its landmarks. Railings close every street with cars, so no mission needs crossing one, and the map fades what lies behind them. Pan Bruno with his flocks, Pani Róża and Pan Leon have moved close to the market square. A game saved on a closed street goes on from the market square with everything kept.
+- The news on the home page are three short sentences about the biggest things to play. Small improvements stay in this file.
 - The board by the Baths Tower is easier to find. The arrow leads to it before the door, the door tells whoever has missed it to look around, and the postcard of the tower mentions it.
 - The first quest tells its story anew. The stopped clock was right all along: it stopped at 3:00, as its hands show, and the witnesses confirm it. A new puzzle then asks who ran out of the town hall at that moment. Players who are already past this place go on from where they were.
 - After a fight in the tower or the cellar the boss tells the truth on the spot, and only then does the hero come out to the city.
