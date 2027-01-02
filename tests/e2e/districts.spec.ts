@@ -17,7 +17,7 @@ test('the bus goes to Wine Hill and back', async ({ page }) => {
     if (response.status() >= 400) problems.push(`${String(response.status())} ${response.url()}`);
   });
   await enterCity(page);
-  await goTo(page, 174, -56);
+  await goTo(page, 29, 111);
   await takeBus(page, 'Palmiarnia');
   await expect(player(page)).toHaveAttribute('data-player', '528,168');
   await expect(page.getByText('Dzielnica: Wzgórze Winne.')).toBeVisible();
@@ -32,15 +32,15 @@ test('the bus goes to Wine Hill and back', async ({ page }) => {
   await goTo(page, 529, 46);
   await talk(page, 'Porozmawiaj z panią Klarą');
   await goTo(page, 528, 168);
-  await takeBus(page, 'Drzewna');
-  await expect(player(page)).toHaveAttribute('data-player', '202,66');
+  await takeBus(page, /^Stare Miasto/);
+  await expect(player(page)).toHaveAttribute('data-player', '29,111');
   await expect(page.getByRole('region', { name: 'Zadanie' })).toContainText('Pani Halina');
   expect(problems).toEqual([]);
 });
 
 test('the bus gets there also when the map of the district comes late', async ({ page }) => {
   await enterCity(page);
-  await goTo(page, 174, -56);
+  await goTo(page, 29, 111);
   let requests = 0;
   await page.route('**/city/wine-hill.json?*', async (route) => {
     requests += 1;
@@ -51,18 +51,27 @@ test('the bus gets there also when the map of the district comes late', async ({
   await expect(player(page)).toHaveAttribute('data-player', '528,168', { timeout: 15_000 });
 });
 
-test('the bus goes to every stop in the old town', async ({ page }) => {
+test('the bus joins both stops in the old town', async ({ page }) => {
   await enterCity(page);
-  await goTo(page, 174, -56);
-  for (const [stop, place] of [
-    ['Drzewna', '202,66'],
-    ['Śródmieście', '-96,-372'],
-    ['Kupiecka', '252,-84'],
-    ['Stare Miasto', '29,111'],
-  ] as const) {
-    await takeBus(page, new RegExp(`^${stop}`));
-    await expect(player(page)).toHaveAttribute('data-player', place);
-  }
+  await goTo(page, 29, 111);
+  await takeBus(page, 'Konkatedra');
+  await expect(player(page)).toHaveAttribute('data-player', '174,-56');
+  await takeBus(page, /^Stare Miasto/);
+  await expect(player(page)).toHaveAttribute('data-player', '29,111');
+});
+
+test('a game saved on a street that is now closed goes on from the market square', async ({
+  page,
+}) => {
+  await enterCity(page);
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('rpgora.save') ?? '{}') as object;
+    const place = { x: 202, y: 66, facing: 'down' };
+    localStorage.setItem('rpgora.save', JSON.stringify({ ...save, place }));
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Graj dalej' }).click();
+  await expect(player(page)).toHaveAttribute('data-player', '2,33');
 });
 
 test('a postcard from another district opens a shortcut there', async ({ page }) => {

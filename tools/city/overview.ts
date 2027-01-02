@@ -4,8 +4,16 @@ import { TILE, tileOf } from './tileset.ts';
 
 const TREE = hex('#4f8a4c');
 
-/** The district seen from far above, one pixel for each tile. The map with quests shows it. */
-export function drawOverview(file: CityFile, tiles: Pixels, houses: Pixels): Pixels {
+/**
+ * The district seen from far above, one pixel for each tile. The map with quests shows it. What lies
+ * outside the walking area is faded.
+ */
+export function drawOverview(
+  file: CityFile,
+  tiles: Pixels,
+  houses: Pixels,
+  walkingArea?: readonly (readonly boolean[])[],
+): Pixels {
   const city = decodeCity(file);
   const picture = new Pixels(city.width, city.height);
   for (const [rows, source] of [
@@ -29,7 +37,18 @@ export function drawOverview(file: CityFile, tiles: Pixels, houses: Pixels): Pix
   for (const { kind, x, y } of city.props) {
     if (kind.startsWith('tree')) picture.rect(x - city.left, y - city.top - 1, 2, 2, TREE);
   }
+  walkingArea?.forEach((row, y) => {
+    row.forEach((isInside, x) => {
+      if (!isInside) picture.set(x, y, faded(picture.get(x, y)));
+    });
+  });
   return picture;
+}
+
+function faded([red, green, blue, cover = 255]: Colour): Colour {
+  const grey = (red + green + blue) / 3;
+  const fade = (value: number) => Math.round(value * 0.1 + grey * 0.3 + 55);
+  return [fade(red), fade(green), fade(blue), cover];
 }
 
 /** The mean of a tile, where transparent pixels make the result more transparent. */

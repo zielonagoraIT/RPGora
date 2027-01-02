@@ -3,7 +3,7 @@
 1. Branch from `main` and keep the change small enough to review in one sitting.
 2. Write the test with the change. Rules go in `src/core` with unit tests; what the player sees gets a browser test.
 3. Run `npm run check` and `npm run test:e2e`. The first also runs by itself before every push.
-4. Update `CHANGELOG.md` when players or developers would notice the change. When players would, also add a line to `news` in `src/content/site.ts`.
+4. Update `CHANGELOG.md` when players or developers would notice the change. Only something big and new to play also gets a line in `news` in `src/content/site.ts`, where it replaces the oldest one.
 5. Open a pull request that says what changed and why. It merges when CI is green.
 6. A merge to `main` publishes the game by itself. Wait for the deploy job and look at [the live game](https://rpgora.cowzg.pl). To take a release back, merge a revert.
 

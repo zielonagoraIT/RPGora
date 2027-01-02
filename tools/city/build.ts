@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { encodeRow, type CityFile, type Prop } from '../../src/core/city-map.ts';
 import { oldTown, wineHill, type District, type DistrictId } from '../../src/content/districts.ts';
-import { isInside } from '../../src/core/districts.ts';
+import { isInside, type Region } from '../../src/core/districts.ts';
 import { chance, dressCity } from './dress.ts';
 import { drawHouses, type Houses } from './houses.ts';
 import { LANDMARK_PROPS } from './landmarks.ts';
@@ -15,6 +15,7 @@ import { drawPostcards } from './postcards.ts';
 import { cellarSign, drawSprites, type Frame } from './sprites.ts';
 import { drawTileset, roofTile } from './tileset.ts';
 import { drawTownHall } from './town-hall.ts';
+import { closeMap, insideOf, WALKING_AREAS } from './walking-area.ts';
 
 /** Furniture of the street that a player walks around. A parasol table takes three tiles. */
 const HALF_WIDTHS: Readonly<Record<string, number>> = {
@@ -102,6 +103,11 @@ export interface CityFiles {
   readonly market: Pixels;
 }
 
+function walkingAreaOf(id: DistrictId, region: Region) {
+  const outline = WALKING_AREAS[id];
+  return outline && insideOf(outline, region);
+}
+
 export function buildCity(): CityFiles {
   const sheet = Pixels.load('art/kenney/rpg-urban-pack.png');
   const tileset = drawTileset(sheet, [drawTownHall(roofTile(sheet, 'orange', 'light'))]);
@@ -119,13 +125,15 @@ export function buildCity(): CityFiles {
     const { elements } = JSON.parse(readFileSync(`data/osm/${id}.json`, 'utf8')) as {
       elements: OsmElement[];
     };
-    const plan = planCity(elements, region);
+    const walkingArea = walkingAreaOf(id, region);
+    const plan = planCity(elements, region, walkingArea);
     const houses = drawHouses(plan, tileset);
     const { props, blocked } = placeProps(plan, houses);
+    const closed = walkingArea && closeMap(plan, blocked, walkingArea, start);
     const map = {
       ...region,
       start,
-      ...dressCity(plan, tileset, houses),
+      ...dressCity(plan, tileset, houses, closed),
       blocked: blocked.map(encodeRow),
       props,
     };
@@ -137,7 +145,12 @@ export function buildCity(): CityFiles {
     maps,
     houses: { 'old-town': town.houses, 'wine-hill': hill.houses },
     overviews: {
-      'old-town': drawOverview(town.map, tileset.image, town.houses),
+      'old-town': drawOverview(
+        town.map,
+        tileset.image,
+        town.houses,
+        walkingAreaOf('old-town', oldTown),
+      ),
       'wine-hill': drawOverview(hill.map, tileset.image, hill.houses),
     },
     tiles: tileset.image,

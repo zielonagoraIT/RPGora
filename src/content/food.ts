@@ -11,7 +11,7 @@ export const cityFood: readonly FoodPost[] = [
   { kind: 'apple', x: 32, y: 45 },
   { kind: 'carrot', x: 55, y: 48 },
   { kind: 'apple', x: 65, y: 64 },
-  { kind: 'doughnut', x: 77, y: 54 },
+  { kind: 'doughnut', x: 67, y: 59 },
   // West and north of the town hall
   { kind: 'carrot', x: -16, y: 20 },
   { kind: 'doughnut', x: -24, y: 26 },

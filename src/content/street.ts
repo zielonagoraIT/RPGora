@@ -698,12 +698,12 @@ export const streetSpots: readonly Position[] = [
   // West and south of the square
   { x: -37, y: 43 },
   { x: 5, y: 43 },
-  { x: 67, y: 48 },
+  { x: -66, y: 47 },
   // Up the promenade
   { x: -16, y: -49 },
   { x: 10, y: -58 },
   { x: 16, y: -70 },
-  { x: 13, y: -94 },
+  { x: 13, y: -84 },
   { x: -4, y: -114 },
   { x: 19, y: -109 },
   { x: 32, y: -123 },
