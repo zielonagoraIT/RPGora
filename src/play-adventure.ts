@@ -12,7 +12,7 @@ import { foodMessage, foodTexts } from './content/food';
 import { fountainScenery } from './content/fountain-quest';
 import { outfitOf } from './content/outfit';
 import { gameTexts, questTexts } from './content/pl';
-import { scooterTexts } from './content/scooter';
+import { skateboardTexts } from './content/skateboard';
 import { marketSquare } from './content/shortcuts';
 import { nextStop } from './content/ways';
 import { finishStep, stepNow, type AdventureGame } from './core/adventure-game';
@@ -31,7 +31,7 @@ import { showJoystick } from './ui/joystick';
 import { showPuzzle } from './ui/puzzle-panel';
 import { showQuestMap } from './ui/quest-map';
 import { showQuestOverlay } from './ui/quest-overlay';
-import { createScooterButton } from './ui/scooter-button';
+import { createSkateboardButton } from './ui/skateboard-button';
 
 export interface AdventureOptions {
   readonly start: AdventureGame;
@@ -73,16 +73,16 @@ export function startAdventure(options: AdventureOptions): void {
     onUse: useNearbyPlace,
   });
   showJoystick(ui, { surface: gameElement, onSteer: game.steer });
-  const scooter = createScooterButton((on) => {
+  const skateboard = createSkateboardButton((on) => {
     riding = on;
     game.ride(on);
-    if (on) fight.say(scooterTexts.on);
+    if (on) fight.say(skateboardTexts.on);
   });
   const end = button(adventureTexts.endShort, () => {
     confirmEnd(ui, { onEnd, onClosed: pause() });
   });
   end.setAttribute('aria-label', adventureTexts.end);
-  ui.append(element('div', { className: 'city-buttons' }, end, scooter));
+  ui.append(element('div', { className: 'city-buttons' }, end, skateboard));
 
   function keep(next: AdventureGame): void {
     current = next;
@@ -123,7 +123,7 @@ export function startAdventure(options: AdventureOptions): void {
       target: next,
     });
     overlay.offer(nearbyPlace()?.action);
-    scooter.hidden = !position;
+    skateboard.hidden = !position;
   }
 
   function nearbyPlace(): Resident | BusStop | undefined {

@@ -12,7 +12,7 @@ import { trainer, trainerDialogue, trainerTexts } from './content/trainer';
 import { gearTexts } from './content/items';
 import { gameTexts, questTexts } from './content/pl';
 import { postcards } from './content/postcards';
-import { scooterTexts } from './content/scooter';
+import { skateboardTexts } from './content/skateboard';
 import { marketSquare } from './content/shortcuts';
 import {
   catchUpStory,
@@ -60,7 +60,7 @@ import { showPuzzle } from './ui/puzzle-panel';
 import { showQuestMap } from './ui/quest-map';
 import { showQuestOverlay, type Guidance } from './ui/quest-overlay';
 import { showBusStops } from './ui/bus-window';
-import { createScooterButton } from './ui/scooter-button';
+import { createSkateboardButton } from './ui/skateboard-button';
 
 /** Shorter ones come too often to be news. */
 const STREAK_WORTH_TELLING = 3;
@@ -98,10 +98,10 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
   });
 
   showJoystick(ui, { surface: gameElement, onSteer: game.steer });
-  const scooter = createScooterButton((on) => {
+  const skateboard = createSkateboardButton((on) => {
     riding = on;
     game.ride(on);
-    if (on) fight.say(scooterTexts.on);
+    if (on) fight.say(skateboardTexts.on);
   });
   const progress = startProgress({
     ui,
@@ -139,7 +139,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     }),
   });
   fight.hold(progress.toyInHand());
-  ui.append(element('div', { className: 'city-buttons' }, progress.button, scooter));
+  ui.append(element('div', { className: 'city-buttons' }, progress.button, skateboard));
 
   const quest = (): QuestState => current.quest ?? newQuest;
 
@@ -173,7 +173,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     game.markTargets(chosenMission(current)?.places ?? [], next);
     overlay.guide({ ...guidance, compass: compass(), hero: position });
     overlay.offer(underground.action() ?? nearbyPlace()?.action);
-    scooter.hidden = !position;
+    skateboard.hidden = !position;
   }
 
   /** The way to the nearest card, for a hero who carries the compass. */

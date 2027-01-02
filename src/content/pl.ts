@@ -18,7 +18,7 @@ export const texts = {
   status:
     'Zegar na ratuszu stanął. Sprawdź dlaczego! Uwaga na gołębie, szczury i natrętne wiadomości.',
   controls:
-    'Klawiatura: strzałki lub WASD. Telefon: joystick w rogu albo tam, gdzie położysz palec. Hulajnoga: przycisk z obrazkiem albo klawisz H. Do innej dzielnicy jeździ autobus.',
+    'Klawiatura: strzałki lub WASD. Telefon: joystick w rogu albo tam, gdzie położysz palec. Deskorolka: przycisk z obrazkiem albo klawisz H. Do innej dzielnicy jeździ autobus.',
   mapSource: 'Mapa: © autorzy OpenStreetMap',
 } as const;
 
@@ -102,7 +102,7 @@ export const gameTexts = {
     about: texts.about,
   },
   walking:
-    'Telefon: joystick. Komputer: strzałki lub WASD, a hulajnoga to klawisz H. Do innej dzielnicy jeździ autobus.',
+    'Telefon: joystick. Komputer: strzałki lub WASD, a deskorolka to klawisz H. Do innej dzielnicy jeździ autobus.',
   fighting:
     'Rzucaj zabawkami: okrągły przycisk albo spacja. Zabawkę zmienisz w plecaku. Winogrona odciągną szczury.',
   level: {

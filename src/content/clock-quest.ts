@@ -99,7 +99,7 @@ export const residents: readonly Resident[] = [
   },
   {
     id: 'olek',
-    name: 'Olek z hulajnogą',
+    name: 'Olek z deskorolką',
     shortName: 'Olek',
     action: 'Porozmawiaj z Olkiem',
     x: 17,
@@ -186,7 +186,7 @@ const testimonies: Record<string, Record<Level, Testimony>> = {
     easy: {
       said: [
         'Niosłem list, a tu nagle cisza! Spojrzałem na zegarek: 2:50. Ale on spóźnia się o 10 minut.',
-        'Stałem wtedy z Olkiem, daleko od ratusza. Pokazywał mi swoją hulajnogę.',
+        'Stałem wtedy z Olkiem, daleko od ratusza. Pokazywał mi swoją deskorolkę.',
       ],
       time: 'Pan Marek: zegarek pokazywał 2:50, ale spóźnia się o 10 minut.',
       seen: 'Pan Marek: stał wtedy z Olkiem, daleko od ratusza.',
@@ -205,10 +205,10 @@ const testimonies: Record<string, Record<Level, Testimony>> = {
     easy: {
       said: [
         'Ja wiem! Zegar stanął o trzeciej! Wskazówki się zatrzymały, więc wciąż pokazują tamtą chwilę.',
-        'Gdzie byłem? Z panem Markiem, daleko od ratusza. Spodobała mu się moja hulajnoga!',
+        'Gdzie byłem? Z panem Markiem, daleko od ratusza. Spodobała mu się moja deskorolka!',
       ],
       time: 'Olek: o 3:00, bo zatrzymane wskazówki wciąż pokazują tamtą chwilę.',
-      seen: 'Olek: pokazywał wtedy panu Markowi hulajnogę, daleko od ratusza.',
+      seen: 'Olek: pokazywał wtedy panu Markowi deskorolkę, daleko od ratusza.',
     },
     hard: {
       said: [
