@@ -62,6 +62,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- The page for schools is much shorter: what the class gets, two phones with different clues, three steps and ready quests, with pictures taken from the game by `npm run site:pictures`.
 - The news on the home page are three short sentences about the biggest things to play. Small improvements stay in this file.
 - The board by the Baths Tower is easier to find. The arrow leads to it before the door, the door tells whoever has missed it to look around, and the postcard of the tower mentions it.
 - The first quest tells its story anew. The stopped clock was right all along: it stopped at 3:00, as its hands show, and the witnesses confirm it. A new puzzle then asks who ran out of the town hall at that moment. Players who are already past this place go on from where they were.
