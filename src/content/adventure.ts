@@ -47,7 +47,7 @@ export const adventureTexts = {
   saveFile: 'Zapisz plik',
   /** In this order, because the pasted text is gone once the adventure begins. */
   nextSteps:
-    'Zapisz plik i przejdź przygodę na próbę. Dopiero wtedy wyślij uczniom plik albo link. Plik wczytają przyciskiem „Wybierz plik”, a link od razu otworzy przygodę. Do zrobienia linku potrzebny jest kod nauczyciela.',
+    'Zapisz plik i przejdź przygodę na próbę. Dopiero wtedy wyślij uczniom plik albo link. Plik wczytają przyciskiem „Wczytaj z pliku”, a link od razu otworzy przygodę. Do zrobienia linku potrzebny jest kod nauczyciela.',
   haveFile: 'Mam gotowy plik',
   makeLink: 'Zrób link',
   saved: (title: string) => `Masz zaczętą przygodę: „${title}”.`,

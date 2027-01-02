@@ -735,6 +735,13 @@ figcaption {
   margin-top: 0.5rem;
 }
 
+.code p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
 .lessons .teasers {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
 }

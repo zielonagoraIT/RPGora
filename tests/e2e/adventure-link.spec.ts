@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { adventurePlaces } from '../../src/content/adventure';
 import { parseAdventure } from '../../src/core/adventure';
 import { signAdventure } from '../../src/core/adventure-link';
+import { contactAddress } from '../../src/content/contact';
 import { exampleAdventure } from '../example-adventure';
 import { createTeacherCode, type TeacherCode } from '../teacher-code';
 
@@ -24,10 +25,8 @@ async function makeLink(page: Page): Promise<string> {
   await page.getByRole('button', { name: 'Sprawdź przygodę' }).click();
   await page.getByRole('button', { name: 'Zrób link' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('link', { name: 'Napisz do nas po kod' })).toHaveAttribute(
-    'href',
-    /ruxgame\.com/,
-  );
+  await dialog.getByRole('link', { name: 'Napisz do nas po kod' }).click();
+  await expect(dialog.getByRole('link', { name: contactAddress() })).toBeVisible();
   const make = dialog.getByRole('button', { name: 'Zrób link' });
   await dialog.getByLabel('Kod nauczyciela').fill('pomyłka');
   await make.click();

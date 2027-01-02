@@ -1,4 +1,10 @@
-import { parseAdventure, parsePastedAdventure, type Adventure } from './core/adventure';
+import {
+  isAdventureFile,
+  parseAdventure,
+  parsePastedAdventure,
+  type Adventure,
+  type ParsedAdventure,
+} from './core/adventure';
 import type { AdventureGame } from './core/adventure-game';
 import { LINK_START, openLink, signAdventure } from './core/adventure-link';
 import type { SaveGame } from './core/save';
@@ -64,12 +70,20 @@ function openTitle(): void {
     onNewGame: () => {
       confirmReplacing(saved, createHero);
     },
-    onAdventure: () => {
-      openAdventure();
-    },
+    onAdventure:
+      unfinishedAdventure() &&
+      (() => {
+        openAdventure();
+      }),
     onFile: async (file) => {
       const parsed = await readSaveFile(file);
-      if (!parsed.ok) return parsed.problem;
+      if (!parsed.ok) {
+        if (parsed.problem !== 'not-a-save') return parsed.problem;
+        const adventure = await readAdventureFile(file, adventurePlaces);
+        if (!isAdventureFile(adventure)) return parsed.problem;
+        openAdventure(undefined, adventure);
+        return undefined;
+      }
       confirmReplacing(saved, () => {
         play(parsed.save);
       });
@@ -99,12 +113,17 @@ function play(save: SaveGame): void {
   startPlay({ save, saves, game, gameElement, ui });
 }
 
-function openAdventure(linked?: Adventure): void {
+function unfinishedAdventure(): AdventureGame | undefined {
   const saved = adventures.load();
-  const isOpen = saved && saved.done < saved.adventure.steps.length;
+  return saved && saved.done < saved.adventure.steps.length ? saved : undefined;
+}
+
+function openAdventure(linked?: Adventure, opened?: ParsedAdventure): void {
+  const saved = unfinishedAdventure();
   showAdventurePicker(ui, {
     linked,
-    saved: isOpen
+    opened,
+    saved: saved
       ? {
           title: saved.adventure.title,
           onContinue: () => {
@@ -127,7 +146,7 @@ function openAdventure(linked?: Adventure): void {
           begin({ hero, stats });
         },
         onBack: () => {
-          openAdventure(linked);
+          openAdventure(linked, opened);
         },
       });
     },

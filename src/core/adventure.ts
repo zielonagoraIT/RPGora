@@ -108,6 +108,16 @@ export function parseAdventure(text: string, places: readonly string[]): ParsedA
   return problems.length > 0 ? { ok: false, problems } : { ok: true, adventure };
 }
 
+/** Tells an adventure, even one with mistakes, from a file that is something else. */
+export function isAdventureFile(parsed: ParsedAdventure): boolean {
+  return (
+    parsed.ok ||
+    !parsed.problems.some(
+      ({ reason }) => reason.type === 'not-json' || reason.type === 'not-adventure',
+    )
+  );
+}
+
 /**
  * Finds the adventure in an answer of an AI, which likes to add a sentence or a frame of its own.
  * What is found goes through the same checks as a file.

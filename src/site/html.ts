@@ -1,3 +1,4 @@
+import { links } from '../content/site';
 import type { HeroLook } from '../core/hero';
 
 /** Pages are written as HTML at build time, so they can be read before any script runs. */
@@ -23,6 +24,10 @@ export const paragraph = (text: string, className = ''): string =>
 
 export const link = (href: string, text: string, className = ''): string =>
   `<a href="${escape(href)}"${className && ` class="${className}"`}>${prose(text)}</a>`;
+
+/** Gets our address from src/site/contact.ts when somebody uses it. */
+export const contactLink = (text: string, className = ''): string =>
+  `<a href="${links.contact}" data-contact${className && ` class="${className}"`}>${prose(text)}</a>`;
 
 /** An empty canvas that src/site/portraits.ts fills. The text beside it says who it is. */
 export const portrait = (look: HeroLook): string =>

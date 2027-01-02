@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { adventurePrompt } from '../../src/content/adventure-prompt';
 import { exampleAdventure } from '../example-adventure';
+import { enterCity } from './city';
 
 async function openFile(page: Page, text: string): Promise<void> {
   await page.locator('input[type=file]').setInputFiles({
@@ -50,11 +51,35 @@ test('markup in a file stays plain text', async ({ page }) => {
   await expect(page.locator('.panel img')).toHaveCount(0);
 });
 
-test('the title screen leads to adventures and back', async ({ page }) => {
+test('one button on the title screen opens saves and adventures', async ({ page }) => {
   await page.getByRole('button', { name: 'Wróć' }).click();
-  await expect(page.getByRole('button', { name: 'Nowa gra' })).toBeVisible();
-  await page.getByRole('button', { name: 'Przygoda od nauczyciela' }).click();
-  await expect(page.getByRole('heading', { name: 'Przygoda z pliku' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Wczytaj z pliku' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Wróć do przygody' })).toHaveCount(0);
+
+  await openFile(page, withTitle('Wejdź na zla-strona.pl'));
+  await expect(page.getByText('title: usuń adres strony')).toBeVisible();
+  await page.getByRole('button', { name: 'Wróć' }).click();
+
+  await openFile(page, withTitle('Z ekranu startowego'));
+  await expect(page.getByRole('heading', { name: 'Z ekranu startowego' })).toBeVisible();
+  await expect(page.getByText('Przygoda spoza RPGóry')).toBeVisible();
+});
+
+test('the title screen leads back to an unfinished adventure and keeps the saved game', async ({
+  page,
+}) => {
+  await enterCity(page, 'Ola');
+  const before = await page.evaluate(() => localStorage.getItem('rpgora.save'));
+  await page.goto('/graj.html?again');
+  await openFile(page, withTitle('Na dwa razy'));
+  await page.getByRole('button', { name: 'Zacznij' }).click();
+  await page.getByRole('button', { name: 'Gram solo' }).click();
+  await expect(page.locator('#game')).toHaveAttribute('data-player', /.+/);
+
+  await page.goto('/graj.html?later');
+  await page.getByRole('button', { name: 'Wróć do przygody' }).click();
+  await expect(page.getByText('Masz zaczętą przygodę: „Na dwa razy”')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('rpgora.save'))).toBe(before);
 });
 
 test('an adult copies the prompt, pastes the answer and saves a file for the class', async ({

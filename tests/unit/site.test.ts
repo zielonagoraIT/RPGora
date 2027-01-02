@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { contactAddress } from '../../src/content/contact';
 import { news, questTeasers, streetQuests, undergroundQuests } from '../../src/content/site';
 import { quests } from '../../src/content/story';
 import { prose } from '../../src/site/html';
@@ -44,6 +45,16 @@ describe('the website', () => {
   it('leads only to parts of the page that exist', () => {
     for (const [, id = ''] of home.matchAll(/href="#([^"]+)"/g)) {
       expect(home).toContain(`id="${id}"`);
+    }
+  });
+
+  it('never writes our address out', () => {
+    const address = contactAddress();
+    expect(address).toMatch(/^[a-z]+@[a-z]+\.[a-z]+$/);
+    for (const page of [home, parents, schools]) {
+      expect(page).toContain('data-contact');
+      expect(page).not.toContain(address);
+      expect(page).not.toContain('mailto:');
     }
   });
 
