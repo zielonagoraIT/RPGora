@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- The hedge maze by the palm house, which can be walked to its middle, and the playground beside it with a slide and animals on springs.
 - "O grze" on the tab of the backpack with the game. It opens the home page, whose button "Graj dalej" leads back to the same place. When the browser refuses to save, the page opens in a new tab, so the game is not lost.
 - Adventures written by teachers and parents. The game reads a file, refuses anything but plain text and describes mistakes in Polish. Such an adventure can be played alone or by two players with different clues. A prompt to copy helps adults write one with an AI, whose answer can be pasted into the game and saved as a file. Teachers with a personal code can make a link for the class, signed in the browser, and a code can be switched off. The button "Przygoda od nauczyciela" on the title screen opens them, and the pages for parents and schools describe them.
 - A home page for players, with a small game on the market square, a page for parents and a page for schools. The game itself has moved to `graj.html`; the button on the home page goes on with the saved game or creates a hero.
@@ -62,6 +63,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- Wine Hill ends where its park ends. Railings close the streets around it, as in the old town, and a game saved behind them goes on from the bus stop.
 - The page for schools is much shorter: what the class gets, two phones with different clues, three steps and ready quests, with pictures taken from the game by `npm run site:pictures`.
 - Houses at an angle to the grid have straight walls and roofs instead of steps. Each is painted from its real outline, with windows that lean with the wall and a ridge along the house. The old town downloads about 1 MB more, once.
 - The town hall looks like the real one: straight cream walls with three round windows under a low triangle, flower boxes and creepers, a red tiled roof, and a slender tower with an open helmet. The clock still shows three.

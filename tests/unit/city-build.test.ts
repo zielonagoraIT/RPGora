@@ -1,14 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { oldTown } from '../../src/content/districts';
+import { districts, oldTown } from '../../src/content/districts';
 import { decodeCity, isWalkable, type CityFile, type Position } from '../../src/core/city-map';
 import { buildCity, formatMap } from '../../tools/city/build';
 import { storeys } from '../../tools/city/dress';
 import type { OsmElement } from '../../tools/city/osm';
+import { drawMaze, isInMaze, MAZE_MIDDLE } from '../../tools/city/maze';
 import { Pixels } from '../../tools/city/pixels';
 import { fillPolygon, strokeLine } from '../../tools/city/raster';
 import { closeMap, insideOf } from '../../tools/city/walking-area';
 import { planCity } from '../../tools/city/plan';
+import { FACINGS, neighbour } from '../../src/core/movement';
 import { reachableIn, tileKey } from './reachable';
 
 const tilesOf = (draw: (visit: (x: number, y: number) => void) => void): string[] => {
@@ -50,6 +52,54 @@ describe('drawing shapes on tiles', () => {
       strokeLine(line, 4, visit);
     }).filter((t) => t.startsWith('5,'));
     expect(column).toEqual(['5,0', '5,1', '5,2', '5,3']);
+  });
+});
+
+describe('the maze', () => {
+  const ways = new Set<string>();
+  const hedges = new Set<string>();
+  drawMaze(
+    (x, y) => ways.add(tileKey({ x, y })),
+    (x, y) => hedges.add(tileKey({ x, y })),
+  );
+  const entrance = { x: 536, y: -12 };
+
+  /** Steps from the entrance to every tile of the maze, without going around outside. */
+  const stepsFrom = (start: Position) => {
+    const steps = new Map([[tileKey(start), 0]]);
+    const queue = [start];
+    for (const from of queue) {
+      for (const facing of FACINGS) {
+        const next = neighbour(from, facing);
+        if (steps.has(tileKey(next)) || !ways.has(tileKey(next))) continue;
+        steps.set(tileKey(next), (steps.get(tileKey(from)) ?? 0) + 1);
+        queue.push(next);
+      }
+    }
+    return steps;
+  };
+
+  it('can be walked everywhere, and its middle is a long way from the entrance', () => {
+    const steps = stepsFrom(entrance);
+    expect(steps.size).toBe(ways.size);
+    expect(steps.get(tileKey(MAZE_MIDDLE))).toBeGreaterThan(200);
+  });
+
+  it('has one entrance and no other gap in the outer hedge', () => {
+    const gaps = [...ways].filter((key) => {
+      const [x = 0, y = 0] = key.split(',').map(Number);
+      return FACINGS.some((facing) => {
+        const next = tileKey(neighbour({ x, y }, facing));
+        return !ways.has(next) && !hedges.has(next);
+      });
+    });
+    for (const key of gaps) {
+      const [x = 0, y = 0] = key.split(',').map(Number);
+      expect(Math.abs(x - entrance.x) + Math.abs(y - entrance.y), key).toBeLessThanOrEqual(3);
+    }
+    expect(gaps).not.toEqual([]);
+    expect(isInMaze(MAZE_MIDDLE)).toBe(true);
+    expect(isInMaze({ x: 520, y: -3 })).toBe(false);
   });
 });
 
@@ -181,6 +231,8 @@ describe('the city in the repository', () => {
         'palm house': { x: 546, y: 50 },
         'path between the vines': { x: 478, y: 85 },
         'northern park': { x: 470, y: -10 },
+        'middle of the maze': MAZE_MIDDLE,
+        playground: { x: 570, y: -18 },
       },
     },
   ] as const)('lets the player walk from the start to every landmark of $id', ({ id, places }) => {
@@ -190,14 +242,14 @@ describe('the city in the repository', () => {
     }
   });
 
-  it('keeps the hero of the old town away from cars, and every open tile within reach', () => {
-    const city = decodeCity(built.maps['old-town']);
-    const { elements } = JSON.parse(readFileSync('data/osm/old-town.json', 'utf8')) as {
+  it.each(districts)('keeps cars away in $id, and every open tile within reach', (district) => {
+    const city = decodeCity(built.maps[district.id]);
+    const { elements } = JSON.parse(readFileSync(`data/osm/${district.id}.json`, 'utf8')) as {
       elements: OsmElement[];
     };
-    const { roadAt } = planCity(elements, oldTown);
+    const { roadAt } = planCity(elements, district);
     const reached = reachableIn(city);
-    // A save made on closed ground then starts on the market square instead of behind a fence.
+    // A save made on closed ground then starts on the market square or by the bus stop instead of behind a fence.
     const open = city.blocked.flatMap((row, y) =>
       row.flatMap((value, x) => (value === 0 ? [{ x, y }] : [])),
     );

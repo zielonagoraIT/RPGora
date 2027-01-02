@@ -277,6 +277,31 @@ function figure(): Pixels {
   return board.outline(OUTLINE);
 }
 
+/** An animal on a spring. */
+function seesaw(): Pixels {
+  const board = new Pixels(20, 22);
+  const [red, yellow] = [hex('#d8504d'), hex('#ecb73f')];
+  for (const y of [15, 17, 19]) board.rect(8, y, 5, 1, SLATE);
+  board.rect(4, 9, 12, 5, red).rect(13, 3, 4, 7, red).rect(16, 5, 2, 3, yellow);
+  board.rect(2, 8, 3, 3, red).rect(7, 7, 4, 2, yellow).rect(15, 5, 1, 1, DARK);
+  return board.outline(OUTLINE);
+}
+
+/** A ladder, a platform under a small roof, and a chute to the right. */
+function slide(): Pixels {
+  const board = new Pixels(44, 42);
+  const [post, chute] = [hex('#8b7466'), hex('#4a86c5')];
+  board.rect(4, 12, 2, 28, post).rect(14, 12, 2, 28, post).rect(3, 20, 15, 2, shade(post, 1.2));
+  for (const y of [25, 30, 35]) board.rect(4, y, 12, 1, shade(post, 1.2));
+  board.taper(10, 3, 11, 4, 18, hex('#d8504d'));
+  for (let i = 0; i < 20; i += 1) {
+    board.rect(17 + i, 20 + Math.round(i * 0.9), 3, 4, chute);
+    board.rect(17 + i, 20 + Math.round(i * 0.9), 3, 1, shade(chute, 1.3));
+  }
+  board.rect(36, 37, 6, 3, chute);
+  return board.outline(OUTLINE);
+}
+
 /** An information board on two posts. */
 function plaque(): Pixels {
   const board = new Pixels(22, 24);
@@ -573,6 +598,8 @@ export function drawSprites(sheet: Pixels): SpriteSheet {
     cork: cork(),
     bench: take(3, 14),
     bin: take(9, 10),
+    seesaw: seesaw(),
+    slide: slide(),
   };
   const names = Object.keys(sprites);
   const width = 512;

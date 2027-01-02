@@ -60,19 +60,24 @@ test('the bus joins both stops in the old town', async ({ page }) => {
   await expect(player(page)).toHaveAttribute('data-player', '29,111');
 });
 
-test('a game saved on a street that is now closed goes on from the market square', async ({
-  page,
-}) => {
-  await enterCity(page);
-  await page.evaluate(() => {
-    const save = JSON.parse(localStorage.getItem('rpgora.save') ?? '{}') as object;
-    const place = { x: 202, y: 66, facing: 'down' };
-    localStorage.setItem('rpgora.save', JSON.stringify({ ...save, place }));
+for (const { closed, start } of [
+  { closed: { x: 202, y: 66 }, start: '2,33' },
+  { closed: { x: 620, y: 150 }, start: '528,170' },
+]) {
+  test(`a game saved on closed ground at ${String(closed.x)},${String(closed.y)} goes on from the start of the district`, async ({
+    page,
+  }) => {
+    await enterCity(page);
+    await page.evaluate((at) => {
+      const save = JSON.parse(localStorage.getItem('rpgora.save') ?? '{}') as object;
+      const place = { ...at, facing: 'down' };
+      localStorage.setItem('rpgora.save', JSON.stringify({ ...save, place }));
+    }, closed);
+    await page.reload();
+    await page.getByRole('button', { name: 'Graj dalej' }).click();
+    await expect(player(page)).toHaveAttribute('data-player', start);
   });
-  await page.reload();
-  await page.getByRole('button', { name: 'Graj dalej' }).click();
-  await expect(player(page)).toHaveAttribute('data-player', '2,33');
-});
+}
 
 test('a postcard from another district opens a shortcut there', async ({ page }) => {
   await enterCity(page);
@@ -94,9 +99,9 @@ test('the skateboard goes on and off, and is quicker than running', async ({ pag
   const skateboard = page.getByRole('button', { name: 'Deskorolka' });
   await expect(skateboard).toHaveAttribute('aria-pressed', 'false');
 
-  /** How many tiles east along an empty street two seconds take, by a clock that never lags. */
+  /** How many tiles east along an empty lawn two seconds take, by a clock that never lags. */
   const tilesIn2s = async (riding: boolean): Promise<number> => {
-    await goTo(page, 528, 170);
+    await goTo(page, 520, -58);
     if (riding) await skateboard.click();
     await expect(skateboard).toHaveAttribute('aria-pressed', String(riding));
     // The page's time runs ahead of ours after the first ride.
@@ -106,7 +111,7 @@ test('the skateboard goes on and off, and is quicker than running', async ({ pag
     const { x } = await playerPosition(page);
     await page.keyboard.up('ArrowRight');
     await page.clock.resume();
-    return x - 528;
+    return x - 520;
   };
   const onFoot = await tilesIn2s(false);
   expect(await tilesIn2s(true)).toBeGreaterThan(onFoot * 1.2);

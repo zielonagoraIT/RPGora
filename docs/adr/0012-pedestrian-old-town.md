@@ -20,3 +20,9 @@ The map of the old town was a rectangle of 400 by 540 metres. Children walked to
 - Ids stay the same, so saves keep all progress. Positions on closed ground fall back to the market square, as `chooseStart` always did.
 - Three bus stops lie behind closed streets and are gone from the game.
 - The theatre, the philharmonic and the cathedral stay, because postcards and adventures of teachers use them.
+
+## Wine Hill
+
+The same rules apply there since 2027-01-02. The outline holds the park, the vineyards and the pavement with the bus stop. Wrocławska and Zarugiewicza streets, Sky Park and the houses by Ceglana street are closed.
+
+The maze is the one place with a changed size. Its hedges in OpenStreetMap stand 2 metres apart and run diagonally, so on tiles of one metre some ways would close. `tools/city/maze.ts` keeps the order of all hedges and makes the whole 1.5 metres wider on each side at most.

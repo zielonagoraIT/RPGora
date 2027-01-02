@@ -109,11 +109,16 @@ export function dressCity(
       const fence = sides((nx, ny) => access[ny]?.[nx] === 'open', x, y);
       if (fence) return edge('fence', fence);
     }
+    const hedges = sides((nx, ny) => terrainAt(nx, ny) === 'hedge', x, y);
+    if (kind === 'grass' && hedges) return edge('hedge', hedges);
     const style = kind && bordered[kind];
     if (!style) return -1;
+    // A hedge grows out of the grass, so there is no border between them.
+    const differs = (other: Terrain | undefined) =>
+      other !== undefined && other !== kind && !(kind === 'grass' && other === 'hedge');
     return edge(
       style,
-      sides((nx, ny) => terrainAt(nx, ny) !== kind && terrainAt(nx, ny) !== undefined, x, y),
+      sides((nx, ny) => differs(terrainAt(nx, ny)), x, y),
     );
   };
 

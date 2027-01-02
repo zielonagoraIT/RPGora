@@ -2,10 +2,21 @@ import type { Position } from '../../src/core/city-map.ts';
 import type { Region } from '../../src/core/districts.ts';
 import { LANDMARK_OUTLINES } from './landmarks.ts';
 import { project, type OsmElement } from './osm.ts';
+import { drawMaze, isInMaze } from './maze.ts';
 import { fillPolygon, strokeLine, type Visit } from './raster.ts';
 
 export type Terrain =
-  'yard' | 'slabs' | 'sett' | 'asphalt' | 'steps' | 'grass' | 'flowers' | 'vines' | 'water';
+  | 'yard'
+  | 'slabs'
+  | 'sett'
+  | 'asphalt'
+  | 'steps'
+  | 'grass'
+  | 'flowers'
+  | 'vines'
+  | 'water'
+  | 'hedge'
+  | 'sand';
 
 export interface Building {
   readonly id: number;
@@ -19,7 +30,8 @@ export interface Building {
 }
 
 export interface Spot extends Position {
-  readonly kind: 'tree' | 'bench' | 'lamp' | 'bin' | 'cafe' | 'figure' | 'fountain';
+  readonly kind:
+    'tree' | 'bench' | 'lamp' | 'bin' | 'cafe' | 'figure' | 'fountain' | 'seesaw' | 'slide';
 }
 
 /** What stands where, before anything is said about how it looks. Indexed from the region corner. */
@@ -65,6 +77,8 @@ const STREET_ORDER = Object.keys({
 const ROADS = new Set(['residential', 'tertiary', 'secondary', 'living_street']);
 const GREENERY = new Set(['grass', 'park', 'garden', 'scrub', 'wood', 'village_green', 'meadow']);
 const SETT = new Set(['sett', 'cobblestone', 'unhewn_cobblestone']);
+/** Other playgrounds have rubber or grass, which OpenStreetMap does not say. */
+const SANDY_PLAYGROUNDS = new Set([8900735]);
 const SMALLEST_BUILDING = 6;
 /** Vines grow in rows from west to east, with room to walk between them and through gaps. */
 const VINE_ROW_SPACING = 3;
@@ -77,6 +91,7 @@ function spotKind(tags: OsmElement['tags']): Spot['kind'] | undefined {
   if (tags.natural === 'tree') return 'tree';
   if (tags.highway === 'street_lamp') return 'lamp';
   if (tags.artwork_type === 'statue' && tags.name?.startsWith('Bachusik')) return 'figure';
+  if (tags.playground === 'seesaw' || tags.playground === 'slide') return tags.playground;
   switch (tags.amenity) {
     case 'bench':
       return 'bench';
@@ -161,7 +176,9 @@ export function planCity(
     .filter(({ type }) => type !== 'node')
     // Underground car parks and other things a walker cannot see.
     .filter(({ tags }) => tags.location !== 'underground' && !tags.layer?.startsWith('-'))
-    .map(({ id, tags, lines }) => ({ id, tags, rings: ringsOf(id, lines) }));
+    .map(({ id, tags, lines }) => ({ id, tags, rings: ringsOf(id, lines) }))
+    // The maze is drawn with its own ways.
+    .filter(({ tags, rings }) => !tags.highway || !rings.flat().every(isInMaze));
   const isArea = ({ tags, rings }: (typeof shapes)[number]) =>
     tags.area === 'yes' || rings.length > 1;
 
@@ -170,6 +187,9 @@ export function planCity(
     if ([tags.landuse, tags.leisure, tags.natural].some((tag) => tag && GREENERY.has(tag))) {
       fillPolygon(rings, paint('grass'));
     }
+  }
+  for (const { id, rings } of shapes) {
+    if (SANDY_PLAYGROUNDS.has(id)) fillPolygon(rings, paint('sand'));
   }
   const [grass, vines] = [paint('grass'), paint('vines')];
   for (const { tags, rings } of shapes) {
@@ -203,6 +223,8 @@ export function planCity(
     if (tags.landuse === 'flowerbed') fillPolygon(rings, paint('flowers'));
     if (tags.natural === 'water' || tags.amenity === 'fountain') fillPolygon(rings, paint('water'));
   }
+
+  drawMaze(grass, paint('hedge'));
 
   const fromCorner = (line: readonly Position[]) =>
     line.map(({ x, y }) => ({ x: x - left, y: y - top }));
@@ -257,6 +279,8 @@ export function planCity(
     const kind = spotKind(tags);
     if (type !== 'node' || !point || !kind) continue;
     const { x, y } = project(point);
+    // A bench would close a way of the maze.
+    if (isInMaze({ x, y })) continue;
     inside((column, row) => {
       if (kind === 'cafe') {
         // A café is marked inside its building. Its tables stand on the nearest open slabs.

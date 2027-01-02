@@ -30,7 +30,7 @@ const HALF_WIDTHS: Readonly<Record<string, number>> = {
 const PLANTER_SPACING = 14;
 /** Nobody can stand on a tile when houses take more of it than this. */
 const MOST = 0.5;
-const OBSTACLES = new Set<Terrain | undefined>(['water', 'vines']);
+const OBSTACLES = new Set<Terrain | undefined>(['water', 'vines', 'hedge']);
 
 const KINDS: Readonly<Record<Spot['kind'], string>> = {
   tree: 'tree',
@@ -40,6 +40,8 @@ const KINDS: Readonly<Record<Spot['kind'], string>> = {
   cafe: 'parasol',
   figure: 'figure',
   fountain: 'fountain',
+  seesaw: 'seesaw',
+  slide: 'slide',
 };
 
 const family = (kind: string) => kind.replace(/-\d$/, '');
@@ -103,10 +105,7 @@ export interface CityFiles {
   readonly market: Pixels;
 }
 
-function walkingAreaOf(id: DistrictId, region: Region) {
-  const outline = WALKING_AREAS[id];
-  return outline && insideOf(outline, region);
-}
+const walkingAreaOf = (id: DistrictId, region: Region) => insideOf(WALKING_AREAS[id], region);
 
 export function buildCity(): CityFiles {
   const sheet = Pixels.load('art/kenney/rpg-urban-pack.png');
@@ -129,7 +128,7 @@ export function buildCity(): CityFiles {
     const plan = planCity(elements, region, walkingArea);
     const houses = drawHouses(plan, tileset);
     const { props, blocked } = placeProps(plan, houses);
-    const access = walkingArea && closeMap(plan, blocked, walkingArea, start);
+    const access = closeMap(plan, blocked, walkingArea, start);
     const map = {
       ...region,
       start,
@@ -151,7 +150,12 @@ export function buildCity(): CityFiles {
         town.houses,
         walkingAreaOf('old-town', oldTown),
       ),
-      'wine-hill': drawOverview(hill.map, tileset.image, hill.houses),
+      'wine-hill': drawOverview(
+        hill.map,
+        tileset.image,
+        hill.houses,
+        walkingAreaOf('wine-hill', wineHill),
+      ),
     },
     tiles: tileset.image,
     sprites: image,
