@@ -7,6 +7,7 @@ import { cardArt, chestArt, figureArt, postcardArt } from '../../src/core/find-a
 import { foodArt } from '../../src/core/food-art';
 import { amuletIcons, hatIcons, trinketIcons } from '../../src/core/gear-art';
 import { skateboardPicture } from '../../src/core/skateboard-art';
+import { standingArt } from '../../src/core/room-things-art';
 import { paintSketch, sketch, type Sketch } from '../../src/core/sketch';
 import { skillIcons } from '../../src/core/skill-art';
 import { moodArt, runawayArt, thingArt } from '../../src/core/street-art';
@@ -15,6 +16,7 @@ import { shotArt, toyIcons } from '../../src/core/toy-art';
 const groups: Record<string, Readonly<Record<string, Sketch>>> = {
   ...{ cardArt, chestArt, figureArt, foodArt, amuletIcons, hatIcons, trinketIcons, skillIcons },
   ...{ moodArt, thingArt, shotArt, toyIcons },
+  standingArt: standingArt,
   others: { chameleon, paperPlane, postcardArt, skateboardPicture },
 };
 const moving: [string, readonly [Sketch, Sketch]][] = [
