@@ -656,7 +656,7 @@ dialog.window[open] {
 
 .shelves button {
   min-width: 0;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0.125rem;
   border: 2px solid #566079;
   background: #2b3550;
