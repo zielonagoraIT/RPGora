@@ -1,6 +1,6 @@
-import { links, parentsPage } from '../content/site';
+import { parentsPage } from '../content/site';
 import { footer, plainHeader } from './home-page';
-import { each, link, paragraph, prose } from './html';
+import { contactLink, each, link, paragraph, prose } from './html';
 
 export function readForParents(): string {
   const { heading, intro, facts, sections, play, create, schools, contact } = parentsPage;
@@ -18,7 +18,7 @@ export function readForParents(): string {
       ({ heading: title, paragraphs }) => `<section><h2>${prose(title)}</h2>
       <div>${each(paragraphs, (text) => paragraph(text))}</div></section>`,
     )}
-    <p class="next">${link('./graj.html#start', play, 'button')} ${link('./graj.html#przygoda', create, 'button quiet')} ${link(links.contact, contact, 'button quiet')}</p>
+    <p class="next">${link('./graj.html#start', play, 'button')} ${link('./graj.html#przygoda', create, 'button quiet')} ${contactLink(contact, 'button quiet')}</p>
     <p class="next">${link('./szkoly.html', schools)}</p>
   </div>
 </main>

@@ -1,6 +1,5 @@
-import { fileProblems, texts } from '../content/pl';
+import { fileProblems, texts, type FileProblem } from '../content/pl';
 import type { Hero } from '../core/hero';
-import type { SaveProblem } from '../core/save';
 import { button, element, notice, showPanel } from './dom';
 import { filePicker } from './file-picker';
 import { createHeroPortrait } from './hero-portrait';
@@ -11,10 +10,10 @@ export interface TitleScreenOptions {
   readonly saveUnreadable: boolean;
   readonly onContinue: () => void;
   readonly onNewGame: () => void;
-  /** Opens adventures written by teachers and parents. */
-  readonly onAdventure: () => void;
-  /** Resolves to a problem to show, or to nothing when the file was accepted. */
-  readonly onFile: (file: File) => Promise<SaveProblem | undefined>;
+  /** Goes on with an adventure begun before. Missing when there is none. */
+  readonly onAdventure?: (() => void) | undefined;
+  /** Takes a saved game or an adventure. Resolves to a problem to show, or to nothing when the file was accepted. */
+  readonly onFile: (file: File) => Promise<FileProblem | undefined>;
 }
 
 /** Shows the title as HTML, which stays sharp at any size and works with screen readers. */
@@ -24,7 +23,7 @@ export function showTitleScreen(root: HTMLElement, options: TitleScreenOptions):
   const actions = element('div', { className: 'actions' });
   const panel = element(
     'section',
-    { className: 'panel' },
+    { className: 'panel title' },
     element('h1', { text: texts.title }),
     element('p', { className: 'tagline', text: texts.tagline }),
   );
@@ -33,19 +32,27 @@ export function showTitleScreen(root: HTMLElement, options: TitleScreenOptions):
     panel.append(savedHeroLine(savedHero));
     actions.append(button(texts.continueGame, onContinue, 'primary'));
   } else {
-    panel.append(element('p', { text: texts.status }), element('p', { text: texts.controls }));
+    panel.append(
+      element('p', { text: texts.status }),
+      element('p', { className: 'keys', text: texts.controls }),
+    );
   }
+  if (onAdventure) actions.append(button(texts.adventure, onAdventure));
   actions.append(
     button(texts.newGame, onNewGame, savedHero ? '' : 'primary'),
     ...filePicker(texts.openFile, async (file) => {
       const problem = await onFile(file);
       message.textContent = problem ? fileProblems[problem] : '';
     }),
-    button(texts.adventure, onAdventure),
   );
   const about = element('a', { text: texts.about });
   about.href = './';
-  panel.append(actions, message, element('p', { className: 'hint' }, about));
+  panel.append(
+    message,
+    actions,
+    element('p', { className: 'hint', text: texts.openFileHint }),
+    element('p', { className: 'hint' }, about),
+  );
   showPanel(root, panel);
 }
 

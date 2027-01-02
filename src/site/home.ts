@@ -1,6 +1,7 @@
 import { siteTexts } from '../content/site-texts';
 import { randomLook, toLook } from '../core/hero';
 import { createSaveStore } from '../storage/save-store';
+import { prepareContactLinks } from './contact';
 import { runMarket } from './market-scene';
 import { fillPortraits, showLook } from './portraits';
 import './style.css';
@@ -8,6 +9,7 @@ import './style.css';
 /** Everything here is an addition: without it the page can still be read and the game started. */
 
 fillPortraits(document);
+prepareContactLinks(document);
 
 /** Unlike anybody on the market square. */
 const guest = toLook({ skin: 'peach', hairStyle: 'long', hairColour: 'pink', top: 'yellow' });

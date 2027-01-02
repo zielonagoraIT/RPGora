@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { contactAddress } from '../../src/content/contact';
 import { enterCity } from './city';
 
 const problemsOf = (page: Page): string[] => {
@@ -81,6 +82,24 @@ test('teachers see what to do first, real tasks and an example of their own adve
   await expect(page.getByText('4 butelki.')).toBeVisible();
   expect(await spill(page)).toBeLessThanOrEqual(0);
   expect(problems).toEqual([]);
+});
+
+test('our address shows only to somebody who uses a link', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const address = contactAddress();
+  for (const path of ['/', '/rodzice.html', '/szkoly.html']) {
+    await page.goto(path);
+    expect(await page.content()).not.toContain(address);
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Kontakt' }).click();
+    await expect(page.getByRole('link', { name: address })).toHaveAttribute(
+      'href',
+      `mailto:${address}`,
+    );
+    await page.getByRole('button', { name: 'Kopiuj adres' }).click();
+    await expect(page.getByText('Skopiowane.')).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(address);
+    expect(await spill(page)).toBeLessThanOrEqual(0);
+  }
 });
 
 test.describe('without scripts', () => {
