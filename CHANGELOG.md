@@ -26,7 +26,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - Both quests can be played in any order, also at the same time.
 - Wine Hill, the second district: vineyards to walk through, the palm house with its old cottage, a gardener, food, opponents and a seventh postcard.
 - A bus between six stops, all that OpenStreetMap has in the two districts: five in the old town and one on Wine Hill. When a goal is in the other district, the arrow leads to the stop.
-- A kick scooter, quicker than running, with a button and the H key. The hero always wears a helmet on it.
+- A skateboard, quicker than running, with a button and the H key. The hero always wears a helmet on it.
 - Levels 6 and 7. Each lets the player make one learned skill better: logic helps twice in a puzzle, history has one more question for everyone, messages give up at once and leave new advice, and fruit and vegetables give back half as much life again.
 - Five points for the first win over each kind of opponents. Later wins give nothing, and players who have finished a quest get the points for its fights.
 - The second quest, "Duchy w piwnicy", a few steps from the market square: a winemaker whose grapes disappear at night, ghosts who only feel toys thrown with strength 4, and the Rat King, who cannot resist the grapes that wait in the cellar and whistles for help. It has three puzzles on two levels and a paper crown to win.
@@ -62,6 +62,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- The town hall looks like the real one: straight cream walls with three round windows under a low triangle, flower boxes and creepers, a red tiled roof, and a slender tower with an open helmet. The clock still shows three.
 - The news on the home page are three short sentences about the biggest things to play. Small improvements stay in this file.
 - The board by the Baths Tower is easier to find. The arrow leads to it before the door, the door tells whoever has missed it to look around, and the postcard of the tower mentions it.
 - The first quest tells its story anew. The stopped clock was right all along: it stopped at 3:00, as its hands show, and the witnesses confirm it. A new puzzle then asks who ran out of the town hall at that moment. Players who are already past this place go on from where they were.

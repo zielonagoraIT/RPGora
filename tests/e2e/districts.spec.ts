@@ -79,17 +79,17 @@ test('a postcard from another district opens a shortcut there', async ({ page })
   }
 });
 
-test('the scooter goes on and off, and is quicker than running', async ({ page }) => {
+test('the skateboard goes on and off, and is quicker than running', async ({ page }) => {
   await page.clock.install();
   await enterCity(page);
-  const scooter = page.getByRole('button', { name: 'Hulajnoga' });
-  await expect(scooter).toHaveAttribute('aria-pressed', 'false');
+  const skateboard = page.getByRole('button', { name: 'Deskorolka' });
+  await expect(skateboard).toHaveAttribute('aria-pressed', 'false');
 
   /** How many tiles east along an empty street two seconds take, by a clock that never lags. */
   const tilesIn2s = async (riding: boolean): Promise<number> => {
     await goTo(page, 528, 170);
-    if (riding) await scooter.click();
-    await expect(scooter).toHaveAttribute('aria-pressed', String(riding));
+    if (riding) await skateboard.click();
+    await expect(skateboard).toHaveAttribute('aria-pressed', String(riding));
     // The page's time runs ahead of ours after the first ride.
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10_000);
     await page.keyboard.down('ArrowRight');
@@ -103,7 +103,7 @@ test('the scooter goes on and off, and is quicker than running', async ({ page }
   expect(await tilesIn2s(true)).toBeGreaterThan(onFoot * 1.2);
 
   await page.keyboard.press('KeyH');
-  await expect(scooter).toHaveAttribute('aria-pressed', 'false');
+  await expect(skateboard).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('the buttons leave room for the goal on small screens', async ({ page }) => {
@@ -116,7 +116,7 @@ test('the buttons leave room for the goal on small screens', async ({ page }) =>
     await page.setViewportSize(size);
     const goal = await page.getByRole('region', { name: 'Zadanie' }).boundingBox();
     if (!goal) throw new Error('There is no goal on the screen');
-    for (const name of ['Plecak', 'Hulajnoga']) {
+    for (const name of ['Plecak', 'Deskorolka']) {
       const button = page.getByRole('button', { name });
       await expect(button).toBeInViewport({ ratio: 1 });
       const box = await button.boundingBox();

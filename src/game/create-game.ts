@@ -58,7 +58,7 @@ export interface Game {
    * where the bus stands that brought the hero.
    */
   readonly moveHero: (to: Position, bus?: Position) => void;
-  /** Puts the hero in the city on the scooter, or back on foot. */
+  /** Puts the hero in the city on the skateboard, or back on foot. */
   readonly ride: (riding: boolean) => void;
 }
 
