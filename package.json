@@ -21,6 +21,7 @@
     "test:e2e": "playwright test",
     "city:fetch": "node tools/city/fetch.ts",
     "city:build": "node tools/city/build.ts",
+    "site:pictures": "node tools/site/pictures.ts",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage",
     "prepare": "git config core.hooksPath .githooks || true"
   },
