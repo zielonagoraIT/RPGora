@@ -51,4 +51,9 @@ describe('the website', () => {
     const dates = news.map(({ date }) => date);
     expect(dates).toEqual([...dates].sort().reverse());
   });
+
+  it('keeps news few and short', () => {
+    expect(news.length).toBeLessThanOrEqual(3);
+    for (const { text } of news) expect(text.length).toBeLessThanOrEqual(60);
+  });
 });
