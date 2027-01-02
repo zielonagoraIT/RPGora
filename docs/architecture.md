@@ -204,6 +204,8 @@ The city is a file of tiles built ahead of time from OpenStreetMap by `tools/cit
 
 Houses have twice as many pixels as the ground, too many for one picture on a phone. `src/core/house-pieces.ts` divides a district into pieces of 32 × 32 tiles, each with a picture of its own. `src/game/house-layer.ts` loads the pieces near the window before they are seen and forgets those left behind. Until a piece arrives, or while the connection is lost, the overview of the district shows below it, and the piece is asked for again.
 
+Things taller than the hero can hide them. `src/core/see-through.ts` decides when most of the hero is covered, and `src/game/see-through-props.ts` then shows that thing half transparent.
+
 A map holds numbers of tiles in `tiles.png` and in the pictures of houses of its district, so they must come from the same build. The hosting sends no rules for caching, and a browser may then keep a file for days. `cityFile` in `src/core/city-files.ts` therefore adds a fingerprint of the contents to every address. Always use it to load something from `public/city`. The page itself has no fingerprint, so `src/storage/updates.ts` asks the server for it at the start and whenever the player comes back to the tab, and reloads the game when a newer release is there.
 
 `createGame` returns `startWalk`, which takes the hero's look, an optional start position and callbacks for every tile the player enters and for what happens in a fight. The game layer therefore never knows about saving.

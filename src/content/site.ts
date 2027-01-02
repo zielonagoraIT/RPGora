@@ -103,6 +103,8 @@ export interface News {
   /** Year, month and day. */
   readonly date: string;
   readonly text: string;
+  /** A big step for the whole game, marked on the list. The owner decides which news is one. */
+  readonly milestone?: boolean;
 }
 
 /**
@@ -110,9 +112,13 @@ export interface News {
  * a new one pushes out the oldest. Fixes and small improvements go only to CHANGELOG.md.
  */
 export const news: readonly News[] = [
+  {
+    date: '2027-01-02',
+    text: 'Nowa grafika: dokładniejsze postacie, domy i drzewa.',
+    milestone: true,
+  },
   { date: '2027-01-01', text: 'Zagraj w przygodę od nauczyciela albo rodzica.' },
   { date: '2026-12-25', text: 'Zwiedzaj pięć piwnic i znajdź skarbiec.' },
-  { date: '2026-12-24', text: 'Pojedź autobusem do nowej dzielnicy: na Wzgórze Winne.' },
 ];
 
 /** Promises. Only Marcin decides what is on this list. */

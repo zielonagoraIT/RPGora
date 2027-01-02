@@ -2,6 +2,7 @@ import { postcards } from '../content/postcards';
 import {
   links,
   news,
+  type News,
   plans,
   questTeasers,
   shownFacts,
@@ -179,9 +180,14 @@ function studio(): string {
 </div></section>`;
 }
 
+const newsLine = ({ date, text, milestone }: News): string => {
+  const badge = milestone ? `<span class="milestone">${texts.news.milestone}</span>` : '';
+  return `<li>${day(date)}<div>${badge}${paragraph(text)}</div></li>`;
+};
+
 const updates = (): string => `<section class="updates band" id="nowosci"><div class="wrap">
   <div><h2>${texts.news.heading}</h2>
-  <ul class="news">${each(news, ({ date, text }) => `<li>${day(date)}${paragraph(text)}</li>`)}</ul></div>
+  <ul class="news">${each(news, newsLine)}</ul></div>
   <div><h2>${texts.news.plans}</h2>
   <dl class="plans">${each(
     plans,

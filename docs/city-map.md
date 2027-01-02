@@ -38,6 +38,7 @@ flowchart LR
 - **A building should look like the real one.** Add its OpenStreetMap id to `LANDMARK_LOOKS`.
 - **Houses should look different.** Walls and roofs of all ordinary buildings are painted in `houses.ts`, see [ADR 0013](adr/0013-houses-from-outlines.md). Their textures come from `house-textures.ts`, with 32 pixels for each metre.
 - **A building needs a drawing of its own.** Paint it like `town-hall.ts` and pass it to `drawHouses` in `build.ts`. It is cut into tiles like all houses, so people always walk in front of it. Draw the walls where the outline ends, or the hero will stop at nothing.
+- **Something to find is hidden.** Trees are about six metres tall. When a test names a tree that hides a thing or a person, add it to `YOUNG_TREES` in `build.ts`, and it stays small.
 - **A new district.** Add its region and start to `src/content/districts.ts`, run `npm run city:fetch -- its-id`, and add its map to `buildCity`. Give it all its real stops within reach in `src/content/bus.ts`; a test compares them with OpenStreetMap. Regions must not overlap. Never move `ANCHOR`. The reasons are in [ADR 0007](adr/0007-districts.md).
 - **A new postcard.** Add it to `src/content/postcards.ts` and draw it under the same id in `postcards.ts`, with its fact in [facts](facts.md).
 

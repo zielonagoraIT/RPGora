@@ -18,15 +18,16 @@ import { drawTileset } from './tileset.ts';
 import { drawTownHall } from './town-hall.ts';
 import { closeMap, insideOf, WALKING_AREAS } from './walking-area.ts';
 
-/** Furniture of the street that a player walks around. A parasol table takes three tiles. */
-const HALF_WIDTHS: Readonly<Record<string, number>> = {
-  parasol: 1,
-  bacchus: 1,
-  'pretzel-stall': 1,
-  'cellar-hatch': 1,
-  'theatre-front': 5,
-  'palm-house-cottage': 2,
-  'bus-stop': 1,
+/** Tiles taken by furniture of the street that a player walks around. Other things take one. */
+const WIDTHS: Readonly<Record<string, number>> = {
+  bench: 2,
+  parasol: 3,
+  bacchus: 3,
+  'pretzel-stall': 3,
+  'cellar-hatch': 3,
+  'theatre-front': 11,
+  'palm-house-cottage': 5,
+  'bus-stop': 3,
 };
 const PLANTER_SPACING = 14;
 /** Nobody can stand on a tile when houses take more of it than this. */
@@ -45,6 +46,17 @@ const KINDS: Readonly<Record<Spot['kind'], string>> = {
   slide: 'slide',
 };
 
+/** Trees that stay small, because something to find stands behind them. A test names missing ones. */
+const YOUNG_TREES = new Set([
+  '461,52',
+  '6,-29',
+  '-15,0',
+  '90,-182',
+  '93,-181',
+  '-101,-143',
+  '-4,-29',
+]);
+
 const family = (kind: string) => kind.replace(/-\d$/, '');
 
 function placeProps(plan: CityPlan, houses: Houses): { props: Prop[]; blocked: number[][] } {
@@ -59,23 +71,29 @@ function placeProps(plan: CityPlan, houses: Houses): { props: Prop[]; blocked: n
   const props: Prop[] = [];
 
   const add = (kind: string, column: number, row: number, force = false): void => {
-    const reach = HALF_WIDTHS[family(kind)] ?? 0;
-    const tiles = Array.from({ length: reach * 2 + 1 }, (_, i) => column - reach + i);
-    const free = tiles.every((x) => blocked[row]?.[x] === 0);
-    if (!free && !force) return;
-    for (const x of tiles) {
+    const width = WIDTHS[family(kind)] ?? 1;
+    const reach = Math.floor((width - 1) / 2);
+    // A thing two tiles wide goes to the side where there is a place.
+    const starts = width % 2 ? [column - reach] : [column - reach - 1, column - reach];
+    const tilesFrom = (start: number) => Array.from({ length: width }, (_, i) => start + i);
+    const free = starts.find((start) => tilesFrom(start).every((x) => blocked[row]?.[x] === 0));
+    const start = free ?? (force ? starts[0] : undefined);
+    if (start === undefined) return;
+    for (const x of tilesFrom(start)) {
       const line = blocked[row];
       if (line?.[x] !== undefined) line[x] = 1;
     }
-    props.push({ kind, x: column + left, y: row + top });
+    // Between two tiles when the width is even.
+    props.push({ kind, x: start + (width - 1) / 2 + left, y: row + top });
   };
 
   for (const { kind, x, y } of LANDMARK_PROPS.filter((prop) => isInside(plan.region, prop)))
     add(kind, x - left, y - top, true);
   for (const { kind, x, y } of plan.spots) {
     const variant = Math.floor(chance(x, y) * (kind === 'tree' ? 3 : 2)) + 1;
-    const name =
-      kind === 'tree' || kind === 'cafe' ? `${KINDS[kind]}-${String(variant)}` : KINDS[kind];
+    const isYoung = kind === 'tree' && YOUNG_TREES.has(`${String(x + left)},${String(y + top)}`);
+    const look = isYoung ? 'young-tree' : KINDS[kind];
+    const name = kind === 'tree' || kind === 'cafe' ? `${look}-${String(variant)}` : look;
     add(name, x, y, kind === 'fountain');
   }
   // Flower boxes stand along the promenade but are missing from OpenStreetMap.

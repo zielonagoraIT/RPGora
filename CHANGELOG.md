@@ -63,6 +63,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- The new graphics are marked as a milestone among the news on the home page.
+- Trees, benches and street lamps are larger next to the hero. A tree, or anything else that hides the hero, turns half transparent for as long as the hero is behind it.
 - Houses and the town hall have twice as many pixels for each metre, with round roof tiles, curtains, flowers in the windows and striped awnings over shops. The game downloads only the houses near the hero.
 - Trees, benches, lamps, planters, parasols, stalls, playground toys and the signs and hatches of wine cellars have twice as many pixels for each metre, like the people.
 - The page for parents is much shorter and looks like the page for schools: what the child gets, soap bubbles in place of violence, four facts about money, accounts, strangers and data, and what to check in adventures written by others.
