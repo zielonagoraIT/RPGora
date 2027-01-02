@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { questTexts } from '../../src/content/pl';
-import { createHero } from './city';
+import { createHero, skipLesson } from './city';
 
 test('houses that could not be loaded during a walk are asked for again', async ({ page }) => {
   let requests = 0;
@@ -13,7 +13,7 @@ test('houses that could not be loaded during a walk are asked for again', async 
   await page.goto('/graj.html');
   await page.getByRole('button', { name: 'Nowa gra' }).click();
   await createHero(page, 'Łucja');
-  await expect(page.locator('#game')).toHaveAttribute('data-player', '2,33');
+  await skipLesson(page);
   await page.keyboard.down('ArrowLeft');
   await expect.poll(() => requests, { timeout: 20_000 }).toBe(2);
   await page.keyboard.up('ArrowLeft');
@@ -42,6 +42,6 @@ test('the city opens after a lost connection and a busy server', async ({ page }
   await createHero(page, 'Łucja');
   await expect(page.getByText(questTexts.weakConnection)).toBeVisible();
   // Seven lost requests and the pauses between them take over five seconds.
-  await expect(page.locator('#game')).toHaveAttribute('data-player', '2,33', { timeout: 15_000 });
+  await expect(page.locator('#game')).toHaveAttribute('data-player', '1,43', { timeout: 15_000 });
   expect(problems).toEqual([]);
 });

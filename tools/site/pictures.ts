@@ -114,7 +114,8 @@ async function startGame(page: Page): Promise<void> {
   await page.goto('http://localhost:4180/graj.html');
   await page.getByRole('button', { name: 'Nowa gra' }).click();
   await createHero(page);
-  await page.locator('#game[data-player]').waitFor();
+  await page.getByRole('button', { name: 'Znam już grę' }).click();
+  await page.locator('#game[data-player="2,33"]').waitFor();
 }
 
 mkdirSync(OUT, { recursive: true });

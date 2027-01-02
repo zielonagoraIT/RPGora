@@ -44,6 +44,9 @@ export const toys = {
 /** Stored in saves, so never rename or remove one. */
 export type ToyId = keyof typeof toys;
 
+/** A new hero has no toy before the first conversation. */
+export type InHand = ToyId | 'nothing';
+
 export const TOY_IDS = Object.keys(toys) as ToyId[];
 export const FIRST_TOY: ToyId = 'bubbles';
 

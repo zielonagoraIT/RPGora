@@ -1,8 +1,15 @@
+import { beginningTexts, guidedStart, isReady, lessonFor, withGift } from './content/beginning';
 import { levelTexts, PHONE, type QuestPlace } from './content/clock-quest';
-import { chosenMission, missionsOf, missionTexts } from './content/missions';
+import {
+  bringsMissions,
+  chosenMission,
+  missionsOf,
+  missionsOnMap,
+  missionTexts,
+} from './content/missions';
 import { busStops, busTexts, type BusStop } from './content/bus';
 import { chessResidents } from './content/chess';
-import { districtOf } from './content/districts';
+import { districtOf, oldTown } from './content/districts';
 import { fightTexts } from './content/combat';
 import { foodMessage, foodTexts } from './content/food';
 import { historyAt } from './content/history';
@@ -55,6 +62,7 @@ import type { SaveStore } from './storage/save-store';
 import { showDialogue } from './ui/dialogue';
 import { element, notice, showPanel } from './ui/dom';
 import { showFightPanel } from './ui/fight-panel';
+import { hasJoystick, showLesson } from './ui/lesson';
 import { showJoystick } from './ui/joystick';
 import { showPuzzle } from './ui/puzzle-panel';
 import { showQuestMap } from './ui/quest-map';
@@ -143,17 +151,36 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 
   const quest = (): QuestState => current.quest ?? newQuest;
 
+  const lesson = showLesson(ui, () => {
+    keep({ guided: false });
+    game.moveHero(oldTown.start);
+    guide();
+    progress.announce();
+  });
+  /** A new hero learns to walk first, with nothing else on the screen. */
+  function teach(offer: string | undefined): void {
+    const ready = isReady(current);
+    fight.arm(ready);
+    progress.button.hidden = !ready;
+    skateboard.hidden = !position || !ready;
+    // Both would take the same corner of a small screen.
+    lesson.show(position && !offer ? lessonFor(current, hasJoystick()) : undefined);
+  }
+
   const flocks = startFlocks({ game, quest, setQuest });
 
   /** Told when no window covers the message. */
-  let finished: string | undefined;
+  let news: readonly string[] = [];
   function keep(changes: Partial<SaveGame>): void {
+    const before = current;
     const open = missionsOf(current).filter(({ done }) => !done);
     current = { ...current, ...changes };
     const over = missionsOf(current).find(
       ({ id, done }) => done && open.some((mission) => mission.id === id),
     );
-    if (over) finished = missionTexts.finished(over.name);
+    if (over) news = [missionTexts.finished(over.name)];
+    if (bringsMissions(before, current)) news = [...news, beginningTexts.newMissions];
+    if (isReady(current) && !isReady(before)) game.chooseToy(progress.toyInHand());
     saved = saves.store(current);
     const text = saved ? '' : gameTexts.notSaved;
     // Set only on a change, or a screen reader would repeat the warning with every step.
@@ -172,8 +199,9 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     flocks.show();
     game.markTargets(chosenMission(current)?.places ?? [], next);
     overlay.guide({ ...guidance, compass: compass(), hero: position });
-    overlay.offer(underground.action() ?? nearbyPlace()?.action);
-    skateboard.hidden = !position;
+    const offer = underground.action() ?? nearbyPlace()?.action;
+    overlay.offer(offer);
+    teach(offer);
   }
 
   /** The way to the nearest card, for a hero who carries the compass. */
@@ -231,9 +259,9 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
       guide();
       then?.();
       if (openWindows > 0) return;
-      const news = finished;
-      finished = undefined;
-      progress.announce(news);
+      const text = news.join(' ');
+      news = [];
+      progress.announce(text);
     };
   }
 
@@ -250,7 +278,9 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     // Any quest can be the first one.
     const choosesLevel = !quest().level && isWanted(quest(), place.id);
     let read = false;
-    showDialogue(ui, dialogueAt(place, quest(), hero.name), {
+    const said = dialogueAt(place, quest(), hero.name);
+    const givesToy = place.id === 'halina' && !isReady(current);
+    showDialogue(ui, givesToy ? withGift(said) : said, {
       look: residents.find(({ id }) => id === place.id)?.look,
       ...(choosesLevel && {
         ending: {
@@ -308,7 +338,11 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
     let destination: Position | undefined;
     showQuestMap(ui, {
       hero: position,
-      missions: missionsOf(current),
+      title: missionTexts.title(
+        missionsOf(current).filter(({ done }) => done).length,
+        missionsOf(current).length,
+      ),
+      missions: missionsOnMap(current),
       chosen: () => chosenMission(current)?.id,
       onChoose: (chosen) => {
         setQuest({ ...quest(), chosen });
@@ -440,6 +474,10 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 
   const fightListeners = {
     onFightChanged: (report) => {
+      const isFirst = report.fighting && !fighting && !current.beaten && current.guided;
+      if (isFirst) {
+        fight.say(hasJoystick() ? beginningTexts.fightByTouch : beginningTexts.fightByKeys);
+      }
       fighting = report.fighting;
       fight.show(report);
     },
@@ -476,7 +514,8 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         const records = countStep(current.records ?? noRecords, position, place);
         position = place;
         keep({ place, records });
-        street.walkedTo(place, nextStop(chosenMission(current)?.places ?? [], place));
+        if (isReady(current))
+          street.walkedTo(place, nextStop(chosenMission(current)?.places ?? [], place));
         guide();
         cards.collectAt(place);
         progress.introduceStats();
@@ -484,7 +523,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
         // Lets browser tests see where the player stands; the canvas itself says nothing.
         gameElement.dataset.player = `${String(place.x)},${String(place.y)}`;
       },
-      toy: progress.toyInHand(),
+      toy: isReady(current) ? progress.toyInHand() : 'nothing',
       hat: progress.gear().hat,
       powers: progress.powers(),
       ...fightListeners,
@@ -532,7 +571,7 @@ export function startPlay({ save, saves, game, gameElement, ui }: PlayOptions): 
 
   // Saved before the city has loaded, so a slow connection cannot cost the player a new hero.
   setQuest(quest());
-  enterCity(save.place);
+  enterCity(save.place ?? (save.guided ? { ...guidedStart, facing: 'up' } : undefined));
 }
 
 /** The goal of the chosen mission and the way there. `next` can be a bus stop on the way. */

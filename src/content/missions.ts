@@ -5,7 +5,7 @@ import type { SaveGame } from '../core/save';
 import { chessResidents } from './chess';
 import type { Destination } from './clock-quest';
 import { chests } from './finds';
-import { goalOf, quests, targetPlaces, type QuestId } from './story';
+import { goalOf, hasBegun, quests, targetPlaces, type QuestId } from './story';
 
 /** Kept in the save as the player's choice, so never rename one. */
 export type MissionId = QuestId | 'chess' | 'chests';
@@ -56,7 +56,27 @@ const QUEST_DONE: Record<QuestId, string> = {
   keys: 'Kawałek planu z piwnicy z kluczami odnaleziony.',
 };
 
-type Deeds = Pick<SaveGame, 'quest' | 'chess' | 'chests'>;
+type Deeds = Pick<SaveGame, 'quest' | 'chess' | 'chests' | 'guided'>;
+
+/**
+ * Finished steps, of any quests, after which a new player sees the mission on the map. Nothing is
+ * locked: whoever talks to its people first begins it, and then it is on the map too.
+ */
+const STEPS_BEFORE: Record<MissionId, number> = {
+  clock: 0,
+  // The time on the clock is known.
+  pigeons: 2,
+  chess: 2,
+  chests: 2,
+  // The fight in the tower is over.
+  cellar: 6,
+  fountain: 6,
+  levers: 7,
+  keys: 7,
+  dark: 7,
+  barrels: 7,
+  treasure: 7,
+};
 
 /** Everything the player can choose, quests first. */
 export function missionsOf({ quest = newQuest, chess = noChess, chests: open }: Deeds): Mission[] {
@@ -94,12 +114,33 @@ export function missionsOf({ quest = newQuest, chess = noChess, chests: open }: 
   ];
 }
 
+const isDue = (id: MissionId, { guided, quest = newQuest }: Deeds): boolean =>
+  !guided || quest.done.length >= STEPS_BEFORE[id];
+
+/** What the map shows. A new player gets to know the city little by little. */
+export function missionsOnMap(deeds: Deeds): Mission[] {
+  const { quest = newQuest, chess = noChess, chests: open = [] } = deeds;
+  const isBegun = (id: MissionId): boolean => {
+    if (id === 'chess') return chess.solved.length + chess.won.length > 0;
+    if (id === 'chests') return open.length > 0;
+    return hasBegun(id, quest);
+  };
+  return missionsOf(deeds).filter(
+    ({ id }) => isDue(id, deeds) || id === quest.chosen || isBegun(id),
+  );
+}
+
+/** Whether a new player has just come far enough to see more missions. */
+export const bringsMissions = (before: Deeds, after: Deeds): boolean =>
+  after.guided === true &&
+  missionsOf(after).some(({ id }) => isDue(id, after) && !isDue(id, before));
+
 /**
  * What the arrow leads to: the player's choice, or the first unfinished quest when there was none
  * or it is over. Nothing when all quests are finished and no other mission has been chosen.
  */
 export function chosenMission(deeds: Deeds): Mission | undefined {
-  const open = missionsOf(deeds).filter(({ done }) => !done);
+  const open = missionsOnMap(deeds).filter(({ done }) => !done);
   const isQuest = ({ id }: Mission): boolean => quests.some((quest) => quest.id === id);
   return open.find(({ id }) => id === deeds.quest?.chosen) ?? open.find(isQuest);
 }

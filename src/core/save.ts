@@ -42,6 +42,8 @@ export interface SaveGame {
   readonly chess?: ChessProgress;
   /** How the points are shared out. Missing in saves from before the statistics. */
   readonly stats?: Stats;
+  /** The game began with lessons, see `src/content/beginning.ts`. Missing in older saves. */
+  readonly guided?: boolean;
 }
 
 export type SaveProblem = 'not-a-save' | 'newer-version';
@@ -107,6 +109,7 @@ export function parseSave(text: string): ParsedSave {
       ...(gear && { gear }),
       ...(chess && { chess }),
       ...(stats && { stats }),
+      ...(data.guided === true && { guided: true }),
     },
   };
 }
