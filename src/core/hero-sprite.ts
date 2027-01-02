@@ -4,7 +4,7 @@ import { gearColours, hatArt } from './gear-art';
 import type { HeroLook } from './hero';
 import { bodyArt, hairArt } from './hero-art';
 import type { Facing } from './movement';
-import { scooterArt, scooterColours } from './scooter-art';
+import { skateboardArt, skateboardColours } from './skateboard-art';
 import { TILE_SIZE } from './viewport';
 
 /** Width and height of one frame in pixels, the same as one map tile. */
@@ -17,7 +17,7 @@ export type HeroStep = (typeof HERO_STEPS)[number];
 /** What the hero wears and rides. */
 export interface HeroExtras {
   readonly hat?: HatId | undefined;
-  readonly scooter?: boolean | undefined;
+  readonly skateboard?: boolean | undefined;
 }
 
 interface Shades {
@@ -85,7 +85,7 @@ export function drawHero(
   look: HeroLook,
   facing: Facing,
   step: HeroStep = 0,
-  { hat, scooter = false }: HeroExtras = {},
+  { hat, skateboard = false }: HeroExtras = {},
 ): Uint8ClampedArray<ArrayBuffer> {
   const pixels = new Uint8ClampedArray(HERO_FRAME_SIZE * HERO_FRAME_SIZE * 4);
   const mirrored = facing === 'right';
@@ -103,16 +103,16 @@ export function drawHero(
   };
 
   // The body rises by one pixel with every step, and what is on the head has to follow it.
-  // On a scooter the hero stands still.
-  const pose = scooter ? 0 : step;
-  const lift = pose === 0 ? 0 : -1;
+  // On a skateboard the hero stands still, one pixel higher.
+  const pose = skateboard ? 0 : step;
+  const lift = pose === 0 && !skateboard ? 0 : -1;
   const colours = paintBox(look);
-  paint(bodyArt[drawnFacing][pose], 0, colours);
+  paint(bodyArt[drawnFacing][pose], skateboard ? -1 : 0, colours);
   paint(hairArt[look.hairStyle][drawnFacing], lift, colours);
   // Nobody rides without a helmet, whatever hat is on.
-  const worn = scooter ? 'helmet' : hat;
+  const worn = skateboard ? 'helmet' : hat;
   if (worn) paint(hatArt[worn][drawnFacing], lift, toPaintBox(gearColours));
-  if (scooter) paint(scooterArt[drawnFacing], 0, toPaintBox(scooterColours));
+  if (skateboard) paint(skateboardArt[drawnFacing], 0, toPaintBox(skateboardColours));
   return pixels;
 }
 

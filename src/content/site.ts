@@ -133,7 +133,7 @@ export const news: readonly News[] = [
   },
   {
     date: '2026-12-24',
-    text: 'Wzgórze Winne, czyli druga dzielnica. Dojedziesz tam autobusem, a po mieście hulajnogą.',
+    text: 'Wzgórze Winne, czyli druga dzielnica. Dojedziesz tam autobusem, a po mieście deskorolką.',
   },
   {
     date: '2026-12-24',

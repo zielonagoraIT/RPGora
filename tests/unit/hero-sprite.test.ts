@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultLook, lookOptions, type LookPart } from '../../src/core/hero';
 import { bodyArt, hairArt } from '../../src/core/hero-art';
 import { drawHero, HERO_FRAME_SIZE, HERO_STEPS, swatches } from '../../src/core/hero-sprite';
-import { scooterArt, scooterColours } from '../../src/core/scooter-art';
+import { skateboardArt, skateboardColours, skateboardPicture } from '../../src/core/skateboard-art';
 import { HAT_IDS } from '../../src/core/gear';
 import { FACINGS } from '../../src/core/movement';
 
@@ -77,10 +77,10 @@ describe('hats', () => {
   });
 });
 
-describe('the scooter', () => {
+describe('the skateboard', () => {
   it.each(FACINGS)('shows, and stops the legs, when facing %s', (facing) => {
     const frames = HERO_STEPS.map((step) =>
-      drawHero(defaultLook, facing, step, { scooter: true }).join(),
+      drawHero(defaultLook, facing, step, { skateboard: true }).join(),
     );
     expect(new Set(frames).size).toBe(1);
     expect(frames[0]).not.toBe(drawHero(defaultLook, facing, 0, { hat: 'helmet' }).join());
@@ -88,17 +88,19 @@ describe('the scooter', () => {
 
   it('comes with a helmet, whatever hat is on', () => {
     const ride = (hat?: (typeof HAT_IDS)[number]) =>
-      drawHero(defaultLook, 'down', 0, { hat, scooter: true }).join();
+      drawHero(defaultLook, 'down', 0, { hat, skateboard: true }).join();
     expect(ride('paper-crown')).toBe(ride());
     expect(ride('helmet')).toBe(ride());
   });
 
   it('is a tidy drawing', () => {
-    for (const drawing of Object.values(scooterArt)) {
+    for (const drawing of Object.values(skateboardArt)) {
       expect(drawing).toHaveLength(HERO_FRAME_SIZE);
+    }
+    for (const drawing of [...Object.values(skateboardArt), skateboardPicture]) {
       for (const row of drawing) {
         expect(row).toHaveLength(HERO_FRAME_SIZE);
-        for (const sign of row) expect(sign === '.' || sign in scooterColours, sign).toBe(true);
+        for (const sign of row) expect(sign === '.' || sign in skateboardColours, sign).toBe(true);
       }
     }
   });
