@@ -61,31 +61,36 @@ export function insideOf(
   return inside;
 }
 
+/** Ground the hero can or can no longer walk on. Walls and furniture, blocked anyway, are neither. */
+export type Access = 'open' | 'closed' | undefined;
+
 /**
  * Closes everything the hero cannot walk to from the start without leaving the area or stepping
- * on a road. Returns the tiles closed this way, by row, and marks them as blocked.
+ * on a road. Marks the closed tiles as blocked and returns what each tile is, by row.
  */
 export function closeMap(
   { region, roadAt }: CityPlan,
   blocked: number[][],
   inside: readonly (readonly boolean[])[],
   start: Position,
-): boolean[][] {
+): Access[][] {
   const isOpen = (x: number, y: number) =>
     blocked[y]?.[x] === 0 && inside[y]?.[x] === true && roadAt[y]?.[x] === false;
-  const closed = blocked.map((row) => row.map((value) => value === 0));
+  const access = blocked.map((row) =>
+    row.map((value): Access => (value === 0 ? 'closed' : undefined)),
+  );
   const queue: Position[] = [{ x: start.x - region.left, y: start.y - region.top }];
   for (const { x, y } of queue) {
-    const row = closed[y];
-    if (!row?.[x] || !isOpen(x, y)) continue;
-    row[x] = false;
+    const row = access[y];
+    if (row?.[x] !== 'closed' || !isOpen(x, y)) continue;
+    row[x] = 'open';
     queue.push({ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 });
   }
-  closed.forEach((row, y) => {
-    row.forEach((isClosed, x) => {
+  access.forEach((row, y) => {
+    row.forEach((value, x) => {
       const line = blocked[y];
-      if (isClosed && line) line[x] = 1;
+      if (value === 'closed' && line) line[x] = 1;
     });
   });
-  return closed;
+  return access;
 }

@@ -11,6 +11,7 @@ import {
   type Wall,
   type WallPart,
 } from './tileset.ts';
+import type { Access } from './walking-area.ts';
 
 /** Walls take at most this share of a building, so it still looks like one from above. */
 const LARGEST_WALL_SHARE = 0.67;
@@ -69,7 +70,7 @@ export interface Layers {
 export function dressCity(
   plan: CityPlan,
   tiles: Tileset,
-  closed: readonly (readonly boolean[])[] = [],
+  access: readonly (readonly Access[])[] = [],
 ): Layers {
   const { region, terrain, buildingAt } = plan;
   const height = terrain.length;
@@ -100,8 +101,8 @@ export function dressCity(
       flowers: 'grass',
       water: 'shore',
     };
-    if (closed[y]?.[x]) {
-      const fence = sides((nx, ny) => closed[ny]?.[nx] === false && !idAt(nx, ny), x, y);
+    if (access[y]?.[x] === 'closed') {
+      const fence = sides((nx, ny) => access[ny]?.[nx] === 'open', x, y);
       if (fence) return edge('fence', fence);
     }
     const style = kind && bordered[kind];
