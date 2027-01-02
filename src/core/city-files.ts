@@ -1,6 +1,9 @@
 /** Set by vite.config.ts: a fingerprint of what is in each file of `public/city`. */
 declare const __CITY_HASHES__: Readonly<Record<string, string>>;
 
+/** Whether there is such a file in `public/city`. */
+export const hasCityFile = (name: string): boolean => name in __CITY_HASHES__;
+
 /**
  * The address of a file from `public/city`, with its fingerprint. A map only makes sense with the
  * pictures it was built with, and a browser may keep any of them for days. With the fingerprint a

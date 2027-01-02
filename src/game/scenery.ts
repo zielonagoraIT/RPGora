@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { DETAIL } from '../core/brush';
 import type { Position, Prop } from '../core/city-map';
 import { TILE_SIZE } from '../core/viewport';
 
@@ -56,12 +57,16 @@ export class Scenery {
 
   private add(scene: Phaser.Scene, prop: SceneryProp): Phaser.GameObjects.Image {
     const { x, y } = groundOf(prop);
-    const image = scene.add.image(x, y, this.sheet, prop.kind).setOrigin(0.5, 1).setDepth(y);
+    const image = scene.add
+      .image(x, y, this.sheet, prop.kind)
+      .setOrigin(0.5, 1)
+      .setScale(1 / DETAIL)
+      .setDepth(y);
     this.images.set(keyOf(prop), image);
     if (prop.kind === WATER) {
       scene.tweens.add({
         targets: image,
-        scaleY: 0.92,
+        scaleY: 0.92 / DETAIL,
         duration: 420,
         ease: 'Sine.easeInOut',
         yoyo: true,

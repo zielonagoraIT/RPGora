@@ -1,4 +1,19 @@
 import { hex, Pixels, shade, type Colour } from './pixels.ts';
+import {
+  bench,
+  bin,
+  cellarHatch,
+  chessTable,
+  figure,
+  lamp,
+  parasol,
+  planter,
+  plaque,
+  pretzelStall,
+  seesaw,
+  slide,
+  tree,
+} from './street-things.ts';
 import { OUTLINE } from './tileset.ts';
 
 /** Where a sprite lies in the sheet. Its bottom centre stands on the bottom of its tile. */
@@ -215,154 +230,6 @@ function bacchus(): Pixels {
   return board.outline(OUTLINE);
 }
 
-function tree(crown: Colour, seed: number): Pixels {
-  const board = new Pixels(48, 58);
-  board.rect(21, 40, 6, 17, hex('#7a5540')).rect(25, 40, 2, 17, hex('#5c3f34'));
-  const puffs = [
-    [24, 22, 17, 15],
-    [13, 29, 10, 10],
-    [35, 28, 10, 11],
-    [24, 34, 13, 9],
-  ] as const;
-  for (const [x, y, rx, ry] of puffs) board.ellipse(x, y + 2, rx, ry, shade(crown, 0.78));
-  for (const [x, y, rx, ry] of puffs) board.ellipse(x - 1, y - 1, rx - 2, ry - 2, crown);
-  for (let i = 0; i < 16; i += 1) {
-    const x = 9 + ((i * 17 + seed * 5) % 28);
-    const y = 10 + ((i * 11 + seed * 3) % 26);
-    if (board.get(x, y)[0] === crown[0]) board.rect(x, y, 3, 2, shade(crown, 1.18));
-  }
-  return board.outline(OUTLINE);
-}
-
-/** Black cast-iron lamp with two lights, as on the promenade. */
-function lamp(): Pixels {
-  const board = new Pixels(28, 50);
-  const iron = hex('#38343f');
-  board.rect(13, 14, 2, 34, iron).rect(11, 44, 6, 5, iron).rect(5, 17, 18, 2, iron);
-  for (const x of [2, 19]) {
-    board
-      .rect(x, 7, 7, 9, hex('#f5dc8c'))
-      .rect(x - 1, 5, 9, 2, iron)
-      .rect(x + 2, 3, 3, 2, iron);
-    board.rect(x + 3, 7, 1, 9, iron);
-  }
-  board.ellipse(14, 25, 4, 3, hex('#d8506a')).rect(11, 26, 7, 1, hex('#5fa64f'));
-  return board.outline(OUTLINE);
-}
-
-function planter(): Pixels {
-  const board = new Pixels(18, 18);
-  board.rect(1, 9, 16, 8, hex('#5a4038')).rect(1, 9, 16, 1, hex('#80604f'));
-  board.rect(2, 5, 14, 4, hex('#4f9450'));
-  for (const x of [2, 6, 10, 13]) board.rect(x, 3 + (x % 3), 3, 3, hex('#dc4a5e'));
-  return board.outline(OUTLINE);
-}
-
-function parasol(cloth: Colour): Pixels {
-  const board = new Pixels(36, 42);
-  board.rect(17, 14, 2, 24, hex('#8b7466')).rect(9, 28, 18, 3, hex('#a8785a'));
-  board.rect(11, 31, 2, 7, hex('#6e4530')).rect(23, 31, 2, 7, hex('#6e4530'));
-  board.taper(18, 3, 16, 4, 32, cloth).taper(18, 3, 16, 2, 11, WHITE);
-  for (let x = 2; x < 34; x += 6) board.rect(x, 16, 4, 2, cloth);
-  return board.outline(OUTLINE);
-}
-
-/** A small bronze imp with a barrel, standing in for the city's Bacchus figures. */
-function figure(): Pixels {
-  const board = new Pixels(18, 24);
-  board.rect(3, 18, 12, 5, hex('#a9a3ab')).rect(6, 10, 6, 8, BRONZE);
-  board.ellipse(8.5, 7, 3.5, 3.5, shade(BRONZE, 1.2)).rect(5, 2, 8, 2, hex('#6c8a5c'));
-  board.rect(11, 12, 4, 5, shade(BRONZE, 0.75)).rect(11, 14, 4, 1, GOLD);
-  board.rect(7, 7, 1, 1, DARK).rect(10, 7, 1, 1, DARK);
-  return board.outline(OUTLINE);
-}
-
-/** An animal on a spring. */
-function seesaw(): Pixels {
-  const board = new Pixels(20, 22);
-  const [red, yellow] = [hex('#d8504d'), hex('#ecb73f')];
-  for (const y of [15, 17, 19]) board.rect(8, y, 5, 1, SLATE);
-  board.rect(4, 9, 12, 5, red).rect(13, 3, 4, 7, red).rect(16, 5, 2, 3, yellow);
-  board.rect(2, 8, 3, 3, red).rect(7, 7, 4, 2, yellow).rect(15, 5, 1, 1, DARK);
-  return board.outline(OUTLINE);
-}
-
-/** A ladder, a platform under a small roof, and a chute to the right. */
-function slide(): Pixels {
-  const board = new Pixels(44, 42);
-  const [post, chute] = [hex('#8b7466'), hex('#4a86c5')];
-  board.rect(4, 12, 2, 28, post).rect(14, 12, 2, 28, post).rect(3, 20, 15, 2, shade(post, 1.2));
-  for (const y of [25, 30, 35]) board.rect(4, y, 12, 1, shade(post, 1.2));
-  board.taper(10, 3, 11, 4, 18, hex('#d8504d'));
-  for (let i = 0; i < 20; i += 1) {
-    board.rect(17 + i, 20 + Math.round(i * 0.9), 3, 4, chute);
-    board.rect(17 + i, 20 + Math.round(i * 0.9), 3, 1, shade(chute, 1.3));
-  }
-  board.rect(36, 37, 6, 3, chute);
-  return board.outline(OUTLINE);
-}
-
-/** An information board on two posts. */
-function plaque(): Pixels {
-  const board = new Pixels(22, 24);
-  board.rect(4, 14, 2, 9, hex('#6e4530')).rect(16, 14, 2, 9, hex('#6e4530'));
-  board.rect(1, 2, 20, 13, hex('#8a5a3c')).rect(3, 4, 16, 9, CREAM);
-  for (const y of [5, 7, 9, 11]) board.rect(5, y, y === 11 ? 7 : 12, 1, DARK);
-  return board.outline(OUTLINE);
-}
-
-/** A stone table with a chessboard on top. Low enough to show who sits behind it. */
-function chessTable(): Pixels {
-  const table = new Pixels(20, 18);
-  table.rect(8, 11, 4, 5, hex('#8d8779')).rect(5, 15, 10, 2, hex('#a39c8c'));
-  table.rect(1, 1, 18, 10, hex('#cfc8b6')).rect(1, 10, 18, 2, hex('#a39c8c'));
-  for (let row = 0; row < 4; row += 1) {
-    for (let column = 0; column < 8; column += 1) {
-      const dark = (row + column) % 2 === 1;
-      table.rect(2 + column * 2, 2 + row * 2, 2, 2, dark ? hex('#7a4a35') : CREAM);
-    }
-  }
-  return table.outline(OUTLINE);
-}
-
-/** A bunch of grapes on a light board. The same at every wine cellar, and on both maps. */
-export function cellarSign(): Pixels {
-  const board = new Pixels(28, 26);
-  const [grape, leaf] = [hex('#8a4bb5'), hex('#5a9a48')];
-  board.rect(1, 1, 26, 24, hex('#7a4f2c')).rect(3, 3, 22, 20, hex('#fbf0cf'));
-  board
-    .rect(13, 4, 2, 4, hex('#7a4f2c'))
-    .ellipse(18, 6, 3.6, 2, leaf)
-    .ellipse(9.5, 6.5, 3, 1.8, leaf);
-  for (const [y, row] of [
-    [10, [7, 11.5, 16, 20.5]],
-    [14, [9, 13.75, 18.5]],
-    [18, [11.5, 16]],
-    [21, [13.75]],
-  ] as const) {
-    for (const x of row) {
-      board.ellipse(x, y, 2.7, 2.5, shade(grape, 0.7)).ellipse(x, y - 0.4, 2.1, 1.9, grape);
-      board.rect(Math.round(x) - 1, y - 2, 1, 1, WHITE);
-    }
-  }
-  return board.outline(OUTLINE);
-}
-
-/** Two slanting wooden doors in a low brick frame, one of them ajar, below the sign on its posts. */
-function cellarHatch(): Pixels {
-  const wood = hex('#a8743f');
-  const board = new Pixels(32, 24);
-  board.rect(1, 3, 30, 20, hex('#9c5540')).rect(1, 3, 30, 2, hex('#b56a50'));
-  for (const y of [8, 13, 18]) board.rect(1, y, 30, 1, hex('#83452f'));
-  board.rect(4, 6, 24, 15, DARK).rect(4, 6, 11, 15, wood).rect(20, 6, 8, 15, shade(wood, 0.8));
-  for (const x of [7, 11, 23]) board.rect(x, 6, 1, 15, shade(wood, 0.65));
-  for (const y of [9, 17]) board.rect(4, y, 11, 1, SLATE).rect(20, y, 8, 1, SLATE);
-  board.rect(13, 13, 1, 2, GOLD).outline(OUTLINE);
-  const whole = new Pixels(32, 54);
-  for (const x of [4, 25]) whole.rect(x, 20, 3, 14, hex('#7a4f2c'));
-  return whole.outline(OUTLINE).draw(board, 0, 30).draw(cellarSign(), 2, 0);
-}
-
 /** A palm behind glass, so its colours are pale. */
 function palm(board: Pixels, x: number, top: number, bottom: number): void {
   board.rect(x - 1, top, 3, bottom - top, hex('#9a8468'));
@@ -481,20 +348,6 @@ function fountain(): Pixels {
   return board.rect(6, 5, 8, 2, spray).ellipse(10, 24, 7, 2, spray);
 }
 
-/** Low, so that the baker behind it can be seen: a striped cloth, a rack and a pile of pretzels. */
-function pretzelStall(): Pixels {
-  const board = new Pixels(48, 20);
-  const cloth = hex('#d85a55');
-  board.rect(2, 8, 44, 10, WHITE);
-  for (let x = 2; x < 46; x += 8) board.rect(x, 8, 4, 10, cloth);
-  board.rect(1, 7, 46, 4, hex('#a8785a')).rect(1, 10, 46, 1, hex('#6e4530'));
-  for (const x of [6, 15, 24, 33, 42]) {
-    board.ellipse(x, 5, 3.6, 3, hex('#b8692f')).ellipse(x, 5, 1.4, 1, CREAM);
-    board.rect(x - 2, 3, 1, 1, WHITE).rect(x + 2, 6, 1, 1, WHITE);
-  }
-  return board.outline(OUTLINE);
-}
-
 /** A wheel on a pipe that comes out of the ground and goes back. */
 function valve(colour: Colour): Pixels {
   const board = new Pixels(20, 24);
@@ -560,9 +413,9 @@ export interface SpriteSheet {
   readonly frames: Readonly<Record<string, Frame>>;
 }
 
-export function drawSprites(sheet: Pixels): SpriteSheet {
-  const take = (column: number, row: number) => sheet.crop(column * 16, row * 16, 16, 16);
-  const sprites: Record<string, Pixels> = {
+/** Drawn with 16 pixels for each metre, and enlarged to match the others. */
+function plainSprites(): Record<string, Pixels> {
+  return {
     'town-hall-tower': townHallTower(),
     'baths-tower': bathsTower(),
     'church-tower': churchTower(),
@@ -570,24 +423,12 @@ export function drawSprites(sheet: Pixels): SpriteSheet {
     'theatre-front': theatreFront(),
     gable: gable(),
     bacchus: bacchus(),
-    'tree-1': tree(hex('#6fae56'), 1),
-    'tree-2': tree(hex('#86b951'), 2),
-    'tree-3': tree(hex('#5a9c5c'), 3),
-    lamp: lamp(),
-    planter: planter(),
-    'parasol-1': parasol(hex('#d85a55')),
-    'parasol-2': parasol(hex('#4f9a70')),
-    figure: figure(),
     fountain: fountain(),
-    plaque: plaque(),
-    'chess-table': chessTable(),
-    'cellar-hatch': cellarHatch(),
     'palm-house-glass': palmHouseGlass(),
     'palm-house-cottage': palmHouseCottage(),
     'bus-stop': busStop(),
     // Not in the map: the game shows it when the hero arrives.
     bus: bus(),
-    'pretzel-stall': pretzelStall(),
     'valve-red': valve(hex('#d8504d')),
     'valve-blue': valve(hex('#4a86c5')),
     'valve-yellow': valve(hex('#ecb73f')),
@@ -596,13 +437,32 @@ export function drawSprites(sheet: Pixels): SpriteSheet {
     'fountain-dry': bigFountain(false),
     'fountain-running': bigFountain(true),
     cork: cork(),
-    bench: take(3, 14),
-    bin: take(9, 10),
+  };
+}
+
+/** Every picture has 32 pixels for each metre. */
+export function drawSprites(): SpriteSheet {
+  const sprites: Record<string, Pixels> = {
+    'tree-1': tree('#6fae56', 1),
+    'tree-2': tree('#86b951', 2),
+    'tree-3': tree('#5a9c5c', 3),
+    lamp: lamp(),
+    planter: planter(),
+    'parasol-1': parasol('#d85a55'),
+    'parasol-2': parasol('#4f9a70'),
+    figure: figure(),
+    plaque: plaque(),
+    'chess-table': chessTable(),
+    'cellar-hatch': cellarHatch(),
+    'pretzel-stall': pretzelStall(),
+    bench: bench(),
+    bin: bin(),
     seesaw: seesaw(),
     slide: slide(),
   };
+  for (const [name, sprite] of Object.entries(plainSprites())) sprites[name] = sprite.doubled();
   const names = Object.keys(sprites);
-  const width = 512;
+  const width = 1024;
   const frames: Record<string, Frame> = {};
   let [x, y, rowHeight] = [0, 0, 0];
   for (const name of names) {

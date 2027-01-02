@@ -1,6 +1,7 @@
 import { decodeCity, type CityFile } from '../../src/core/city-map.ts';
+import type { Houses } from './houses.ts';
 import { hex, Pixels, type Colour } from './pixels.ts';
-import { TILE, tileOf } from './tileset.ts';
+import { tileOf } from './tileset.ts';
 
 const TREE = hex('#4f8a4c');
 
@@ -11,28 +12,28 @@ const TREE = hex('#4f8a4c');
 export function drawOverview(
   file: CityFile,
   tiles: Pixels,
-  houses: Pixels,
+  houses: Pick<Houses, 'at' | 'picture'>,
   walkingArea?: readonly (readonly boolean[])[],
 ): Pixels {
   const city = decodeCity(file);
   const picture = new Pixels(city.width, city.height);
-  for (const [rows, source] of [
-    [city.layers.ground, tiles],
-    [city.layers.buildings, tiles],
-    [city.layers.houses, houses],
-    [city.layers.edges, tiles],
+  const { ground, edges } = city.layers;
+  const tile = (number: number) => tileOf(tiles, number);
+  for (const [numberAt, pictureOf] of [
+    [(x: number, y: number) => ground[y]?.[x] ?? -1, tile],
+    [(x: number, y: number) => houses.at(x, y)?.picture ?? -1, houses.picture],
+    [(x: number, y: number) => edges[y]?.[x] ?? -1, tile],
   ] as const) {
     const colours = new Map<number, Colour>();
-    const colourOf = (tile: number): Colour => {
-      const known = colours.get(tile) ?? averageOf(tileOf(source, tile));
-      colours.set(tile, known);
-      return known;
-    };
-    rows.forEach((row, y) => {
-      row.forEach((tile, x) => {
-        if (tile >= 0) picture.set(x, y, colourOf(tile));
-      });
-    });
+    for (let y = 0; y < city.height; y += 1) {
+      for (let x = 0; x < city.width; x += 1) {
+        const number = numberAt(x, y);
+        if (number < 0) continue;
+        const colour = colours.get(number) ?? averageOf(pictureOf(number));
+        colours.set(number, colour);
+        picture.set(x, y, colour);
+      }
+    }
   }
   for (const { kind, x, y } of city.props) {
     if (kind.startsWith('tree')) picture.rect(x - city.left, y - city.top - 1, 2, 2, TREE);
@@ -54,8 +55,8 @@ function faded([red, green, blue, cover = 255]: Colour): Colour {
 /** The mean of a tile, where transparent pixels make the result more transparent. */
 function averageOf(tile: Pixels): Colour {
   let [red, green, blue, cover] = [0, 0, 0, 0];
-  for (let y = 0; y < TILE; y += 1) {
-    for (let x = 0; x < TILE; x += 1) {
+  for (let y = 0; y < tile.height; y += 1) {
+    for (let x = 0; x < tile.width; x += 1) {
       const [r, g, b, a = 255] = tile.get(x, y);
       red += r * a;
       green += g * a;
@@ -65,5 +66,5 @@ function averageOf(tile: Pixels): Colour {
   }
   if (cover === 0) return [0, 0, 0, 0];
   const mean = (sum: number) => Math.round(sum / cover);
-  return [mean(red), mean(green), mean(blue), Math.round(cover / TILE ** 2)];
+  return [mean(red), mean(green), mean(blue), Math.round(cover / (tile.width * tile.height))];
 }

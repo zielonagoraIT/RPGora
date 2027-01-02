@@ -1,9 +1,10 @@
 import { encodeRow } from '../../src/core/city-map.ts';
 import type { Region } from '../../src/core/districts.ts';
+import type { Roof, Wall } from './house-textures.ts';
 import type { Houses } from './houses.ts';
 import { LANDMARK_LOOKS, THREE_STOREY_CENTRE, type Look } from './landmarks.ts';
 import type { Building, CityPlan, Terrain } from './plan.ts';
-import { SIDE, type EdgeStyle, type Roof, type Tileset, type Wall } from './tileset.ts';
+import { SIDE, type EdgeStyle, type Tileset } from './tileset.ts';
 import type { Access } from './walking-area.ts';
 
 /** In the order in which the ground next to a house is looked for: first in front of it. */
@@ -62,7 +63,6 @@ export function storeys({ levels, minX, maxX, minY, maxY }: Building, region: Re
 export interface Layers {
   readonly ground: string[];
   readonly houses: string[];
-  readonly buildings: string[];
   readonly edges: string[];
 }
 
@@ -76,7 +76,7 @@ export function dressCity(
   houses: Houses,
   access: readonly (readonly Access[])[] = [],
 ): Layers {
-  const { region, terrain, buildingAt } = plan;
+  const { terrain, buildingAt } = plan;
   const height = terrain.length;
   const width = terrain[0]?.length ?? 0;
   const idAt = (x: number, y: number) => buildingAt[y]?.[x] ?? 0;
@@ -128,23 +128,20 @@ export function dressCity(
       ([nx, ny]) => buildingAt[ny]?.[nx] === 0,
     ) ?? [x, y];
 
-  const layers: Layers = { ground: [], houses: [], buildings: [], edges: [] };
+  const layers: Layers = { ground: [], houses: [], edges: [] };
   for (let y = 0; y < height; y += 1) {
     const cells = Array.from({ length: width }, (_, x) => {
       const id = idAt(x, y);
       const house = houses.at(x, y);
-      // Houses lie over painted buildings, so where the two meet no ground shows between them.
-      const picture = tiles.pictureAt(x + region.left, y + region.top);
-      const isHidden = house?.open === false || picture?.open === false;
+      const isHidden = house?.open === false;
       const [groundX, groundY] = id ? beside(x, y) : [x, y];
       return {
         ground: isHidden ? -1 : groundTile(groundX, groundY),
         houses: house?.number ?? -1,
-        buildings: picture?.number ?? -1,
         edges: id || isHidden ? -1 : groundEdge(x, y),
       };
     });
-    for (const layer of ['ground', 'houses', 'buildings', 'edges'] as const) {
+    for (const layer of ['ground', 'houses', 'edges'] as const) {
       layers[layer].push(encodeRow(cells.map((cell) => cell[layer])));
     }
   }

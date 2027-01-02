@@ -1,6 +1,6 @@
 # 0013: Houses are painted from their real outlines
 
-Status: accepted, 2027-01-02. Replaces the part of [0005](0005-city-from-openstreetmap.md) about how buildings look.
+Status: accepted, 2027-01-02. [0014](0014-detailed-people.md) has changed the size of the drawings and how they are saved. Replaces the part of [0005](0005-city-from-openstreetmap.md) about how buildings look.
 
 ## Context
 

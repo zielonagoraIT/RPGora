@@ -48,8 +48,8 @@ export class Pixels {
     writeFileSync(path, PNG.sync.write(png));
   }
 
-  /** The same picture in a file several times smaller, for at most 256 colours. */
-  saveWithPalette(path: string): void {
+  /** The same picture in a file several times smaller, as long as it has at most 256 colours. */
+  saveSmall(path: string): void {
     const { width, height, data } = this;
     const numbers = new Map<number, number>();
     const rows = Buffer.alloc((width + 1) * height);
@@ -61,7 +61,10 @@ export class Pixels {
       // Every row begins with a 0, which says that its pixels are written as they are.
       rows[at + Math.floor(at / width) + 1] = number;
     }
-    if (numbers.size > 256) throw new Error(`${path} has ${String(numbers.size)} colours`);
+    if (numbers.size > 256) {
+      this.save(path);
+      return;
+    }
     const colours = [...numbers.keys()];
     const header = Buffer.alloc(13);
     header.writeUInt32BE(width, 0);
@@ -189,6 +192,20 @@ export class Pixels {
       }
     }
     return part;
+  }
+
+  /** Every pixel becomes a square of four. */
+  doubled(): Pixels {
+    return new Pixels(this.width * 2, this.height * 2).map((_, x, y) =>
+      this.get(Math.floor(x / 2), Math.floor(y / 2)),
+    );
+  }
+
+  /** Half as wide and high: one pixel from every square of four. */
+  halved(): Pixels {
+    return new Pixels(Math.floor(this.width / 2), Math.floor(this.height / 2)).map((_, x, y) =>
+      this.get(x * 2, y * 2),
+    );
   }
 
   map(change: (colour: Colour, x: number, y: number) => Colour): Pixels {

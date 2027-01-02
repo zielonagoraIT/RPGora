@@ -15,9 +15,8 @@ const file: CityFile = {
   height: 2,
   start: { x: 0, y: -2 },
   ground: ['4x3', '4 5 4'],
-  buildings: ['-1x3', '-1 7 -1'],
   edges: ['-1x3', '-1x3'],
-  houses: ['-1x3', '-1x3'],
+  houses: ['-1x3', '-1 7 -1'],
   blocked: ['0x3', '0 1 0'],
   props: [],
 };
@@ -40,7 +39,7 @@ describe('city map', () => {
   const map = decodeCity(file);
 
   it('counts positions from the anchor, not from its corner', () => {
-    expect(map.layers.buildings[1]).toEqual([-1, 7, -1]);
+    expect(map.layers.houses[1]).toEqual([-1, 7, -1]);
     expect(isWalkable(map, { x: 0, y: -1 })).toBe(false);
     expect(isWalkable(map, { x: 0, y: -2 })).toBe(true);
   });

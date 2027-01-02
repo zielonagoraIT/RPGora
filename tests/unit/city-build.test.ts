@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { districts, oldTown } from '../../src/content/districts';
 import { decodeCity, isWalkable, type CityFile, type Position } from '../../src/core/city-map';
@@ -171,10 +171,6 @@ describe('the city in the repository', () => {
       const saved = Pixels.load(`public/city/${name}.png`);
       expect(Buffer.compare(saved.data, built[name].data), name).toBe(0);
     }
-    for (const [id, picture] of Object.entries(built.houses)) {
-      const saved = Pixels.load(`public/city/${id}-houses.png`);
-      expect(Buffer.compare(saved.data, picture.data), id).toBe(0);
-    }
     const sign = Pixels.load('public/city/cellar-sign.png');
     expect(Buffer.compare(sign.data, built.cellarSign.data)).toBe(0);
     for (const [id, picture] of Object.entries(built.postcards)) {
@@ -188,6 +184,21 @@ describe('the city in the repository', () => {
       expect(Buffer.compare(saved.data, picture.data), id).toBe(0);
     }
   });
+
+  it.each(['old-town', 'wine-hill'] as const)(
+    'has the houses that the builder paints in %s',
+    (id) => {
+      const pieces = built.houses[id];
+      const files = readdirSync(`public/city/houses/${id}`).sort();
+      expect(files).toEqual([...pieces.keys()].map((name) => `${name}.png`).sort());
+      for (const [name, picture] of pieces) {
+        const saved = Pixels.load(`public/city/houses/${id}/${name}.png`);
+        expect(Buffer.compare(saved.data, picture.data), name).toBe(0);
+      }
+    },
+    // Reading two hundred pictures takes longer than other tests.
+    60_000,
+  );
 
   it('has the sign with grapes over the doors of every wine cellar', () => {
     const { cellarSign, frames, sprites } = built;

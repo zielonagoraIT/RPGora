@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { DETAIL } from '../core/brush';
 import { cityFile } from '../core/city-files';
 import {
   chooseStart,
@@ -30,6 +31,7 @@ import { drawPerson, type Person } from './person-sprite';
 import { dressPlayer } from './player-sprite';
 import { GroundMarkers, type GroundThing } from './ground-markers';
 import { StreetLayer, type OnCaught, type StreetSight } from './street-layer';
+import { HouseLayer } from './house-layer';
 import { Scenery, type SceneryProp } from './scenery';
 import { TargetMarkers } from './target-markers';
 import { WalkingHero, type Outfit } from './walking-hero';
@@ -37,6 +39,9 @@ import { WalkingHero, type Outfit } from './walking-hero';
 const TILES = 'city-tiles';
 const SPRITES = 'city-sprites';
 const FRAMES = 'city-frames';
+
+/** What lies on the ground is below every prop: their depth is their y, which can be negative. */
+const GROUND_DEPTH = Number.MIN_SAFE_INTEGER;
 
 /** A busy server gets this long to rest before the city asks for the missing files again. */
 const RETRY_PAUSE = 2000;
@@ -68,6 +73,7 @@ export class CityScene extends Phaser.Scene {
   private district: District = oldTown;
   private map!: CityMap;
   private hero!: WalkingHero;
+  private houses!: HouseLayer;
   private fight!: FightLayer;
   private options!: WalkOptions;
   private fighting = false;
@@ -158,15 +164,16 @@ export class CityScene extends Phaser.Scene {
     return `city-map-${this.district.id}`;
   }
 
-  /** Every district has a picture with its own houses. */
-  private get housesKey(): string {
-    return `city-houses-${this.district.id}`;
+  /** The district from far above, one pixel for each tile. */
+  private get overviewKey(): string {
+    return `city-overview-${this.district.id}`;
   }
 
   preload(): void {
     this.requestFiles();
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => {
-      this.loadAgain();
+      // During the walk only houses are loaded, and they ask for themselves again.
+      if (!this.open) this.loadAgain();
     });
   }
 
@@ -174,7 +181,8 @@ export class CityScene extends Phaser.Scene {
   private requestFiles(): void {
     this.load.json(this.mapKey, cityFile(`${this.district.id}.json`));
     this.load.image(TILES, cityFile('tiles.png'));
-    this.load.image(this.housesKey, cityFile(`${this.district.id}-houses.png`));
+    this.load.image(this.overviewKey, cityFile(`${this.district.id}-overview.png`));
+    HouseLayer.preload(this, this.district, this.options.start ?? this.district.start);
     this.load.image(SPRITES, cityFile('sprites.png'));
     this.load.json(FRAMES, cityFile('sprites.json'));
   }
@@ -231,16 +239,20 @@ export class CityScene extends Phaser.Scene {
       pace: (stepsInARow) => this.pace(stepsInARow),
     });
     followOnMap(this, this.map, this.hero.sprite);
+    // A window may open at once and pause the game, so the houses must not wait for a frame.
+    const { x, y } = this.hero.sprite;
+    this.houses.update({ x, y, width: 1, height: 1 }, this.time.now);
     if (bus) this.showBus(bus);
     this.open = true;
     this.letGuestsIn();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.open = false;
+      this.houses.clear();
     });
     onPlayerMoved?.(place);
   }
 
-  override update(_time: number, delta: number): void {
+  override update(time: number, delta: number): void {
     if (this.hero.update(delta)) this.options.onPlayerMoved?.(this.hero.place);
     this.changeVehicle();
     // In a fight the arrow would only get in the way of aiming.
@@ -248,6 +260,7 @@ export class CityScene extends Phaser.Scene {
     this.street.update(this.hero.place, delta);
     const { facing } = this.hero.place;
     this.fight.update(this.hero.sprite, { ...this.hero.position, facing }, delta);
+    this.houses.update(this.cameras.main.worldView, time);
   }
 
   private pace(stepsInARow: number): number {
@@ -294,6 +307,7 @@ export class CityScene extends Phaser.Scene {
     const bus = this.add
       .image((x + 0.5) * TILE_SIZE, bottom, SPRITES, 'bus')
       .setOrigin(0.5, 1)
+      .setScale(1 / DETAIL)
       .setDepth(bottom);
     this.tweens.add({
       targets: bus,
@@ -310,19 +324,22 @@ export class CityScene extends Phaser.Scene {
 
   private drawGround(): void {
     const { left, top, layers } = this.map;
-    for (const [data, picture] of [
-      [layers.ground, TILES],
-      [layers.buildings, TILES],
-      [layers.houses, this.housesKey],
-      [layers.edges, TILES],
+    const corner = [left * TILE_SIZE, top * TILE_SIZE] as const;
+    // There is no ground below houses, so this shows where their pictures have not arrived yet.
+    this.add
+      .image(...corner, this.overviewKey)
+      .setOrigin(0)
+      .setScale(TILE_SIZE)
+      .setDepth(GROUND_DEPTH);
+    this.houses = new HouseLayer(this, this.district.id, this.map, GROUND_DEPTH + 2);
+    for (const [data, depth] of [
+      [layers.ground, GROUND_DEPTH + 1],
+      [layers.edges, GROUND_DEPTH + 3],
     ] as const) {
       const tilemap = this.make.tilemap({ data, tileWidth: TILE_SIZE, tileHeight: TILE_SIZE });
-      const tiles = tilemap.addTilesetImage(picture);
+      const tiles = tilemap.addTilesetImage(TILES);
       if (!tiles) throw new Error('The city tiles are missing');
-      tilemap
-        .createLayer(0, tiles, left * TILE_SIZE, top * TILE_SIZE)
-        // Below every prop: their depth is their y, which can be negative.
-        .setDepth(Number.MIN_SAFE_INTEGER);
+      tilemap.createLayer(0, tiles, ...corner).setDepth(depth);
     }
   }
 
@@ -337,6 +354,7 @@ export class CityScene extends Phaser.Scene {
       this.add
         .image((x + 0.5) * TILE_SIZE, bottom, SPRITES, kind)
         .setOrigin(0.5, 1)
+        .setScale(1 / DETAIL)
         .setDepth(bottom);
     }
   }

@@ -21,7 +21,6 @@ const map = decodeCity({
   height: 3,
   start: { x: 0, y: 0 },
   ground: ['0x3', '0x3', '0x3'],
-  buildings: ['-1x3', '-1x3', '-1x3'],
   edges: ['-1x3', '-1x3', '-1x3'],
   houses: ['-1x3', '-1x3', '-1x3'],
   blocked: ['0x3', '0 0 1', '0x3'],

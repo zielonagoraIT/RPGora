@@ -63,10 +63,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- Houses and the town hall have twice as many pixels for each metre, with round roof tiles, curtains, flowers in the windows and striped awnings over shops. The game downloads only the houses near the hero.
+- Trees, benches, lamps, planters, parasols, stalls, playground toys and the signs and hatches of wine cellars have twice as many pixels for each metre, like the people.
 - The page for parents is much shorter and looks like the page for schools: what the child gets, soap bubbles in place of violence, four facts about money, accounts, strangers and data, and what to check in adventures written by others.
 - The hero and the residents have twice as many pixels for each metre, with faces, hands, shaded clothes, hats to match and a small shadow. The hero carries a yellow backpack. Small pictures show the face.
 - Wine Hill ends where its park ends. Railings close the streets around it, as in the old town, and a game saved behind them goes on from the bus stop.
-- Houses at an angle to the grid have straight walls and roofs instead of steps. Each is painted from its real outline, with windows that lean with the wall and a ridge along the house. The old town downloads about 1 MB more, once.
+- Houses at an angle to the grid have straight walls and roofs instead of steps. Each is painted from its real outline, with windows that lean with the wall and a ridge along the house.
 - Screens on a phone held upright follow the guidelines of iOS and Android: buttons across the screen and close to the thumb, conversations and puzzles at the bottom edge, the backpack and the map on the whole screen, and larger things to touch.
 - One button on the title screen, "Wczytaj z pliku", opens both a saved game and an adventure. The game tells them apart. An unfinished adventure has its own button to go back to it.
 - Links for writing to us show an e-mail address once they are used, in place of leading to ruxgame.com. The address is not in the pages as plain text.

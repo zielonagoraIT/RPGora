@@ -27,9 +27,8 @@ export interface CityFile {
   readonly height: number;
   readonly start: Position;
   readonly ground: readonly string[];
-  /** Numbers in the picture of houses of this district. The other layers share `tiles.png`. */
+  /** Numbers in the pictures of houses, see `house-pieces.ts`. Other layers share `tiles.png`. */
   readonly houses: readonly string[];
-  readonly buildings: readonly string[];
   readonly edges: readonly string[];
   readonly blocked: readonly string[];
   readonly props: readonly Prop[];
@@ -48,7 +47,7 @@ export interface CityMap extends WalkMap {
   readonly height: number;
   readonly start: Position;
   /** Tile numbers by row, with -1 where a layer is empty. */
-  readonly layers: Readonly<Record<'ground' | 'houses' | 'buildings' | 'edges', number[][]>>;
+  readonly layers: Readonly<Record<'ground' | 'houses' | 'edges', number[][]>>;
   readonly props: readonly Prop[];
 }
 
@@ -90,7 +89,6 @@ export function decodeCity(file: CityFile): CityMap {
     layers: {
       ground: decode(file.ground),
       houses: decode(file.houses),
-      buildings: decode(file.buildings),
       edges: decode(file.edges),
     },
     blocked: decode(file.blocked),

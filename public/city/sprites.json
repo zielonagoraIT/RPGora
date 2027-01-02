@@ -1,212 +1,212 @@
 {
-  "town-hall-tower": {
-    "x": 0,
-    "y": 0,
-    "width": 72,
-    "height": 300
-  },
-  "baths-tower": {
-    "x": 73,
-    "y": 0,
-    "width": 116,
-    "height": 206
-  },
-  "church-tower": {
-    "x": 190,
-    "y": 0,
-    "width": 68,
-    "height": 190
-  },
-  "cathedral-tower": {
-    "x": 259,
-    "y": 0,
-    "width": 68,
-    "height": 160
-  },
-  "theatre-front": {
-    "x": 328,
-    "y": 0,
-    "width": 168,
-    "height": 118
-  },
-  "gable": {
-    "x": 0,
-    "y": 301,
-    "width": 84,
-    "height": 112
-  },
-  "bacchus": {
-    "x": 85,
-    "y": 301,
-    "width": 40,
-    "height": 52
-  },
   "tree-1": {
-    "x": 126,
-    "y": 301,
-    "width": 48,
-    "height": 58
+    "x": 0,
+    "y": 0,
+    "width": 104,
+    "height": 124
   },
   "tree-2": {
-    "x": 175,
-    "y": 301,
-    "width": 48,
-    "height": 58
+    "x": 105,
+    "y": 0,
+    "width": 104,
+    "height": 124
   },
   "tree-3": {
-    "x": 224,
-    "y": 301,
-    "width": 48,
-    "height": 58
+    "x": 210,
+    "y": 0,
+    "width": 104,
+    "height": 124
   },
   "lamp": {
-    "x": 273,
-    "y": 301,
-    "width": 28,
-    "height": 50
+    "x": 315,
+    "y": 0,
+    "width": 60,
+    "height": 104
   },
   "planter": {
-    "x": 302,
-    "y": 301,
-    "width": 18,
-    "height": 18
+    "x": 376,
+    "y": 0,
+    "width": 40,
+    "height": 40
   },
   "parasol-1": {
-    "x": 321,
-    "y": 301,
-    "width": 36,
-    "height": 42
+    "x": 417,
+    "y": 0,
+    "width": 80,
+    "height": 88
   },
   "parasol-2": {
-    "x": 358,
-    "y": 301,
-    "width": 36,
-    "height": 42
+    "x": 498,
+    "y": 0,
+    "width": 80,
+    "height": 88
   },
   "figure": {
-    "x": 395,
-    "y": 301,
-    "width": 18,
-    "height": 24
-  },
-  "fountain": {
-    "x": 414,
-    "y": 301,
-    "width": 20,
-    "height": 28
+    "x": 579,
+    "y": 0,
+    "width": 44,
+    "height": 60
   },
   "plaque": {
-    "x": 435,
-    "y": 301,
-    "width": 22,
-    "height": 24
+    "x": 624,
+    "y": 0,
+    "width": 44,
+    "height": 48
   },
   "chess-table": {
-    "x": 458,
-    "y": 301,
-    "width": 20,
-    "height": 18
+    "x": 669,
+    "y": 0,
+    "width": 44,
+    "height": 40
   },
   "cellar-hatch": {
-    "x": 479,
-    "y": 301,
-    "width": 32,
-    "height": 54
+    "x": 714,
+    "y": 0,
+    "width": 64,
+    "height": 108
+  },
+  "pretzel-stall": {
+    "x": 779,
+    "y": 0,
+    "width": 96,
+    "height": 44
+  },
+  "bench": {
+    "x": 876,
+    "y": 0,
+    "width": 44,
+    "height": 36
+  },
+  "bin": {
+    "x": 921,
+    "y": 0,
+    "width": 28,
+    "height": 36
+  },
+  "seesaw": {
+    "x": 950,
+    "y": 0,
+    "width": 44,
+    "height": 48
+  },
+  "slide": {
+    "x": 0,
+    "y": 125,
+    "width": 92,
+    "height": 88
+  },
+  "town-hall-tower": {
+    "x": 93,
+    "y": 125,
+    "width": 144,
+    "height": 600
+  },
+  "baths-tower": {
+    "x": 238,
+    "y": 125,
+    "width": 232,
+    "height": 412
+  },
+  "church-tower": {
+    "x": 471,
+    "y": 125,
+    "width": 136,
+    "height": 380
+  },
+  "cathedral-tower": {
+    "x": 608,
+    "y": 125,
+    "width": 136,
+    "height": 320
+  },
+  "theatre-front": {
+    "x": 0,
+    "y": 726,
+    "width": 336,
+    "height": 236
+  },
+  "gable": {
+    "x": 337,
+    "y": 726,
+    "width": 168,
+    "height": 224
+  },
+  "bacchus": {
+    "x": 506,
+    "y": 726,
+    "width": 80,
+    "height": 104
+  },
+  "fountain": {
+    "x": 587,
+    "y": 726,
+    "width": 40,
+    "height": 56
   },
   "palm-house-glass": {
     "x": 0,
-    "y": 414,
-    "width": 256,
-    "height": 132
+    "y": 963,
+    "width": 512,
+    "height": 264
   },
   "palm-house-cottage": {
-    "x": 257,
-    "y": 414,
-    "width": 84,
-    "height": 118
+    "x": 513,
+    "y": 963,
+    "width": 168,
+    "height": 236
   },
   "bus-stop": {
-    "x": 342,
-    "y": 414,
-    "width": 52,
-    "height": 44
+    "x": 682,
+    "y": 963,
+    "width": 104,
+    "height": 88
   },
   "bus": {
-    "x": 395,
-    "y": 414,
-    "width": 104,
-    "height": 46
-  },
-  "pretzel-stall": {
-    "x": 0,
-    "y": 547,
-    "width": 48,
-    "height": 20
+    "x": 787,
+    "y": 963,
+    "width": 208,
+    "height": 92
   },
   "valve-red": {
-    "x": 49,
-    "y": 547,
-    "width": 20,
-    "height": 24
+    "x": 0,
+    "y": 1228,
+    "width": 40,
+    "height": 48
   },
   "valve-blue": {
-    "x": 70,
-    "y": 547,
-    "width": 20,
-    "height": 24
+    "x": 41,
+    "y": 1228,
+    "width": 40,
+    "height": 48
   },
   "valve-yellow": {
-    "x": 91,
-    "y": 547,
-    "width": 20,
-    "height": 24
+    "x": 82,
+    "y": 1228,
+    "width": 40,
+    "height": 48
   },
   "fountain-wheel": {
-    "x": 112,
-    "y": 547,
-    "width": 20,
-    "height": 24
+    "x": 123,
+    "y": 1228,
+    "width": 40,
+    "height": 48
   },
   "fountain-dry": {
-    "x": 133,
-    "y": 547,
-    "width": 84,
-    "height": 72
+    "x": 164,
+    "y": 1228,
+    "width": 168,
+    "height": 144
   },
   "fountain-running": {
-    "x": 218,
-    "y": 547,
-    "width": 84,
-    "height": 72
+    "x": 333,
+    "y": 1228,
+    "width": 168,
+    "height": 144
   },
   "cork": {
-    "x": 303,
-    "y": 547,
-    "width": 18,
-    "height": 20
-  },
-  "bench": {
-    "x": 322,
-    "y": 547,
-    "width": 16,
-    "height": 16
-  },
-  "bin": {
-    "x": 339,
-    "y": 547,
-    "width": 16,
-    "height": 16
-  },
-  "seesaw": {
-    "x": 356,
-    "y": 547,
-    "width": 20,
-    "height": 22
-  },
-  "slide": {
-    "x": 377,
-    "y": 547,
-    "width": 44,
-    "height": 42
+    "x": 502,
+    "y": 1228,
+    "width": 36,
+    "height": 40
   }
 }
