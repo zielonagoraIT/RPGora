@@ -21,13 +21,17 @@ export interface AdventurePickerOptions {
   readonly saved?: { readonly title: string; readonly onContinue: () => void } | undefined;
   /** An adventure from a link, shown at once. */
   readonly linked?: Adventure | undefined;
+  /** A file already picked on the title screen, shown at once with its mistakes, if any. */
+  readonly opened?: ParsedAdventure | undefined;
 }
 
 /** Asks for a file with an adventure, then shows the adventure or what is wrong with the file. */
 export function showAdventurePicker(root: HTMLElement, options: AdventurePickerOptions): void {
-  const { onFile, onPaste, onSaveFile, onLink, onBack, onStart, saved, linked } = options;
+  const { onFile, onPaste, onSaveFile, onLink, onBack, onStart, saved, linked, opened } = options;
   const open = async (file: File): Promise<void> => {
-    const parsed = await onFile(file);
+    showParsed(await onFile(file));
+  };
+  const showParsed = (parsed: ParsedAdventure): void => {
     if (parsed.ok) showReady(parsed.adventure);
     else showProblems(parsed.problems.map(describeProblem));
   };
@@ -173,6 +177,10 @@ export function showAdventurePicker(root: HTMLElement, options: AdventurePickerO
 
   if (linked) {
     showReady(linked, 'link');
+    return;
+  }
+  if (opened) {
+    showParsed(opened);
     return;
   }
   const panel = element(

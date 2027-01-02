@@ -2247,3 +2247,423 @@ dialog.chess {
   font: inherit;
   resize: vertical;
 }
+
+/* A finger covers what it touches, so a pressed button has to answer at once. */
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active:not(:disabled) {
+  filter: brightness(0.8);
+}
+
+/*
+ * A phone held upright, after the guidelines of Apple and Android: panels stand at the bottom edge,
+ * where the thumb is, buttons take the whole width, and everything to touch has at least 44 pixels.
+ */
+@media (max-width: 30rem) and (min-height: 28.01rem) {
+  #ui:has(> .panel:not(dialog)) {
+    padding: 0;
+    place-items: end stretch;
+  }
+
+  /* The panel stands where the credit usually is. */
+  body:has(#ui > .panel:not(dialog)) > .map-source {
+    top: env(safe-area-inset-top, 0);
+    bottom: auto;
+  }
+
+  .panel,
+  dialog.panel {
+    --panel-side: 1rem;
+
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto 0 0;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    border-width: 4px 0 0;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .panel .actions > button,
+  .panel .info button {
+    width: 100%;
+    min-height: 3rem;
+    font-size: 1.0625rem;
+  }
+
+  .panel .actions > .primary {
+    min-height: 3.5rem;
+  }
+
+  .hint {
+    font-size: 0.875rem;
+  }
+
+  .hint > a {
+    display: grid;
+    min-height: 3rem;
+    place-items: center;
+  }
+
+  /* No keyboard, and the joystick is on the screen from the first moment. */
+  .title .keys {
+    display: none;
+  }
+
+  .title .hint {
+    margin-block: 0.5rem 0;
+  }
+
+  .title {
+    padding-block-end: max(0.25rem, env(safe-area-inset-bottom));
+  }
+
+  /* Conversations and puzzles are read, so their lines begin in one place. */
+  dialog.panel:not(.window, .chess):has(.line, .puzzle) {
+    text-align: left;
+    text-wrap: pretty;
+  }
+
+  .panel h2.speaker {
+    justify-content: start;
+  }
+
+  .line,
+  .puzzle p {
+    font-size: 1.0625rem;
+  }
+
+  .answers label {
+    min-height: 3rem;
+    font-size: 1.0625rem;
+  }
+
+  .puzzle .actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .puzzle .actions > .primary {
+    grid-column: 1 / -1;
+  }
+
+  /* A long puzzle moves under its buttons, which stay by the thumb. */
+  .puzzle .actions {
+    position: sticky;
+    bottom: calc(-1 * max(1rem, env(safe-area-inset-bottom)));
+    margin-bottom: calc(-1 * max(1rem, env(safe-area-inset-bottom)));
+    padding-block: 0.5rem max(1rem, env(safe-area-inset-bottom));
+    background: #1d2433;
+  }
+
+  .rides button {
+    min-height: 3.5rem;
+  }
+
+  /* Making a hero takes the whole screen, so nothing jumps between its three steps. */
+  .creator {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100dvh;
+    max-height: none;
+    /* Below the map credit. */
+    padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+    border: 0;
+  }
+
+  .creator > .actions {
+    margin-top: auto;
+  }
+
+  .creator .step {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .creator .step .hint {
+    align-content: center;
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+  }
+
+  .creator .step::after {
+    --done: calc(100% * var(--step) / 3);
+
+    content: '';
+    height: 0.375rem;
+    background: linear-gradient(to right, #d9a441 var(--done), #566079 var(--done));
+  }
+
+  .creator[data-step='1'] {
+    --step: 1;
+  }
+
+  .creator[data-step='2'] {
+    --step: 2;
+  }
+
+  .creator[data-step='3'] {
+    --step: 3;
+  }
+
+  .creator h2 {
+    order: 1;
+    font-size: 1.25rem;
+  }
+
+  /* The way back, where both systems have it. */
+  .creator > .actions > button:not(.primary) {
+    position: absolute;
+    top: calc(1.5rem + env(safe-area-inset-top, 0px));
+    left: 0.5rem;
+    width: auto;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border-color: transparent;
+    background: none;
+    font-size: 1rem;
+  }
+
+  .creator > .actions > button:not(.primary)::before {
+    content: '‹ ';
+  }
+
+  .creator .preview {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  .creator .portrait {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+
+  .creator .preview button {
+    flex: 1;
+    min-height: 3rem;
+    font-size: 1rem;
+  }
+
+  .creator .choices {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+
+  .creator fieldset {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .creator legend {
+    margin: 0 0 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .creator .options {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.5rem;
+  }
+
+  .creator .options span,
+  .creator .options .word span {
+    width: 100%;
+    min-width: 0;
+    height: 2.75rem;
+  }
+
+  .creator .options .word span {
+    padding: 0;
+    font-size: clamp(0.6875rem, 3.4vw, 0.875rem);
+  }
+
+  .creator .name-field,
+  .creator .stats {
+    align-self: stretch;
+  }
+
+  .creator .name-field label {
+    margin-bottom: 0.25rem;
+    font-size: 1rem;
+    text-align: left;
+  }
+
+  .creator .name-field input {
+    max-width: none;
+    min-height: 3.5rem;
+    font-size: 1.25rem;
+  }
+
+  .creator .name-field .hint {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    text-align: left;
+  }
+
+  .stat,
+  .creator .stat {
+    grid-template-columns: 1fr 2.75rem auto 2.75rem;
+    gap: 0.375rem;
+    margin: 0.5rem 0;
+  }
+
+  .stat button {
+    min-height: 2.75rem;
+  }
+
+  .stat .stat-name {
+    font-size: 0.875rem;
+  }
+
+  .stat-about {
+    font-size: 1rem;
+  }
+
+  /* The backpack and the map use the whole screen. */
+  dialog.window {
+    height: 100dvh;
+    max-height: none;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    border: 0;
+  }
+
+  .tabs {
+    gap: 0;
+    padding: 0;
+    border-color: #566079;
+  }
+
+  .tabs button {
+    min-height: 3rem;
+    border-width: 0 0 4px;
+    border-color: transparent;
+    background: none;
+  }
+
+  .tabs button.calling {
+    background: none;
+  }
+
+  .tabs button.calling::after {
+    top: -0.125rem;
+  }
+
+  .tabs button[aria-pressed='true'] {
+    border-color: #d9a441;
+    background: #2b3550;
+    color: #ffd24a;
+  }
+
+  .window-body {
+    padding-inline: 0.5rem;
+  }
+
+  .bag {
+    gap: 0.25rem;
+  }
+
+  .collections .row {
+    gap: 0.125rem;
+  }
+
+  .info {
+    height: 10.5rem;
+    font-size: 1rem;
+  }
+
+  .creator .stats ~ .hint,
+  .creator .stat-about {
+    font-size: 0.9375rem;
+  }
+}
+
+/* An iPhone with the bars of its browser. */
+@media (max-width: 30rem) and (min-height: 28.01rem) and (max-height: 46rem) {
+  .tabs button,
+  .panel .info button {
+    min-height: 2.75rem;
+  }
+
+  .window > header {
+    padding-block: 0.25rem;
+  }
+
+  .window-body {
+    gap: 0.25rem;
+    padding-block: 0.25rem;
+  }
+
+  .info {
+    height: 9.25rem;
+    padding-block: 0.375rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* The smallest phones get the same, with less room around. */
+@media (max-width: 30rem) and (min-height: 28.01rem) and (max-height: 40rem) {
+  .panel .info button,
+  .tabs button,
+  .window > header button {
+    min-height: 2.75rem;
+  }
+
+  .info {
+    height: 9.25rem;
+    font-size: 0.8125rem;
+  }
+
+  .creator .stats ~ .hint,
+  .creator .stat-about {
+    min-height: 0;
+    font-size: 0.75rem;
+  }
+
+  .creator {
+    gap: 0.375rem;
+  }
+
+  .creator .portrait {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .creator .step {
+    gap: 0.25rem;
+  }
+
+  .creator .options {
+    gap: 0.25rem;
+  }
+
+  .creator .options span,
+  .creator .options .word span {
+    height: 2.25rem;
+  }
+
+  .creator legend {
+    margin: 0;
+    font-size: 0.75rem;
+  }
+
+  .stat,
+  .creator .stat {
+    margin: 0.25rem 0;
+  }
+
+  .stat-about {
+    min-height: 4rem;
+    font-size: 0.875rem;
+  }
+}
