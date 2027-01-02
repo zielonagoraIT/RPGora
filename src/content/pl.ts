@@ -99,6 +99,7 @@ export const gameTexts = {
     records: 'Moje rekordy',
     save: 'Zapis gry',
     truth: 'Co tu jest prawdziwe?',
+    about: texts.about,
   },
   walking:
     'Telefon: joystick. Komputer: strzałki lub WASD, a hulajnoga to klawisz H. Do innej dzielnicy jeździ autobus.',
@@ -115,6 +116,10 @@ export const gameTexts = {
   notSaved:
     'Ta przeglądarka nie pozwala zapisać gry. Pobierz kopię do pliku, zanim zamkniesz stronę.',
   backup: 'Pobierz kopię do pliku',
+  about: 'Strona główna RPGóry. Gra jest zapisana, a wrócisz do niej przyciskiem „Graj dalej”.',
+  aboutNotSaved:
+    'Strona główna RPGóry. Otworzy się w nowej karcie, bo ta przeglądarka nie pozwala zapisać gry.',
+  openAbout: 'Otwórz stronę',
 } as const;
 
 export const fileProblems: Record<SaveProblem, string> = {

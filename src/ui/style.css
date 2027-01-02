@@ -872,8 +872,12 @@ dialog.window[open] {
     padding-block: 0;
   }
 
+  .topics {
+    gap: 0.375rem;
+  }
+
   .topics .trait {
-    min-height: 2.5rem;
+    min-height: 2.25rem;
   }
 
   .collections {
@@ -1052,8 +1056,12 @@ dialog.window[open] {
     font-size: 0.8125rem;
   }
 
+  .topics {
+    gap: 0.3125rem 1rem;
+  }
+
   .topics .trait {
-    min-height: 2.5rem;
+    min-height: 2.125rem;
   }
 
   .collections {
