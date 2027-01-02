@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { DETAIL } from '../core/brush';
 import { cityFile } from '../core/city-files';
 import {
   chooseStart,
@@ -294,6 +295,7 @@ export class CityScene extends Phaser.Scene {
     const bus = this.add
       .image((x + 0.5) * TILE_SIZE, bottom, SPRITES, 'bus')
       .setOrigin(0.5, 1)
+      .setScale(1 / DETAIL)
       .setDepth(bottom);
     this.tweens.add({
       targets: bus,
@@ -337,6 +339,7 @@ export class CityScene extends Phaser.Scene {
       this.add
         .image((x + 0.5) * TILE_SIZE, bottom, SPRITES, kind)
         .setOrigin(0.5, 1)
+        .setScale(1 / DETAIL)
         .setDepth(bottom);
     }
   }

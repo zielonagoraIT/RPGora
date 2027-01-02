@@ -12,22 +12,23 @@ flowchart LR
 
 `npm run city:build` does everything after the download in about 15 seconds. Commit its output: the deployed game needs only `public/city`.
 
-| File              | Decides                                                             |
-| ----------------- | ------------------------------------------------------------------- |
-| `osm.ts`          | The fixed anchor, degrees to metres                                 |
-| `plan.ts`         | Which street, building, tree or bench is on each square metre       |
-| `landmarks.ts`    | The look of buildings people know, and the towers above their roofs |
-| `town-hall.ts`    | The town hall, painted as one picture that is cut into tiles        |
-| `outline.ts`      | The sides of a building and the way it is turned                    |
-| `houses.ts`       | Every other building, painted from its real outline                 |
-| `maze.ts`         | The hedge maze by the palm house, drawn as a plan in text           |
-| `walking-area.ts` | Which part of a district is open to the hero                        |
-| `dress.ts`        | Which tile lies on each square metre: ground, kerb, house           |
-| `tileset.ts`      | How each tile is drawn                                              |
-| `postcards.ts`    | The pictures on the postcards, made from the same sprites           |
-| `overview.ts`     | The small picture of each district for the map and the minimap      |
-| `sprites.ts`      | How things taller than one tile are drawn                           |
-| `market.ts`       | The picture of the market square on the home page                   |
+| File               | Decides                                                             |
+| ------------------ | ------------------------------------------------------------------- |
+| `osm.ts`           | The fixed anchor, degrees to metres                                 |
+| `plan.ts`          | Which street, building, tree or bench is on each square metre       |
+| `landmarks.ts`     | The look of buildings people know, and the towers above their roofs |
+| `town-hall.ts`     | The town hall, painted as one picture that is cut into tiles        |
+| `outline.ts`       | The sides of a building and the way it is turned                    |
+| `houses.ts`        | Every other building, painted from its real outline                 |
+| `maze.ts`          | The hedge maze by the palm house, drawn as a plan in text           |
+| `walking-area.ts`  | Which part of a district is open to the hero                        |
+| `dress.ts`         | Which tile lies on each square metre: ground, kerb, house           |
+| `tileset.ts`       | How each tile is drawn                                              |
+| `postcards.ts`     | The pictures on the postcards, made from the same sprites           |
+| `overview.ts`      | The small picture of each district for the map and the minimap      |
+| `sprites.ts`       | How things taller than one tile are drawn                           |
+| `street-things.ts` | Trees, benches, lamps and other small things, 32 pixels to a metre  |
+| `market.ts`        | The picture of the market square on the home page                   |
 
 ## Common changes
 

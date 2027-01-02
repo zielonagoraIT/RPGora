@@ -16,7 +16,8 @@ export function drawPostcards({ image, frames }: SpriteSheet): Record<PostcardId
   const sprite = (name: string): Pixels => {
     const frame = frames[name];
     if (!frame) throw new Error(`There is no sprite called ${name}`);
-    return image.crop(frame.x, frame.y, frame.width, frame.height);
+    // Postcards have 16 pixels for each metre.
+    return image.crop(frame.x, frame.y, frame.width, frame.height).halved();
   };
   const trees = (board: Pixels, ...places: readonly (readonly [number, number, number])[]) => {
     for (const [kind, x, y] of places) board.draw(sprite(`tree-${String(kind)}`), x, y);

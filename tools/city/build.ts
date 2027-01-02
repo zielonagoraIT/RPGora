@@ -12,7 +12,8 @@ import { drawOverview } from './overview.ts';
 import { Pixels } from './pixels.ts';
 import { planCity, type CityPlan, type Spot, type Terrain } from './plan.ts';
 import { drawPostcards } from './postcards.ts';
-import { cellarSign, drawSprites, type Frame } from './sprites.ts';
+import { drawSprites, type Frame } from './sprites.ts';
+import { cellarSign } from './street-things.ts';
 import { drawTileset, roofTile } from './tileset.ts';
 import { drawTownHall } from './town-hall.ts';
 import { closeMap, insideOf, WALKING_AREAS } from './walking-area.ts';
@@ -110,7 +111,7 @@ const walkingAreaOf = (id: DistrictId, region: Region) => insideOf(WALKING_AREAS
 export function buildCity(): CityFiles {
   const sheet = Pixels.load('art/kenney/rpg-urban-pack.png');
   const tileset = drawTileset(sheet, [drawTownHall(roofTile(sheet, 'orange', 'light'))]);
-  const sheetOfSprites = drawSprites(sheet);
+  const sheetOfSprites = drawSprites();
   const { image, frames } = sheetOfSprites;
   const buildMap = ({
     id,

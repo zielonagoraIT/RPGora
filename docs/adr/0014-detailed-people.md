@@ -8,7 +8,7 @@ Everything in the game had 16 pixels for each metre, and a person had to fit in 
 
 ## Decision
 
-- People have 32 pixels for each metre. Other drawings follow step by step, and the slabs of the promenade stay as they are.
+- People have 32 pixels for each metre. Other drawings follow step by step: trees, benches, lamps and other small things on the streets are done as well, in `tools/city/street-things.ts`. The slabs of the promenade stay as they are.
 - A tile is still one metre and 16 units of the scene. Detailed pictures are shown at half their size, so positions, collisions and the map do not change.
 - People are drawn by code from shapes, not as text with one letter per pixel. At this size a text drawing of every hair style, hat, direction and step would be too much to draw and to keep consistent.
 - A person is about 1.7 metres tall and three heads high, so that a face can be read on a phone.

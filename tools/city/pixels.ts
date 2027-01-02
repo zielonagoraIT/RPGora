@@ -191,6 +191,20 @@ export class Pixels {
     return part;
   }
 
+  /** Every pixel becomes a square of four. */
+  doubled(): Pixels {
+    return new Pixels(this.width * 2, this.height * 2).map((_, x, y) =>
+      this.get(Math.floor(x / 2), Math.floor(y / 2)),
+    );
+  }
+
+  /** Half as wide and high: one pixel from every square of four. */
+  halved(): Pixels {
+    return new Pixels(Math.floor(this.width / 2), Math.floor(this.height / 2)).map((_, x, y) =>
+      this.get(x * 2, y * 2),
+    );
+  }
+
   map(change: (colour: Colour, x: number, y: number) => Colour): Pixels {
     const result = new Pixels(this.width, this.height);
     for (let y = 0; y < this.height; y += 1) {

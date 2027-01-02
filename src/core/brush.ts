@@ -72,17 +72,20 @@ export function grain(x: number, y: number): number {
 
 export class Brush {
   /** In pixels. */
-  readonly size: number;
+  readonly width: number;
+  /** In pixels. */
+  readonly height: number;
   readonly pixels: Uint8ClampedArray<ArrayBuffer>;
 
-  /** A square board with a side given in units. */
-  constructor(side: number) {
-    this.size = side * DETAIL;
-    this.pixels = new Uint8ClampedArray(this.size * this.size * 4);
+  /** Both sides are given in units. */
+  constructor(width: number, height = width) {
+    this.width = width * DETAIL;
+    this.height = height * DETAIL;
+    this.pixels = new Uint8ClampedArray(this.width * this.height * 4);
   }
 
   private put(x: number, y: number, [r, g, b]: Paint): void {
-    const at = (y * this.size + x) * 4;
+    const at = (y * this.width + x) * 4;
     this.pixels[at] = r;
     this.pixels[at + 1] = g;
     this.pixels[at + 2] = b;
@@ -95,9 +98,9 @@ export class Brush {
     colourAt: (x: number, y: number, mixing: number) => Paint | undefined,
   ): this {
     const from = (value: number) => Math.max(0, Math.floor(value * DETAIL));
-    const to = (value: number) => Math.min(this.size, Math.ceil(value * DETAIL));
-    for (let row = from(top); row < to(bottom); row += 1) {
-      for (let column = from(left); column < to(right); column += 1) {
+    const to = (value: number, most: number) => Math.min(most, Math.ceil(value * DETAIL));
+    for (let row = from(top); row < to(bottom, this.height); row += 1) {
+      for (let column = from(left); column < to(right, this.width); column += 1) {
         const order = ORDER[(row % 4) * 4 + (column % 4)] ?? 0;
         const mixing = (order / 16 - 0.47) / SHADES;
         const colour = colourAt((column + 0.5) / DETAIL, (row + 0.5) / DETAIL, mixing);
@@ -120,6 +123,24 @@ export class Brush {
     return this.fill([cx - rx, cy - ry, cx + rx, cy + ry], (x, y) =>
       ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 ? colour : undefined,
     );
+  }
+
+  /** Any flat shape given by its corners. Shaded when `colour` is a function. */
+  polygon(
+    corners: readonly (readonly [number, number])[],
+    colour: Paint | ((x: number, y: number, mixing: number) => Paint),
+  ): this {
+    const [xs, ys] = [corners.map(([x]) => x), corners.map(([, y]) => y)];
+    const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] as const;
+    const paint = typeof colour === 'function' ? colour : () => colour;
+    return this.fill(box, (x, y, mixing) => {
+      const crossed = corners.filter(([ax, ay], index) => {
+        const [bx, by] = corners[(index + 1) % corners.length] ?? [ax, ay];
+        return ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay);
+      });
+      // A line from inside crosses the edge an odd number of times.
+      return crossed.length % 2 === 1 ? paint(x, y, mixing) : undefined;
+    });
   }
 
   /** A round thing in the light from the upper left. */
@@ -173,11 +194,11 @@ export class Brush {
 
   /** A dark line around everything drawn so far, tinted by what it touches. */
   outline(): this {
-    const { size, pixels } = this;
+    const { width, height, pixels } = this;
     const line: [number, number, Paint][] = [];
-    for (let y = 0; y < size; y += 1) {
-      for (let x = 0; x < size; x += 1) {
-        if (pixels[(y * size + x) * 4 + 3]) continue;
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        if (pixels[(y * width + x) * 4 + 3]) continue;
         const neighbours = [
           [x, y - 1] as const,
           [x - 1, y] as const,
@@ -186,10 +207,10 @@ export class Brush {
         ];
         const touched = neighbours.find(
           ([nx, ny]) =>
-            nx >= 0 && ny >= 0 && nx < size && ny < size && pixels[(ny * size + nx) * 4 + 3],
+            nx >= 0 && ny >= 0 && nx < width && ny < height && pixels[(ny * width + nx) * 4 + 3],
         );
         if (!touched) continue;
-        const at = (touched[1] * size + touched[0]) * 4;
+        const at = (touched[1] * width + touched[0]) * 4;
         const [r = 0, g = 0, b = 0] = pixels.subarray(at, at + 3);
         line.push([x, y, mix(INK, [r, g, b], INK_TINT)]);
       }
@@ -202,7 +223,7 @@ export class Brush {
   shadow(cx: number, cy: number, rx: number, ry: number): this {
     return this.fill([cx - rx, cy - ry, cx + rx, cy + ry], (x, y) => {
       if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 >= 1) return undefined;
-      const at = (Math.floor(y * DETAIL) * this.size + Math.floor(x * DETAIL)) * 4;
+      const at = (Math.floor(y * DETAIL) * this.width + Math.floor(x * DETAIL)) * 4;
       if (!this.pixels[at + 3]) this.pixels.set([...SHADOW, 88], at);
       return undefined;
     });
@@ -210,12 +231,12 @@ export class Brush {
 
   /** The same picture in a mirror. */
   mirrored(): Brush {
-    const { size, pixels } = this;
-    const mirror = new Brush(size / DETAIL);
-    for (let y = 0; y < size; y += 1) {
-      for (let x = 0; x < size; x += 1) {
-        const from = (y * size + x) * 4;
-        mirror.pixels.set(pixels.subarray(from, from + 4), (y * size + size - 1 - x) * 4);
+    const { width, height, pixels } = this;
+    const mirror = new Brush(width / DETAIL, height / DETAIL);
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const from = (y * width + x) * 4;
+        mirror.pixels.set(pixels.subarray(from, from + 4), (y * width + width - 1 - x) * 4);
       }
     }
     return mirror;

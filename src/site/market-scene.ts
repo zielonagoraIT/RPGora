@@ -84,8 +84,12 @@ export function runMarket(canvas: HTMLCanvasElement, look: HeroLook): void {
     context.imageSmoothingEnabled = false;
     const within = (value: number, room: number): number => Math.max(0, Math.min(room, value));
     corner = {
-      x: Math.round(within(layout.centre.x * TILE_SIZE - width / 2, picture.width - width)),
-      y: Math.round(within(layout.centre.y * TILE_SIZE - height / 2, picture.height - height)),
+      x: Math.round(
+        within(layout.centre.x * TILE_SIZE - width / 2, picture.width / DETAIL - width),
+      ),
+      y: Math.round(
+        within(layout.centre.y * TILE_SIZE - height / 2, picture.height / DETAIL - height),
+      ),
     };
     draw();
   };
@@ -109,7 +113,13 @@ export function runMarket(canvas: HTMLCanvasElement, look: HeroLook): void {
 
   const draw = (): void => {
     context.clearRect(0, 0, canvas.width / DETAIL, canvas.height / DETAIL);
-    context.drawImage(picture, -corner.x, -corner.y);
+    context.drawImage(
+      picture,
+      -corner.x,
+      -corner.y,
+      picture.width / DETAIL,
+      picture.height / DETAIL,
+    );
     const actors = [
       ...people.map((one) => ({
         y: one.y,
