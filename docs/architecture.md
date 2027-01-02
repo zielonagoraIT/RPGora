@@ -100,7 +100,7 @@ Levels 2 to 5 give one skill each to choose, and later ones an upgrade of a lear
 
 ## Weak connections
 
-The city needs four files, and `CityScene` opens only when it has them all. Phaser tries a lost connection again for about three seconds. After that, or after an error from the server, the scene waits two seconds, asks for the missing files again and tells the player, for as long as it takes.
+The city needs five files, and `CityScene` opens only when it has them all. Phaser tries a lost connection again for about three seconds. After that, or after an error from the server, the scene waits two seconds, asks for the missing files again and tells the player, for as long as it takes.
 
 ## Statistics
 
@@ -198,7 +198,7 @@ The canvas fills the window. `src/core/viewport.ts` picks a whole-number zoom, s
 
 The city is a file of tiles built ahead of time from OpenStreetMap by `tools/city`, not computed in the browser. [The city map](city-map.md) describes it. `src/core` reads the file and decides where one can walk, and `src/game/city-scene.ts` draws the result.
 
-A map holds numbers of tiles in `tiles.png`, so the two must come from the same build. The hosting sends no rules for caching, and a browser may then keep a file for days. `cityFile` in `src/core/city-files.ts` therefore adds a fingerprint of the contents to every address. Always use it to load something from `public/city`. The page itself has no fingerprint, so `src/storage/updates.ts` asks the server for it at the start and whenever the player comes back to the tab, and reloads the game when a newer release is there.
+A map holds numbers of tiles in `tiles.png` and in the picture of houses of its district, so they must come from the same build. The hosting sends no rules for caching, and a browser may then keep a file for days. `cityFile` in `src/core/city-files.ts` therefore adds a fingerprint of the contents to every address. Always use it to load something from `public/city`. The page itself has no fingerprint, so `src/storage/updates.ts` asks the server for it at the start and whenever the player comes back to the tab, and reloads the game when a newer release is there.
 
 `createGame` returns `startWalk`, which takes the hero's look, an optional start position and callbacks for every tile the player enters and for what happens in a fight. The game layer therefore never knows about saving.
 

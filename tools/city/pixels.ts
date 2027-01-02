@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { crc32, deflateSync } from 'node:zlib';
 import { PNG } from 'pngjs';
 
 /** Red, green, blue and an optional alpha, 0 to 255. */
@@ -13,6 +14,15 @@ export function hex(text: string): Colour {
 export function shade([r, g, b, a = 255]: Colour, factor: number): Colour {
   const scale = (channel: number) => Math.max(0, Math.min(255, Math.round(channel * factor)));
   return [scale(r), scale(g), scale(b), a];
+}
+
+/** One part of a PNG file: its length, name, content and checksum. */
+function chunk(name: string, content: Buffer): Buffer {
+  const body = Buffer.concat([Buffer.from(name, 'latin1'), content]);
+  const [length, checksum] = [Buffer.alloc(4), Buffer.alloc(4)];
+  length.writeUInt32BE(content.length);
+  checksum.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, checksum]);
 }
 
 /** A small drawing board for pixel art. Everything is whole pixels, without smoothing. */
@@ -38,6 +48,39 @@ export class Pixels {
     writeFileSync(path, PNG.sync.write(png));
   }
 
+  /** The same picture in a file several times smaller, for at most 256 colours. */
+  saveWithPalette(path: string): void {
+    const { width, height, data } = this;
+    const numbers = new Map<number, number>();
+    const rows = Buffer.alloc((width + 1) * height);
+    const pixels = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    for (let at = 0; at < width * height; at += 1) {
+      const colour = pixels.getUint32(at * 4);
+      const number = numbers.get(colour) ?? numbers.size;
+      numbers.set(colour, number);
+      // Every row begins with a 0, which says that its pixels are written as they are.
+      rows[at + Math.floor(at / width) + 1] = number;
+    }
+    if (numbers.size > 256) throw new Error(`${path} has ${String(numbers.size)} colours`);
+    const colours = [...numbers.keys()];
+    const header = Buffer.alloc(13);
+    header.writeUInt32BE(width, 0);
+    header.writeUInt32BE(height, 4);
+    header.set([8, 3], 8); // 8 bits for each pixel, which are numbers in the palette.
+    const palette = colours.flatMap((c) => [c >>> 24, (c >>> 16) & 255, (c >>> 8) & 255]);
+    writeFileSync(
+      path,
+      Buffer.concat([
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        chunk('IHDR', header),
+        chunk('PLTE', Buffer.from(palette)),
+        chunk('tRNS', Buffer.from(colours.map((c) => c & 255))),
+        chunk('IDAT', deflateSync(rows, { level: 9 })),
+        chunk('IEND', Buffer.alloc(0)),
+      ]),
+    );
+  }
+
   get(x: number, y: number): Colour {
     const at = (y * this.width + x) * 4;
     const [r = 0, g = 0, b = 0, a = 0] = this.data.subarray(at, at + 4);
@@ -48,6 +91,14 @@ export class Pixels {
   set(x: number, y: number, colour: Colour): this {
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) return this;
     const [r, g, b, a = 255] = colour;
+    if (a === 255) {
+      const at = (y * this.width + x) * 4;
+      this.data[at] = Math.round(r);
+      this.data[at + 1] = Math.round(g);
+      this.data[at + 2] = Math.round(b);
+      this.data[at + 3] = 255;
+      return this;
+    }
     const [oldR, oldG, oldB, oldA = 0] = this.get(x, y);
     const keep = (oldA * (255 - a)) / 255;
     const alpha = a + keep;

@@ -1,6 +1,6 @@
 # 0005: The city is built ahead of time from OpenStreetMap, on fixed coordinates
 
-Status: accepted, 2026-12-24
+Status: accepted, 2026-12-24. How houses are drawn has changed, see [0013](0013-houses-from-outlines.md).
 
 ## Context
 

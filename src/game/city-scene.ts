@@ -158,6 +158,11 @@ export class CityScene extends Phaser.Scene {
     return `city-map-${this.district.id}`;
   }
 
+  /** Every district has a picture with its own houses. */
+  private get housesKey(): string {
+    return `city-houses-${this.district.id}`;
+  }
+
   preload(): void {
     this.requestFiles();
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => {
@@ -169,6 +174,7 @@ export class CityScene extends Phaser.Scene {
   private requestFiles(): void {
     this.load.json(this.mapKey, cityFile(`${this.district.id}.json`));
     this.load.image(TILES, cityFile('tiles.png'));
+    this.load.image(this.housesKey, cityFile(`${this.district.id}-houses.png`));
     this.load.image(SPRITES, cityFile('sprites.png'));
     this.load.json(FRAMES, cityFile('sprites.json'));
   }
@@ -304,9 +310,14 @@ export class CityScene extends Phaser.Scene {
 
   private drawGround(): void {
     const { left, top, layers } = this.map;
-    for (const data of [layers.ground, layers.buildings, layers.edges]) {
+    for (const [data, picture] of [
+      [layers.ground, TILES],
+      [layers.buildings, TILES],
+      [layers.houses, this.housesKey],
+      [layers.edges, TILES],
+    ] as const) {
       const tilemap = this.make.tilemap({ data, tileWidth: TILE_SIZE, tileHeight: TILE_SIZE });
-      const tiles = tilemap.addTilesetImage(TILES);
+      const tiles = tilemap.addTilesetImage(picture);
       if (!tiles) throw new Error('The city tiles are missing');
       tilemap
         .createLayer(0, tiles, left * TILE_SIZE, top * TILE_SIZE)

@@ -62,6 +62,7 @@ describe('storeys of a building', () => {
     maxX: x + 10,
     minY: y,
     maxY: y + 10,
+    rings: [],
   });
 
   it('are at most three in the centre', () => {
@@ -119,6 +120,10 @@ describe('the city in the repository', () => {
     for (const name of ['tiles', 'sprites'] as const) {
       const saved = Pixels.load(`public/city/${name}.png`);
       expect(Buffer.compare(saved.data, built[name].data), name).toBe(0);
+    }
+    for (const [id, picture] of Object.entries(built.houses)) {
+      const saved = Pixels.load(`public/city/${id}-houses.png`);
+      expect(Buffer.compare(saved.data, picture.data), id).toBe(0);
     }
     const sign = Pixels.load('public/city/cellar-sign.png');
     expect(Buffer.compare(sign.data, built.cellarSign.data)).toBe(0);
