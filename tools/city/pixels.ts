@@ -147,34 +147,6 @@ export class Pixels {
     return this;
   }
 
-  /** Darkens the right part of what is already drawn, as if light came from the left. */
-  shadeRight(fromX: number, factor: number): this {
-    for (let y = 0; y < this.height; y += 1) {
-      for (let x = fromX; x < this.width; x += 1) {
-        const colour = this.get(x, y);
-        if (colour[3]) this.set(x, y, shade(colour, factor));
-      }
-    }
-    return this;
-  }
-
-  /** Adds a dark line around the drawing. Leave a free pixel at each side for it. */
-  outline(colour: Colour): this {
-    const solid = (x: number, y: number) =>
-      x >= 0 && y >= 0 && x < this.width && y < this.height && (this.get(x, y)[3] ?? 0) > 200;
-    const border: [number, number][] = [];
-    for (let y = 0; y < this.height; y += 1) {
-      for (let x = 0; x < this.width; x += 1) {
-        if (solid(x, y)) continue;
-        if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) {
-          border.push([x, y]);
-        }
-      }
-    }
-    for (const [x, y] of border) this.set(x, y, colour);
-    return this;
-  }
-
   draw(source: Pixels, x: number, y: number): this {
     for (let row = 0; row < source.height; row += 1) {
       for (let column = 0; column < source.width; column += 1) {

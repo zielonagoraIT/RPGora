@@ -149,18 +149,6 @@
     "width": 168,
     "height": 224
   },
-  "bacchus": {
-    "x": 780,
-    "y": 820,
-    "width": 80,
-    "height": 104
-  },
-  "fountain": {
-    "x": 861,
-    "y": 820,
-    "width": 40,
-    "height": 56
-  },
   "palm-house-glass": {
     "x": 0,
     "y": 1201,
@@ -173,56 +161,68 @@
     "width": 168,
     "height": 236
   },
-  "bus-stop": {
+  "bacchus": {
     "x": 682,
+    "y": 1201,
+    "width": 80,
+    "height": 104
+  },
+  "fountain": {
+    "x": 763,
+    "y": 1201,
+    "width": 40,
+    "height": 56
+  },
+  "bus-stop": {
+    "x": 804,
     "y": 1201,
     "width": 104,
     "height": 88
   },
   "bus": {
-    "x": 787,
-    "y": 1201,
+    "x": 0,
+    "y": 1466,
     "width": 208,
     "height": 92
   },
   "valve-red": {
-    "x": 0,
+    "x": 209,
     "y": 1466,
     "width": 40,
     "height": 48
   },
   "valve-blue": {
-    "x": 41,
+    "x": 250,
     "y": 1466,
     "width": 40,
     "height": 48
   },
   "valve-yellow": {
-    "x": 82,
+    "x": 291,
     "y": 1466,
     "width": 40,
     "height": 48
   },
   "fountain-wheel": {
-    "x": 123,
+    "x": 332,
     "y": 1466,
     "width": 40,
     "height": 48
   },
   "fountain-dry": {
-    "x": 164,
+    "x": 373,
     "y": 1466,
     "width": 168,
     "height": 144
   },
   "fountain-running": {
-    "x": 333,
+    "x": 542,
     "y": 1466,
     "width": 168,
     "height": 144
   },
   "cork": {
-    "x": 502,
+    "x": 711,
     "y": 1466,
     "width": 36,
     "height": 40
