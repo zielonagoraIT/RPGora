@@ -122,7 +122,7 @@ describe('pace', () => {
     expect(runningPace(50)).toBe(runningPace(3));
   });
 
-  it('is the quickest on the scooter, after the same careful start', () => {
+  it('is the quickest on the skateboard, after the same careful start', () => {
     expect(ridingPace(0)).toBe(steadyPace(0));
     expect(ridingPace(3)).toBeLessThan(runningPace(3));
   });

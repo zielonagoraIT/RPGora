@@ -1,6 +1,5 @@
-import { adventureTexts, codeTexts, linkTexts as texts } from '../content/adventure';
+import { adventureTexts, linkTexts as texts } from '../content/adventure';
 import { links } from '../content/site';
-import { codeNumber, type TeacherCode } from '../core/adventure-link';
 import type { Adventure } from '../core/adventure';
 import { copyText } from './copy';
 import { closeBar, closeButton, openDialog } from './dialog';
@@ -41,7 +40,7 @@ export function showLinkMaker(
         return;
       }
       const { link } = made;
-      const copied = copyField(texts.link, link, texts.copy, 'primary');
+      const copied = copyField(texts.link, link, texts.copy);
       result.replaceChildren(
         element('p', { text: texts.ready }),
         ...copied.parts,
@@ -104,48 +103,11 @@ export function showLinkProblem(
   showPanel(root, panel, buttons[0]);
 }
 
-/** Makes a code for a teacher. Anybody may open it: a code off the list of the game does nothing. */
-export function showCodeMaker(root: HTMLElement, onCreate: () => Promise<TeacherCode>): void {
-  const message = notice();
-  const result = element('div');
-  const create = button(
-    codeTexts.create,
-    () => {
-      onCreate().then(
-        ({ code, key }) => {
-          create.textContent = codeTexts.another;
-          result.replaceChildren(
-            ...copyField(codeTexts.code, code, codeTexts.copyCode).parts,
-            element('p', { text: codeTexts.number(codeNumber(key)) }),
-            ...copyField(codeTexts.key, key, codeTexts.copyKey).parts,
-            element('p', { className: 'hint', text: codeTexts.keyHint }),
-          );
-        },
-        () => {
-          message.textContent = codeTexts.failed;
-        },
-      );
-    },
-    'primary',
-  );
-  const panel = element(
-    'section',
-    { className: 'panel' },
-    element('h2', { text: codeTexts.heading }),
-    element('p', { text: codeTexts.intro }),
-    result,
-    message,
-    element('div', { className: 'actions' }, create),
-  );
-  showPanel(root, panel, create);
-}
-
 /** A long text to take away, which can also be copied by hand. */
 function copyField(
   label: string,
   value: string,
   copyLabel: string,
-  className = '',
 ): { readonly parts: readonly HTMLElement[]; readonly copy: HTMLButtonElement } {
   const field = element('textarea');
   field.rows = 3;
@@ -161,7 +123,7 @@ function copyField(
         if (!copied) field.select();
       });
     },
-    className,
+    'primary',
   );
   return {
     parts: [

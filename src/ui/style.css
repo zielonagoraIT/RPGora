@@ -364,25 +364,25 @@ a {
   height: 3rem;
 }
 
-.scooter-button {
+.skateboard-button {
   display: grid;
   place-items: center;
   width: 2.75rem;
 }
 
-.city-buttons .scooter-button {
+.city-buttons .skateboard-button {
   padding: 0;
-  /* Light, because the tyres are dark. */
+  /* Light, because the outline is dark. */
   background: #f4ecd8;
 }
 
-.scooter-button canvas {
+.skateboard-button canvas {
   width: 2rem;
   height: 0.875rem;
   image-rendering: pixelated;
 }
 
-.city-buttons .scooter-button[aria-pressed='true'] {
+.city-buttons .skateboard-button[aria-pressed='true'] {
   background: #d9a441;
 }
 
@@ -872,8 +872,12 @@ dialog.window[open] {
     padding-block: 0;
   }
 
+  .topics {
+    gap: 0.375rem;
+  }
+
   .topics .trait {
-    min-height: 2.5rem;
+    min-height: 2.25rem;
   }
 
   .collections {
@@ -1052,8 +1056,12 @@ dialog.window[open] {
     font-size: 0.8125rem;
   }
 
+  .topics {
+    gap: 0.3125rem 1rem;
+  }
+
   .topics .trait {
-    min-height: 2.5rem;
+    min-height: 2.125rem;
   }
 
   .collections {
@@ -2035,7 +2043,7 @@ dialog.chess {
 @media (max-width: 44rem) and (min-height: 28.01rem) {
   .fight-message {
     top: 12rem;
-    /* Beside the scooter button. */
+    /* Beside the skateboard button. */
     left: 1rem;
     max-width: calc(100vw - 5.25rem);
     transform: none;

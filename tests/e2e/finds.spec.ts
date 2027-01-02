@@ -122,3 +122,31 @@ test('the level of puzzles changes on the tab with the game', async ({ page }) =
   await page.getByRole('button', { name: 'Sprawdź' }).click();
   await expect(page.getByRole('button', { name: 'Dalej' })).toBeVisible();
 });
+
+test('the page about the game is a way out and back to the same place', async ({ page }) => {
+  await continueAt(page, [22, 33]);
+  const window = await openGame(page);
+  await window.getByRole('button', { name: 'O grze' }).click();
+  await expect(window).toContainText('wrócisz do niej przyciskiem „Graj dalej”');
+  await window.getByRole('button', { name: 'Otwórz stronę' }).click();
+  await page.getByRole('link', { name: 'Graj dalej' }).click();
+  await expect(page.locator('#game')).toHaveAttribute('data-player', '22,33');
+});
+
+test('a game that cannot be saved stays open beside the page about it', async ({ page }) => {
+  await continueAt(page, [22, 33]);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error('The storage is full');
+    };
+  });
+  const window = await openGame(page);
+  // Any change tries to save the game and finds out that it cannot.
+  await window.getByRole('button', { name: 'Zagadki: łatwiejsze' }).click();
+  await window.getByRole('button', { name: 'Zmień na trudniejsze' }).click();
+  await window.getByRole('button', { name: 'O grze' }).click();
+  const opened = page.waitForEvent('popup');
+  await window.getByRole('button', { name: 'Otwórz stronę' }).click();
+  await expect((await opened).getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(window.getByRole('button', { name: 'O grze' })).toBeVisible();
+});

@@ -9,13 +9,6 @@ import { MAX_ADVENTURE_LENGTH, serialiseAdventure, type Adventure } from './adve
 /** The public half of a code: a point on the curve P-256, x and then y, as 128 hex digits. */
 export type TeacherKey = string;
 
-export interface TeacherCode {
-  /** Secret. Whoever has it can make links. */
-  readonly code: string;
-  /** Goes on the list of the game, and everybody may see it. */
-  readonly key: TeacherKey;
-}
-
 export type SignedLink =
   | { readonly ok: true; readonly hash: string }
   | { readonly ok: false; readonly problem: 'bad-code' | 'unknown-code' | 'too-long' };
@@ -51,14 +44,6 @@ export function parseTeacherKeys(text: string): readonly TeacherKey[] | undefine
   } catch {
     return undefined;
   }
-}
-
-export async function createTeacherCode(): Promise<TeacherCode> {
-  const pair = await crypto.subtle.generateKey(CURVE, true, ['sign', 'verify']);
-  const { d, x, y } = await crypto.subtle.exportKey('jwk', pair.privateKey);
-  const [secret, ...open] = [d, x, y].map((part) => toHex(fromBase64(part ?? '')));
-  const key = open.join('');
-  return { code: `rpgora-${codeNumber(key)}-${secret ?? ''}`, key };
 }
 
 export async function signAdventure(
@@ -148,9 +133,6 @@ async function unpack(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
     }
   }
 }
-
-const toHex = (bytes: Uint8Array): string =>
-  Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 
 const fromHex = (text: string): Uint8Array<ArrayBuffer> =>
   Uint8Array.from(text.match(/../g) ?? [], (pair) => parseInt(pair, 16));

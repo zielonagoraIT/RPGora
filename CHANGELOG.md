@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- "O grze" on the tab of the backpack with the game. It opens the home page, whose button "Graj dalej" leads back to the same place. When the browser refuses to save, the page opens in a new tab, so the game is not lost.
 - Adventures written by teachers and parents. The game reads a file, refuses anything but plain text and describes mistakes in Polish. Such an adventure can be played alone or by two players with different clues. A prompt to copy helps adults write one with an AI, whose answer can be pasted into the game and saved as a file. Teachers with a personal code can make a link for the class, signed in the browser, and a code can be switched off. The button "Przygoda od nauczyciela" on the title screen opens them, and the pages for parents and schools describe them.
 - A home page for players, with a small game on the market square, a page for parents and a page for schools. The game itself has moved to `graj.html`; the button on the home page goes on with the saved game or creates a hero.
 - A board with a bunch of grapes over every entrance to a wine cellar, also on the minimap and the map of missions.
@@ -25,7 +26,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - Both quests can be played in any order, also at the same time.
 - Wine Hill, the second district: vineyards to walk through, the palm house with its old cottage, a gardener, food, opponents and a seventh postcard.
 - A bus between three stops, all that OpenStreetMap has within the reach of the hero: two in the old town and one on Wine Hill. When a goal is in the other district, the arrow leads to the stop.
-- A kick scooter, quicker than running, with a button and the H key. The hero always wears a helmet on it.
+- A skateboard, quicker than running, with a button and the H key. The hero always wears a helmet on it.
 - Levels 6 and 7. Each lets the player make one learned skill better: logic helps twice in a puzzle, history has one more question for everyone, messages give up at once and leave new advice, and fruit and vegetables give back half as much life again.
 - Five points for the first win over each kind of opponents. Later wins give nothing, and players who have finished a quest get the points for its fights.
 - The second quest, "Duchy w piwnicy", a few steps from the market square: a winemaker whose grapes disappear at night, ghosts who only feel toys thrown with strength 4, and the Rat King, who cannot resist the grapes that wait in the cellar and whistles for help. It has three puzzles on two levels and a paper crown to win.

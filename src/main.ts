@@ -1,6 +1,6 @@
 import { parseAdventure, parsePastedAdventure, type Adventure } from './core/adventure';
 import type { AdventureGame } from './core/adventure-game';
-import { createTeacherCode, LINK_START, openLink, signAdventure } from './core/adventure-link';
+import { LINK_START, openLink, signAdventure } from './core/adventure-link';
 import type { SaveGame } from './core/save';
 import { adventurePlaces, linkTexts, openProblems, signProblems } from './content/adventure';
 import { createGame } from './game/create-game';
@@ -12,7 +12,7 @@ import { downloadSave, readSaveFile } from './storage/save-file';
 import { createSaveStore } from './storage/save-store';
 import { loadTeacherKeys } from './storage/teacher-keys';
 import { watchForUpdates } from './storage/updates';
-import { showCodeMaker, showLinkProblem, showOpeningLink } from './ui/adventure-link-screen';
+import { showLinkProblem, showOpeningLink } from './ui/adventure-link-screen';
 import { showAdventurePicker } from './ui/adventure-screen';
 import { showHeroCreator } from './ui/hero-creator';
 import { showMapSource } from './ui/map-source';
@@ -202,7 +202,6 @@ if (location.hash === '#start') start();
 else if (location.hash === '#przygoda') openAdventure();
 else if (location.hash === '#przygoda-dalej') goOnWithAdventure();
 else if (location.hash.startsWith(LINK_START)) void openLinked();
-else if (location.hash === '#kod-nauczyciela') showCodeMaker(ui, createTeacherCode);
 else openTitle();
 // A link opened in a tab that already shows the game changes only the end of the address.
 window.addEventListener('hashchange', () => {

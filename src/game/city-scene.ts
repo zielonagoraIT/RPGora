@@ -48,7 +48,7 @@ export interface WalkOptions extends FightOptions, Outfit {
   readonly start?: Position & { readonly facing?: PlayerPlace['facing'] };
   /** Where the bus stands that has just brought the hero. */
   readonly bus?: Position | undefined;
-  /** The hero rides a scooter wherever nobody stands in the way. */
+  /** The hero rides a skateboard wherever nobody stands in the way. */
   readonly riding?: boolean;
   /** Called with the first place and then on every tile the player enters. */
   readonly onPlayerMoved?: (place: PlayerPlace) => void;
@@ -74,8 +74,8 @@ export class CityScene extends Phaser.Scene {
   private energetic = false;
   private riding = false;
   private hat: HatId | undefined;
-  /** Whether the hero is drawn on the scooter now. */
-  private onScooter = false;
+  /** Whether the hero is drawn on the skateboard now. */
+  private onSkateboard = false;
   private readonly markers = new TargetMarkers();
   private readonly postcards = new GroundMarkers();
   private readonly finds = new GroundMarkers();
@@ -97,7 +97,7 @@ export class CityScene extends Phaser.Scene {
     this.district = districtOf(options.start ?? oldTown.start);
     this.riding = options.riding ?? false;
     this.hat = options.hat;
-    this.onScooter = false;
+    this.onSkateboard = false;
     this.arrived.clear();
     this.open = false;
   }
@@ -257,21 +257,21 @@ export class CityScene extends Phaser.Scene {
     return quicker(this.energetic ? energeticPace : calm, this.fight.haste)(stepsInARow);
   }
 
-  /** Gets on the scooter or off it. */
+  /** Gets on the skateboard or off it. */
   ride(riding: boolean): void {
     this.riding = riding;
   }
 
-  /** The scooter waits aside during a fight, and the hero gets back on it afterwards. */
+  /** The skateboard waits aside during a fight, and the hero gets back on it afterwards. */
   private changeVehicle(): void {
-    const onScooter = this.riding && !this.fighting;
-    if (onScooter === this.onScooter) return;
-    this.onScooter = onScooter;
+    const onSkateboard = this.riding && !this.fighting;
+    if (onSkateboard === this.onSkateboard) return;
+    this.onSkateboard = onSkateboard;
     this.drawOutfit();
   }
 
   private drawOutfit(): void {
-    dressPlayer(this, this.options.look, { hat: this.hat, scooter: this.onScooter });
+    dressPlayer(this, this.options.look, { hat: this.hat, skateboard: this.onSkateboard });
   }
 
   /** Puts the hero somewhere else in this district at once, for example at the end of a shortcut. */
