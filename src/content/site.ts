@@ -264,72 +264,68 @@ export const schoolsPage = {
 export const parentsPage = {
   title: 'RPGóra dla rodziców',
   description:
-    'Co to za gra, czego uczy, co dzieje się z danymi i kto ją robi. Krótko i rzeczowo dla rodziców.',
-  heading: 'Co warto wiedzieć, zanim Twoje dziecko zagra',
+    'Darmowa gra przygodowa dla dzieci 8–14 lat. Bez reklam, płatności, kont i czatu. Zobacz, czego uczy i co dzieje się z danymi.',
+  heading: 'Przygoda bez reklam i bez haczyków',
   intro:
-    'RPGóra to darmowa gra przygodowa dla dzieci w wieku 8–14 lat. Dzieje się w Zielonej Górze, na mapie z prawdziwymi ulicami i zabytkami.',
-  facts: [
-    {
-      title: 'Cena',
-      text: 'Gra jest za darmo. Nie ma w niej reklam, płatności ani losowych nagród.',
-    },
-    { title: 'Konto', text: 'Niepotrzebne. Nie pytamy o nazwisko, adres ani e-mail.' },
-    {
-      title: 'Inni gracze',
-      text: 'Nie ma czatu i nikt obcy nie spotka w grze Twojego dziecka. Przygodę może jednak ułożyć ktoś spoza naszego studia, na przykład nauczyciel. Piszemy o tym niżej.',
-    },
-    { title: 'Sprzęt', text: 'Komputer, tablet albo telefon z przeglądarką. Nic nie instalujesz.' },
-  ],
-  sections: [
-    {
-      heading: 'Czego uczy',
-      paragraphs: [
-        'Historii miasta: zabytki mają prawdziwe nazwy, a fakty o nich sprawdzamy w źródłach. Gra pokazuje też, czym fakt różni się od legendy.',
-        'Logiki i liczenia: w misjach czekają zagadki, w których trzeba porównać zeznania, policzyć czas albo zaplanować ruchy. Zła odpowiedź nic nie kosztuje, a podpowiedzi są bez ograniczeń.',
-        'Bezpieczeństwa w sieci: dziecko rozpoznaje fałszywe wiadomości, uczy się o mocnych hasłach i dowiaduje się, że podejrzany SMS można przesłać na numer 8080.',
-        'Zagadki mają dwa poziomy: łatwiejszy dla 8–10 lat i trudniejszy dla 11–14 lat. Można je zmienić w trakcie gry.',
-      ],
-    },
-    {
-      heading: 'Przygody od nauczycieli i rodziców',
-      paragraphs: [
-        'Przygodę możesz ułożyć także Ty, na przykład na urodziny albo do powtórki przed klasówką. Opowiadasz pomysł swojemu AI, a ono przygotowuje plik do gry. Dzieci grają solo albo w parach. W parze każde widzi inne wskazówki, więc muszą się dogadać.',
-        'Takich przygód nie piszemy i nie sprawdzamy, dlatego gra oznacza je napisem „Przygoda spoza RPGóry”. Przyjmuje sam tekst, bez zdjęć, i odrzuca plik, w którym znajdzie adres strony, e-mail albo numer telefonu. Nie oceni jednak, czy treść jest dobra dla dziecka.',
-        'Całą przygodę, razem z odpowiedziami, przeczytasz pod przyciskiem „O przygodzie”, zanim dziecko zacznie grać.',
-        'Plik może wczytać każdy. Link do przygody zrobi tylko nauczyciel, któremu daliśmy osobisty kod. Gdy taki kod trafi w niepowołane ręce, możemy go wyłączyć razem z jego linkami.',
-      ],
-    },
-    {
-      heading: 'Czy jest w niej przemoc',
-      paragraphs: [
-        'Są starcia, ale na niby. Dziecko rzuca bańkami mydlanymi, bumerangiem i piankowymi strzałkami w gołębie, szczury, duchy i natrętne wiadomości.',
-        'Przeciwnicy się poddają i odchodzą. Nikt nie ginie i nie ma krwi. Po przegranej bohater odpoczywa i próbuje jeszcze raz, bez żadnej straty.',
-      ],
-    },
-    {
-      heading: 'Co dzieje się z danymi',
-      paragraphs: [
-        'Postęp gry zapisuje się tylko w przeglądarce, w której gra dziecko. Imię bohatera też tam zostaje. Gdy wyczyścisz dane przeglądarki, zapis zniknie, dlatego w plecaku, na zakładce „Gra”, można pobrać kopię do pliku.',
-        'Przygoda z pliku albo z linku też zostaje w przeglądarce. Jej treść nie trafia na nasz serwer.',
-        'Strona nie używa ciasteczek ani narzędzi śledzących. Jak każdy serwer, nasz zapisuje w dzienniku adres IP i czas wejścia. Na tej podstawie liczymy tylko, ile razy otwarto stronę i grę.',
-      ],
-    },
-    {
-      heading: 'Kto to robi',
-      paragraphs: [
-        'RPGórę tworzy RUXgame, rodzinne studio gier: Marcin, Mikołaj i Kuba. Chłopcy wymyślają pomysły i sprawdzają je w grze.',
-        'Kod, testy i dokumentację pisze Claude, czyli sztuczna inteligencja. O tym, co trafia do gry, decydują ludzie.',
-      ],
-    },
-    {
-      heading: 'Na jakim etapie jest gra',
-      paragraphs: [
-        'To wczesna beta. Można ją przejść, ale trafiają się błędy i często coś zmieniamy. Jeśli coś nie działa albo Cię niepokoi, napisz do nas.',
-      ],
-    },
-  ],
+    'Twoje dziecko poznaje Zieloną Górę, pomaga mieszkańcom i rozwiązuje zagadki na prawdziwej mapie miasta.',
+  free: 'Dla dzieci 8–14 lat. Za darmo, w przeglądarce.',
+  picture: 'Bohater gry stoi na Starym Rynku wśród mieszkańców, przed ratuszem.',
   play: 'Zobacz grę',
-  create: 'Stwórz przygodę',
-  schools: 'Zobacz zadania z gry i przykład scenariusza',
-  contact: 'Napisz do nas',
+  learning: {
+    heading: 'Bawi się, a przy okazji uczy',
+    intro: 'Zagadki mają dwa poziomy: 8–10 i 11–14 lat. Podpowiedzi są zawsze pod ręką.',
+    list: [
+      {
+        quest: 'cellar',
+        title: 'Logika i liczenie',
+        text: 'Porównuje zeznania, liczy czas, planuje ruchy.',
+      },
+      {
+        quest: 'keys',
+        title: 'Bezpieczny internet',
+        text: 'Rozpoznaje fałszywe wiadomości i poznaje mocne hasła.',
+      },
+      {
+        quest: 'clock',
+        title: 'Historia miasta',
+        text: 'Poznaje zabytki i odróżnia fakty od legend.',
+      },
+    ] satisfies readonly { quest: QuestId; title: string; text: string }[],
+  },
+  toys: {
+    heading: 'Bańki mydlane zamiast przemocy',
+    text: 'Dziecko przegania gołębie, szczury i duchy bańkami i zabawkami. Nie ma krwi i nikt nie ginie. Po przegranej próbuje jeszcze raz.',
+    picture: 'Bohater gry rzuca bańkami mydlanymi w gołębia.',
+  },
+  facts: {
+    heading: 'Bez opłat, kont i czatu',
+    list: [
+      { title: 'Płatności i reklamy', text: 'Nie ma ich. Losowych nagród też nie.' },
+      { title: 'Konto', text: 'Niepotrzebne. Nie pytamy o nazwisko, adres ani e-mail.' },
+      {
+        title: 'Obcy',
+        text: 'Nikt obcy nie spotka w grze Twojego dziecka. Ktoś inny może tylko ułożyć przygodę, o czym piszemy niżej.',
+      },
+      {
+        title: 'Dane',
+        text: 'Imię bohatera i postęp zostają w przeglądarce, a kopię pobierzesz w plecaku. Nie ma ciasteczek. Serwer zapisuje adres IP i czas wejścia, żeby policzyć odwiedziny.',
+      },
+    ],
+  },
+  adventures: {
+    heading: 'Ułóż przygodę na urodziny',
+    text: 'Opowiedz pomysł swojemu AI i wklej gotową przygodę do gry. Dzieci zagrają solo albo w parach.',
+    create: 'Stwórz przygodę',
+    others: {
+      heading: 'Przygoda od kogoś innego?',
+      text: 'Takich przygód nie sprawdzamy, więc przeczytaj ją przed dzieckiem. Przycisk „O przygodzie” pokaże całą treść z odpowiedziami. Gra przyjmuje sam tekst: bez zdjęć, adresów stron i numerów telefonu.',
+    },
+  },
+  studio: {
+    heading: 'Robi ją rodzinne studio',
+    text: 'Marcin, Mikołaj i Kuba z RUXgame wymyślają grę, sprawdzają ją i decydują, co w niej zostaje. Kod pisze Claude, czyli sztuczna inteligencja.',
+    beta: 'To wczesna beta, więc trafiają się błędy. Coś nie działa albo Cię niepokoi? Napisz.',
+    contact: 'Napisz do nas',
+    schools: 'Uczysz? Zobacz stronę dla szkół',
+  },
 } as const;

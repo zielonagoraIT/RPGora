@@ -2,29 +2,20 @@ import { lessons, questTeasers, schoolsPage as texts, type Lesson } from '../con
 import { quests } from '../content/story';
 import { footer, plainHeader } from './home-page';
 import { contactLink, each, escape, link, paragraph, portrait, prose, type Asset } from './html';
+import { pitch, shortFacts } from './sections';
 
 const create = (): string => link('./graj.html#przygoda', texts.create, 'button');
 
 export const readForSchools = (asset: Asset): string => `${plainHeader()}
 <main id="content">
-${pitch(asset)}
+${pitch(texts, create(), asset('site/lesson.png'))}
 ${pair(asset)}
 ${steps()}
 ${readyLessons()}
-${beforeLesson()}
+${shortFacts(texts.facts)}
 ${invitation()}
 </main>
 ${footer()}`;
-
-const pitch = (asset: Asset): string => `<section class="pitch band"><div class="wrap">
-  <div>
-    <h1>${prose(texts.heading)}</h1>
-    ${paragraph(texts.intro, 'lead')}
-    <p class="next">${create()}</p>
-    ${paragraph(texts.free, 'source')}
-  </div>
-  <img src="${asset('site/lesson.png')}" width="1800" height="1440" alt="${escape(texts.picture)}">
-</div></section>`;
 
 function pair(asset: Asset): string {
   const { heading, text, label, question, players, show, answer } = texts.pair;
@@ -72,14 +63,6 @@ function readyLessons(): string {
   <p class="next">${link('./graj.html#start', play, 'button quiet')}</p>
 </div></section>`;
 }
-
-const beforeLesson = (): string => `<section class="before band"><div class="wrap">
-  <h2>${prose(texts.facts.heading)}</h2>
-  <dl>${each(
-    texts.facts.list,
-    ({ title, text }) => `<div><dt>${prose(title)}</dt><dd>${prose(text)}</dd></div>`,
-  )}</dl>
-</div></section>`;
 
 function invitation(): string {
   const { heading, text, contact } = texts.invitation;
