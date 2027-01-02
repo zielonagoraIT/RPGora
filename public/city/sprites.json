@@ -2,210 +2,228 @@
   "tree-1": {
     "x": 0,
     "y": 0,
-    "width": 104,
-    "height": 124
+    "width": 166,
+    "height": 198
   },
   "tree-2": {
-    "x": 105,
+    "x": 167,
+    "y": 0,
+    "width": 150,
+    "height": 180
+  },
+  "tree-3": {
+    "x": 318,
+    "y": 0,
+    "width": 182,
+    "height": 218
+  },
+  "young-tree-1": {
+    "x": 501,
     "y": 0,
     "width": 104,
     "height": 124
   },
-  "tree-3": {
-    "x": 210,
+  "young-tree-2": {
+    "x": 606,
+    "y": 0,
+    "width": 104,
+    "height": 124
+  },
+  "young-tree-3": {
+    "x": 711,
     "y": 0,
     "width": 104,
     "height": 124
   },
   "lamp": {
-    "x": 315,
+    "x": 816,
     "y": 0,
     "width": 60,
-    "height": 104
+    "height": 136
   },
   "planter": {
-    "x": 376,
+    "x": 877,
     "y": 0,
     "width": 40,
     "height": 40
   },
   "parasol-1": {
-    "x": 417,
+    "x": 918,
     "y": 0,
     "width": 80,
     "height": 88
   },
   "parasol-2": {
-    "x": 498,
-    "y": 0,
+    "x": 0,
+    "y": 219,
     "width": 80,
     "height": 88
   },
   "figure": {
-    "x": 579,
-    "y": 0,
+    "x": 81,
+    "y": 219,
     "width": 44,
     "height": 60
   },
   "plaque": {
-    "x": 624,
-    "y": 0,
+    "x": 126,
+    "y": 219,
     "width": 44,
     "height": 48
   },
   "chess-table": {
-    "x": 669,
-    "y": 0,
+    "x": 171,
+    "y": 219,
     "width": 44,
     "height": 40
   },
   "cellar-hatch": {
-    "x": 714,
-    "y": 0,
+    "x": 216,
+    "y": 219,
     "width": 64,
     "height": 108
   },
   "pretzel-stall": {
-    "x": 779,
-    "y": 0,
+    "x": 281,
+    "y": 219,
     "width": 96,
     "height": 44
   },
   "bench": {
-    "x": 876,
-    "y": 0,
-    "width": 44,
-    "height": 36
+    "x": 378,
+    "y": 219,
+    "width": 68,
+    "height": 44
   },
   "bin": {
-    "x": 921,
-    "y": 0,
+    "x": 447,
+    "y": 219,
     "width": 28,
     "height": 36
   },
   "seesaw": {
-    "x": 950,
-    "y": 0,
+    "x": 476,
+    "y": 219,
     "width": 44,
     "height": 48
   },
   "slide": {
-    "x": 0,
-    "y": 125,
+    "x": 521,
+    "y": 219,
     "width": 92,
     "height": 88
   },
   "town-hall-tower": {
-    "x": 93,
-    "y": 125,
+    "x": 614,
+    "y": 219,
     "width": 144,
     "height": 600
   },
   "baths-tower": {
-    "x": 238,
-    "y": 125,
+    "x": 759,
+    "y": 219,
     "width": 232,
     "height": 412
   },
   "church-tower": {
-    "x": 471,
-    "y": 125,
+    "x": 0,
+    "y": 820,
     "width": 136,
     "height": 380
   },
   "cathedral-tower": {
-    "x": 608,
-    "y": 125,
+    "x": 137,
+    "y": 820,
     "width": 136,
     "height": 320
   },
   "theatre-front": {
-    "x": 0,
-    "y": 726,
+    "x": 274,
+    "y": 820,
     "width": 336,
     "height": 236
   },
   "gable": {
-    "x": 337,
-    "y": 726,
+    "x": 611,
+    "y": 820,
     "width": 168,
     "height": 224
   },
   "bacchus": {
-    "x": 506,
-    "y": 726,
+    "x": 780,
+    "y": 820,
     "width": 80,
     "height": 104
   },
   "fountain": {
-    "x": 587,
-    "y": 726,
+    "x": 861,
+    "y": 820,
     "width": 40,
     "height": 56
   },
   "palm-house-glass": {
     "x": 0,
-    "y": 963,
+    "y": 1201,
     "width": 512,
     "height": 264
   },
   "palm-house-cottage": {
     "x": 513,
-    "y": 963,
+    "y": 1201,
     "width": 168,
     "height": 236
   },
   "bus-stop": {
     "x": 682,
-    "y": 963,
+    "y": 1201,
     "width": 104,
     "height": 88
   },
   "bus": {
     "x": 787,
-    "y": 963,
+    "y": 1201,
     "width": 208,
     "height": 92
   },
   "valve-red": {
     "x": 0,
-    "y": 1228,
+    "y": 1466,
     "width": 40,
     "height": 48
   },
   "valve-blue": {
     "x": 41,
-    "y": 1228,
+    "y": 1466,
     "width": 40,
     "height": 48
   },
   "valve-yellow": {
     "x": 82,
-    "y": 1228,
+    "y": 1466,
     "width": 40,
     "height": 48
   },
   "fountain-wheel": {
     "x": 123,
-    "y": 1228,
+    "y": 1466,
     "width": 40,
     "height": 48
   },
   "fountain-dry": {
     "x": 164,
-    "y": 1228,
+    "y": 1466,
     "width": 168,
     "height": 144
   },
   "fountain-running": {
     "x": 333,
-    "y": 1228,
+    "y": 1466,
     "width": 168,
     "height": 144
   },
   "cork": {
     "x": 502,
-    "y": 1228,
+    "y": 1466,
     "width": 36,
     "height": 40
   }

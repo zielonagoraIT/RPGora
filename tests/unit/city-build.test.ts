@@ -2,6 +2,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { districts, oldTown } from '../../src/content/districts';
 import { decodeCity, isWalkable, type CityFile, type Position } from '../../src/core/city-map';
+import { chessResidents } from '../../src/content/chess';
+import { cityOpponents } from '../../src/content/combat';
+import { chests, figures } from '../../src/content/finds';
+import { cityFood } from '../../src/content/food';
+import { postcards } from '../../src/content/postcards';
+import { questPlaces, residents } from '../../src/content/story';
+import { streetSpots } from '../../src/content/street';
 import { buildCity, formatMap } from '../../tools/city/build';
 import { storeys } from '../../tools/city/dress';
 import type { OsmElement } from '../../tools/city/osm';
@@ -217,6 +224,28 @@ describe('the city in the repository', () => {
     expect(free(27, -9, 5)).not.toContain(false);
     expect(free(23, 6, 13)).not.toContain(true);
     expect(free(24, 6, 13)).not.toContain(false);
+  });
+
+  it.each(maps)('hides nothing to find behind a big tree in %s', (_, map) => {
+    const places: Position[] = [
+      ...[...cityFood, ...cityOpponents, ...figures, ...chests, ...postcards],
+      ...[...residents, ...chessResidents, ...streetSpots, ...questPlaces],
+    ];
+    const hiding = map.props.filter(({ kind, x, y }) => {
+      const frame = built.frames[kind];
+      if (!kind.startsWith('tree') || !frame) return false;
+      const [width, height] = [frame.width / 32, frame.height / 32];
+      // The crown takes the upper two thirds of the picture.
+      const middle = y + 1 - height * 0.63;
+      return places.some(
+        (place) =>
+          place.y < y &&
+          ((place.x - x) / (width / 2)) ** 2 + ((place.y + 0.5 - middle) / (height * 0.37)) ** 2 <
+            1,
+      );
+    });
+    // Add those to `YOUNG_TREES` in tools/city/build.ts.
+    expect(hiding).toEqual([]);
   });
 
   it.each(maps)('has a picture for every prop in %s', (_, map) => {

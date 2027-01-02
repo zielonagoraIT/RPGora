@@ -32,26 +32,31 @@ const shaded =
   (x: number, y: number, order: number): Paint =>
     shadeOf(hex, level(x, y) + order * mixing);
 
-/** A crown of many clumps of leaves, lighter at the upper left. */
-export function tree(leaf: string, seed: number): Pixels {
-  const brush = new Brush(52, 62);
-  const middle = 26;
+/**
+ * A crown of many clumps of leaves, lighter at the upper left. A tree of `size` 1 is 3.9 metres
+ * tall. Leaves of a bigger one are as small, so there are more of them.
+ */
+export function tree(leaf: string, seed: number, size = 1): Pixels {
+  const brush = new Brush(Math.round(52 * size), Math.round(62 * size));
+  const middle = 26 * size;
   const bark = (x: number, y: number) => {
     const isGroove = grain(x * 1.6 + Math.sin(y / 3), y / 5 + seed) > 0.62;
-    return 0.62 - (x - middle) * 0.075 - (isGroove ? 0.2 : 0) - (y < 46 ? 0.2 : 0);
+    return 0.62 - ((x - middle) / size) * 0.075 - (isGroove ? 0.2 : 0) - (y < 46 * size ? 0.2 : 0);
   };
   brush.polygon(
-    [
-      [middle - 3, 38],
-      [middle + 3, 38],
-      [middle + 3.4, 55],
-      [middle + 6.5, 60.5],
-      [middle + 2, 59.2],
-      [middle, 61.4],
-      [middle - 2.4, 59.2],
-      [middle - 6.5, 60.5],
-      [middle - 3.4, 55],
-    ],
+    (
+      [
+        [-3, 38],
+        [3, 38],
+        [3.4, 55],
+        [6.5, 60.5],
+        [2, 59.2],
+        [0, 61.4],
+        [-2.4, 59.2],
+        [-6.5, 60.5],
+        [-3.4, 55],
+      ] as const
+    ).map(([x, y]) => [middle + x * size, y * size] as const),
     shaded('#8a6046', bark),
   );
   const puffs = [
@@ -64,16 +69,17 @@ export function tree(leaf: string, seed: number): Pixels {
     [26, 11, 8.5, 7],
   ] as const;
   for (const [x, y, rx, ry] of puffs) {
-    brush.ball(x + 0.5, y + 1.8, rx, ry, leaf, { light: -0.28, mixing: 0 });
+    const [left, top] = [x * size + 0.5, y * size + 1.8];
+    brush.ball(left, top, rx * size, ry * size, leaf, { light: -0.28, mixing: 0 });
   }
-  const clumps = Array.from({ length: 300 }, (_, index) => {
+  const clumps = Array.from({ length: Math.round(300 * size ** 2) }, (_, index) => {
     const [x, y, rx, ry] = puffs[index % puffs.length] ?? puffs[0];
     const turn = roll(index, seed) * 2 * Math.PI;
     const away = Math.sqrt(roll(index, seed + 20)) * 0.96;
     const [dx, dy] = [Math.cos(turn) * away, Math.sin(turn) * away];
-    const inCrown = -((x + dx * rx - middle) / 25) * 0.1 - ((y + dy * ry - 23) / 22) * 0.17;
+    const inCrown = -((x + dx * rx - 26) / 25) * 0.1 - ((y + dy * ry - 23) / 22) * 0.17;
     const light = inCrown - dx * 0.1 - dy * 0.13 + (roll(index, seed + 40) - 0.5) * 0.14;
-    return { x: x + dx * rx, y: y + dy * ry, light };
+    return { x: (x + dx * rx) * size, y: (y + dy * ry) * size, light };
   });
   // The upper ones lie over the lower ones, so each shows its light side.
   clumps.sort((one, other) => other.y - one.y);
@@ -97,12 +103,12 @@ function flowers(brush: Brush, left: number, top: number, width: number, seed: n
 
 /** Black cast-iron lamp with two lights and a basket of flowers, as on the promenade. */
 export function lamp(): Pixels {
-  const brush = new Brush(30, 52);
+  const brush = new Brush(30, 68);
   const iron = paintOf(IRON);
-  brush.limb([15, 14], [15, 44], [1.1, 1.4], IRON);
-  brush.rect(11.5, 45, 7, 2, paintOf('#57536a')).rect(10.5, 47, 9, 4, paintOf('#3d394b'));
-  brush.rect(10.5, 47, 9, 0.5, IRON_LIGHT);
-  for (const y of [29, 40]) brush.rect(13, y, 4, 1, paintOf('#77738c'));
+  brush.limb([15, 14], [15, 60], [1.1, 1.4], IRON);
+  brush.rect(11.5, 61, 7, 2, paintOf('#57536a')).rect(10.5, 63, 9, 4, paintOf('#3d394b'));
+  brush.rect(10.5, 63, 9, 0.5, IRON_LIGHT);
+  for (const y of [29, 56]) brush.rect(13, y, 4, 1, paintOf('#77738c'));
   // The arms bend down to the pole.
   brush.fill([4, 15, 26, 22], (x, y) => {
     const reach = Math.hypot(Math.abs(x - 15) - 5, y - 15);
@@ -144,21 +150,22 @@ function plank(brush: Brush, [x, y, w, h]: readonly number[], hex: string, level
   });
 }
 
+/** Two metres long, so that two people can sit on it. */
 export function bench(): Pixels {
-  const brush = new Brush(22, 18);
+  const brush = new Brush(34, 22);
   const iron = paintOf('#3d394b');
-  for (const x of [3, 17.5]) brush.rect(x, 1, 1.6, 15, iron).rect(x - 0.8, 15.5, 3.4, 1.5, iron);
+  for (const x of [4, 28]) brush.rect(x, 1, 2, 19, iron).rect(x - 1, 19, 4, 2, iron);
   for (const [y, height, level] of [
-    [1.5, 2, 0.62],
-    [4, 2, 0.55],
-    [6.5, 2, 0.5],
-    [9.5, 2, 0.78],
-    [11.5, 2, 0.7],
+    [1.5, 2.5, 0.62],
+    [4.5, 2.5, 0.55],
+    [7.5, 2.5, 0.5],
+    [11.5, 2.5, 0.78],
+    [14, 2.5, 0.7],
   ] as const) {
-    plank(brush, [1, y, 20, height], WOOD, level);
+    plank(brush, [1, y, 32, height], WOOD, level);
   }
-  for (const x of [3.5, 18]) {
-    for (const y of [2, 4.5, 7, 10]) brush.rect(x, y, 0.5, 0.5, paintOf('#ffe2b0'));
+  for (const x of [4.5, 29]) {
+    for (const y of [2.5, 5.5, 8.5, 12.5]) brush.rect(x, y, 0.5, 0.5, paintOf('#ffe2b0'));
   }
   return toPixels(brush.outline());
 }

@@ -443,9 +443,12 @@ function plainSprites(): Record<string, Pixels> {
 /** Every picture has 32 pixels for each metre. */
 export function drawSprites(): SpriteSheet {
   const sprites: Record<string, Pixels> = {
-    'tree-1': tree('#6fae56', 1),
-    'tree-2': tree('#86b951', 2),
-    'tree-3': tree('#5a9c5c', 3),
+    'tree-1': tree('#6fae56', 1, 1.6),
+    'tree-2': tree('#86b951', 2, 1.45),
+    'tree-3': tree('#5a9c5c', 3, 1.75),
+    'young-tree-1': tree('#6fae56', 1),
+    'young-tree-2': tree('#86b951', 2),
+    'young-tree-3': tree('#5a9c5c', 3),
     lamp: lamp(),
     planter: planter(),
     'parasol-1': parasol('#d85a55'),

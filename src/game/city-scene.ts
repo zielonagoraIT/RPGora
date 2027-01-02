@@ -30,6 +30,7 @@ import { FightLayer, type FightOptions } from './fight-layer';
 import { drawPerson, type Person } from './person-sprite';
 import { dressPlayer } from './player-sprite';
 import { GroundMarkers, type GroundThing } from './ground-markers';
+import { SeeThroughProps } from './see-through-props';
 import { StreetLayer, type OnCaught, type StreetSight } from './street-layer';
 import { HouseLayer } from './house-layer';
 import { Scenery, type SceneryProp } from './scenery';
@@ -87,6 +88,7 @@ export class CityScene extends Phaser.Scene {
   private readonly finds = new GroundMarkers();
   private readonly street = new StreetLayer();
   private readonly scenery = new Scenery(SPRITES);
+  private readonly seeThrough = new SeeThroughProps();
   /** Opponents brought by a quest, and where the hero rests after losing to them. */
   private guests: readonly OpponentPost[] = [];
   private guestsRest: Position | undefined;
@@ -248,6 +250,7 @@ export class CityScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.open = false;
       this.houses.clear();
+      this.seeThrough.clear();
     });
     onPlayerMoved?.(place);
   }
@@ -260,6 +263,7 @@ export class CityScene extends Phaser.Scene {
     this.street.update(this.hero.place, delta);
     const { facing } = this.hero.place;
     this.fight.update(this.hero.sprite, { ...this.hero.position, facing }, delta);
+    this.seeThrough.update(this.hero.sprite, delta);
     this.houses.update(this.cameras.main.worldView, time);
   }
 
@@ -351,11 +355,12 @@ export class CityScene extends Phaser.Scene {
     }
     for (const { kind, x, y } of this.map.props) {
       const bottom = (y + 1) * TILE_SIZE;
-      this.add
+      const image = this.add
         .image((x + 0.5) * TILE_SIZE, bottom, SPRITES, kind)
         .setOrigin(0.5, 1)
         .setScale(1 / DETAIL)
         .setDepth(bottom);
+      this.seeThrough.add(image);
     }
   }
 }

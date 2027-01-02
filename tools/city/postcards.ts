@@ -19,8 +19,9 @@ export function drawPostcards({ image, frames }: SpriteSheet): Record<PostcardId
     // Postcards have 16 pixels for each metre.
     return image.crop(frame.x, frame.y, frame.width, frame.height).halved();
   };
+  // Big trees would hide the landmarks.
   const trees = (board: Pixels, ...places: readonly (readonly [number, number, number])[]) => {
-    for (const [kind, x, y] of places) board.draw(sprite(`tree-${String(kind)}`), x, y);
+    for (const [kind, x, y] of places) board.draw(sprite(`young-tree-${String(kind)}`), x, y);
   };
 
   const townHall = view('#8fcdea', '#d8f0fa');
@@ -55,7 +56,7 @@ export function drawPostcards({ image, frames }: SpriteSheet): Record<PostcardId
 
   const theatre = view('#4d5f94', '#e9a98f');
   theatre.draw(sprite('theatre-front'), 36, GROUND - 118);
-  theatre.draw(sprite('lamp'), 10, 98).draw(sprite('lamp'), 206, 98);
+  theatre.draw(sprite('lamp'), 10, 82).draw(sprite('lamp'), 206, 82);
   frame(theatre);
 
   const philharmonic = view('#8fcdea', '#f6ecd0');
