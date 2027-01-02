@@ -32,7 +32,7 @@ test('the bus goes to Wine Hill and back', async ({ page }) => {
   await goTo(page, 529, 46);
   await talk(page, 'Porozmawiaj z panią Klarą');
   await goTo(page, 528, 168);
-  await takeBus(page, 'Stare Miasto');
+  await takeBus(page, /^Stare Miasto/);
   await expect(player(page)).toHaveAttribute('data-player', '29,111');
   await expect(page.getByRole('region', { name: 'Zadanie' })).toContainText('Pani Halina');
   expect(problems).toEqual([]);
@@ -56,7 +56,7 @@ test('the bus joins both stops in the old town', async ({ page }) => {
   await goTo(page, 29, 111);
   await takeBus(page, 'Konkatedra');
   await expect(player(page)).toHaveAttribute('data-player', '174,-56');
-  await takeBus(page, 'Stare Miasto');
+  await takeBus(page, /^Stare Miasto/);
   await expect(player(page)).toHaveAttribute('data-player', '29,111');
 });
 
