@@ -34,7 +34,9 @@ The split keeps combat, puzzles and saving testable in milliseconds without open
 
 ## Hero
 
-`src/core/hero.ts` lists every choice of look. `src/core/hero-sprite.ts` colours the drawings from `src/core/hero-art.ts` and returns plain pixels, so the same hero appears in the HTML creator and in the Phaser scene. The pixel grids are text, which keeps every hair style in every colour without a file for each combination.
+`src/core/hero.ts` lists every choice of look. `src/core/hero-sprite.ts` returns one frame as plain pixels, so the same hero appears in the HTML creator, on the home page and in the Phaser scene. Residents are drawn in the same way, without the backpack.
+
+People have 32 pixels for each metre, twice as many as the map ([ADR 0014](adr/0014-detailed-people.md)). `src/core/hero-figure.ts` builds them from simple shapes, `src/core/hero-hats.ts` adds hats and the skateboard, and `src/core/brush.ts` turns the shapes into shaded pixels with an outline. Code instead of files keeps every hair style in every colour without a picture for each combination. A frame is larger than a tile: the feet stand on the tile and the head covers the one above. `HERO_SCALE` brings a frame to the scale of the map, and small pictures show only `faceView`.
 
 `src/ui/hero-creator.ts` shows three screens: the look, the name and the statistics. A draft keeps the choices, so going back loses nothing.
 
@@ -116,7 +118,7 @@ The same picker, `src/ui/stat-picker.ts`, describes only the statistic touched l
 
 `src/content/items.ts` lists every toy, hat, trinket and amulet with the one certain way to win it: a quest step, a chest, or a number of postcards or figures. There is no chance and nothing to buy. What the hero owns is worked out from the save, like the level, so a thing added later also reaches players who had already done what it takes.
 
-The save keeps only the gear in use: the toy in the hand, a hat, a trinket and an amulet. Saves from before 2026-12-26 also list toys in pockets, which are read past. `gearInUse` in `src/core/gear.ts` leaves out anything the hero does not own. `src/core/powers.ts` adds up what skills and gear change in a fight. A hat is drawn over the hair by `drawHero`, from `src/core/gear-art.ts`. The compass is the only thing that works outside fights: `src/play.ts` shows the way to the nearest missing postcard as a dot on the minimap, and in words for screen readers.
+The save keeps only the gear in use: the toy in the hand, a hat, a trinket and an amulet. Saves from before 2026-12-26 also list toys in pockets, which are read past. `gearInUse` in `src/core/gear.ts` leaves out anything the hero does not own. `src/core/powers.ts` adds up what skills and gear change in a fight. A hat is drawn over the hair by `drawHero`, from `src/core/hero-hats.ts`. The picture of it in the backpack comes from `src/core/gear-art.ts`. The compass is the only thing that works outside fights: `src/play.ts` shows the way to the nearest missing postcard as a dot on the minimap, and in words for screen readers.
 
 `src/ui/hero-window.ts` shows the backpack, the hero, the collections and the game itself on four tabs of a window from `src/ui/game-window.ts`. It is the only window of this kind, opened with the picture of the hero in the corner, in cellars and in the tower too. Such a window never scrolls. Touching a picture only fills the bar at the bottom with its name, a short text and at most one golden button for the one thing that can be done now. Keep it so when adding things: a browser test touches every picture on four sizes of the screen and fails when something does not fit.
 

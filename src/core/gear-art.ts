@@ -1,9 +1,8 @@
 import type { Drawing } from './drawing';
 import { fighterColours } from './fighter-art';
 import type { AmuletId, HatId, TrinketId } from './gear';
-import type { DrawnFacing } from './hero-art';
 
-/* Hats and trinkets drawn as text, one letter per pixel, like the hero. Our own drawings. */
+/* Hats and trinkets for the backpack, drawn as text, one letter per pixel. Our own drawings. */
 
 export const gearColours: Readonly<Record<string, string>> = {
   ...fighterColours,
@@ -12,194 +11,56 @@ export const gearColours: Readonly<Record<string, string>> = {
   A: '#c06a1c', // amber, shaded
 };
 
-/** Laid over the hair of a standing hero. Rows left out at the bottom are empty. */
-export const hatArt: Record<HatId, Record<DrawnFacing, Drawing>> = {
-  'postman-cap': {
-    down: [
-      '................',
-      '.....oooooo.....',
-      '...oobbbbbboo...',
-      '..obbbbyybbbbo..',
-      '..oBBBByyBBBBo..',
-      '..oooooooooooo..',
-    ],
-    up: [
-      '................',
-      '.....oooooo.....',
-      '...oobbbbbboo...',
-      '..obbbbbbbbbbo..',
-      '..oBBBBBBBBBBo..',
-      '...oooooooooo...',
-    ],
-    left: [
-      '................',
-      '....oooooo......',
-      '..oobbbbbboo....',
-      '..oybbbbbbbbo...',
-      '..oyBBBBBBBBo...',
-      '.oooooooooooo...',
-    ],
-  },
-  'winemaker-hat': {
-    down: [
-      '.....oooooo.....',
-      '....oyyyyyyo....',
-      '....oyyyyyyo....',
-      '....oLpLppLo....',
-      '.oooyyyyyyyyooo.',
-      '..oooooooooooo..',
-    ],
-    up: [
-      '.....oooooo.....',
-      '....oyyyyyyo....',
-      '....oyyyyyyo....',
-      '....oLLLLLLo....',
-      '.oooyyyyyyyyooo.',
-      '..oooooooooooo..',
-    ],
-    left: [
-      '....oooooo......',
-      '...oyyyyyyo.....',
-      '...oyyyyyyo.....',
-      '...oLpLLLLo.....',
-      '.ooyyyyyyyyoo...',
-      '..oooooooooo....',
-    ],
-  },
-  'vine-wreath': {
-    down: [
-      '................',
-      '................',
-      '.....l.ll.l.....',
-      '...lLllLLllLl...',
-      '..lLplLllLplLl..',
-      '..Ll..l..l..lL..',
-    ],
-    up: [
-      '................',
-      '................',
-      '.....l.ll.l.....',
-      '...lLllLLllLl...',
-      '..lLllLllLllLl..',
-      '..L..........L..',
-    ],
-    left: [
-      '................',
-      '................',
-      '....l.ll.l......',
-      '...lLllLlLll....',
-      '..lLplLllLplL...',
-      '..L...l....l....',
-    ],
-  },
-  helmet: {
-    down: [
-      '................',
-      '.....oooooo.....',
-      '...oorrwwrroo...',
-      '..orRrrwwrrRro..',
-      '..orRrrwwrrRro..',
-      '..oooooooooooo..',
-      '...o........o...',
-      '...o........o...',
-    ],
-    up: [
-      '................',
-      '.....oooooo.....',
-      '...oorrwwrroo...',
-      '..orRrrwwrrRro..',
-      '..orRrrwwrrRro..',
-      '..oooooooooooo..',
-    ],
-    left: [
-      '................',
-      '....oooooo......',
-      '..oorrrrrroo....',
-      '.orrwwrrwwrro...',
-      '.oRRwwRRwwRRo...',
-      '..oooooooooo....',
-      '.......o........',
-      '......o.........',
-    ],
-  },
-  'merchant-hat': {
-    down: [
-      '.....oooooo.....',
-      '....ohhhhhho....',
-      '....ohhhhhho....',
-      '....oyyyyyyo....',
-      '.oooohhhhhhoooo.',
-      '.oooooooooooooo.',
-    ],
-    up: [
-      '.....oooooo.....',
-      '....ohhhhhho....',
-      '....ohhhhhho....',
-      '....oyyyyyyo....',
-      '.oooohhhhhhoooo.',
-      '.oooooooooooooo.',
-    ],
-    left: [
-      '.....ooooo......',
-      '....ohhhhho.....',
-      '....ohhhhho.....',
-      '....oyyyyyo.....',
-      '..ooohhhhhoooo..',
-      '..oooooooooooo..',
-    ],
-  },
-  'lamp-helmet': {
-    down: [
-      '......oyyo......',
-      '.....oywwyo.....',
-      '...ooyywwyyoo...',
-      '..oyyyyyyyyyyo..',
-      '..oYYYYYYYYYYo..',
-      '..oooooooooooo..',
-    ],
-    up: [
-      '................',
-      '.....oooooo.....',
-      '...ooyyyyyyoo...',
-      '..oyyyyyyyyyyo..',
-      '..oYYYYYYYYYYo..',
-      '..oooooooooooo..',
-    ],
-    left: [
-      '................',
-      '....oooooo......',
-      '.ooyyyyyyyoo....',
-      'owwoyyyyyyyyo...',
-      'owwoYYYYYYYYo...',
-      '.oooooooooooo...',
-    ],
-  },
-  'paper-crown': {
-    down: [
-      '................',
-      '..y....yy....y..',
-      '..yy..yyyy..yy..',
-      '..yyyyyyyyyyyy..',
-      '..yYrYYbYYrYYy..',
-      '..yyyyyyyyyyyy..',
-    ],
-    up: [
-      '................',
-      '..y....yy....y..',
-      '..yy..yyyy..yy..',
-      '..yyyyyyyyyyyy..',
-      '..yYYYYYYYYYYy..',
-      '..yyyyyyyyyyyy..',
-    ],
-    left: [
-      '................',
-      '..y...y...y.....',
-      '..yy.yyy.yyy....',
-      '..yyyyyyyyyy....',
-      '..yYrYYbYYrY....',
-      '..yyyyyyyyyy....',
-    ],
-  },
+/** The front of each hat, for the backpack. The hero wears those from `hero-hats.ts`. */
+export const hatIcons: Record<HatId, Drawing> = {
+  'postman-cap': [
+    '.....oooooo.....',
+    '...oobbbbbboo...',
+    '..obbbbyybbbbo..',
+    '..oBBBByyBBBBo..',
+    '..oooooooooooo..',
+  ],
+  'winemaker-hat': [
+    '.....oooooo.....',
+    '....oyyyyyyo....',
+    '....oyyyyyyo....',
+    '....oLpLppLo....',
+    '.oooyyyyyyyyooo.',
+    '..oooooooooooo..',
+  ],
+  'vine-wreath': ['.....l.ll.l.....', '...lLllLLllLl...', '..lLplLllLplLl..', '..Ll..l..l..lL..'],
+  helmet: [
+    '.....oooooo.....',
+    '...oorrwwrroo...',
+    '..orRrrwwrrRro..',
+    '..orRrrwwrrRro..',
+    '..oooooooooooo..',
+    '...o........o...',
+    '...o........o...',
+  ],
+  'merchant-hat': [
+    '.....oooooo.....',
+    '....ohhhhhho....',
+    '....ohhhhhho....',
+    '....oyyyyyyo....',
+    '.oooohhhhhhoooo.',
+    '.oooooooooooooo.',
+  ],
+  'lamp-helmet': [
+    '......oyyo......',
+    '.....oywwyo.....',
+    '...ooyywwyyoo...',
+    '..oyyyyyyyyyyo..',
+    '..oYYYYYYYYYYo..',
+    '..oooooooooooo..',
+  ],
+  'paper-crown': [
+    '..y....yy....y..',
+    '..yy..yyyy..yy..',
+    '..yyyyyyyyyyyy..',
+    '..yYrYYbYYrYYy..',
+    '..yyyyyyyyyyyy..',
+  ],
 };
 
 const compass: Drawing = [
@@ -401,6 +262,3 @@ export const amuletIcons: Record<AmuletId, Drawing> = {
     '.....oooooo.....',
   ),
 };
-
-/** The front of a hat without the empty rows above and below, for the backpack. */
-export const hatIcon = (hat: HatId): Drawing => hatArt[hat].down.filter((row) => /[^.]/.test(row));

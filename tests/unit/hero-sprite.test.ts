@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { defaultLook, lookOptions, type LookPart } from '../../src/core/hero';
-import { bodyArt, hairArt } from '../../src/core/hero-art';
-import { drawHero, HERO_FRAME_SIZE, HERO_STEPS, swatches } from '../../src/core/hero-sprite';
-import { skateboardArt, skateboardColours, skateboardPicture } from '../../src/core/skateboard-art';
+import {
+  drawHero,
+  faceView,
+  HERO_FRAME_SIZE,
+  HERO_HEIGHT,
+  HERO_SCALE,
+  HERO_STEPS,
+  swatches,
+} from '../../src/core/hero-sprite';
+import { skateboardColours, skateboardPicture } from '../../src/core/skateboard-art';
 import { HAT_IDS } from '../../src/core/gear';
 import { FACINGS } from '../../src/core/movement';
+import { TILE_SIZE } from '../../src/core/viewport';
 
 /** One text row per pixel row, with '.' for transparent and '#' for painted. */
 function silhouette(pixels: Uint8ClampedArray): string[] {
@@ -18,19 +26,6 @@ function silhouette(pixels: Uint8ClampedArray): string[] {
 function reversed(row: string): string {
   return Array.from(row).reverse().join('');
 }
-
-describe('hero art', () => {
-  it('uses only known letters and rows of the right length', () => {
-    const drawings = [
-      ...Object.values(bodyArt).flat(),
-      ...Object.values(hairArt).flatMap((style) => Object.values(style)),
-    ];
-    for (const drawing of drawings) {
-      expect(drawing.length).toBeLessThanOrEqual(HERO_FRAME_SIZE);
-      for (const row of drawing) expect(row).toMatch(/^[.osSmehHtTpPfF]{16}$/);
-    }
-  });
-});
 
 describe('drawHero', () => {
   it('fills one frame of RGBA pixels', () => {
@@ -93,15 +88,74 @@ describe('the skateboard', () => {
     expect(ride('helmet')).toBe(ride());
   });
 
-  it('is a tidy drawing', () => {
-    for (const drawing of Object.values(skateboardArt)) {
-      expect(drawing).toHaveLength(HERO_FRAME_SIZE);
+  it('is a tidy drawing on its button', () => {
+    for (const row of skateboardPicture) {
+      expect(row).toHaveLength(16);
+      for (const sign of row) expect(sign === '.' || sign in skateboardColours, sign).toBe(true);
     }
-    for (const drawing of [...Object.values(skateboardArt), skateboardPicture]) {
-      for (const row of drawing) {
-        expect(row).toHaveLength(HERO_FRAME_SIZE);
-        for (const sign of row) expect(sign === '.' || sign in skateboardColours, sign).toBe(true);
-      }
+  });
+});
+
+describe('a frame', () => {
+  const everyone = lookOptions.hairStyle.flatMap((hairStyle) =>
+    FACINGS.flatMap((facing) =>
+      [undefined, ...HAT_IDS].flatMap((hat) =>
+        HERO_STEPS.flatMap((step) =>
+          [false, true].map((skateboard) =>
+            silhouette(
+              drawHero({ ...defaultLook, hairStyle }, facing, step, {
+                hat,
+                skateboard,
+                backpack: true,
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  it('has room for every person with the outline', () => {
+    for (const rows of everyone) {
+      // The feet stand on the lower edge, and no head or hat is cut off above.
+      expect(rows.at(-1)).toContain('#');
+      expect(rows.every((row) => row.startsWith('.') && row.endsWith('.'))).toBe(true);
+      expect(rows[0]).not.toContain('#');
+    }
+  });
+
+  it('knows how tall a person is', () => {
+    const rows = silhouette(drawHero(defaultLook, 'down'));
+    const height = HERO_FRAME_SIZE - rows.findIndex((row) => row.includes('#'));
+    expect((height * HERO_SCALE) / TILE_SIZE).toBeCloseTo(HERO_HEIGHT, 1);
+  });
+
+  it('marks the hero with a backpack', () => {
+    for (const facing of FACINGS) {
+      const plain = drawHero(defaultLook, facing);
+      expect(drawHero(defaultLook, facing, 0, { backpack: true })).not.toEqual(plain);
+    }
+  });
+
+  it('puts the shadow only where nothing is drawn', () => {
+    const plain = drawHero(defaultLook, 'right');
+    const shaded = drawHero(defaultLook, 'right', 0, { shadow: true });
+    expect(shaded).not.toEqual(plain);
+    const isKept = plain.every((value, at) => {
+      const alpha = plain[at - (at % 4) + 3];
+      return alpha === 0 || shaded[at] === value;
+    });
+    expect(isKept).toBe(true);
+  });
+});
+
+describe('the face view', () => {
+  it.each([undefined, ...HAT_IDS])('shows the whole head with the hat %s', (hat) => {
+    const { left, top, size } = faceView(hat);
+    const rows = silhouette(drawHero(defaultLook, 'down', 0, { hat }));
+    expect(rows.slice(0, top).join('')).not.toContain('#');
+    for (const row of rows.slice(0, top + size - 4)) {
+      expect(row.slice(0, left) + row.slice(left + size)).not.toContain('#');
     }
   });
 });

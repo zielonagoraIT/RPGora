@@ -3,6 +3,7 @@ import type { HeroLook } from '../core/hero';
 import {
   drawHero,
   HERO_FRAME_SIZE,
+  HERO_SCALE,
   HERO_STEPS,
   type HeroExtras,
   type HeroStep,
@@ -35,7 +36,10 @@ export function createPlayer(
       repeat: -1,
     });
   }
-  return scene.add.sprite(0, 0, TEXTURE, frameName('down', 0)).setOrigin(0.5, 1);
+  return scene.add
+    .sprite(0, 0, TEXTURE, frameName('down', 0))
+    .setOrigin(0.5, 1)
+    .setScale(HERO_SCALE);
 }
 
 /** Facings are the columns of the sheet and steps are its rows. The sheet outlives the scene. */
@@ -60,9 +64,10 @@ export function dressPlayer(scene: Phaser.Scene, look: HeroLook, extras?: HeroEx
   const sheet = scene.textures.get(TEXTURE);
   if (!(sheet instanceof Phaser.Textures.CanvasTexture)) throw new Error('There is no hero yet');
   const size = HERO_FRAME_SIZE;
+  const worn = { ...extras, backpack: true, shadow: true };
   FACINGS.forEach((facing, column) => {
     for (const step of HERO_STEPS) {
-      const image = new ImageData(drawHero(look, facing, step, extras), size);
+      const image = new ImageData(drawHero(look, facing, step, worn), size);
       sheet.context.putImageData(image, column * size, step * size);
     }
   });

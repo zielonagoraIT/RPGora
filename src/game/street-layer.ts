@@ -10,6 +10,7 @@ import {
   type RunawayKind,
   type StreetThing,
 } from '../core/street-art';
+import { HERO_HEIGHT } from '../core/hero-sprite';
 import { TILE_SIZE } from '../core/viewport';
 import { seenAt } from '../core/walker';
 import { addDrawing } from './fight-textures';
@@ -125,7 +126,7 @@ function drawSight(scene: Phaser.Scene, sight: StreetSight): Phaser.GameObjects.
     );
   }
   const sign = scene.add
-    .image(x, y - TILE_SIZE - 1, `mood-${mood}`)
+    .image(x, y - (look ? HERO_HEIGHT : 1) * TILE_SIZE - 1, `mood-${mood}`)
     .setOrigin(0.5, 1)
     .setDepth(y + TILE_SIZE);
   scene.tweens.add({ targets: sign, y: sign.y - 3, duration: 450, yoyo: true, repeat: -1 });

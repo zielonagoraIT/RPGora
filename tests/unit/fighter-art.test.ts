@@ -14,8 +14,7 @@ import {
   paperPlane,
   toyIcons,
 } from '../../src/core/fighter-art';
-import { HAT_IDS } from '../../src/core/gear';
-import { gearColours, hatArt, hatIcon, trinketIcons } from '../../src/core/gear-art';
+import { gearColours, hatIcons, trinketIcons } from '../../src/core/gear-art';
 import { skillColours, skillIcons } from '../../src/core/skill-art';
 import { masksOf, type OpponentKind } from '../../src/core/combat';
 
@@ -42,11 +41,7 @@ describe('fighter drawings', () => {
   });
 
   it('of hats and trinkets are just as tidy', () => {
-    const things = [
-      ...Object.values(hatArt).flatMap((hat) => Object.values(hat)),
-      ...Object.values(trinketIcons),
-      ...HAT_IDS.map(hatIcon),
-    ];
+    const things = [...Object.values(hatIcons), ...Object.values(trinketIcons)];
     for (const row of things.flat()) {
       expect(row).toHaveLength(16);
       for (const sign of row) expect(sign === '.' || sign in gearColours, sign).toBe(true);

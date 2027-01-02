@@ -1,9 +1,10 @@
 import { siteTexts } from '../content/site-texts';
 import type { Position } from '../core/city-map';
+import { DETAIL } from '../core/brush';
 import { paintDrawing, type Drawing } from '../core/drawing';
 import { bubble, fighterArt, fighterColours } from '../core/fighter-art';
 import type { HeroLook } from '../core/hero';
-import { drawHero, HERO_FRAME_SIZE } from '../core/hero-sprite';
+import { drawHero, HERO_FRAME_SIZE, HERO_HEIGHT, HERO_SCALE } from '../core/hero-sprite';
 import {
   advanceMarket,
   aim,
@@ -74,44 +75,52 @@ export function runMarket(canvas: HTMLCanvasElement, look: HeroLook): void {
   const measure = (): void => {
     const { clientWidth, clientHeight } = canvas;
     zoom = clientWidth > VERY_WIDE ? 3 : 2;
-    canvas.width = Math.ceil(clientWidth / zoom);
-    canvas.height = Math.ceil(clientHeight / zoom);
+    const width = Math.ceil(clientWidth / zoom);
+    const height = Math.ceil(clientHeight / zoom);
+    // People have more pixels than the square they stand on.
+    canvas.width = width * DETAIL;
+    canvas.height = height * DETAIL;
+    context.setTransform(DETAIL, 0, 0, DETAIL, 0, 0);
+    context.imageSmoothingEnabled = false;
     const within = (value: number, room: number): number => Math.max(0, Math.min(room, value));
     corner = {
-      x: Math.round(
-        within(layout.centre.x * TILE_SIZE - canvas.width / 2, picture.width - canvas.width),
-      ),
-      y: Math.round(
-        within(layout.centre.y * TILE_SIZE - canvas.height / 2, picture.height - canvas.height),
-      ),
+      x: Math.round(within(layout.centre.x * TILE_SIZE - width / 2, picture.width - width)),
+      y: Math.round(within(layout.centre.y * TILE_SIZE - height / 2, picture.height - height)),
     };
     draw();
   };
 
-  const put = (image: HTMLCanvasElement, { x, y }: Position, flipped = false): void => {
-    const left = Math.round(x * TILE_SIZE - corner.x);
-    const top = Math.round((y + 1) * TILE_SIZE - corner.y - image.height);
+  /** Puts a picture on a tile, in the middle of its lower edge. */
+  const put = (
+    image: HTMLCanvasElement,
+    { x, y }: Position,
+    { flipped = false, scale = 1 } = {},
+  ): void => {
+    const width = image.width * scale;
+    const height = image.height * scale;
+    const left = Math.round((x + 0.5) * TILE_SIZE - corner.x - width / 2);
+    const top = Math.round((y + 1) * TILE_SIZE - corner.y - height);
     context.save();
-    context.translate(left + (flipped ? image.width : 0), top);
+    context.translate(left + (flipped ? width : 0), top);
     if (flipped) context.scale(-1, 1);
-    context.drawImage(image, 0, 0);
+    context.drawImage(image, 0, 0, width, height);
     context.restore();
   };
 
   const draw = (): void => {
-    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.clearRect(0, 0, canvas.width / DETAIL, canvas.height / DETAIL);
     context.drawImage(picture, -corner.x, -corner.y);
     const actors = [
       ...people.map((one) => ({
         y: one.y,
         draw: () => {
-          put(one.sprite, one);
+          put(one.sprite, one, { scale: HERO_SCALE });
         },
       })),
       {
         y: market.hero.y,
         draw: () => {
-          put(heroSprites[facing], market.hero);
+          put(heroSprites[facing], market.hero, { scale: HERO_SCALE });
         },
       },
       ...market.pigeons.map((pigeon) => ({
@@ -124,7 +133,7 @@ export function runMarket(canvas: HTMLCanvasElement, look: HeroLook): void {
             : 0;
           const image = pigeonFrames[frame];
           const toRight = pigeon.leaving || pigeon.goal.x > pigeon.x;
-          if (image) put(image, pigeon, toRight);
+          if (image) put(image, pigeon, { flipped: toRight });
         },
       })),
     ].sort((a, b) => a.y - b.y);
@@ -132,7 +141,7 @@ export function runMarket(canvas: HTMLCanvasElement, look: HeroLook): void {
     // Shows who throws, as the residents look alike.
     const tip = {
       x: Math.round((market.hero.x + 0.5) * TILE_SIZE - corner.x),
-      y: Math.round(market.hero.y * TILE_SIZE - corner.y - 3),
+      y: Math.round((market.hero.y + 1 - HERO_HEIGHT) * TILE_SIZE - corner.y - 4),
     };
     for (const [colour, size] of [
       [OUTLINE, 6],
@@ -215,7 +224,7 @@ function standing<Pigeon extends Position & { id: number; leaving: boolean }>(
 }
 
 function heroSprite(look: HeroLook, facing: Facing): HTMLCanvasElement {
-  return toCanvas(new ImageData(drawHero(look, facing), HERO_FRAME_SIZE));
+  return toCanvas(new ImageData(drawHero(look, facing, 0, { shadow: true }), HERO_FRAME_SIZE));
 }
 
 function sprite(drawing: Drawing, colours: Readonly<Record<string, string>>): HTMLCanvasElement {

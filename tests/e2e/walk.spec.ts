@@ -171,8 +171,8 @@ test.describe('the city on a phone', () => {
 
   test('is drawn twice as large as its pictures', async ({ page }) => {
     await enterCity(page);
-    // The part of the map around the hero that no panel covers.
-    const clip = { x: 0, y: 300, width: 412, height: 160 };
+    // Ground below the hero without panels or people, who have twice as many pixels.
+    const clip = { x: 0, y: 440, width: 270, height: 120 };
     await expect
       .poll(async () => hasDoubledColumns(PNG.sync.read(await page.screenshot({ clip }))))
       .toBe(true);

@@ -1,134 +1,122 @@
-import { toRgb, type Drawing } from './drawing';
+import { Brush, DETAIL } from './brush';
 import type { HatId } from './gear';
-import { gearColours, hatArt } from './gear-art';
 import type { HeroLook } from './hero';
-import { bodyArt, hairArt } from './hero-art';
+import { drawFigure, headOf, type Step } from './hero-figure';
+import { BOARD_HEIGHT, drawBoard, drawHat } from './hero-hats';
 import type { Facing } from './movement';
-import { skateboardArt, skateboardColours } from './skateboard-art';
-import { TILE_SIZE } from './viewport';
 
-/** Width and height of one frame in pixels, the same as one map tile. */
-export const HERO_FRAME_SIZE = TILE_SIZE;
+/** In units of a sixteenth of a metre, like everything in the drawing of a person. */
+const SIDE = 32;
+/** The soles are one pixel above the lower edge, which leaves room for the outline. */
+const GROUND = SIDE - 0.5;
+
+/** Width and height of one frame in pixels. A person takes the middle of it. */
+export const HERO_FRAME_SIZE = SIDE * DETAIL;
+
+/** How much a frame is made smaller to have the same scale as the map. */
+export const HERO_SCALE = 1 / DETAIL;
+
+/** How far the top of the hair is above the ground, in tiles of the map. */
+export const HERO_HEIGHT = 1.8;
+
+/** A square part of a frame, in pixels. */
+export interface FrameView {
+  readonly left: number;
+  readonly top: number;
+  readonly size: number;
+}
+
+/** From head to toe. */
+export const WHOLE_VIEW: FrameView = { left: 0, top: 0, size: HERO_FRAME_SIZE };
+
+/** Only the head, for small pictures. A hat needs more room above and at the sides. */
+export const faceView = (hat?: HatId): FrameView =>
+  hat ? { left: 13, top: 0, size: 38 } : { left: 16, top: 6, size: 32 };
 
 /** Standing still, then the left and the right step. */
-export const HERO_STEPS = [0, 1, 2] as const;
-export type HeroStep = (typeof HERO_STEPS)[number];
+export const HERO_STEPS = [0, 1, 2] as const satisfies readonly Step[];
+export type HeroStep = Step;
 
 /** What the hero wears and rides. */
 export interface HeroExtras {
   readonly hat?: HatId | undefined;
   readonly skateboard?: boolean | undefined;
+  /** Only the hero carries one, which tells the hero from the residents. */
+  readonly backpack?: boolean | undefined;
+  /** A soft shadow on the ground. */
+  readonly shadow?: boolean | undefined;
 }
 
-interface Shades {
-  readonly main: string;
-  readonly shade: string;
-}
-
-interface SkinShades extends Shades {
-  readonly outline: string;
-  readonly mouth: string;
-}
-
-const skins: Record<HeroLook['skin'], SkinShades> = {
-  porcelain: { main: '#ffe0c2', shade: '#f4bf9f', outline: '#8d5243', mouth: '#dd8f7c' },
-  peach: { main: '#ffc999', shade: '#f1b089', outline: '#8d5243', mouth: '#d98a6c' },
-  honey: { main: '#e0a16c', shade: '#c98a5a', outline: '#75422f', mouth: '#b06a4a' },
-  bronze: { main: '#b4734a', shade: '#9a603d', outline: '#5c3425', mouth: '#824a33' },
-  cocoa: { main: '#96603f', shade: '#7f4f35', outline: '#40241c', mouth: '#653a29' },
+const skins: Record<HeroLook['skin'], string> = {
+  porcelain: '#ffdcc0',
+  peach: '#fbc096',
+  honey: '#dd9e6a',
+  bronze: '#b4734a',
+  cocoa: '#96603f',
 };
 
-const hairColours: Record<HeroLook['hairColour'], Shades> = {
-  blond: { main: '#f2cd6b', shade: '#d6a94c' },
-  ginger: { main: '#dc8652', shade: '#c57652' },
-  brown: { main: '#8a5a3c', shade: '#714731' },
-  black: { main: '#4a4450', shade: '#383340' },
-  blue: { main: '#5d9fd6', shade: '#4a82b8' },
-  pink: { main: '#ea8fb4', shade: '#cf7299' },
+const hairColours: Record<HeroLook['hairColour'], string> = {
+  blond: '#eec25c',
+  ginger: '#d9773f',
+  brown: '#87543a',
+  black: '#4a4256',
+  blue: '#559bd8',
+  pink: '#ea8fb4',
 };
 
-const tops: Record<HeroLook['top'], Shades> = {
-  green: { main: '#42a379', shade: '#369069' },
-  red: { main: '#c2504d', shade: '#a54240' },
-  yellow: { main: '#ecb73f', shade: '#cf9a2f' },
-  blue: { main: '#4a86c5', shade: '#3b6fa8' },
-  violet: { main: '#8d6bb8', shade: '#75569c' },
-  white: { main: '#ece8dc', shade: '#cbc6b8' },
+const tops: Record<HeroLook['top'], string> = {
+  green: '#3fa076',
+  red: '#cf4c4a',
+  yellow: '#ecb73f',
+  blue: '#4a86c5',
+  violet: '#8f68bd',
+  white: '#ece4d8',
 };
 
-const trousers: Record<HeroLook['trousers'], Shades> = {
-  denim: { main: '#6f86b8', shade: '#5a6f9e' },
-  sand: { main: '#d6d4aa', shade: '#c5b993' },
-  black: { main: '#55525e', shade: '#43404b' },
-  olive: { main: '#8a9150', shade: '#727840' },
-  burgundy: { main: '#94495a', shade: '#7b3a4a' },
+const trousers: Record<HeroLook['trousers'], string> = {
+  denim: '#637fb8',
+  sand: '#cfc39a',
+  black: '#55506a',
+  olive: '#878f4c',
+  burgundy: '#94495a',
 };
-
-const shoes: Shades = { main: '#dc8652', shade: '#c57652' };
-const EYE = '#2e1d1d';
 
 /** The colour that stands for each choice, for example on the buttons of the hero creator. */
-export const swatches = {
-  skin: mainColours(skins),
-  hairColour: mainColours(hairColours),
-  top: mainColours(tops),
-  trousers: mainColours(trousers),
-};
-
-function mainColours<Id extends string>(palette: Record<Id, Shades>): Record<Id, string> {
-  const pairs = Object.entries<Shades>(palette).map(([id, { main }]) => [id, main]);
-  return Object.fromEntries(pairs) as Record<Id, string>;
-}
+export const swatches = { skin: skins, hairColour: hairColours, top: tops, trousers };
 
 /** Draws one frame of the hero as RGBA pixels, four bytes each, row by row from the top left. */
 export function drawHero(
   look: HeroLook,
   facing: Facing,
   step: HeroStep = 0,
-  { hat, skateboard = false }: HeroExtras = {},
+  { hat, skateboard = false, backpack = false, shadow = false }: HeroExtras = {},
 ): Uint8ClampedArray<ArrayBuffer> {
-  const pixels = new Uint8ClampedArray(HERO_FRAME_SIZE * HERO_FRAME_SIZE * 4);
-  const mirrored = facing === 'right';
-  const drawnFacing = mirrored ? 'left' : facing;
-
-  const paint = (drawing: Drawing, top: number, colours: PaintBox): void => {
-    drawing.forEach((row, y) => {
-      Array.from(row).forEach((letter, x) => {
-        const colour = colours.get(letter);
-        if (!colour) return;
-        const column = mirrored ? HERO_FRAME_SIZE - 1 - x : x;
-        pixels.set([...colour, 255], ((y + top) * HERO_FRAME_SIZE + column) * 4);
-      });
-    });
+  const isMirrored = facing === 'right';
+  const drawnFacing = isMirrored ? 'left' : facing;
+  const brush = new Brush(SIDE);
+  // On a skateboard the hero stands still.
+  const figure = {
+    facing: drawnFacing,
+    step: skateboard ? 0 : step,
+    hairStyle: look.hairStyle,
+    backpack,
+    riding: skateboard,
+    colours: {
+      skin: skins[look.skin],
+      hair: hairColours[look.hairColour],
+      top: tops[look.top],
+      trousers: trousers[look.trousers],
+    },
   };
-
-  // The body rises by one pixel with every step, and what is on the head has to follow it.
-  // On a skateboard the hero stands still, one pixel higher.
-  const pose = skateboard ? 0 : step;
-  const lift = pose === 0 && !skateboard ? 0 : -1;
-  const colours = paintBox(look);
-  paint(bodyArt[drawnFacing][pose], skateboard ? -1 : 0, colours);
-  paint(hairArt[look.hairStyle][drawnFacing], lift, colours);
+  const ground = skateboard ? GROUND - BOARD_HEIGHT : GROUND;
+  if (skateboard) drawBoard(brush, SIDE / 2, GROUND, drawnFacing);
+  drawFigure(brush, figure, ground);
   // Nobody rides without a helmet, whatever hat is on.
   const worn = skateboard ? 'helmet' : hat;
-  if (worn) paint(hatArt[worn][drawnFacing], lift, toPaintBox(gearColours));
-  if (skateboard) paint(skateboardArt[drawnFacing], 0, toPaintBox(skateboardColours));
-  return pixels;
-}
-
-type PaintBox = ReadonlyMap<string, readonly number[]>;
-
-const toPaintBox = (colours: Readonly<Record<string, string>>): PaintBox =>
-  new Map(Object.entries(colours).map(([letter, hex]) => [letter, toRgb(hex)]));
-
-function paintBox(look: HeroLook): PaintBox {
-  const skin = skins[look.skin];
-  const hair = hairColours[look.hairColour];
-  const top = tops[look.top];
-  const legs = trousers[look.trousers];
-  return toPaintBox({
-    ...{ o: skin.outline, s: skin.main, S: skin.shade, m: skin.mouth, e: EYE },
-    ...{ h: hair.main, H: hair.shade, t: top.main, T: top.shade },
-    ...{ p: legs.main, P: legs.shade, f: shoes.main, F: shoes.shade },
-  });
+  if (worn) drawHat(brush, worn, headOf(figure, ground), drawnFacing);
+  brush.outline();
+  const drawn = isMirrored ? brush.mirrored() : brush;
+  // After the mirror, because the light always comes from the left.
+  if (shadow) drawn.shadow(SIDE / 2 + 2.6, GROUND - 1.4, skateboard ? 9.5 : 7.5, 1.9);
+  return drawn.pixels;
 }

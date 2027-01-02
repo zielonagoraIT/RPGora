@@ -11,7 +11,7 @@ import {
   type ItemId,
   type TrinketId,
 } from '../core/gear';
-import { amuletIcons, gearColours, hatIcon, trinketIcons } from '../core/gear-art';
+import { amuletIcons, gearColours, hatIcons, trinketIcons } from '../core/gear-art';
 import type { HeroLook } from '../core/hero';
 import { TOY_IDS, type ToyId } from '../core/toys';
 import { element } from './dom';
@@ -49,7 +49,7 @@ const things: readonly Thing[] = [
     },
   })),
   ...HAT_IDS.map((id) => ({
-    ...{ id, slot: 'hat' as const, art: hatIcon(id) },
+    ...{ id, slot: 'hat' as const, art: hatIcons[id] },
     use: ({ onHat }: GearChoices) => {
       onHat(id);
     },
@@ -109,7 +109,7 @@ export function backpackTab({ look, state, touched, onTouch, onUse }: BackpackOp
     place.append(frame, element('span', { text: gearTexts.slots[name] }));
     return place;
   };
-  const portrait = createHeroPortrait();
+  const portrait = createHeroPortrait('whole');
   portrait.show(look, 'down', gear.hat);
 
   // Things already won come first.

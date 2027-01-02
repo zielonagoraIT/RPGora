@@ -95,7 +95,7 @@ function stepForm({ step, content, onNext, onBack }: StepOptions) {
 }
 
 function showLookStep(root: HTMLElement, draft: Draft, onNext: () => void, onBack: () => void) {
-  const portrait = createHeroPortrait();
+  const portrait = createHeroPortrait('whole');
   let turns = 0;
   const refresh = (): void => {
     portrait.show(draft.look, TURN_ORDER[turns % TURN_ORDER.length]);

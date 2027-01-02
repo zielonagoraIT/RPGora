@@ -1,3 +1,4 @@
+import { HERO_FRAME_SIZE } from '../core/hero-sprite';
 import { links } from '../content/site';
 import type { HeroLook } from '../core/hero';
 
@@ -29,9 +30,11 @@ export const link = (href: string, text: string, className = ''): string =>
 export const contactLink = (text: string, className = ''): string =>
   `<a href="${links.contact}" data-contact${className && ` class="${className}"`}>${prose(text)}</a>`;
 
+const size = String(HERO_FRAME_SIZE);
+
 /** An empty canvas that src/site/portraits.ts fills. The text beside it says who it is. */
 export const portrait = (look: HeroLook): string =>
-  `<canvas class="portrait" width="16" height="16" data-look="${escape(JSON.stringify(look))}" aria-hidden="true"></canvas>`;
+  `<canvas class="portrait" width="${size}" height="${size}" data-look="${escape(JSON.stringify(look))}" aria-hidden="true"></canvas>`;
 
 /** The address of a file from `public`, with a fingerprint like those in src/core/city-files.ts. */
 export type Asset = (path: string) => string;
