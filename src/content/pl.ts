@@ -11,7 +11,8 @@ export const texts = {
   continueGame: 'Graj dalej',
   newGame: 'Nowa gra',
   openFile: 'Wczytaj z pliku',
-  adventure: 'Przygoda od nauczyciela',
+  openFileHint: 'Plik to zapis gry albo przygoda od nauczyciela.',
+  adventure: 'Wróć do przygody',
   about: 'O grze',
   saveUnreadable:
     'Nie udało się odczytać zapisanej gry. Jeśli masz kopię w pliku, możesz ją wczytać.',
@@ -122,8 +123,11 @@ export const gameTexts = {
   openAbout: 'Otwórz stronę',
 } as const;
 
-export const fileProblems: Record<SaveProblem, string> = {
-  'not-a-save': 'To nie jest zapis RPGóry albo plik jest uszkodzony.',
+/** A file can hold a saved game or an adventure. */
+export type FileProblem = SaveProblem;
+
+export const fileProblems: Record<FileProblem, string> = {
+  'not-a-save': 'To nie jest zapis gry ani przygoda albo plik jest uszkodzony.',
   'newer-version': 'Ten zapis pochodzi z nowszej wersji gry. Odśwież stronę i spróbuj jeszcze raz.',
 };
 
