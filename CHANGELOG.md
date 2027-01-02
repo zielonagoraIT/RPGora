@@ -65,6 +65,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 - Houses and the town hall have twice as many pixels for each metre, with round roof tiles, curtains, flowers in the windows and striped awnings over shops. The game downloads only the houses near the hero.
 - Trees, benches, lamps, planters, parasols, stalls, playground toys and the signs and hatches of wine cellars have twice as many pixels for each metre, like the people.
+- The page for parents is much shorter and looks like the page for schools: what the child gets, soap bubbles in place of violence, four facts about money, accounts, strangers and data, and what to check in adventures written by others.
 - The hero and the residents have twice as many pixels for each metre, with faces, hands, shaded clothes, hats to match and a small shadow. The hero carries a yellow backpack. Small pictures show the face.
 - Wine Hill ends where its park ends. Railings close the streets around it, as in the old town, and a game saved behind them goes on from the bus stop.
 - Houses at an angle to the grid have straight walls and roofs instead of steps. Each is painted from its real outline, with windows that lean with the wall and a ridge along the house.

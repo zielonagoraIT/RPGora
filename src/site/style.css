@@ -528,8 +528,7 @@ time,
   grid-column: 2;
 }
 
-.parents,
-.reading {
+.parents {
   background: var(--cream);
   color: var(--night);
 }
@@ -568,56 +567,6 @@ footer a:not(.logo) {
   padding: 0.375rem 0;
 }
 
-/* The page for parents */
-
-.reading {
-  padding: clamp(3rem, 7vw, 6rem) clamp(1rem, 4vw, 3rem);
-}
-
-.reading .wrap {
-  max-width: 66rem;
-}
-
-.reading h1 {
-  max-width: 14em;
-  font-size: clamp(2.75rem, 5.5vw, 4.5rem);
-}
-
-.reading .facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 1.5rem 2rem;
-  margin: 3rem 0;
-  padding: 1.75rem;
-  background: var(--night);
-  color: var(--cream);
-}
-
-.facts dt {
-  color: var(--gold);
-  font: 700 1.75rem/1.1 var(--title);
-}
-
-.facts dd {
-  margin-top: 0.25rem;
-  font-size: 1.0625rem;
-}
-
-.reading section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 1rem 2.5rem;
-  margin-top: 3.5rem;
-}
-
-.reading h2 {
-  font-size: 2.25rem;
-}
-
-.reading section p + p {
-  margin-top: 1rem;
-}
-
 .next {
   display: flex;
   flex-wrap: wrap;
@@ -644,12 +593,11 @@ footer a:not(.logo) {
   margin-top: 0.5rem;
 }
 
-.parents .next,
-.reading section .next {
+.parents .next {
   margin-top: 1.5rem;
 }
 
-/* The page for schools */
+/* The pages for parents and schools */
 
 .pitch .wrap {
   display: grid;
@@ -659,7 +607,7 @@ footer a:not(.logo) {
 }
 
 .pitch img,
-.phones img {
+.pair img {
   width: 100%;
   border: 4px solid var(--gold);
 }
@@ -696,6 +644,7 @@ figcaption {
   font-weight: 700;
 }
 
+.learning,
 .steps {
   background: var(--cream);
   color: var(--night);
@@ -742,6 +691,11 @@ figcaption {
   gap: 0.5rem 1.5rem;
 }
 
+.steps .code {
+  margin-top: 2.5rem;
+}
+
+.learning .teasers,
 .lessons .teasers {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
 }
@@ -777,6 +731,7 @@ figcaption {
 }
 
 .pitch .next,
+.steps .next,
 .lessons .next,
 .invitation .next {
   margin-top: 1.5rem;
@@ -835,7 +790,6 @@ summary {
     overflow: hidden;
   }
 
-  .reading section,
   .pitch .wrap {
     grid-template-columns: minmax(0, 1fr);
   }
