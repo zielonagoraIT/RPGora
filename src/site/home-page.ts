@@ -15,7 +15,17 @@ import { quests, type QuestId } from '../content/story';
 import { cellarsWithSecrets } from '../content/underground';
 import { lookOptions, toLook } from '../core/hero';
 import { marketView } from '../core/market';
-import { day, each, escape, link, paragraph, portrait, prose, type Asset } from './html';
+import {
+  contactLink,
+  day,
+  each,
+  escape,
+  link,
+  paragraph,
+  portrait,
+  prose,
+  type Asset,
+} from './html';
 
 /** Opens the saved game, or the hero creator when there is none. See src/main.ts. */
 const GAME = './graj.html#start';
@@ -195,7 +205,7 @@ export function footer(): string {
   const { contact, map, rights } = texts.end;
   return `<footer class="band"><div class="wrap">
   <p><a class="logo" href="./">RPGóra</a></p>
-  <p>${link(GAME, texts.play)} ${link('./rodzice.html', texts.nav.parents)} ${link('./szkoly.html', texts.nav.schools)} ${link(links.contact, contact)}</p>
+  <p>${link(GAME, texts.play)} ${link('./rodzice.html', texts.nav.parents)} ${link('./szkoly.html', texts.nav.schools)} ${contactLink(contact)}</p>
   <p>${link(links.map, map)} ${link(links.studio, rights)}</p>
 </div></footer>`;
 }

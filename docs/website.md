@@ -23,11 +23,15 @@ Never show plans as finished. Pages elsewhere, such as the one on ruxgame.com, s
 
 `src/site/pages.ts` turns the texts into HTML, and a small plugin in `vite.config.ts` puts it into the files during the build. The pages can therefore be read without scripts, also by search engines.
 
-`src/site/home.ts` adds what needs a browser: portraits, the light in the cellar, and the button that goes on with a saved game. The pigeons follow `src/core/market.ts`, and `src/site/market-scene.ts` draws them over `public/city/market.png`, which `npm run city:build` draws from the map. `src/site/schools.ts` only draws the portraits on the page for schools. The home page does not load Phaser or the map of the city.
+`src/site/home.ts` adds what needs a browser: portraits, the light in the cellar, and the button that goes on with a saved game. The pigeons follow `src/core/market.ts`, and `src/site/market-scene.ts` draws them over `public/city/market.png`, which `npm run city:build` draws from the map. `src/site/adults.ts` draws portraits and prepares the contact links on the pages for parents and schools. The home page does not load Phaser or the map of the city.
 
 The address `graj.html#start` skips the title screen. It opens the saved game, or the hero creator when there is none.
 
 The pictures of the game on the page for schools come from the game too: `npm run site:pictures` plays the example from `schoolsPage.pair` and saves them in `public/site`. Run it when that example or the look of the game around the town hall changes.
+
+## The address to write to us
+
+Links such as "Napisz do nas" show an e-mail address only after somebody uses them, here and in the game. Until then it is neither in the HTML nor in this repository as plain text, so simple programs that collect addresses for spam do not find it. `src/content/contact.ts` keeps it masked; never write it out anywhere else. This does not stop a program that runs scripts and presses links, or a person. Without scripts the links lead to the contact page of ruxgame.com.
 
 ## Visits
 
