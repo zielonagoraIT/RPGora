@@ -5,7 +5,8 @@ import type { Records } from '../core/records';
 import { button, element } from './dom';
 import type { Info } from './game-window';
 
-const TOPICS = ['walking', 'fighting', 'level', 'records', 'save', 'truth'] as const;
+const TOPICS = ['walking', 'fighting', 'level', 'records', 'save', 'truth', 'about'] as const;
+const HOME_PAGE = './';
 export type GameTopic = (typeof TOPICS)[number];
 
 export interface GameTabState {
@@ -69,6 +70,19 @@ function about(
     return {
       text: saved ? gameTexts.autosave : gameTexts.notSaved,
       action: { text: gameTexts.backup, run: onBackup },
+    };
+  }
+  if (topic === 'about') {
+    return {
+      text: saved ? gameTexts.about : gameTexts.aboutNotSaved,
+      action: {
+        text: gameTexts.openAbout,
+        run: () => {
+          // Leaving the page would lose a game that the browser refuses to keep.
+          if (saved) location.assign(HOME_PAGE);
+          else window.open(HOME_PAGE, '_blank', 'noopener');
+        },
+      },
     };
   }
   return { text: gameTexts[topic] };
