@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { openBackpack, thingInUse, use } from './backpack';
+import { findInUse, openBackpack, use } from './backpack';
 import { cityOpponents } from '../../src/content/combat';
 import { cityFood } from '../../src/content/food';
 import { enterCity, playerPosition } from './city';
@@ -71,7 +71,7 @@ test.describe('make-believe combat', () => {
       await meet(page, 'spam');
       await openBackpack(page);
       await use(page, name, 'Weź do ręki');
-      await expect(thingInUse(page, name)).toBeVisible();
+      await expect(await findInUse(page, name)).toBeVisible();
       await page.getByRole('button', { name: 'Wróć do gry' }).click();
       await expect(page.getByRole('button', { name: `Rzuć: ${name}` })).toBeVisible();
       await page.keyboard.down('Space');

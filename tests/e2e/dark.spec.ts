@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openBackpack, thing } from './backpack';
+import { findThing, openBackpack } from './backpack';
 import { batExpert, darkHatch } from '../../src/content/dark-cellar';
 import { expectMessage, hold, press, startWith } from './cellars';
 import { talk } from './quest';
@@ -67,5 +67,5 @@ test('Pani Róża asks why cellars are cool and gives a helmet with a lamp', asy
   await page.getByRole('button', { name: 'Sprawdź' }).click();
   await page.getByRole('button', { name: 'Dalej' }).click();
   await openBackpack(page);
-  await expect(thing(page, 'Kask z lampką')).toBeVisible();
+  await expect(await findThing(page, 'Kask z lampką')).toBeVisible();
 });

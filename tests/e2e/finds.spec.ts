@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   collection,
+  findInUse,
+  findThing,
   openBackpack,
   openCollections,
   openGame,
-  thing,
-  thingInUse,
   use,
 } from './backpack';
 import { enterCity, playerPosition } from './city';
@@ -69,7 +69,7 @@ test('an amulet from a chest can be worn', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('Nowe w plecaku: Kocie oko.');
   await openBackpack(page);
   await use(page, 'Kocie oko', 'Załóż');
-  await expect(thingInUse(page, 'Kocie oko')).toBeVisible();
+  await expect(await findInUse(page, 'Kocie oko')).toBeVisible();
 });
 
 test('the fourth figure brings a hat, and steps are counted', async ({ page }) => {
@@ -88,7 +88,7 @@ test('the fourth figure brings a hat, and steps are counted', async ({ page }) =
   await window.getByRole('button', { name: 'Moje rekordy' }).click();
   await expect(window).toContainText('5 km');
   await window.getByRole('button', { name: 'Plecak' }).click();
-  await expect(thing(page, 'Kapelusz winiarza')).toBeVisible();
+  await expect(await findThing(page, 'Kapelusz winiarza')).toBeVisible();
 });
 
 for (const size of [

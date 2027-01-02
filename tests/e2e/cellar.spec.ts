@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openBackpack, openHero, thing } from './backpack';
+import { findThing, openBackpack, openHero } from './backpack';
 import { ratKingPuzzles } from '../../src/content/cellar';
 import { cellarDoor, cellarQuest, winemaker } from '../../src/content/cellar-quest';
 import { clockQuest } from '../../src/content/clock-quest';
@@ -107,7 +107,7 @@ test('the whole second quest can be played from the market square to the end', a
   // The arrow goes on to the next quest.
   await expect(task(page)).toContainText('Pan Bruno');
   await openBackpack(page);
-  await expect(thing(page, 'Papierowa korona')).toBeVisible();
+  await expect(await findThing(page, 'Papierowa korona')).toBeVisible();
   expect(problems).toEqual([]);
 });
 
