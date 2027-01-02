@@ -6,6 +6,9 @@ import { answer, readToEnd } from './quest';
 /** On the promenade, 20 steps north of the spot where the next scene comes. */
 const NORTH_OF_SPOT = { x: 16, y: -90, facing: 'down' };
 
+/** So many tiles from the dog the hero begins to go step by step. */
+const NEAR = 10;
+
 /** Continues a game in which only this scene has not happened yet. */
 async function meet(page: Page, id: StreetSceneId): Promise<void> {
   await enterCity(page);
@@ -91,10 +94,20 @@ test('a runaway dog is caught after three escapes', async ({ page, isMobile }) =
     last = hero;
     // Something stands in the straight way, such as a flower box, so the other one gets a try.
     const goesAround = stuck % 20 > 10;
-    if (Math.abs(dx) > Math.abs(dy) !== goesAround) {
-      await hold(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+    const isSideways = Math.abs(dx) > Math.abs(dy) !== goesAround;
+    const key = isSideways
+      ? dx > 0
+        ? 'ArrowRight'
+        : 'ArrowLeft'
+      : dy > 0
+        ? 'ArrowDown'
+        : 'ArrowUp';
+    if (Math.abs(isSideways ? dx : dy) > NEAR) {
+      await hold(key);
     } else {
-      await hold(dy > 0 ? 'ArrowDown' : 'ArrowUp');
+      // On a slow machine a running hero would pass a waiting dog by, again and again.
+      await hold(undefined);
+      await page.keyboard.press(key, { delay: 100 });
     }
     expect(await status.textContent()).toContain('Kluska złapana!');
   }).toPass({ intervals: [30], timeout: 75_000 });
