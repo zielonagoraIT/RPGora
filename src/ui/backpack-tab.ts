@@ -14,7 +14,7 @@ import type { HeroLook } from '../core/hero';
 import type { Sketch } from '../core/sketch';
 import { toyIcons } from '../core/toy-art';
 import { TOY_IDS, type ToyId } from '../core/toys';
-import { element } from './dom';
+import { button, element } from './dom';
 import { createPicture } from './drawing-picture';
 import { cell, type Info } from './game-window';
 import { createHeroPortrait } from './hero-portrait';
@@ -79,7 +79,13 @@ export interface BackpackOptions {
   readonly onUse: (use: (choices: GearChoices) => void) => void;
 }
 
-/** The hero with four places for things, and below them everything there is to win. */
+/** In the order of the tabs. */
+const SLOTS = ['toy', 'hat', 'amulet', 'trinket'] as const satisfies readonly Slot[];
+
+/**
+ * The hero with four places for things, and a tab for each place with everything to win for it. The
+ * thing that was touched last says which tab is open, so there is always one to tell about.
+ */
 export function backpackTab({ look, state, touched, onTouch, onUse }: BackpackOptions): {
   readonly content: readonly HTMLElement[];
   readonly info: Info;
@@ -93,6 +99,17 @@ export function backpackTab({ look, state, touched, onTouch, onUse }: BackpackOp
   };
   const has = ({ id }: Thing): boolean => owned.includes(id);
 
+  /** Things already won come first. */
+  const thingsFor = (name: Slot): readonly Thing[] => {
+    const all = things.filter(({ slot }) => slot === name);
+    return [...all.filter(has), ...all.filter((thing) => !has(thing))];
+  };
+  const openTab = (name: Slot): void => {
+    const first = inUse[name] ?? thingsFor(name)[0]?.id;
+    if (first) onTouch(first);
+  };
+  const opened = things.find(({ id }) => id === touched)?.slot ?? 'toy';
+
   const slot = (name: Slot): HTMLElement => {
     const worn = things.find(({ id }) => id === inUse[name]);
     // The same things are in the backpack below, so the keyboard and screen readers skip these.
@@ -100,23 +117,31 @@ export function backpackTab({ look, state, touched, onTouch, onUse }: BackpackOp
     place.dataset.slot = name;
     place.setAttribute('aria-hidden', 'true');
     const frame = element('span', { className: 'cell' }, ...(worn ? [pictureOf(worn)] : []));
-    if (worn) {
-      frame.addEventListener('click', () => {
-        onTouch(worn.id);
-      });
-    }
+    frame.addEventListener('click', () => {
+      openTab(name);
+    });
     place.append(frame, element('span', { text: gearTexts.slots[name] }));
     return place;
   };
   const portrait = createHeroPortrait('whole');
   portrait.show(look, 'down', gear.hat);
 
-  // Things already won come first.
-  const inOrder = [...things.filter(has), ...things.filter((thing) => !has(thing))];
+  const shelves = element(
+    'div',
+    { className: 'shelves' },
+    ...SLOTS.map((name) => {
+      const choice = button(gearTexts.slots[name], () => {
+        openTab(name);
+      });
+      choice.dataset.key = `shelf-${name}`;
+      choice.setAttribute('aria-current', String(name === opened));
+      return choice;
+    }),
+  );
   const bag = element(
     'div',
     { className: 'bag' },
-    ...inOrder.map((thing) => {
+    ...thingsFor(opened).map((thing) => {
       const { id } = thing;
       const { name } = itemTexts[id];
       const worn = inUse[thing.slot] === id;
@@ -140,7 +165,7 @@ export function backpackTab({ look, state, touched, onTouch, onUse }: BackpackOp
         { className: 'doll' },
         ...[slot('hat'), portrait.canvas, slot('toy'), slot('amulet'), slot('trinket')],
       ),
-      bag,
+      element('div', { className: 'things-to-wear' }, shelves, bag),
     ],
     info: infoOn(touched),
   };

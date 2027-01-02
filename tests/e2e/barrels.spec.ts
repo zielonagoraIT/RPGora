@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openBackpack, thing } from './backpack';
+import { findThing, openBackpack } from './backpack';
 import { barrelHatch, cooper } from '../../src/content/barrel-cellar';
 import { undergroundTexts } from '../../src/content/underground';
 import { expectMessage, go, press, startWith } from './cellars';
@@ -55,5 +55,5 @@ test('Pan Cezary gives a little barrel for the plan', async ({ page }) => {
   );
   await talk(page, cooper.action);
   await openBackpack(page);
-  await expect(thing(page, 'Beczułka')).toBeVisible();
+  await expect(await findThing(page, 'Beczułka')).toBeVisible();
 });
