@@ -34,7 +34,7 @@ export type WallPart =
   | 'shop-top'
   | 'shop-base';
 export type RoofPart = 'light' | 'dark' | 'ridge-h' | 'ridge-v' | 'hatch';
-export type EdgeStyle = 'roof' | 'wall' | 'eave' | 'kerb' | 'grass' | 'shore' | 'fence';
+export type EdgeStyle = 'roof' | 'wall' | 'eave' | 'kerb' | 'grass' | 'shore' | 'fence' | 'hedge';
 
 /** Sides of a tile that carry a line. Add them up to get a mask. */
 export const SIDE = { north: 1, east: 2, south: 4, west: 8 } as const;
@@ -59,6 +59,8 @@ const GLASS = hex('#a9c9dc');
 const GLASS_LIGHT = hex('#d8e8f0');
 const FRAME = hex('#fbf7ee');
 const WOOD = hex('#6e4530');
+const HEDGE_TOP = hex('#4f8a48');
+const HEDGE_FRONT = hex('#35633a');
 const STEEL = hex('#5d7488');
 
 const blank = () => new Pixels(TILE, TILE);
@@ -198,6 +200,22 @@ function fence(tile: Pixels, mask: number): void {
   }
 }
 
+/** Fills the corners between hedges on two sides, so that a diagonal hedge has no steps. */
+function hedgeCorners(tile: Pixels, mask: number): void {
+  const reach = 8;
+  for (let i = 0; i < reach; i += 1) {
+    const length = reach - i;
+    for (const [side, x] of [
+      [SIDE.west, 0],
+      [SIDE.east, TILE - length],
+    ] as const) {
+      if (!(mask & side)) continue;
+      if (mask & SIDE.north) tile.rect(x, i, length, 1, HEDGE_FRONT);
+      if (mask & SIDE.south) tile.rect(x, TILE - 1 - i, length, 1, HEDGE_TOP);
+    }
+  }
+}
+
 function edgeTile(style: EdgeStyle, mask: number): Pixels {
   const tile = blank();
   const line = (thickness: number, colour: Colour, inset = 0) => {
@@ -232,6 +250,9 @@ function edgeTile(style: EdgeStyle, mask: number): Pixels {
       line(3, hex('#b5b0c8'));
       line(1, hex('#6f7596'), 3);
       break;
+    case 'hedge':
+      hedgeCorners(tile, mask);
+      break;
     case 'fence':
       fence(tile, mask);
       break;
@@ -265,6 +286,38 @@ function vinesTile(sheet: Pixels): Pixels {
     vines.rect(x, y, 3, 2, hex('#7b5a94')).rect(x + 1, y + 2, 1, 1, hex('#7b5a94'));
   }
   return vines;
+}
+
+/** A clipped hedge, lit from above, with its front in the shade. */
+function hedgeTile(sheet: Pixels): Pixels {
+  const hedge = grassTile(sheet)
+    .rect(0, 0, TILE, TILE, HEDGE_FRONT)
+    .rect(0, 0, TILE, 10, HEDGE_TOP);
+  for (const [x, y] of [
+    [2, 2],
+    [8, 1],
+    [12, 5],
+    [5, 6],
+    [1, 8],
+    [10, 8],
+  ] as const) {
+    hedge.rect(x, y, 3, 1, hex('#6fa85a')).rect(x + 1, y + 5, 2, 1, hex('#2c5532'));
+  }
+  return hedge;
+}
+
+function sandTile(): Pixels {
+  const sand = blank().rect(0, 0, TILE, TILE, hex('#e3cf9c'));
+  for (const [x, y] of [
+    [3, 4],
+    [10, 2],
+    [7, 9],
+    [13, 12],
+    [2, 13],
+  ] as const) {
+    sand.rect(x, y, 2, 1, hex('#cdb67f'));
+  }
+  return sand;
 }
 
 function groundTiles(sheet: Pixels): [string, Pixels][] {
@@ -390,6 +443,9 @@ export function drawTileset(sheet: Pixels, painted: readonly CityPicture[]): Til
   tiles.set('vines', vinesTile(sheet));
   addRoof('glass');
   addEdge('fence');
+  tiles.set('hedge', hedgeTile(sheet));
+  tiles.set('sand', sandTile());
+  addEdge('hedge');
   const pictures = new Map<string, PictureTile>();
   for (const picture of painted) cutPicture(picture, tiles, pictures);
   const image = new Pixels(TILE_COLUMNS * TILE, Math.ceil(tiles.size / TILE_COLUMNS) * TILE);

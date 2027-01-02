@@ -20,6 +20,7 @@ flowchart LR
 | `town-hall.ts`    | The town hall, painted as one picture that is cut into tiles        |
 | `outline.ts`      | The sides of a building and the way it is turned                    |
 | `houses.ts`       | Every other building, painted from its real outline                 |
+| `maze.ts`         | The hedge maze by the palm house, drawn as a plan in text           |
 | `walking-area.ts` | Which part of a district is open to the hero                        |
 | `dress.ts`        | Which tile lies on each square metre: ground, kerb, house           |
 | `tileset.ts`      | How each tile is drawn                                              |
@@ -31,7 +32,7 @@ flowchart LR
 ## Common changes
 
 - **A street or building is wrong.** Correct it in [OpenStreetMap](https://www.openstreetmap.org), then run `city:fetch` and `city:build`.
-- **More or less of the old town should be open.** Move the outline in `walking-area.ts`, see [ADR 0012](adr/0012-pedestrian-old-town.md). Keep the region in `src/content/districts.ts` a few metres larger.
+- **More or less of a district should be open.** Move the outline in `walking-area.ts`, see [ADR 0012](adr/0012-pedestrian-old-town.md). Keep the region in `src/content/districts.ts` a few metres larger.
 - **A building should look like the real one.** Add its OpenStreetMap id to `LANDMARK_LOOKS`.
 - **Houses should look different.** Walls and roofs of all ordinary buildings are painted in `houses.ts`, see [ADR 0013](adr/0013-houses-from-outlines.md). Their textures come from `tileset.ts`.
 - **A building needs a drawing of its own.** Paint it like `town-hall.ts` and add it to `drawTileset` in `build.ts`. It is cut into tiles, so people always walk in front of it. Draw the walls where the outline ends, or the hero will stop at nothing.
