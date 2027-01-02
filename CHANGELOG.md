@@ -63,6 +63,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- The hero and the residents have twice as many pixels for each metre, with faces, hands, shaded clothes, hats to match and a small shadow. The hero carries a yellow backpack. Small pictures show the face.
 - Wine Hill ends where its park ends. Railings close the streets around it, as in the old town, and a game saved behind them goes on from the bus stop.
 - Houses at an angle to the grid have straight walls and roofs instead of steps. Each is painted from its real outline, with windows that lean with the wall and a ridge along the house. The old town downloads about 1 MB more, once.
 - Screens on a phone held upright follow the guidelines of iOS and Android: buttons across the screen and close to the thumb, conversations and puzzles at the bottom edge, the backpack and the map on the whole screen, and larger things to touch.

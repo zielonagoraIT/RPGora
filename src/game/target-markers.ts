@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { leadingArrow } from '../core/arrow-art';
 import { exactDistance, type Position } from '../core/city-map';
+import { HERO_HEIGHT } from '../core/hero-sprite';
 import { bearing } from '../core/places';
 import { TILE_SIZE } from '../core/viewport';
 
@@ -10,6 +11,8 @@ const LEADER = 'target-leader';
 const LEADER_DETAIL = 4;
 /** The way is worth seeing, but the city matters more. */
 const LEADER_ALPHA = 0.85;
+/** Between the head of a resident and the arrow above, in tiles. */
+const GAP = 0.25;
 
 /** How far from the middle of the hero the leading arrow floats, in tiles. */
 const LEADER_REACH = 1.75;
@@ -84,7 +87,11 @@ export class TargetMarkers {
     }
     this.arrows = this.targets.map((target) => {
       const arrow = scene.add
-        .image((target.x + 0.5) * TILE_SIZE, (target.y - 0.4) * TILE_SIZE, TEXTURE)
+        .image(
+          (target.x + 0.5) * TILE_SIZE,
+          (target.y + 1 - HERO_HEIGHT - GAP) * TILE_SIZE,
+          TEXTURE,
+        )
         .setOrigin(0.5, 1)
         .setScale(target === this.next ? 2 : 1)
         // Above trees and towers, or the arrow would hide exactly where it is needed.
