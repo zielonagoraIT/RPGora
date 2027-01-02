@@ -131,7 +131,7 @@ function wallTile(wall: Wall, part: WallPart): Pixels {
 }
 
 /** Roof tiles come from the Kenney sheet. Brown and slate are the same tiles, recoloured. */
-function roofTile(sheet: Pixels, roof: Roof, part: RoofPart): Pixels {
+export function roofTile(sheet: Pixels, roof: Roof, part: RoofPart): Pixels {
   if (roof === 'glass') {
     const pane = shade(GLASS, part === 'dark' ? 0.8 : 1);
     const tile = blank().rect(0, 0, TILE, TILE, pane);
@@ -288,13 +288,54 @@ function groundTiles(sheet: Pixels): [string, Pixels][] {
   ];
 }
 
+/** A building painted as a whole instead of being put together from shared tiles. */
+export interface CityPicture {
+  /** The OpenStreetMap id of the building. */
+  readonly building: number;
+  /** The corner of the picture, in metres from the anchor. */
+  readonly left: number;
+  readonly top: number;
+  readonly image: Pixels;
+}
+
+export interface PictureTile {
+  readonly building: number;
+  readonly number: number;
+  /** The ground shows through. */
+  readonly open: boolean;
+}
+
+/** Cuts a picture into tiles. Equal ones, like those in the middle of a roof, are kept once. */
+function cutPicture(
+  { building, left, top, image }: CityPicture,
+  tiles: Map<string, Pixels>,
+  pictures: Map<string, PictureTile>,
+): void {
+  const known = new Map<string, number>();
+  for (let y = 0; y < image.height / TILE; y += 1) {
+    for (let x = 0; x < image.width / TILE; x += 1) {
+      const tile = image.crop(x * TILE, y * TILE, TILE, TILE);
+      const alphas = tile.data.filter((_, index) => index % 4 === 3);
+      if (alphas.every((alpha) => alpha === 0)) continue;
+      const key = Buffer.from(tile.data).toString('base64');
+      const number = known.get(key) ?? tiles.size;
+      if (!known.has(key)) tiles.set(`picture-${String(building)}-${String(number)}`, tile);
+      known.set(key, number);
+      const open = alphas.some((alpha) => alpha < 255);
+      pictures.set(`${String(left + x)},${String(top + y)}`, { building, number, open });
+    }
+  }
+}
+
 export interface Tileset {
   readonly image: Pixels;
   /** The number of a tile, by name. An unknown name is a mistake in the builder, so it throws. */
   readonly number: (name: string) => number;
+  /** What a painted building shows at a place given in metres from the anchor. */
+  readonly pictureAt: (x: number, y: number) => PictureTile | undefined;
 }
 
-export function drawTileset(sheet: Pixels): Tileset {
+export function drawTileset(sheet: Pixels, painted: readonly CityPicture[]): Tileset {
   const tiles = new Map<string, Pixels>(groundTiles(sheet));
   for (const wall of Object.keys(WALLS) as Wall[]) {
     for (const part of WALL_PARTS) tiles.set(`wall-${wall}-${part}`, wallTile(wall, part));
@@ -311,6 +352,8 @@ export function drawTileset(sheet: Pixels): Tileset {
   // New tiles go to the end, so the numbers in finished maps stay the same.
   tiles.set('vines', vinesTile(sheet));
   addRoof('glass');
+  const pictures = new Map<string, PictureTile>();
+  for (const picture of painted) cutPicture(picture, tiles, pictures);
   const image = new Pixels(TILE_COLUMNS * TILE, Math.ceil(tiles.size / TILE_COLUMNS) * TILE);
   const numbers = new Map<string, number>();
   for (const [name, tile] of tiles) {
@@ -320,6 +363,7 @@ export function drawTileset(sheet: Pixels): Tileset {
   }
   return {
     image,
+    pictureAt: (x, y) => pictures.get(`${String(x)},${String(y)}`),
     number: (name) => {
       const number = numbers.get(name);
       if (number === undefined) throw new Error(`There is no tile called ${name}`);
