@@ -2353,6 +2353,20 @@ button:active:not(:disabled) {
     grid-column: 1 / -1;
   }
 
+  /* Two of them fit side by side on a narrow screen too. */
+  .puzzle .actions > button {
+    padding-inline: 0.25rem;
+  }
+
+  .number-field {
+    justify-items: stretch;
+  }
+
+  .number-field input {
+    width: 100%;
+    min-height: 3.5rem;
+  }
+
   /* A long puzzle moves under its buttons, which stay by the thumb. */
   .puzzle .actions {
     position: sticky;

@@ -130,6 +130,7 @@ export const plans = [
 export const links = {
   studio: 'https://www.ruxgame.com/',
   team: 'https://www.ruxgame.com/o-nas.html',
+  /** Only for browsers without scripts. Everybody else gets the address from contact.ts. */
   contact: 'https://www.ruxgame.com/#kontakt',
   otherGame: 'https://hacker.cowzg.pl',
   map: 'https://www.openstreetmap.org/copyright',

@@ -1,6 +1,7 @@
 import { adventureTexts, linkTexts as texts } from '../content/adventure';
 import { links } from '../content/site';
 import type { Adventure } from '../core/adventure';
+import { revealOnClick } from '../site/contact';
 import { copyText } from './copy';
 import { closeBar, closeButton, openDialog } from './dialog';
 import { button, element, notice, showPanel } from './dom';
@@ -53,8 +54,7 @@ export function showLinkMaker(
   });
   const contact = element('a', { text: texts.contact });
   contact.href = links.contact;
-  contact.target = '_blank';
-  contact.rel = 'noopener';
+  revealOnClick(contact);
   const noCode = element(
     'p',
     { className: 'hint' },
