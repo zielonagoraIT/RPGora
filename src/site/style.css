@@ -625,15 +625,6 @@ footer a:not(.logo) {
   margin-top: 3.5rem;
 }
 
-.points {
-  list-style: square;
-  padding-left: 1.25rem;
-}
-
-.points li + li {
-  margin-top: 0.5rem;
-}
-
 .adventures {
   margin: 0 0 2.5rem;
   padding: 1.5rem;
@@ -660,75 +651,128 @@ footer a:not(.logo) {
 
 /* The page for schools */
 
-.part {
-  margin-top: 4rem;
-}
-
-.part h2 {
-  max-width: 14em;
-  margin-bottom: 1rem;
-  font-size: clamp(2.5rem, 4.5vw, 3.5rem);
-}
-
-.lessons > li {
+.pitch .wrap {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 1rem 2.5rem;
-  margin-top: 2.5rem;
+  align-items: center;
+  gap: 2.5rem clamp(2rem, 5vw, 4rem);
 }
 
-.lessons h3 {
-  margin-bottom: 0.5rem;
-}
-
-.task {
-  padding: 1.25rem 1.5rem;
-  background: var(--night);
-  color: var(--cream);
-}
-
-.task .points {
-  margin-top: 0.75rem;
-}
-
-.task .points li + li {
-  margin-top: 0.25rem;
-}
-
-.own {
-  padding: clamp(1.25rem, 4vw, 2.5rem);
-  background: var(--wall);
-}
-
-.own ol {
-  max-width: 36em;
-  margin: 1.5rem 0 2.5rem;
-  padding-left: 1.5rem;
-}
-
-.own li + li {
-  margin-top: 0.75rem;
-}
-
-.own h3 {
-  margin: 2.5rem 0 0.75rem;
-}
-
-.own p + p {
-  margin-top: 0.75rem;
+.pitch img,
+.phones img {
+  width: 100%;
+  border: 4px solid var(--gold);
 }
 
 .pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 1rem;
-  margin: 1.25rem 0;
+  background: var(--wall);
+  color: var(--night);
 }
 
-h4 {
-  margin: 0 0 0.5rem;
+.pair .wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: center;
+  gap: 2.5rem 4rem;
+}
+
+.pair .label {
+  margin-top: 1.5rem;
+  font-weight: 700;
+}
+
+.phones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(0.75rem, 3vw, 2rem);
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.steps {
+  background: var(--cream);
+  color: var(--night);
+}
+
+.steps ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2rem 3rem;
+  margin: 2.5rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: 0.5rem 1rem;
+  counter-increment: step;
+}
+
+.steps li::before {
+  grid-row: 1 / 3;
+  color: var(--roof);
+  font: 700 5rem/0.8 var(--title);
+  content: counter(step);
+}
+
+.code {
+  padding: 1.5rem;
+  background: var(--wall);
+}
+
+.code p {
+  margin-top: 0.5rem;
+}
+
+.lessons .teasers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+}
+
+.lessons .quote,
+.lessons .quote + p {
+  margin-top: 0.5rem;
+}
+
+.lessons .quote {
   color: var(--gold);
-  font: 700 1.5rem/1.1 var(--title);
+  font-weight: 700;
+}
+
+.before {
+  background: var(--night-2);
+}
+
+.before dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.75rem 2.5rem;
+  margin-top: 2rem;
+}
+
+.before dt {
+  color: var(--gold);
+  font: 700 1.75rem/1.1 var(--title);
+}
+
+.invitation {
+  background: var(--roof);
+}
+
+.pitch .next,
+.lessons .next,
+.invitation .next {
+  margin-top: 1.5rem;
 }
 
 summary {
@@ -785,7 +829,7 @@ summary {
   }
 
   .reading section,
-  .lessons > li {
+  .pitch .wrap {
     grid-template-columns: minmax(0, 1fr);
   }
 }

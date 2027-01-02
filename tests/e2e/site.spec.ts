@@ -65,16 +65,18 @@ test('parents find their page', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test('teachers see real tasks and an example of their own adventure', async ({ page }) => {
+test('teachers see what to do first, real tasks and an example of their own adventure', async ({
+  page,
+}) => {
   const problems = problemsOf(page);
   await page.goto('/');
   await page.getByRole('banner').getByRole('link', { name: 'Dla szkół' }).click();
-  await expect(page.getByRole('heading', { name: 'Czego uczą misje' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zamień lekcję w przygodę');
+  await expect(page.getByText('O której godzinie wszystkie trzy stadka')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Napisz do nas po kod' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Stwórz przygodę' })).toHaveAttribute(
-    'href',
-    './graj.html#przygoda',
-  );
+  const create = page.getByRole('link', { name: 'Stwórz przygodę' }).first();
+  await expect(create).toBeInViewport();
+  await expect(create).toHaveAttribute('href', './graj.html#przygoda');
   await page.getByText('Pokaż odpowiedź').click();
   await expect(page.getByText('4 butelki.')).toBeVisible();
   expect(await spill(page)).toBeLessThanOrEqual(0);

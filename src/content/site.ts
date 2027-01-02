@@ -154,97 +154,109 @@ if (!royalCloak) throw new Error('The Rat King has no puzzles');
 export const lessons: readonly Lesson[] = [
   {
     subject: 'Matematyka',
-    learns: 'Liczenie czasu, wielokrotności, dzielenie z resztą.',
+    learns: 'Czas i wielokrotności.',
     quest: 'pigeons',
     task: pigeonPuzzles.flights.hard,
   },
   {
     subject: 'Bezpieczeństwo w sieci',
-    learns: 'Mocne hasła, kody SMS, fałszywe wiadomości, sprawdzanie źródeł.',
+    learns: 'Hasła, kody SMS i fałszywe wiadomości.',
     quest: 'keys',
     task: phonePassword.hard,
   },
   {
     subject: 'Logika',
-    learns: 'Porównywanie zeznań, wnioskowanie, planowanie ruchów, szachy.',
+    learns: 'Wnioskowanie i sprawdzanie źródeł.',
     quest: 'cellar',
-    task: royalCloak.hard,
+    task: royalCloak.easy,
   },
   {
     subject: 'Historia miasta',
-    learns: 'Zabytki, dawne winiarstwo, różnica między faktem a legendą.',
+    learns: 'Zabytki, fakty i legendy.',
     quest: 'clock',
     task: lastOf(impostorPuzzles).hard,
   },
   {
     subject: 'Przyroda',
-    learns: 'Temperatura pod ziemią, nietoperze, gołębie w mieście.',
+    learns: 'Temperatura pod ziemią i nietoperze.',
     quest: 'dark',
-    task: coolCellarPuzzle.hard,
+    task: coolCellarPuzzle.easy,
   },
 ];
 
 /** The page for schools. Marcin approves every change of these texts too. */
 export const schoolsPage = {
-  title: 'RPGóra dla szkół',
+  title: 'RPGóra dla szkół i nauczycieli',
   description:
-    'Czego uczą misje w RPGórze, jak zagrać na lekcji i jak powstają własne scenariusze dla klasy.',
-  heading: 'Lekcja, która dzieje się w Zielonej Górze',
+    'Zamień lekcję w przygodę w Zielonej Górze. Za darmo, bez kont i bez programowania. Zobacz też gotowe misje.',
+  heading: 'Zamień lekcję w przygodę',
   intro:
-    'W RPGórze zagadka jest częścią przygody. Dzieci liczą, wnioskują i sprawdzają źródła, bo inaczej nie dowiedzą się, co było dalej.',
-  lessons: {
-    heading: 'Czego uczą misje',
-    intro:
-      'To prawdziwe zadania z gry w wersji dla 11–14 lat. Każde ma też łatwiejszą wersję dla 8–10 lat, podpowiedzi i wyjaśnienie, dlaczego odpowiedź jest dobra.',
-    quest: 'Misja:',
-  },
-  adventures: {
-    heading: 'Nudna lekcja może zmienić się we wspólną grę',
-    stage: 'Nowość',
-    intro:
-      'Przygodę do swojej lekcji ułożysz razem z AI. Nie trzeba umieć programować. Tak to działa:',
-    steps: [
-      'W grze wybierasz „Stwórz przygodę”. Kopiujesz nasz prompt do swojego AI i piszesz, czego ma być lekcja. Nie podawaj danych uczniów.',
-      'Dostajesz plan przygody: miejsca, postacie i zagadki. Poprawiasz go, aż Ci pasuje, i sprawdzasz odpowiedzi.',
-      'AI zamienia plan w plik, a Ty wklejasz go do gry. Gra powie, co trzeba poprawić w zapisie, ale nie sprawdzi faktów ani wyników. Przejdź przygodę przed lekcją.',
-      'Wysyłasz uczniom plik albo link. Mogą grać solo albo w parach, na dwóch urządzeniach. W parze każde widzi inne wskazówki, więc muszą ze sobą rozmawiać.',
+    'Uczniowie chodzą po Zielonej Górze, pomagają mieszkańcom i rozwiązują zagadki z Twojej lekcji.',
+  free: 'Za darmo, bez kont i bez programowania.',
+  picture: 'Bohater gry stoi obok zielonogórskiego ratusza i zaraz porozmawia z Polą.',
+  create: 'Stwórz przygodę',
+  pair: {
+    heading: 'Jedna zagadka, dwa telefony',
+    text: 'W parze każde dziecko widzi inne wskazówki. Żeby znaleźć odpowiedź, muszą ze sobą porozmawiać.',
+    label: 'Przykład',
+    /** tools/site/pictures.ts plays this puzzle to make the two pictures. */
+    title: 'Sok na piknik',
+    question: 'Ile butelek soku trzeba kupić na piknik?',
+    players: [
+      { who: 'Pierwszy telefon', clues: ['Na 4 osoby potrzeba 2/3 litra soku.'] },
+      { who: 'Drugi telefon', clues: ['Przyjdzie 12 osób.', 'Jedna butelka ma pół litra.'] },
     ],
-    create: 'Stwórz przygodę',
+    show: 'Pokaż odpowiedź',
+    answer: '4 butelki. 12 osób to 3 razy po 4 osoby, a 3 razy 2/3 litra to 2 litry.',
+  },
+  steps: {
+    heading: 'Ty znasz temat, AI pomoże z fabułą',
+    list: [
+      {
+        title: 'Podaj temat',
+        text: 'Skopiuj nasz prompt do swojego AI i napisz, o czym jest lekcja. Bez danych uczniów.',
+      },
+      { title: 'Popraw plan', text: 'Sprawdź fakty i odpowiedzi, bo AI się myli.' },
+      { title: 'Zagrajcie', text: 'Wklej przygodę do gry, przejdź ją na próbę i wyślij klasie.' },
+    ],
     code: {
-      heading: 'Link dla klasy i kod nauczyciela',
-      paragraphs: [
-        'Plik działa od razu i bez kodu. Link jest wygodniejszy: uczeń otwiera go i gra, bez kodu i bez konta.',
-        'Link prowadzi pod adres naszej gry, dlatego mogą go zrobić tylko nauczyciele, których znamy. Każdy dostaje od nas osobisty kod, za darmo. Napisz do nas, skąd jesteś i czego uczysz.',
-      ],
+      heading: 'Plik czy link?',
+      text: 'Plik z przygodą wyślesz od razu. Do linku potrzebny jest darmowy kod nauczyciela. Poproś nas o niego: napisz, skąd jesteś i czego uczysz.',
       contact: 'Napisz do nas po kod',
     },
-    example: {
-      heading: 'Przykład: ułamki, klasa 5',
-      question: 'Ile butelek soku trzeba kupić na piknik?',
-      players: [
-        { who: 'Widzi pierwsza osoba', clues: ['Na 4 osoby potrzeba 2/3 litra soku.'] },
-        { who: 'Widzi druga osoba', clues: ['Przyjdzie 12 osób.', 'Jedna butelka ma pół litra.'] },
-      ],
-      show: 'Pokaż odpowiedź',
-      answer: '4 butelki. 12 osób to 3 razy po 4 osoby, a 3 razy 2/3 litra to 2 litry.',
-    },
   },
-  today: {
-    heading: 'Zagraj na lekcji już dziś',
-    points: [
-      'Wystarczy przeglądarka. Niczego nie instalujesz, a uczniowie nie zakładają kont.',
-      'Większość misji można zacząć od razu, więc wybierzesz jedną do tematu lekcji. Skarbiec otwiera się po czterech innych, a duchy wymagają silnego bohatera.',
-      'Każdy uczeń wybiera poziom zagadek i może go zmienić w trakcie gry.',
-      'Gra zapisuje się na tym komputerze. Żeby grać dalej na innym, uczeń pobiera kopię do pliku.',
-      'Gra jest wczesną betą i nie sprawdzaliśmy jej jeszcze z całą klasą naraz. Przejdź wybraną misję przed lekcją.',
+  lessons: {
+    heading: 'Nie masz czasu? Weź gotową misję',
+    intro: 'Takie pytania czekają w grze.',
+    quest: 'Misja:',
+    play: 'Zobacz grę',
+  },
+  facts: {
+    heading: 'Przed lekcją',
+    list: [
+      {
+        title: 'Bez kont',
+        text: 'Imię bohatera i postęp zostają w przeglądarce. Na inny komputer przeniesiesz je w pliku.',
+      },
+      {
+        title: 'Bez instalacji',
+        text: 'Wystarczy przeglądarka na komputerze, tablecie albo telefonie.',
+      },
+      {
+        title: 'Dwa poziomy',
+        text: 'W misjach uczeń wybiera zagadki dla 8–10 albo 11–14 lat. Może to zmienić w trakcie gry.',
+      },
+      {
+        title: 'Wczesna beta',
+        text: 'Nie sprawdzaliśmy gry z całą klasą naraz, więc najpierw przejdź misję samodzielnie. „Duchy w piwnicy” wymagają silnego bohatera.',
+      },
     ],
   },
   invitation: {
-    heading: 'Uczysz? Pomóż nam to sprawdzić',
-    text: 'Szukamy nauczycieli, którzy wypróbują RPGórę na lekcji i powiedzą, co działa, a co nie.',
+    heading: 'Zagraj z klasą i powiedz nam, jak było',
+    text: 'Szukamy nauczycieli, którzy wypróbują RPGórę na lekcji.',
+    contact: 'Napisz do nas',
   },
-  play: 'Zobacz grę',
-  contact: 'Napisz do nas',
 } as const;
 
 /** The page for parents. Marcin approves every change of these texts. */
