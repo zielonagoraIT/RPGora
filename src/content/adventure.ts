@@ -127,21 +127,6 @@ export const openProblems: Record<Extract<OpenedLink, { ok: false }>['problem'],
   'unknown-code': 'Ten link już nie działa. Poproś nauczyciela o nowy.',
 };
 
-/** For whoever gives the codes out. No button leads to this screen. */
-export const codeTexts = {
-  heading: 'Nowy kod nauczyciela',
-  intro: 'Kod powstaje na tym urządzeniu i nigdzie się nie zapisuje. Skopiuj go od razu.',
-  create: 'Utwórz kod',
-  another: 'Utwórz następny',
-  code: 'Kod, tylko dla nauczyciela',
-  copyCode: 'Skopiuj kod',
-  key: 'Klucz, do wpisania na listę w grze',
-  keyHint: 'Klucz może zobaczyć każdy. Kod zacznie działać, gdy jego klucz będzie na liście.',
-  copyKey: 'Skopiuj klucz',
-  number: (number: string) => `Numer kodu: ${number}. Zapisz u siebie, kto go dostał.`,
-  failed: 'Ta przeglądarka nie umie utworzyć kodu.',
-} as const;
-
 const ruleTexts: Record<TextRule, string> = {
   characters: 'usuń podział wiersza, niewidoczne znaki i nietypowe ozdobniki',
   address: 'usuń adres strony, e-mail albo znak @',

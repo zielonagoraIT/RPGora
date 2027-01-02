@@ -1,6 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createTeacherCode, type TeacherCode } from '../../src/core/adventure-link';
+import { pathToFileURL } from 'node:url';
+import { adventurePlaces } from '../../src/content/adventure';
+import { parseAdventure } from '../../src/core/adventure';
+import { signAdventure } from '../../src/core/adventure-link';
 import { exampleAdventure } from '../example-adventure';
+import { createTeacherCode, type TeacherCode } from '../teacher-code';
 
 let teacher: TeacherCode;
 
@@ -85,12 +89,14 @@ test('a link waits for the connection', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Jabłka dla wszystkich' })).toBeVisible();
 });
 
-test('a new code comes with its key for the list', async ({ page }) => {
-  await page.goto('/graj.html#kod-nauczyciela');
+test('the page for making codes works from a disk and fits the game', async ({ page }) => {
+  await page.goto(pathToFileURL('tools/teacher-code.html').href);
   await page.getByRole('button', { name: 'Utwórz kod' }).click();
-  const code = await page.getByLabel('Kod, tylko dla nauczyciela').inputValue();
-  const key = await page.getByLabel('Klucz, do wpisania').inputValue();
-  expect(code).toMatch(/^rpgora-[0-9a-f]{8}-[0-9a-f]{64}$/);
-  expect(key).toMatch(/^[0-9a-f]{128}$/);
-  expect(code.slice(7, 15)).toBe(key.slice(0, 8));
+  await expect(page.getByLabel('Kod: tylko dla nauczyciela')).toBeVisible();
+  const code = await page.getByLabel('Kod: tylko dla nauczyciela').inputValue();
+  const key = await page.getByLabel('Klucz: do wpisania w grze').inputValue();
+  const parsed = parseAdventure(JSON.stringify(exampleAdventure()), adventurePlaces);
+  if (!parsed.ok) throw new Error('The example is wrong');
+  expect(await signAdventure(parsed.adventure, code, [key])).toMatchObject({ ok: true });
+  await expect(page.getByText(`Numer kodu: ${key.slice(0, 8)}`)).toBeVisible();
 });

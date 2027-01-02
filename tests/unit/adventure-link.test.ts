@@ -5,13 +5,12 @@ import { promptExample } from '../../src/content/adventure-prompt';
 import { parseAdventure, serialiseAdventure, type Adventure } from '../../src/core/adventure';
 import {
   codeNumber,
-  createTeacherCode,
   openLink,
   parseTeacherKeys,
   signAdventure,
-  type TeacherCode,
 } from '../../src/core/adventure-link';
 import { exampleAdventure } from '../example-adventure';
+import { createTeacherCode, type TeacherCode } from '../teacher-code';
 
 function read(file: unknown): Adventure {
   const parsed = parseAdventure(JSON.stringify(file), adventurePlaces);

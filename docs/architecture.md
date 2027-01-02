@@ -82,7 +82,7 @@ To change what residents say, edit the file of their quest. Claims about the rea
 
 `src/ui/adventure-screen.ts` opens the file, and shows its answers only after a warning. The title screen and the address `graj.html#przygoda` lead to it. See [the decision](adr/0010-adventures-from-files.md).
 
-A teacher with a personal code can also turn an adventure into a link. `src/core/adventure-link.ts` packs and signs it, and opens it only when the key of that code is in `public/teacher-keys.json`, which `src/storage/teacher-keys.ts` asks for every time. `src/ui/adventure-link-screen.ts` makes links and new codes. See [how to give out a code](adr/0011-links-with-teacher-codes.md).
+A teacher with a personal code can also turn an adventure into a link. `src/core/adventure-link.ts` packs and signs it, and opens it only when the key of that code is in `public/teacher-keys.json`, which `src/storage/teacher-keys.ts` asks for every time. `src/ui/adventure-link-screen.ts` makes links, and `tools/teacher-code.html`, which stays outside the website, makes new codes. See [how to give out a code](adr/0011-links-with-teacher-codes.md).
 
 ## Map and the way to a mission
 
