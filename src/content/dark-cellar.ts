@@ -182,5 +182,7 @@ function rozaSays(step: Stage, heroName: string): readonly string[] {
 
 const hatchShows = (step: Stage): readonly string[] =>
   step === 'dark-meet'
-    ? ['Klapa jest uchylona, ale w środku nic nie widać. Bez światła lepiej tam nie schodzić.']
+    ? [
+        'Klapa jest uchylona, ale w środku nic nie widać. Bez światła lepiej tam nie schodzić. Może pani Róża obok pożyczy latarkę?',
+      ]
     : ['Latarka świeci jasno. W dole coś szeleści i stuka.'];
