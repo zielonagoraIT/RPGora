@@ -223,7 +223,7 @@ test.describe('saved game', () => {
 
   test('refuses a file that is not a save', async ({ page }) => {
     await openSaveFile(page, 'to nie jest zapis');
-    await expect(page.getByRole('alert')).toContainText('To nie jest zapis RPGóry');
+    await expect(page.getByRole('alert')).toContainText('To nie jest zapis gry ani przygoda');
     await expect(page.getByRole('button', { name: 'Nowa gra' })).toBeVisible();
   });
 

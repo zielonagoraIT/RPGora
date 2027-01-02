@@ -2530,6 +2530,14 @@ button:active:not(:disabled) {
     font-size: 1rem;
   }
 
+  /* The whole screen too, so the board does not move when a text gets longer. */
+  dialog.chess {
+    height: 100dvh;
+    max-height: none;
+    padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+    border: 0;
+  }
+
   /* The backpack and the map use the whole screen. */
   dialog.window {
     height: 100dvh;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { adventurePlaces, describeProblem } from '../../src/content/adventure';
-import { MAX_ADVENTURE_LENGTH, parseAdventure } from '../../src/core/adventure';
+import { isAdventureFile, MAX_ADVENTURE_LENGTH, parseAdventure } from '../../src/core/adventure';
 import { isRightAnswer } from '../../src/core/puzzle';
 import { exampleAdventure, options, texts } from '../example-adventure';
 
@@ -159,5 +159,19 @@ describe('a malicious file', () => {
     expect(problemsAfter(at, 'Wejdź na zla-strona.pl')).toEqual([
       expect.stringContaining('usuń adres strony'),
     ]);
+  });
+});
+
+describe('a file of unknown kind', () => {
+  it('is an adventure also when it has mistakes or is too new', () => {
+    const example = exampleAdventure();
+    expect(isAdventureFile(read(example))).toBe(true);
+    expect(isAdventureFile(read({ ...example, title: '' }))).toBe(true);
+    expect(isAdventureFile(read({ ...example, version: 99 }))).toBe(true);
+  });
+
+  it('is not an adventure when it is a save or no data at all', () => {
+    expect(isAdventureFile(read({ game: 'rpgora', version: 1 }))).toBe(false);
+    expect(isAdventureFile(parseAdventure('to nie jest plik', adventurePlaces))).toBe(false);
   });
 });

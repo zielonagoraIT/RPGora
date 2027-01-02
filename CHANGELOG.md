@@ -7,7 +7,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 ### Added
 
 - "O grze" on the tab of the backpack with the game. It opens the home page, whose button "Graj dalej" leads back to the same place. When the browser refuses to save, the page opens in a new tab, so the game is not lost.
-- Adventures written by teachers and parents. The game reads a file, refuses anything but plain text and describes mistakes in Polish. Such an adventure can be played alone or by two players with different clues. A prompt to copy helps adults write one with an AI, whose answer can be pasted into the game and saved as a file. Teachers with a personal code can make a link for the class, signed in the browser, and a code can be switched off. The button "Przygoda od nauczyciela" on the title screen opens them, and the pages for parents and schools describe them.
+- Adventures written by teachers and parents. The game reads a file, refuses anything but plain text and describes mistakes in Polish. Such an adventure can be played alone or by two players with different clues. A prompt to copy helps adults write one with an AI, whose answer can be pasted into the game and saved as a file. Teachers with a personal code can make a link for the class, signed in the browser, and a code can be switched off. The button "Wczytaj z pliku" on the title screen opens them, and the pages for parents and schools describe them.
 - A home page for players, with a small game on the market square, a page for parents and a page for schools. The game itself has moved to `graj.html`; the button on the home page goes on with the saved game or creates a hero.
 - A board with a bunch of grapes over every entrance to a wine cellar, also on the minimap and the map of missions.
 - The treasury and the ninth quest, "Szept skarbca", which ends the story of the cellars: it opens with all four pieces of the plan and puts levers, a key, lamps, barrels and the glowing password together. Walls whisper hints, and the ghost of the merchant asks how to tell a legend from a fact. A merchant's hat and a golden grape seed to win.
@@ -62,6 +62,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- Screens on a phone held upright follow the guidelines of iOS and Android: buttons across the screen and close to the thumb, conversations and puzzles at the bottom edge, the backpack and the map on the whole screen, and larger things to touch.
+- One button on the title screen, "Wczytaj z pliku", opens both a saved game and an adventure. The game tells them apart. An unfinished adventure has its own button to go back to it.
 - The town hall looks like the real one: straight cream walls with three round windows under a low triangle, flower boxes and creepers, a red tiled roof, and a slender tower with an open helmet. The clock still shows three.
 - The news on the home page are three short sentences about the biggest things to play. Small improvements stay in this file.
 - The board by the Baths Tower is easier to find. The arrow leads to it before the door, the door tells whoever has missed it to look around, and the postcard of the tower mentions it.
