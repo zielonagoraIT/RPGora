@@ -64,6 +64,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- The hatch of the dark cellar says that Pani Róża, who stands beside it, may lend a lantern.
 - Tabs in the backpack: toys, hats, amulets and things for the pocket are apart, with larger pictures. Touching a place on the hero opens its tab.
 - Postcards and the map of the city have twice as many pixels each way. The picture of the old town on the map is a smaller file all the same.
 - The cellars and the tower have new walls, floors, barrels, gates, levers, lamps and a ghost, with twice as many pixels each way.
