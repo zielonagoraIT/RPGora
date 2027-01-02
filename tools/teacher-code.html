@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kody nauczycieli RPGóry</title>
+    <meta
+      name="claude:search"
+      content="Narzędzie dla właściciela gry RPGóra. Jednym przyciskiem tworzy kod nauczyciela i pasujący do niego klucz, z przyciskami do kopiowania. Ciemna strona w kolorach gry."
+    />
+    <meta name="viewport" content="width=device-width" />
+    <!--
+      Makes codes for teachers, see docs/adr/0011-links-with-teacher-codes.md. It works on its own,
+      opened from a disk, and is not a part of the website. Nothing leaves the page.
+    -->
+    <style>
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        padding: 2rem 1rem 3rem;
+        color-scheme: dark;
+        background: #1d2433;
+        color: #f4ecd8;
+        font:
+          17px/1.55 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 38rem;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 0.75rem;
+        color: #d9a441;
+        font-size: 2.25rem;
+        line-height: 1.05;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+      section {
+        margin-top: 1.5rem;
+        padding: 1.25rem;
+        border: 2px solid #d9a441;
+      }
+      section p {
+        margin: 0.25rem 0 0.75rem;
+      }
+      .open {
+        border-color: #6f7fa8;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        padding: 0.5rem;
+        border: 0;
+        background: #f4ecd8;
+        color: #1d2433;
+        font: 16px/1.4 monospace;
+        resize: vertical;
+      }
+      button {
+        min-height: 2.75rem;
+        margin-top: 0.75rem;
+        padding: 0.25rem 1.25rem;
+        border: 2px solid #d9a441;
+        background: #2b3550;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      #create {
+        background: #d9a441;
+        color: #1d2433;
+        font-weight: bold;
+      }
+      :focus-visible {
+        outline: 3px solid #f4ecd8;
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Nowy kod nauczyciela</h1>
+      <p>
+        Kod powstaje na tym urządzeniu i nigdzie się nie zapisuje. Skopiuj go, zanim zamkniesz albo
+        odświeżysz stronę.
+      </p>
+      <button id="create" type="button">Utwórz kod</button>
+      <p id="message" role="alert"></p>
+      <div id="result" hidden>
+        <section>
+          <h2><label for="code">Kod: tylko dla nauczyciela</label></h2>
+          <p>Wyślij go nauczycielowi prywatnie. Nikomu innemu go nie pokazuj.</p>
+          <textarea id="code" rows="4" readonly spellcheck="false"></textarea>
+          <button type="button" data-copy="code">Skopiuj kod</button>
+        </section>
+        <section class="open">
+          <h2><label for="key">Klucz: do wpisania w grze</label></h2>
+          <p>
+            Wklej go w rozmowie o grze. Może go zobaczyć każdy. Kod zadziała dopiero po wydaniu.
+          </p>
+          <textarea id="key" rows="5" readonly spellcheck="false"></textarea>
+          <button type="button" data-copy="key">Skopiuj klucz</button>
+        </section>
+        <p>Numer kodu: <b id="number"></b>. Zapisz u siebie, kto go dostał.</p>
+      </div>
+    </main>
+    <script>
+      {
+        const at = (id) => document.getElementById(id);
+        const toHex = (text) =>
+          Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), (letter) =>
+            letter.charCodeAt(0).toString(16).padStart(2, '0'),
+          ).join('');
+
+        at('create').addEventListener('click', async () => {
+          at('message').textContent = '';
+          try {
+            const curve = { name: 'ECDSA', namedCurve: 'P-256' };
+            const pair = await crypto.subtle.generateKey(curve, true, ['sign', 'verify']);
+            const { d, x, y } = await crypto.subtle.exportKey('jwk', pair.privateKey);
+            const key = toHex(x) + toHex(y);
+            const number = key.slice(0, 8);
+            at('code').value = `rpgora-${number}-${toHex(d)}`;
+            at('key').value = key;
+            at('number').textContent = number;
+            at('result').hidden = false;
+            at('create').textContent = 'Utwórz następny';
+          } catch {
+            at('message').textContent = 'Ta przeglądarka nie umie utworzyć kodu. Spróbuj w innej.';
+          }
+        });
+
+        for (const copy of document.querySelectorAll('[data-copy]')) {
+          copy.addEventListener('click', async () => {
+            const field = at(copy.dataset.copy);
+            try {
+              await navigator.clipboard.writeText(field.value);
+              at('message').textContent = '';
+              const before = copy.textContent;
+              copy.textContent = 'Skopiowane';
+              setTimeout(() => (copy.textContent = before), 1500);
+            } catch {
+              field.select();
+              at('message').textContent = 'Tekst jest zaznaczony. Skopiuj go ręcznie.';
+            }
+          });
+        }
+      }
+    </script>
+  </body>
+</html>
