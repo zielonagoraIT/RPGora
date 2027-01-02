@@ -27,7 +27,7 @@ test('a postcard is collected on the way, kept in the album and saved', async ({
   await expect(card.getByRole('heading', { name: 'Ratusz' })).toBeVisible();
   const picture = card.getByRole('img');
   await expect(picture).toBeVisible();
-  expect(await picture.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBe(240);
+  expect(await picture.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBe(480);
 
   await page.getByRole('button', { name: 'Do kolekcji' }).click();
   await expect(page.locator('dialog')).toHaveCount(0);

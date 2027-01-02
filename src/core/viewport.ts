@@ -1,6 +1,9 @@
 /** Side of one map tile in source pixels. One tile stands for one metre of the city. */
 export const TILE_SIZE = 16;
 
+/** Pixels for each tile, on each side, in the small picture of a whole district. */
+export const OVERVIEW_DETAIL = 2;
+
 /**
  * Keeps the hero at least 32 CSS pixels tall, because anything smaller is hard to see on a phone.
  * This wins over the numbers of tiles below. Opponents notice the hero from 6 or 7 tiles away,

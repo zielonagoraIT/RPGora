@@ -211,7 +211,7 @@ if (import.meta.main) {
   cellarSign.save('public/city/cellar-sign.png');
   market.save('public/city/market.png');
   for (const [id, picture] of Object.entries(postcards)) {
-    picture.save(`public/city/postcards/${id}.png`);
+    picture.saveSmall(`public/city/postcards/${id}.png`);
   }
   // Pieces without houses have no file, so old ones must not stay.
   rmSync('public/city/houses', { recursive: true, force: true });
@@ -222,7 +222,7 @@ if (import.meta.main) {
     }
   }
   for (const [id, picture] of Object.entries(overviews)) {
-    picture.save(`public/city/${id}-overview.png`);
+    picture.saveSmall(`public/city/${id}-overview.png`);
   }
   for (const [id, map] of Object.entries(maps)) {
     writeFileSync(`public/city/${id}.json`, formatMap(map));

@@ -1,21 +1,13 @@
 import type Phaser from 'phaser';
 import type { Room, RoomTile } from '../core/room';
-import {
-  floorArt,
-  roomArt,
-  roomColours,
-  standingArt,
-  wallColours,
-  type Walls,
-} from '../core/room-art';
+import { baseArt, baseTiles, versionAt, type Walls } from '../core/room-art';
+import { standingArt } from '../core/room-things-art';
 import { SKETCH_SCALE } from '../core/sketch';
 import { TILE_SIZE } from '../core/viewport';
-import { addDrawing, addSketch } from './fight-textures';
+import { addSketch } from './fight-textures';
 
 const FLOOR_DEPTH = Number.MIN_SAFE_INTEGER;
 
-const baseTexture = (tile: RoomTile, walls: Walls): string =>
-  `room-${walls}-${roomArt[tile] ? tile : 'floor'}`;
 const standingTexture = (tile: RoomTile): string => `room-standing-${tile}`;
 
 /** Draws a room and returns everything drawn, for a room that changes. */
@@ -24,25 +16,23 @@ export function drawRoom(
   { tiles }: Room,
   walls: Walls = 'brick',
 ): Phaser.GameObjects.Image[] {
-  const colours = { ...roomColours, ...wallColours[walls] };
   return tiles.flatMap((row, y) =>
     row.flatMap((tile, x) => {
       if (tile === 'nothing') return [];
       const [left, bottom] = [x * TILE_SIZE, (y + 1) * TILE_SIZE];
-      addDrawing(scene, baseTexture(tile, walls), roomArt[tile] ?? floorArt, colours);
-      const base = scene.add.image(left, bottom, baseTexture(tile, walls)).setDepth(FLOOR_DEPTH);
-      const images = [base];
+      const base = baseTiles.includes(tile) ? tile : 'floor';
+      const version = versionAt(x, y);
+      const baseTexture = `room-${walls}-${base}-${String(version)}`;
+      addSketch(scene, baseTexture, baseArt(base, walls, version));
+      const images = [scene.add.image(left, bottom, baseTexture).setDepth(FLOOR_DEPTH)];
       const thing = standingArt[tile];
       if (thing) {
-        const isSketch = 'draw' in thing;
-        if (isSketch) addSketch(scene, standingTexture(tile), thing);
-        else addDrawing(scene, standingTexture(tile), thing, roomColours);
+        addSketch(scene, standingTexture(tile), thing);
         // The hero walks through an open gate or door, in front of its frame.
         const depth = tile.startsWith('open-') && tile !== 'open-chest' ? bottom - 1 : bottom;
-        const image = scene.add.image(left, bottom, standingTexture(tile)).setDepth(depth);
-        images.push(isSketch ? image.setScale(SKETCH_SCALE) : image);
+        images.push(scene.add.image(left, bottom, standingTexture(tile)).setDepth(depth));
       }
-      return images.map((image) => image.setOrigin(0, 1));
+      return images.map((image) => image.setOrigin(0, 1).setScale(SKETCH_SCALE));
     }),
   );
 }

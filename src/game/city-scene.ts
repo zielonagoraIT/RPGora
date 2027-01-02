@@ -24,7 +24,7 @@ import {
   steadyPace,
   type PlayerPlace,
 } from '../core/movement';
-import { TILE_SIZE } from '../core/viewport';
+import { OVERVIEW_DETAIL, TILE_SIZE } from '../core/viewport';
 import { followOnMap } from './camera';
 import { FightLayer, type FightOptions } from './fight-layer';
 import { drawPerson, type Person } from './person-sprite';
@@ -333,7 +333,7 @@ export class CityScene extends Phaser.Scene {
     this.add
       .image(...corner, this.overviewKey)
       .setOrigin(0)
-      .setScale(TILE_SIZE)
+      .setScale(TILE_SIZE / OVERVIEW_DETAIL)
       .setDepth(GROUND_DEPTH);
     this.houses = new HouseLayer(this, this.district.id, this.map, GROUND_DEPTH + 2);
     for (const [data, depth] of [
