@@ -12,7 +12,7 @@ describe('the address of a city file', () => {
       'tiles.png',
       'sprites.png',
       'sprites.json',
-      ...districts.flatMap(({ id }) => [`${id}.json`, `${id}-overview.png`]),
+      ...districts.flatMap(({ id }) => [`${id}.json`, `${id}-houses.png`, `${id}-overview.png`]),
       ...postcards.map(({ id }) => `postcards/${id}.png`),
     ];
     for (const name of names) {

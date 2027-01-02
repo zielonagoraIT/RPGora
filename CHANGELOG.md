@@ -62,6 +62,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- Houses at an angle to the grid have straight walls and roofs instead of steps. Each is painted from its real outline, with windows that lean with the wall and a ridge along the house. The old town downloads about 1 MB more, once.
 - Screens on a phone held upright follow the guidelines of iOS and Android: buttons across the screen and close to the thumb, conversations and puzzles at the bottom edge, the backpack and the map on the whole screen, and larger things to touch.
 - One button on the title screen, "Wczytaj z pliku", opens both a saved game and an adventure. The game tells them apart. An unfinished adventure has its own button to go back to it.
 - Links for writing to us show an e-mail address once they are used, in place of leading to ruxgame.com. The address is not in the pages as plain text.

@@ -19,7 +19,13 @@ test('every city file is asked for by what is in it, so no old copy can be used'
   const files = await Promise.all(answers);
   const names = files.map(({ url }) => new URL(url).pathname.split('/').at(-1));
   expect(names).toEqual(
-    expect.arrayContaining(['old-town.json', 'tiles.png', 'sprites.png', 'sprites.json']),
+    expect.arrayContaining([
+      'old-town.json',
+      'old-town-houses.png',
+      'tiles.png',
+      'sprites.png',
+      'sprites.json',
+    ]),
   );
   for (const { url, hash } of files) {
     const version = new URL(url).searchParams.get('v') ?? '';
