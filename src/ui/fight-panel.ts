@@ -16,6 +16,8 @@ export interface FightPanel {
     readonly grapes: number;
     readonly canLure: boolean;
   }): void;
+  /** Hides everything but the messages until the hero has a toy. */
+  arm(ready: boolean): void;
   /** Shows the toy in the hero's hand on the round button. */
   hold(toy: ToyId): void;
   /** Adds the numbers to the life bar, or leaves the bar alone. */
@@ -87,6 +89,9 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
     }, messageTime(text));
   }
   return {
+    arm(ready) {
+      controls.hidden = !ready;
+    },
     hold(toy) {
       throwing.replaceChildren(
         createPicture(toyIcons[toy]),

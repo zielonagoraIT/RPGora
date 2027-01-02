@@ -59,9 +59,8 @@ describe('owned things', () => {
     expect(ownedItems({ hero, figures: set.slice(0, 4) })).toContain('winemaker-hat');
   });
 
-  it('say how to get them unless the hero starts with them', () => {
-    const silent = all.filter((id) => !howToGet(id));
-    expect(silent.sort()).toEqual(['boomerang', 'bubbles', 'darts']);
+  it('say how to get them', () => {
+    expect(all.filter((id) => !howToGet(id))).toEqual([]);
   });
 });
 

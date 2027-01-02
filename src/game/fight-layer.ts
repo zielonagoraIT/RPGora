@@ -20,7 +20,7 @@ import {
 import { canLure, FULL_ENERGY } from '../core/food';
 import type { Facing } from '../core/movement';
 import { SKETCH_SCALE } from '../core/sketch';
-import type { ToyId } from '../core/toys';
+import type { InHand, ToyId } from '../core/toys';
 import { TILE_SIZE } from '../core/viewport';
 import {
   createFightTextures,
@@ -52,7 +52,7 @@ export interface FightReport {
 
 export interface FightOptions {
   /** The toy the hero comes with. */
-  readonly toy?: ToyId | undefined;
+  readonly toy?: InHand | undefined;
   readonly powers?: HeroPowers;
   /** Called at the start and whenever the report changes. */
   readonly onFightChanged?: (report: FightReport) => void;

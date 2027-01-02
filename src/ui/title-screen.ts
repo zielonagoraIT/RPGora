@@ -1,5 +1,6 @@
 import { fileProblems, texts, type FileProblem } from '../content/pl';
 import type { Hero } from '../core/hero';
+import { usesTouch } from './controls';
 import { button, element, notice, showPanel } from './dom';
 import { filePicker } from './file-picker';
 import { createHeroPortrait } from './hero-portrait';
@@ -34,7 +35,7 @@ export function showTitleScreen(root: HTMLElement, options: TitleScreenOptions):
   } else {
     panel.append(
       element('p', { text: texts.status }),
-      element('p', { className: 'keys', text: texts.controls }),
+      element('p', { className: 'keys', text: texts.controls[usesTouch() ? 'touch' : 'keys'] }),
     );
   }
   if (onAdventure) actions.append(button(texts.adventure, onAdventure));

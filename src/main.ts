@@ -52,7 +52,7 @@ function start(): void {
 function createHero(): void {
   showHeroCreator(ui, {
     onDone: (hero, stats) => {
-      play({ hero, stats });
+      play({ hero, stats, guided: true });
     },
     onBack: openTitle,
   });

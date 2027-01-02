@@ -64,7 +64,7 @@ Fruit and vegetables work only when life is missing. Sweets make the hero run at
 
 A quest is a list of steps in `src/content`: places to visit in any order, then an optional puzzle. A step can also name `clues`, places that help with its puzzle: the arrow leads there first, but the puzzle can be solved without them. `src/core/quest.ts` works out the current step, where the player should go and which puzzle is waiting. The save keeps the ids of finished steps, so a step added to the end of a quest later is waiting for players who had finished the older version. A step added in the middle counts as finished for players who are past it (`catchUp`); when it takes points from other steps, take them only from later ones, so nobody loses a level. Never rename or remove a step id.
 
-All quests are open from the beginning and can be under way at the same time. They share one state, so ids of steps, places and puzzles must not repeat between them; a test checks it. `quests` in `src/content/story.ts` lists them, and `visitPlace` and `solvePuzzle` find the quest that a place or a puzzle belongs to. To add a quest, write its steps, places, goals and dialogues in a file of its own and join them there. No text may assume that another quest is finished without asking the state.
+All quests can be begun at any time and be under way at the same time. They share one state, so ids of steps, places and puzzles must not repeat between them; a test checks it. `quests` in `src/content/story.ts` lists them, and `visitPlace` and `solvePuzzle` find the quest that a place or a puzzle belongs to. To add a quest, write its steps, places, goals and dialogues in a file of its own and join them there. No text may assume that another quest is finished without asking the state.
 
 `src/core/puzzle.ts` knows three kinds of puzzle: pick one, mark all that apply, and type a number. Every puzzle has an easy version (ages 8 to 10) and a hard one (11 to 14). `src/ui/puzzle-panel.ts` can show any of them. A wrong answer costs nothing, and hints are free.
 
@@ -85,6 +85,16 @@ To change what residents say, edit the file of their quest. Claims about the rea
 `src/ui/adventure-screen.ts` opens the file, and shows its answers only after a warning. The address `graj.html#przygoda` leads to it, and so does the title screen, whose one file button takes saves and adventures: `isAdventureFile` in `src/core/adventure.ts` tells them apart. See [the decision](adr/0010-adventures-from-files.md).
 
 A teacher with a personal code can also turn an adventure into a link. `src/core/adventure-link.ts` packs and signs it, and opens it only when the key of that code is in `public/teacher-keys.json`, which `src/storage/teacher-keys.ts` asks for every time. `src/ui/adventure-link-screen.ts` makes links, and `tools/teacher-code.html`, which stays outside the website, makes new codes. See [how to give out a code](adr/0011-links-with-teacher-codes.md).
+
+## The first minutes
+
+A new game is saved with `guided: true`, and `src/content/beginning.ts` says what that changes. The hero starts a short walk away from the first quest, with no toy, and the screen shows only how to walk. Nobody bothers a hero who holds `'nothing'`, a rule of `src/core/combat.ts`. The first finished step brings the bubbles, the buttons and the scenes on the street. The other two toys that older heroes had from the start are won: one in a chest, one for the first help.
+
+Advice speaks of fingers or of keys. `usesTouch` in `src/ui/controls.ts` goes by what the player used last, because a tablet can have a keyboard, and before that by the question that shows the joystick. On tablets the lesson stands beside the joystick in larger letters.
+
+`missionsOnMap` in `src/content/missions.ts` shows the missions little by little, after a number of finished steps of any quests. It hides them but locks nothing: talking to somebody begins their mission as usual, and then it is on the map too.
+
+Saves without the mark are from before the lessons and have everything at once. So do adventures from files, and a player who presses "Znam już grę", which takes the mark away.
 
 ## Map and the way to a mission
 

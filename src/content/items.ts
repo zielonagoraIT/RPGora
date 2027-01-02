@@ -1,4 +1,5 @@
 import { splitFound } from '../core/finds';
+import { isReady } from './beginning';
 import type { AmuletId, HatId, ItemId, TrinketId } from '../core/gear';
 import type { SaveGame } from '../core/save';
 import type { ToyId } from '../core/toys';
@@ -14,7 +15,8 @@ import { chestKey, type CellarId } from './underground';
  * done what it takes.
  */
 type Source =
-  | 'start'
+  | { readonly hello: true; readonly hint: string }
+  | { readonly helped: number; readonly hint: string }
   | { readonly step: StepId; readonly hint: string }
   | { readonly chest: ChestId; readonly hint: string }
   | { readonly cellar: CellarId; readonly hint: string }
@@ -22,9 +24,9 @@ type Source =
   | { readonly figures: number };
 
 const sources: Record<ItemId, Source> = {
-  bubbles: 'start',
-  boomerang: 'start',
-  darts: 'start',
+  bubbles: { hello: true, hint: 'Dostaniesz je od pani Haliny przy ratuszu.' },
+  boomerang: { helped: 1, hint: 'Dostaniesz go za pierwszą pomoc komuś na ulicy.' },
+  darts: { chest: 'chest-market', hint: 'Leży w skrzynce przy rynku.' },
   disc: { step: 'witnesses', hint: 'Dostaniesz go od Olka, gdy ustalisz, o której stanął zegar.' },
   'postman-cap': {
     step: 'message',
@@ -55,6 +57,9 @@ const sources: Record<ItemId, Source> = {
   horseshoe: { cellar: 'levers', hint: 'Leży w ukrytym pokoju w piwnicy z dźwigniami.' },
 };
 
+/** A hero whose game began without lessons has had these from the start. */
+const FIRST_TOYS: readonly ItemId[] = ['bubbles', 'boomerang', 'darts'];
+
 /** Things found, without those from another version of the game. */
 const foundFigures = ({ figures: found = [] }: SaveGame): number =>
   splitFound(figures, found).found.length;
@@ -65,7 +70,9 @@ export function ownedItems(save: SaveGame): readonly ItemId[] {
   const opened = splitFound(chests, save.chests ?? []).found.map(({ id }) => id);
   return (Object.keys(sources) as ItemId[]).filter((id) => {
     const source = sources[id];
-    if (source === 'start') return true;
+    if (!save.guided && FIRST_TOYS.includes(id)) return true;
+    if ('hello' in source) return isReady(save);
+    if ('helped' in source) return (save.helped?.length ?? 0) >= source.helped;
     if ('postcards' in source) return cards >= source.postcards;
     if ('figures' in source) return foundFigures(save) >= source.figures;
     if ('cellar' in source) return save.underground?.includes(chestKey(source.cellar)) ?? false;
@@ -88,7 +95,6 @@ const figuresNeeded: Readonly<Record<number, string>> = {
 /** What to do to get a thing the hero does not have yet. */
 export function howToGet(id: ItemId): string {
   const source = sources[id];
-  if (source === 'start') return '';
   if ('hint' in source) return source.hint;
   if ('figures' in source) return figuresNeeded[source.figures] ?? '';
   return cardsNeeded[source.postcards] ?? '';

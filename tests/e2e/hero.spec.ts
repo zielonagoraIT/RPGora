@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { openBackpack, openGame, openHero } from './backpack';
-import { createHero, enterCity, playerPosition } from './city';
+import { createHero, enterCity, playerPosition, skipLesson } from './city';
 
 /** The hero as drawn on the page, for comparing one look with another. */
 function portrait(page: Page): Promise<string> {
@@ -121,6 +121,7 @@ test.describe('hero creation', () => {
     await page.getByRole('button', { name: 'Energia: dodaj punkt' }).click();
     await expect(points).toHaveText('Wszystkie punkty rozdane.');
     await page.getByRole('button', { name: 'Gotowe' }).click();
+    await skipLesson(page);
     const window = await openHero(page);
     await expect(window.getByRole('button', { name: 'Siła' })).toContainText('2 z 5');
   });
@@ -159,6 +160,7 @@ test.describe('saved game', () => {
   test('is offered again after the page is reopened', async ({ page }) => {
     await page.getByRole('button', { name: 'Nowa gra' }).click();
     await createHero(page, 'Łucja');
+    await skipLesson(page);
     await page.reload();
 
     await expect(page.getByText('Łucja')).toBeVisible();
@@ -204,6 +206,7 @@ test.describe('saved game', () => {
   test('moves to another browser through a file', async ({ page, browser }) => {
     await page.getByRole('button', { name: 'Nowa gra' }).click();
     await createHero(page, 'Łucja');
+    await skipLesson(page);
     const window = await openGame(page);
     await window.getByRole('button', { name: 'Zapis gry' }).click();
     const downloading = page.waitForEvent('download');

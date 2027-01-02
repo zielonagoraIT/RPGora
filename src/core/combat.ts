@@ -11,7 +11,7 @@ import {
   type Pantry,
 } from './food';
 import { directionsTowards, FACINGS, neighbour, step, type Facing } from './movement';
-import { FIRST_TOY, TOY_IDS, toyRules, toys, type ToyId } from './toys';
+import { FIRST_TOY, TOY_IDS, toyRules, toys, type InHand, type ToyId } from './toys';
 import { seenAt, standAt, walk, type Walker } from './walker';
 
 /*
@@ -178,8 +178,8 @@ export interface Fight {
   readonly heroSafe: number;
   /** Time without any opponent nearby, counted towards the next life point. */
   readonly calm: number;
-  /** The toy in the hero's hand. */
-  readonly toy: ToyId;
+  /** The toy in the hero's hand. Nobody bothers a hero who has nothing to answer with. */
+  readonly toy: InHand;
   /** Time left before each toy can be thrown. Kept apart, so changing toys never saves time. */
   readonly throwIn: Readonly<Record<ToyId, number>>;
   /** Throws since the last loading, for toys that need it. */
@@ -251,7 +251,7 @@ const forEveryToy = (value: (toy: ToyId) => number): Record<ToyId, number> =>
 
 export function createFight(
   posts: readonly OpponentPost[],
-  toy: ToyId = FIRST_TOY,
+  toy: InHand = FIRST_TOY,
   powers: HeroPowers = plainPowers,
   food: readonly FoodPost[] = [],
 ): Fight {
@@ -343,6 +343,7 @@ export function throwToy(
   hero: Position & { readonly facing: Facing },
 ): Fight {
   const { toy } = fight;
+  if (toy === 'nothing') return fight;
   const { range, pause, load, returns } = toyRules(toy);
   const stillFlying = returns && fight.shots.some(({ kind }) => kind === toy);
   if (fight.throwIn[toy] > 0 || stillFlying) return fight;
@@ -469,12 +470,13 @@ const touches = (shot: Shot, target: Position): boolean =>
   exactDistance(shot, target) <= HIT_DISTANCE;
 
 function moveOpponents(
-  { opponents, powers, pantry }: Fight,
+  { opponents, powers, pantry, toy }: Fight,
   map: WalkMap,
   hero: Position,
   delta: number,
 ): Opponent[] {
   const moved = [...opponents];
+  if (toy === 'nothing') return moved;
   opponents.forEach((opponent, index) => {
     const others = moved.filter((_, other) => other !== index).map(({ walker }) => walker.place);
     moved[index] = moveOpponent(opponent, others, map, hero, powers, pantry.lure, delta);

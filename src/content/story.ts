@@ -102,7 +102,7 @@ export type QuestId =
   'clock' | 'cellar' | 'pigeons' | 'fountain' | 'levers' | 'keys' | 'dark' | 'barrels' | 'treasure';
 
 /**
- * Every quest is open from the beginning, and all of them share one state in the save. Ids of
+ * Every quest can be begun at any time, and all of them share one state in the save. Ids of
  * steps, places and puzzles therefore never repeat between quests.
  */
 export const quests = [
@@ -200,6 +200,12 @@ export function goalOf(quest: QuestId, state: QuestState): string | undefined {
   const step = currentStep(stepsOf(quest), state);
   return step && goals[step.id];
 }
+
+/** Whether the hero has done anything in this quest. */
+export const hasBegun = (quest: QuestId, { done, visited }: QuestState): boolean =>
+  stepsOf(quest).some(
+    ({ id, visits }) => done.includes(id) || visits.some((place) => visited.includes(place)),
+  );
 
 /** Ids of the places this quest leads to now. One of them can be the phone. */
 export const targetIds = (quest: QuestId, state: QuestState): readonly string[] =>

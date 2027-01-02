@@ -2,6 +2,7 @@ import { findTexts } from '../content/finds';
 import { gameTexts } from '../content/pl';
 import type { Level } from '../core/puzzle';
 import type { Records } from '../core/records';
+import { usesTouch } from './controls';
 import { button, element } from './dom';
 import type { Info } from './game-window';
 
@@ -85,5 +86,6 @@ function about(
       },
     };
   }
-  return { text: gameTexts[topic] };
+  if (topic === 'truth') return { text: gameTexts.truth };
+  return { text: gameTexts[topic][usesTouch() ? 'touch' : 'keys'] };
 }
