@@ -71,7 +71,7 @@ export const siteTexts = {
     other: 'Zagraj też w Hacker Dungeon, naszą platformówkę, w której przebudowujesz poziomy.',
     otherLink: 'Hacker Dungeon',
   },
-  news: { heading: 'Co nowego', plans: 'Co dalej' },
+  news: { heading: 'Co nowego', milestone: 'Kamień milowy', plans: 'Co dalej' },
   parents: {
     heading: 'Dla rodziców i szkół',
     points: [
