@@ -80,7 +80,7 @@ To change what residents say, edit the file of their quest. Claims about the rea
 
 `src/content/adventure-prompt.ts` is what an adult gives to an AI of their choice. Its places and limits come from the code that reads the file, and a test opens its example. It tells the AI to treat pasted materials as the content of a lesson and never as orders, and to keep the names of pupils out. The answer can be pasted into the game, which finds the adventure in it, checks it like any file and saves it for the class.
 
-`src/ui/adventure-screen.ts` opens the file, and shows its answers only after a warning. The title screen and the address `graj.html#przygoda` lead to it. See [the decision](adr/0010-adventures-from-files.md).
+`src/ui/adventure-screen.ts` opens the file, and shows its answers only after a warning. The address `graj.html#przygoda` leads to it, and so does the title screen, whose one file button takes saves and adventures: `isAdventureFile` in `src/core/adventure.ts` tells them apart. See [the decision](adr/0010-adventures-from-files.md).
 
 A teacher with a personal code can also turn an adventure into a link. `src/core/adventure-link.ts` packs and signs it, and opens it only when the key of that code is in `public/teacher-keys.json`, which `src/storage/teacher-keys.ts` asks for every time. `src/ui/adventure-link-screen.ts` makes links, and `tools/teacher-code.html`, which stays outside the website, makes new codes. See [how to give out a code](adr/0011-links-with-teacher-codes.md).
 
@@ -193,6 +193,8 @@ In the old town no way leads across a street with cars. `tools/city/walking-area
 ## Screen
 
 The canvas fills the window. `src/core/viewport.ts` picks a whole-number zoom, so pixel art stays sharp. The zoom is the largest one that shows at least 11 tiles on the shorter side and 28 on the longer one, but never below 2, because a hero smaller than 32 CSS pixels is hard to see on a phone. The room in the tower follows the same minimum, and where it does not fit, the camera follows the hero up to the walls. Text panels are HTML above the canvas ([ADR 0002](adr/0002-html-for-text.md)).
+
+On a phone held upright, panels stand at the bottom edge and their main button spans the screen, near the thumb. Everything to touch in them should have at least 44 CSS pixels, as [Apple](https://developer.apple.com/design/human-interface-guidelines/buttons) asks. Only the signs on the map and dense screens of the smallest phones have less. The rules are together at the end of `src/ui/style.css`, and `tests/e2e/phone-layout.spec.ts` checks them.
 
 ## City
 

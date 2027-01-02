@@ -68,6 +68,7 @@ interface StepOptions {
 function stepForm({ step, content, onNext, onBack }: StepOptions) {
   const form = element('form', { className: 'panel creator' });
   form.noValidate = true;
+  form.dataset.step = String(step);
   const heading = element('h2', { text: creatorTexts.headings[step - 1] ?? '' });
   // Takes the focus on screens without a field, so a screen reader says where the player is.
   heading.tabIndex = -1;
