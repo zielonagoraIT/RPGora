@@ -198,7 +198,7 @@ export const schoolsPage = {
   pair: {
     heading: 'Jedna zagadka, dwa telefony',
     text: 'W parze każde dziecko widzi inne wskazówki. Żeby znaleźć odpowiedź, muszą ze sobą porozmawiać.',
-    label: 'Przykład: ułamki, klasa 5',
+    label: 'Przykład',
     /** tools/site/pictures.ts plays this puzzle to make the two pictures. */
     title: 'Sok na piknik',
     question: 'Ile butelek soku trzeba kupić na piknik?',
