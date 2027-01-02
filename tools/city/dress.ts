@@ -11,6 +11,7 @@ import {
   type Wall,
   type WallPart,
 } from './tileset.ts';
+import type { Access } from './walking-area.ts';
 
 /** Walls take at most this share of a building, so it still looks like one from above. */
 const LARGEST_WALL_SHARE = 0.67;
@@ -62,8 +63,15 @@ export interface Layers {
   readonly edges: string[];
 }
 
-/** Turns the plan into tiles: which picture lies on each square metre. */
-export function dressCity(plan: CityPlan, tiles: Tileset): Layers {
+/**
+ * Turns the plan into tiles: which picture lies on each square metre. A low fence stands where
+ * closed ground meets the part that is open to the hero.
+ */
+export function dressCity(
+  plan: CityPlan,
+  tiles: Tileset,
+  access: readonly (readonly Access[])[] = [],
+): Layers {
   const { region, terrain, buildingAt } = plan;
   const height = terrain.length;
   const width = terrain[0]?.length ?? 0;
@@ -93,6 +101,10 @@ export function dressCity(plan: CityPlan, tiles: Tileset): Layers {
       flowers: 'grass',
       water: 'shore',
     };
+    if (access[y]?.[x] === 'closed') {
+      const fence = sides((nx, ny) => access[ny]?.[nx] === 'open', x, y);
+      if (fence) return edge('fence', fence);
+    }
     const style = kind && bordered[kind];
     if (!style) return -1;
     return edge(

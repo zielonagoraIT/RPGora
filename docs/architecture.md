@@ -178,6 +178,8 @@ There are two ways to go faster. The skateboard button calls `ride`, and `riding
 
 The bus joins the stops in `src/content/bus.ts`, also between districts.
 
+In the old town no way leads across a street with cars. `tools/city/walking-area.ts` holds the outline of the open part, and the builder puts a railing along its edge and along every road. Ground behind a railing is blocked in the map file, so the game needs no rules for it, and a save made there goes on from the market square. See [ADR 0012](adr/0012-pedestrian-old-town.md).
+
 ## Districts
 
 `src/content/districts.ts` lists the parts of the city. Each has a map file of its own, and all of them share one grid of positions, so a saved position also says which map to load. `goTo` in `src/play.ts` moves the hero within a district or starts `CityScene` again with the map of another one. Opponents, food and residents of all districts are in the same lists, and the scene takes those that stand on its map.

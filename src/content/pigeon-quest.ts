@@ -4,7 +4,7 @@ import { currentStep, targets, type QuestState, type QuestStep } from '../core/q
 import type { Dialogue, Resident } from './clock-quest';
 
 /**
- * The third quest, "Gołębie kontra precle", on the wide promenade by the Bacchus monument. Pan
+ * The third quest, "Gołębie kontra precle", where the promenade begins. Pan
  * Bruno, his stall and the flocks are invented, see docs/facts.md. Chasing real birds would be
  * wrong, so the quest ends with what really works: no crumbs, no pigeons.
  */
@@ -31,8 +31,8 @@ export const baker: Resident = {
   name: 'Pan Bruno, precelkarz',
   shortName: 'Pan Bruno',
   action: 'Porozmawiaj z panem Brunem',
-  x: 110,
-  y: -173,
+  x: 11,
+  y: -95,
   look: {
     skin: 'peach',
     hairStyle: 'short',
@@ -43,7 +43,7 @@ export const baker: Resident = {
 };
 
 /** Where the hero gets up after a lost fight with a flock: the start of the district is far away. */
-export const restByStall = { x: 113, y: -171 } as const;
+export const restByStall = { x: 14, y: -93 } as const;
 
 export interface Flock {
   readonly id: string;
@@ -57,38 +57,38 @@ export interface Flock {
 export const flocks: readonly Flock[] = [
   {
     id: 'flock-monument',
-    shortName: 'Stadko przy pomniku',
-    ...{ x: 97, y: -176 },
+    shortName: 'Stadko na deptaku',
+    ...{ x: 12, y: -76 },
     posts: [
-      { kind: 'pigeon', x: 96, y: -176 },
-      { kind: 'pigeon', x: 98, y: -175 },
+      { kind: 'pigeon', x: 11, y: -76 },
+      { kind: 'pigeon', x: 13, y: -75 },
     ],
   },
   {
     id: 'flock-theatre',
-    shortName: 'Stadko koło teatru',
-    ...{ x: 99, y: -199 },
+    shortName: 'Stadko przy parasolach',
+    ...{ x: 27, y: -119 },
     posts: [
-      { kind: 'pigeon', x: 97, y: -198 },
-      { kind: 'pigeon', x: 99, y: -199 },
-      { kind: 'pigeon', x: 101, y: -198 },
+      { kind: 'pigeon', x: 25, y: -118 },
+      { kind: 'pigeon', x: 27, y: -119 },
+      { kind: 'pigeon', x: 29, y: -120 },
     ],
   },
   {
     id: 'flock-lane',
-    shortName: 'Stadko przy ławce',
-    ...{ x: 129, y: -162 },
+    shortName: 'Stadko koło kościoła',
+    ...{ x: -12, y: -112 },
     posts: [
-      { kind: 'pigeon', x: 127, y: -162 },
-      { kind: 'pigeon', x: 129, y: -163 },
-      { kind: 'pigeon', x: 131, y: -161 },
+      { kind: 'pigeon', x: -14, y: -112 },
+      { kind: 'pigeon', x: -12, y: -113 },
+      { kind: 'pigeon', x: -10, y: -111 },
     ],
   },
   {
     id: 'flock-chief',
     shortName: 'Gruchacz',
-    ...{ x: 104, y: -183 },
-    posts: [{ kind: 'pigeon-chief', x: 104, y: -183 }],
+    ...{ x: 5, y: -112 },
+    posts: [{ kind: 'pigeon-chief', x: 5, y: -112 }],
   },
 ];
 
@@ -107,7 +107,7 @@ export const flockTexts = {
 } as const;
 
 export const pigeonGoals: Record<PigeonStepId, string> = {
-  'pigeons-meet': 'Gołębie kradną precle! Porozmawiaj z panem Brunem przy pomniku Bachusa.',
+  'pigeons-meet': 'Gołębie kradną precle! Porozmawiaj z panem Brunem na deptaku.',
   'pigeons-flocks': 'Przegoń trzy stadka gołębi zabawkami.',
   'pigeons-chief': 'Przyleciał szef gołębi! Przegoń Gruchacza.',
   'pigeons-ending': 'Gołębie odleciały. Wróć do pana Bruna.',
@@ -124,16 +124,16 @@ export const pigeonPuzzles: Record<PigeonPuzzleId, Record<Level, Puzzle>> = {
       question:
         'Trzy stadka właśnie odleciały razem. Po ilu minutach znowu przylecą wszystkie naraz?',
       notes: [
-        'Stadko spod pomnika przylatuje co 3 minuty.',
-        'Stadko spod teatru przylatuje co 4 minuty.',
-        'Stadko spod ławki przylatuje co 6 minut.',
+        'Stadko z deptaka przylatuje co 3 minuty.',
+        'Stadko spod parasoli przylatuje co 4 minuty.',
+        'Stadko spod kościoła przylatuje co 6 minut.',
       ],
       label: 'Liczba minut',
       answer: '12',
       hints: [
-        'Wypisz, kiedy przylatuje stadko spod pomnika: 3, 6, 9…',
-        'Teraz stadko spod teatru: 4, 8… Szukaj liczby, która jest na każdej liście.',
-        'Stadko spod ławki przylatuje po 6 i po 12 minutach. Która z tych liczb pasuje do reszty?',
+        'Wypisz, kiedy przylatuje stadko z deptaka: 3, 6, 9…',
+        'Teraz stadko spod parasoli: 4, 8… Szukaj liczby, która jest na każdej liście.',
+        'Stadko spod kościoła przylatuje po 6 i po 12 minutach. Która z tych liczb pasuje do reszty?',
       ],
       explanation: [
         'Liczba 12 dzieli się bez reszty przez 3, 4 i 6. To najmniejsza taka liczba.',
@@ -146,9 +146,9 @@ export const pigeonPuzzles: Record<PigeonPuzzleId, Record<Level, Puzzle>> = {
       question: 'O której godzinie wszystkie trzy stadka znowu przylecą naraz?',
       notes: [
         'Ostatnio przyleciały razem o 11:45.',
-        'Stadko spod pomnika przylatuje co 4 minuty.',
-        'Stadko spod teatru przylatuje co 6 minut.',
-        'Stadko spod ławki przylatuje co 9 minut.',
+        'Stadko z deptaka przylatuje co 4 minuty.',
+        'Stadko spod parasoli przylatuje co 6 minut.',
+        'Stadko spod kościoła przylatuje co 9 minut.',
       ],
       label: 'Godzina',
       answer: '12:21',
@@ -224,7 +224,7 @@ function brunoSays(step: PigeonStepId | undefined, heroName: string): readonly s
       ];
     case 'pigeons-flocks':
       return [
-        'Jedno stadko siedzi przy pomniku, drugie koło teatru, a trzecie przy ławce na wschód stąd.',
+        'Jedno stadko siedzi na środku deptaka, drugie przy parasolach, a trzecie koło kościoła.',
         'Celuj w nie zabawkami, aż odlecą. Gdy zrobi się gorąco, odpoczniesz przy moim straganie.',
       ];
     case 'pigeons-chief':
