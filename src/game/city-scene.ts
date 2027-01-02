@@ -312,8 +312,8 @@ export class CityScene extends Phaser.Scene {
     const { left, top, layers } = this.map;
     for (const [data, picture] of [
       [layers.ground, TILES],
-      [layers.houses, this.housesKey],
       [layers.buildings, TILES],
+      [layers.houses, this.housesKey],
       [layers.edges, TILES],
     ] as const) {
       const tilemap = this.make.tilemap({ data, tileWidth: TILE_SIZE, tileHeight: TILE_SIZE });

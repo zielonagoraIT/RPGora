@@ -18,8 +18,8 @@ export function drawOverview(
   const picture = new Pixels(city.width, city.height);
   for (const [rows, source] of [
     [city.layers.ground, tiles],
-    [city.layers.houses, houses],
     [city.layers.buildings, tiles],
+    [city.layers.houses, houses],
     [city.layers.edges, tiles],
   ] as const) {
     const colours = new Map<number, Colour>();

@@ -64,10 +64,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 ### Changed
 
 - Wine Hill ends where its park ends. Railings close the streets around it, as in the old town, and a game saved behind them goes on from the bus stop.
-- The page for schools is much shorter: what the class gets, two phones with different clues, three steps and ready quests, with pictures taken from the game by `npm run site:pictures`.
 - Houses at an angle to the grid have straight walls and roofs instead of steps. Each is painted from its real outline, with windows that lean with the wall and a ridge along the house. The old town downloads about 1 MB more, once.
-- The town hall looks like the real one: straight cream walls with three round windows under a low triangle, flower boxes and creepers, a red tiled roof, and a slender tower with an open helmet. The clock still shows three.
 - The old town is smaller: the pedestrian zone with its landmarks. Railings close every street with cars, so no mission needs crossing one, and the map fades what lies behind them. Pan Bruno with his flocks, Pani Róża and Pan Leon have moved close to the market square. A game saved on a closed street goes on from the market square with everything kept.
+- The page for schools is much shorter: what the class gets, two phones with different clues, three steps and ready quests, with pictures taken from the game by `npm run site:pictures`.
+- The town hall looks like the real one: straight cream walls with three round windows under a low triangle, flower boxes and creepers, a red tiled roof, and a slender tower with an open helmet. The clock still shows three.
 - The news on the home page are three short sentences about the biggest things to play. Small improvements stay in this file.
 - The board by the Baths Tower is easier to find. The arrow leads to it before the door, the door tells whoever has missed it to look around, and the postcard of the tower mentions it.
 - The first quest tells its story anew. The stopped clock was right all along: it stopped at 3:00, as its hands show, and the witnesses confirm it. A new puzzle then asks who ran out of the town hall at that moment. Players who are already past this place go on from where they were.

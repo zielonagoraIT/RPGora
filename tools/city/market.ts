@@ -17,8 +17,8 @@ export function drawMarket(
 
   for (const [rows, source] of [
     [layers.ground, tiles],
-    [layers.houses, houses],
     [layers.buildings, tiles],
+    [layers.houses, houses],
     [layers.edges, tiles],
   ] as const) {
     for (let y = 0; y < height; y += 1) {

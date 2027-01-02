@@ -133,9 +133,8 @@ export function dressCity(
     const cells = Array.from({ length: width }, (_, x) => {
       const id = idAt(x, y);
       const house = houses.at(x, y);
-      const painted = tiles.pictureAt(x + region.left, y + region.top);
-      // A painted wall may reach a part of a metre further than the building, but not over others.
-      const picture = painted && [0, painted.building].includes(id) ? painted : undefined;
+      // Houses lie over painted buildings, so where the two meet no ground shows between them.
+      const picture = tiles.pictureAt(x + region.left, y + region.top);
       const isHidden = house?.open === false || picture?.open === false;
       const [groundX, groundY] = id ? beside(x, y) : [x, y];
       return {
