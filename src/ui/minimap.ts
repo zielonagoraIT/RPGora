@@ -96,5 +96,5 @@ function drawArrow(): SVGSVGElement {
   return svg;
 }
 
-/** Drawn by tools/city, one pixel for each tile. */
+/** Drawn by tools/city. */
 export const overviewOf = (district: string): string => cityFile(`${district}-overview.png`);

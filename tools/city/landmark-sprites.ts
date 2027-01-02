@@ -69,7 +69,7 @@ function cross(brush: Brush, cx: number, top: number, bottom: number): void {
 }
 
 /** A moulding that sticks out of a wall and throws a shadow on it. */
-function ledge(brush: Brush, x: number, y: number, width: number, height = 3): void {
+export function ledge(brush: Brush, x: number, y: number, width: number, height = 3): void {
   brush.glaze(x, y + height, width, 2.5, SHADOW, 0.28);
   brush.rect(x, y, width, 1, STONE).rect(x, y + 1, width, height - 1, paintOf('#e6d8c2'));
   brush.rect(x, y + height - 0.5, width, 0.5, STONE_SHADE);
@@ -219,7 +219,7 @@ function townHallTower(): Brush {
 }
 
 /** Old hand-made bricks. Some are burnt darker, and the mortar is worn. */
-function bricks(brush: Brush, [left, top, right, bottom]: Box, hex: string): void {
+export function bricks(brush: Brush, [left, top, right, bottom]: Box, hex: string): void {
   brush.fill([left, top, right, bottom], (x, y, mixing) => {
     const row = Math.floor((y - top) / 2.5);
     const along = x - left + (row % 2) * 2.5;

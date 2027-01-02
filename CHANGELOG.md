@@ -65,6 +65,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 ### Changed
 
 - Tabs in the backpack: toys, hats, amulets and things for the pocket are apart, with larger pictures. Touching a place on the hero opens its tab.
+- Postcards and the map of the city have twice as many pixels each way. The picture of the old town on the map is a smaller file all the same.
 - The cellars and the tower have new walls, floors, barrels, gates, levers, lamps and a ghost, with twice as many pixels each way.
 - The towers, the theatre, the philharmonic, the palm house, the bus, its stops, the fountain and Bacchus have twice as many pixels each way, with bricks, windows, doors and metal roofs.
 - Opponents, toys, food, little figures, chests, sports cards and everything in the backpack are drawn in twice as much detail.

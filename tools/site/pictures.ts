@@ -1,10 +1,12 @@
 import { mkdirSync } from 'node:fs';
 import { chromium, type Browser, type Page } from '@playwright/test';
 import { createServer } from 'vite';
+import type { Sketch } from '../../src/core/sketch';
+import { Pixels } from '../city/pixels.ts';
 
 /**
- * Plays the game and takes the pictures for the pages for parents and schools, so they can be made
- * again whenever the game looks different. Run with `npm run site:pictures`.
+ * Plays the game and takes the pictures for the pages, so they can be made again whenever the game
+ * looks different. Run with `npm run site:pictures`.
  */
 
 const OUT = 'public/site';
@@ -84,11 +86,13 @@ async function goTo(page: Page, save: string, x: number, y: number): Promise<voi
   await page.getByRole('button', { name: 'Graj dalej' }).click();
 }
 
-/** The panel with the task would cover the buildings. */
-const hideTask = (page: Page): Promise<void> =>
-  page.getByRole('region', { name: 'Zadanie' }).evaluate((panel) => {
-    panel.style.visibility = 'hidden';
+/** The panel with the task and the news from the backpack would cover the buildings. */
+async function hideTask(page: Page): Promise<void> {
+  await page.getByRole('region', { name: 'Zadanie' }).waitFor();
+  await page.addStyleTag({
+    content: '[aria-label="Zadanie"], [role="status"] { visibility: hidden !important; }',
   });
+}
 
 /** Begins the adventure and puts the hero beside Pola. */
 async function meetPola(browser: Browser, role: string, size: Size): Promise<Page> {
@@ -118,10 +122,83 @@ async function startGame(page: Page): Promise<void> {
   await page.locator('#game[data-player="2,33"]').waitFor();
 }
 
+/** The cellar with keys as the hero finds it, without anything of the game around it. */
+async function drawCellarPicture(): Promise<void> {
+  const load = (path: string) => server.ssrLoadModule(`/src/${path}.ts`);
+  const { keyCellar } = (await load(
+    'content/key-cellar',
+  )) as typeof import('../../src/content/key-cellar');
+  const { arrivalAt, drawCellar } = (await load(
+    'core/underground',
+  )) as typeof import('../../src/core/underground');
+  const { readRoom } = (await load('core/room')) as typeof import('../../src/core/room');
+  const { baseArt, versionAt } = (await load(
+    'core/room-art',
+  )) as typeof import('../../src/core/room-art');
+  const { standingArt } = (await load(
+    'core/room-things-art',
+  )) as typeof import('../../src/core/room-things-art');
+  const { fighterArt } = (await load(
+    'core/fighter-art',
+  )) as typeof import('../../src/core/fighter-art');
+  const { foodArt } = (await load('core/food-art')) as typeof import('../../src/core/food-art');
+  const { paintSketch } = (await load('core/sketch')) as typeof import('../../src/core/sketch');
+  const { drawHero, HERO_FRAME_SIZE } = (await load(
+    'core/hero-sprite',
+  )) as typeof import('../../src/core/hero-sprite');
+  const { toLook } = (await load('core/hero')) as typeof import('../../src/core/hero');
+
+  const TILE = 32;
+  const room = readRoom(drawCellar(keyCellar, 'easy', []));
+  const board = new Pixels(room.width * TILE, room.height * TILE);
+  const put = (art: Sketch | undefined, x: number, y: number): void => {
+    if (!art) return;
+    const { pixels, width, height } = paintSketch(art);
+    const picture = new Pixels(width, height, new Uint8Array(pixels));
+    board.draw(picture, (x + 0.5) * TILE - width / 2, (y + 1) * TILE - height);
+  };
+  room.tiles.forEach((row, y) => {
+    row.forEach((tile, x) => {
+      if (tile !== 'nothing') put(baseArt(tile, 'clay', versionAt(x, y)), x, y);
+    });
+  });
+  room.tiles.forEach((row, y) => {
+    row.forEach((tile, x) => {
+      put(standingArt[tile], x, y);
+    });
+  });
+  for (const { kind, x, y } of keyCellar.food) put(foodArt[kind], x, y);
+  for (const { kind, x, y } of keyCellar.opponents) put(fighterArt[kind][0]?.[0], x, y);
+  const look = toLook({ skin: 'cocoa', hairStyle: 'long', hairColour: 'pink', top: 'yellow' });
+  const hero = drawHero(look, 'down', 0, { shadow: true });
+  const { x, y } = arrivalAt(keyCellar, 'E');
+  board.draw(
+    new Pixels(HERO_FRAME_SIZE, HERO_FRAME_SIZE, new Uint8Array(hero)),
+    // One step aside, or the red key would be hidden.
+    (x - 0.5) * TILE - HERO_FRAME_SIZE / 2,
+    (y + 1) * TILE - HERO_FRAME_SIZE,
+  );
+  board.saveSmall(`${OUT}/cellar.png`);
+}
+
+/** What people see when somebody sends them a link: the top of the home page. */
+async function takeSharingPicture(browser: Browser): Promise<void> {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 760 } });
+  await page.goto('http://localhost:4180/');
+  await page.addStyleTag({
+    content: '.top, .throwing, #play-note { display: none !important; }',
+  });
+  await page.waitForTimeout(500);
+  const clip = { x: 0, y: 0, width: 1200, height: 630 };
+  await page.screenshot({ path: `${OUT}/og.png`, clip });
+}
+
 mkdirSync(OUT, { recursive: true });
+await drawCellarPicture();
 const executablePath = process.env.CHROMIUM_PATH;
 const browser = await chromium.launch(executablePath ? { executablePath } : {});
 try {
+  await takeSharingPicture(browser);
   const wide = await meetPola(browser, 'Gram solo', { width: 900, height: 720, touch: false });
   await hideTask(wide);
   await wide.screenshot({ path: `${OUT}/lesson.png` });
