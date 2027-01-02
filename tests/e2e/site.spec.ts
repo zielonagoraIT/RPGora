@@ -60,8 +60,8 @@ test('parents find their page', async ({ page }) => {
   const problems = problemsOf(page);
   await page.goto('/');
   await page.getByRole('banner').getByRole('link', { name: 'Dla rodziców' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Co warto wiedzieć');
-  await expect(page.getByRole('heading', { name: 'Co dzieje się z danymi' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('bez reklam');
+  await expect(page.getByRole('heading', { name: 'Bez opłat, kont i czatu' })).toBeVisible();
   expect(await spill(page)).toBeLessThanOrEqual(0);
   expect(problems).toEqual([]);
 });

@@ -27,7 +27,7 @@ Never show plans as finished. Pages elsewhere, such as the one on ruxgame.com, s
 
 The address `graj.html#start` skips the title screen. It opens the saved game, or the hero creator when there is none.
 
-The pictures of the game on the page for schools come from the game too: `npm run site:pictures` plays the example from `schoolsPage.pair` and saves them in `public/site`. Run it when that example or the look of the game around the town hall changes.
+The pictures of the game on the pages for parents and schools come from the game too: `npm run site:pictures` plays it, with the example from `schoolsPage.pair`, and saves them in `public/site`. Run it when that example or the look of the game around the town hall changes. `src/site/sections.ts` holds the parts that both pages share.
 
 ## The address to write to us
 
