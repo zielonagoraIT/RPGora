@@ -17,6 +17,7 @@ const file: CityFile = {
   ground: ['4x3', '4 5 4'],
   buildings: ['-1x3', '-1 7 -1'],
   edges: ['-1x3', '-1x3'],
+  houses: ['-1x3', '-1x3'],
   blocked: ['0x3', '0 1 0'],
   props: [],
 };

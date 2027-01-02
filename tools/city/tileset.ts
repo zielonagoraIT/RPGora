@@ -327,12 +327,23 @@ function cutPicture(
   }
 }
 
+/** One tile out of a picture with many, by its number. */
+export function tileOf(picture: Pixels, number: number): Pixels {
+  const columns = picture.width / TILE;
+  const [column, row] = [number % columns, Math.floor(number / columns)];
+  return picture.crop(column * TILE, row * TILE, TILE, TILE);
+}
+
 export interface Tileset {
   readonly image: Pixels;
   /** The number of a tile, by name. An unknown name is a mistake in the builder, so it throws. */
   readonly number: (name: string) => number;
   /** What a painted building shows at a place given in metres from the anchor. */
   readonly pictureAt: (x: number, y: number) => PictureTile | undefined;
+  /** The OpenStreetMap ids of painted buildings. */
+  readonly painted: ReadonlySet<number>;
+  /** The drawing of a tile, by name. */
+  readonly picture: (name: string) => Pixels;
 }
 
 export function drawTileset(sheet: Pixels, painted: readonly CityPicture[]): Tileset {
@@ -364,6 +375,12 @@ export function drawTileset(sheet: Pixels, painted: readonly CityPicture[]): Til
   return {
     image,
     pictureAt: (x, y) => pictures.get(`${String(x)},${String(y)}`),
+    painted: new Set(painted.map(({ building }) => building)),
+    picture: (name) => {
+      const tile = tiles.get(name);
+      if (!tile) throw new Error(`There is no tile called ${name}`);
+      return tile;
+    },
     number: (name) => {
       const number = numbers.get(name);
       if (number === undefined) throw new Error(`There is no tile called ${name}`);

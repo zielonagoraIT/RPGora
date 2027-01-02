@@ -59,6 +59,7 @@ describe('storeys of a building', () => {
     maxX: x + 10,
     minY: y,
     maxY: y + 10,
+    rings: [],
   });
 
   it('are at most three in the centre', () => {

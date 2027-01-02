@@ -14,6 +14,8 @@ export interface Building {
   readonly minY: number;
   readonly maxX: number;
   readonly maxY: number;
+  /** The real outline in metres from the region corner, with any courtyards. */
+  readonly rings: readonly (readonly Position[])[];
 }
 
 export interface Spot extends Position {
@@ -27,6 +29,8 @@ export interface CityPlan {
   /** The OpenStreetMap id of the building on each tile, or 0. */
   readonly buildingAt: number[][];
   readonly buildings: ReadonlyMap<number, Building>;
+  /** The middle of every way through a building, in metres from the region corner. */
+  readonly passages: readonly (readonly Position[])[];
   readonly spots: readonly Spot[];
 }
 
@@ -179,7 +183,10 @@ export function planCity(elements: readonly OsmElement[], region: Region): CityP
     if (tags.natural === 'water' || tags.amenity === 'fountain') fillPolygon(rings, paint('water'));
   }
 
+  const fromCorner = (line: readonly Position[]) =>
+    line.map(({ x, y }) => ({ x: x - left, y: y - top }));
   const buildings = new Map<number, Building>();
+  const passages: Position[][] = [];
   for (const { id, tags, rings } of shapes) {
     // A roof on posts covers a bus stop or a stall, and one can walk under it.
     if (!tags.building || tags.building === 'roof') continue;
@@ -203,12 +210,14 @@ export function planCity(elements: readonly OsmElement[], region: Region): CityP
       minY: Math.min(...ys),
       maxX: Math.max(...xs),
       maxY: Math.max(...ys),
+      rings: rings.map(fromCorner),
     });
   }
   // Passages through buildings: the ground floor is open, so the walker gets a gap in the wall.
   for (const { tags, rings } of shapes) {
     if (!tags.highway || !tags.tunnel) continue;
     for (const line of rings) {
+      passages.push(fromCorner(line));
       strokeLine(
         line,
         3,
@@ -239,5 +248,5 @@ export function planCity(elements: readonly OsmElement[], region: Region): CityP
       }
     })(Math.floor(x), Math.floor(y));
   }
-  return { region, terrain, buildingAt, buildings, spots };
+  return { region, terrain, buildingAt, buildings, passages, spots };
 }
