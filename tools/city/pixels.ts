@@ -48,8 +48,8 @@ export class Pixels {
     writeFileSync(path, PNG.sync.write(png));
   }
 
-  /** The same picture in a file several times smaller, for at most 256 colours. */
-  saveWithPalette(path: string): void {
+  /** The same picture in a file several times smaller, as long as it has at most 256 colours. */
+  saveSmall(path: string): void {
     const { width, height, data } = this;
     const numbers = new Map<number, number>();
     const rows = Buffer.alloc((width + 1) * height);
@@ -61,7 +61,10 @@ export class Pixels {
       // Every row begins with a 0, which says that its pixels are written as they are.
       rows[at + Math.floor(at / width) + 1] = number;
     }
-    if (numbers.size > 256) throw new Error(`${path} has ${String(numbers.size)} colours`);
+    if (numbers.size > 256) {
+      this.save(path);
+      return;
+    }
     const colours = [...numbers.keys()];
     const header = Buffer.alloc(13);
     header.writeUInt32BE(width, 0);

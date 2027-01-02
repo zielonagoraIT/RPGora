@@ -118,6 +118,26 @@ export class Brush {
     return this.fill([left / DETAIL, top / DETAIL, right / DETAIL, bottom / DETAIL], () => colour);
   }
 
+  /** Tints what is already there, for shadows on walls. */
+  glaze(x: number, y: number, width: number, height: number, colour: Paint, share: number): this {
+    return this.fill([x, y, x + width, y + height], (px, py) => {
+      const at = (Math.floor(py * DETAIL) * this.width + Math.floor(px * DETAIL)) * 4;
+      const [r = 0, g = 0, b = 0, a = 0] = this.pixels.subarray(at, at + 4);
+      return a ? mix([r, g, b], colour, share) : undefined;
+    });
+  }
+
+  /** Copies another drawing with its upper left corner here. Its empty pixels change nothing. */
+  paste(source: Brush, left: number, top: number): this {
+    const corner = [left, top, left + source.width / DETAIL, top + source.height / DETAIL] as const;
+    return this.fill(corner, (x, y) => {
+      const [column, row] = [Math.floor((x - left) * DETAIL), Math.floor((y - top) * DETAIL)];
+      const at = (row * source.width + column) * 4;
+      const [r = 0, g = 0, b = 0, a = 0] = source.pixels.subarray(at, at + 4);
+      return a ? [r, g, b] : undefined;
+    });
+  }
+
   /** A flat oval. */
   disc(cx: number, cy: number, rx: number, ry: number, colour: Paint): this {
     return this.fill([cx - rx, cy - ry, cx + rx, cy + ry], (x, y) =>

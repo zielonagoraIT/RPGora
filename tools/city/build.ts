@@ -1,5 +1,5 @@
 /** Builds everything in public/city from data/osm and art. Run it with `npm run city:build`. */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { encodeRow, type CityFile, type Prop } from '../../src/core/city-map.ts';
 import { oldTown, wineHill, type District, type DistrictId } from '../../src/content/districts.ts';
 import { isInside, type Region } from '../../src/core/districts.ts';
@@ -14,7 +14,7 @@ import { planCity, type CityPlan, type Spot, type Terrain } from './plan.ts';
 import { drawPostcards } from './postcards.ts';
 import { drawSprites, type Frame } from './sprites.ts';
 import { cellarSign } from './street-things.ts';
-import { drawTileset, roofTile } from './tileset.ts';
+import { drawTileset } from './tileset.ts';
 import { drawTownHall } from './town-hall.ts';
 import { closeMap, insideOf, WALKING_AREAS } from './walking-area.ts';
 
@@ -92,8 +92,8 @@ function placeProps(plan: CityPlan, houses: Houses): { props: Prop[]; blocked: n
 
 export interface CityFiles {
   readonly maps: Readonly<Record<DistrictId, CityFile>>;
-  /** The houses of each district, cut into tiles. */
-  readonly houses: Readonly<Record<DistrictId, Pixels>>;
+  /** The houses of each district, cut into pieces. */
+  readonly houses: Readonly<Record<DistrictId, Houses['pieces']>>;
   /** Each district from far above. */
   readonly overviews: Readonly<Record<DistrictId, Pixels>>;
   readonly tiles: Pixels;
@@ -110,9 +110,10 @@ const walkingAreaOf = (id: DistrictId, region: Region) => insideOf(WALKING_AREAS
 
 export function buildCity(): CityFiles {
   const sheet = Pixels.load('art/kenney/rpg-urban-pack.png');
-  const tileset = drawTileset(sheet, [drawTownHall(roofTile(sheet, 'orange', 'light'))]);
+  const tileset = drawTileset(sheet);
   const sheetOfSprites = drawSprites();
   const { image, frames } = sheetOfSprites;
+  const townHall = drawTownHall();
   const buildMap = ({
     id,
     start,
@@ -120,14 +121,14 @@ export function buildCity(): CityFiles {
     top,
     width,
     height,
-  }: District): { readonly map: CityFile; readonly houses: Pixels } => {
+  }: District): { readonly map: CityFile; readonly houses: Houses } => {
     const region = { left, top, width, height };
     const { elements } = JSON.parse(readFileSync(`data/osm/${id}.json`, 'utf8')) as {
       elements: OsmElement[];
     };
     const walkingArea = walkingAreaOf(id, region);
     const plan = planCity(elements, region, walkingArea);
-    const houses = drawHouses(plan, tileset);
+    const houses = drawHouses(plan, [townHall]);
     const { props, blocked } = placeProps(plan, houses);
     const access = closeMap(plan, blocked, walkingArea, start);
     const map = {
@@ -137,13 +138,13 @@ export function buildCity(): CityFiles {
       blocked: blocked.map(encodeRow),
       props,
     };
-    return { map, houses: houses.image };
+    return { map, houses };
   };
   const [town, hill] = [buildMap(oldTown), buildMap(wineHill)];
   const maps = { 'old-town': town.map, 'wine-hill': hill.map };
   return {
     maps,
-    houses: { 'old-town': town.houses, 'wine-hill': hill.houses },
+    houses: { 'old-town': town.houses.pieces, 'wine-hill': hill.houses.pieces },
     overviews: {
       'old-town': drawOverview(
         town.map,
@@ -194,8 +195,13 @@ if (import.meta.main) {
   for (const [id, picture] of Object.entries(postcards)) {
     picture.save(`public/city/postcards/${id}.png`);
   }
-  for (const [id, picture] of Object.entries(houses)) {
-    picture.saveWithPalette(`public/city/${id}-houses.png`);
+  // Pieces without houses have no file, so old ones must not stay.
+  rmSync('public/city/houses', { recursive: true, force: true });
+  for (const [id, pieces] of Object.entries(houses)) {
+    mkdirSync(`public/city/houses/${id}`, { recursive: true });
+    for (const [name, picture] of pieces) {
+      picture.saveSmall(`public/city/houses/${id}/${name}.png`);
+    }
   }
   for (const [id, picture] of Object.entries(overviews)) {
     picture.save(`public/city/${id}-overview.png`);

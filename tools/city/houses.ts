@@ -1,14 +1,26 @@
+import { DETAIL } from '../../src/core/brush.ts';
 import type { Position } from '../../src/core/city-map.ts';
+import { PIECE, pieceAt, pieceName } from '../../src/core/house-pieces.ts';
+import { TILE_SIZE } from '../../src/core/viewport.ts';
 import { chance, lookOf, storeys } from './dress.ts';
 import type { Look } from './landmarks.ts';
 import { axisOf, sidesOf, simplify, type Side } from './outline.ts';
+import {
+  ridgeColour,
+  roofTexture,
+  wallTexture,
+  type RoofPart,
+  type WallPart,
+} from './house-textures.ts';
 import { hex, Pixels, shade, type Colour } from './pixels.ts';
 import type { Building, CityPlan } from './plan.ts';
 import { fillPolygon, strokeLine, type Visit } from './raster.ts';
-import { OUTLINE, TILE, type RoofPart, type Tileset, type WallPart } from './tileset.ts';
+import { OUTLINE } from './tileset.ts';
+import type { PaintedBuilding } from './town-hall.ts';
 
-/** The widest picture that old phones can show. */
-export const HOUSE_COLUMNS = 256;
+/** Pixels on each side of a tile, twice as many as in the tiles of the ground. */
+export const HOUSE_TILE = TILE_SIZE * DETAIL;
+const TILE = HOUSE_TILE;
 
 /** Walls take about this share of a building, so it still looks like one from above. */
 const WALL_SHARE = 0.55;
@@ -24,8 +36,8 @@ const SIMPLE_SHAPE = 0.8;
 /** Metres. Passages are cut as wide as the tiles that `planCity` opens. */
 const PASSAGE_WIDTH = 4;
 /** In pixels. */
-const RIDGE = 3;
-const TRIM = 3;
+const RIDGE = 5;
+const TRIM = 5;
 /**
  * Over one pixel the slope changes by 2 at most. When it is above `SURE` in the middle of a square,
  * every pixel of the square is on the same side and away from the ridge.
@@ -36,7 +48,10 @@ const TRIM_COLOUR = hex('#efe3c4');
 const EAVE_COLOUR = hex('#fbf7ee');
 
 export interface HouseTile {
+  /** The place in the picture of its piece. */
   readonly number: number;
+  /** The same for equal tiles anywhere in the district. */
+  readonly picture: number;
   /** The ground shows through. */
   readonly open: boolean;
   /** How much of the tile the houses take, from 0 to 1. */
@@ -44,7 +59,10 @@ export interface HouseTile {
 }
 
 export interface Houses {
-  readonly image: Pixels;
+  /** Parts of the district, by `pieceName`, each with its different tiles in rows. */
+  readonly pieces: ReadonlyMap<string, Pixels>;
+  /** A tile by its `picture`. */
+  readonly picture: (number: number) => Pixels;
   /** What stands on a tile of the plan, counted from the corner of its region. */
   readonly at: (x: number, y: number) => HouseTile | undefined;
 }
@@ -57,7 +75,6 @@ class Paints {
   number(colour: Colour): number {
     const key = colour.slice(0, 3).join();
     const known = this.numbers.get(key) ?? this.colours.length;
-    if (known > 255) throw new Error('The houses have too many colours for a small picture');
     if (known === this.colours.length) this.colours.push(colour);
     this.numbers.set(key, known);
     return known;
@@ -197,13 +214,43 @@ function slopeAt({ light, dark, simple }: Slopes, x: number, y: number, rough = 
 }
 
 /**
+ * How many pixels away is the nearest one of another owner, looking along rows and columns. 0 when
+ * it is further than `TRIM`.
+ */
+function edgesOf(owners: Uint16Array, height: number): Uint8Array {
+  const edges = new Uint8Array(owners.length);
+  /** Goes from a border back into the house. */
+  const mark = (from: number, back: number): void => {
+    const owner = owners[from];
+    for (let step = 0; step < TRIM && owner; step += 1) {
+      const at = from + back * step;
+      if (owners[at] !== owner) return;
+      const known = edges[at] ?? 0;
+      if (known === 0 || known > step + 1) edges[at] = step + 1;
+    }
+  };
+  for (let at = 0; at < owners.length; at += 1) {
+    const below = at % height === height - 1 ? at : at + 1;
+    const right = at + height < owners.length ? at + height : at;
+    for (const other of [below, right]) {
+      if (owners[at] === owners[other]) continue;
+      mark(at, at - other);
+      mark(other, other - at);
+    }
+  }
+  return edges;
+}
+
+/**
  * Paints every house of a district from its real outline, pixel by pixel, so that walls at an
  * angle to the grid stay straight. The result is cut into tiles, and equal ones are kept once.
  */
-export function drawHouses(plan: CityPlan, tiles: Tileset): Houses {
+export function drawHouses(plan: CityPlan, painted: readonly PaintedBuilding[] = []): Houses {
   const { region, buildings, passages, terrain, buildingAt } = plan;
   const [width, height] = [region.width * TILE, region.height * TILE];
-  const board = new Uint8Array(width * height);
+  /** Column by column, because houses are painted from the ground up. */
+  const at = (x: number, y: number) => x * height + y;
+  const board = new Uint16Array(width * height);
   /** The place in `list` of the building on each pixel, counted from 1. */
   const owners = new Uint16Array(width * height);
   const list = [...buildings.values()];
@@ -218,7 +265,7 @@ export function drawHouses(plan: CityPlan, tiles: Tileset): Houses {
     line.map(({ x, y }) => ({ x: x * TILE, y: y * TILE }));
   const own = (owner: number): Visit =>
     inside((x, y) => {
-      owners[y * width + x] = owner;
+      owners[at(x, y)] = owner;
     });
   list.forEach(({ rings }, index) => {
     fillPolygon(rings.map(inPixels), own(index + 1));
@@ -226,16 +273,17 @@ export function drawHouses(plan: CityPlan, tiles: Tileset): Houses {
   for (const line of passages) strokeLine(inPixels(line), PASSAGE_WIDTH * TILE, own(0));
   /** Undefined outside the district, where nobody knows what stands. */
   const ownerAt = (x: number, y: number) =>
-    x < 0 || y < 0 || x >= width || y >= height ? undefined : owners[y * width + x];
+    x < 0 || y < 0 || x >= width || y >= height ? undefined : owners[at(x, y)];
 
-  const textures = new Map<string, Uint8Array>();
-  const texture = (name: string, dark = false): Uint8Array => {
-    const key = `${name}${dark ? ' dark' : ''}`;
+  const edges = edgesOf(owners, height);
+
+  const textures = new Map<string, Uint16Array>();
+  const texture = (key: string, draw: () => Pixels, dark = false): Uint16Array => {
     const known = textures.get(key);
     if (known) return known;
-    const tile = tiles.picture(name);
-    const made = Uint8Array.from({ length: TILE * TILE }, (_, at) => {
-      const colour = tile.get(at % TILE, Math.floor(at / TILE));
+    const tile = draw();
+    const made = Uint16Array.from({ length: TILE * TILE }, (_, pixel) => {
+      const colour = tile.get(pixel % TILE, Math.floor(pixel / TILE));
       return paints.number(dark ? shade(colour, 0.86) : colour);
     });
     textures.set(key, made);
@@ -255,8 +303,8 @@ export function drawHouses(plan: CityPlan, tiles: Tileset): Houses {
     });
   const isFree = ({ a, b, normal }: Side): boolean => {
     const free = [0.25, 0.5, 0.75].filter((share) => {
-      const x = Math.round(a.x + (b.x - a.x) * share + normal.x * 6);
-      const y = Math.round(a.y + (b.y - a.y) * share + Math.max(4, normal.y * 6));
+      const x = Math.round(a.x + (b.x - a.x) * share + normal.x * 6 * DETAIL);
+      const y = Math.round(a.y + (b.y - a.y) * share + Math.max(4, normal.y * 6) * DETAIL);
       return ownerAt(x, y) === 0;
     });
     return free.length >= 2;
@@ -306,8 +354,8 @@ export function drawHouses(plan: CityPlan, tiles: Tileset): Houses {
       return best;
     };
 
-    const lightWalls: Partial<Record<WallPart, Uint8Array>> = {};
-    const darkWalls: Partial<Record<WallPart, Uint8Array>> = {};
+    const lightWalls: Partial<Record<WallPart, Uint16Array>> = {};
+    const darkWalls: Partial<Record<WallPart, Uint16Array>> = {};
     const paintWall = (x: number, up: number, front: Front | undefined): number => {
       const fromTop = wall - 1 - up;
       if (fromTop === 0) return line;
@@ -326,14 +374,21 @@ export function drawHouses(plan: CityPlan, tiles: Tileset): Houses {
       const column = along - cell * TILE;
       const row = TILE - 1 - (up % TILE);
       const walls = front?.dark ? darkWalls : lightWalls;
-      const picture = walls[part] ?? texture(`wall-${look.wall}-${part}`, front?.dark);
+      const picture =
+        walls[part] ??
+        texture(
+          `${look.wall} ${part}${front?.dark ? ' dark' : ''}`,
+          () => wallTexture(look.wall, part),
+          front?.dark,
+        );
       walls[part] = picture;
       return picture[row * TILE + column] ?? 0;
     };
 
     const slopes = slopesOf(sides, wall, rings.length);
-    const roofTexture = (part: RoofPart) => texture(`roof-${look.roof}-${part}`);
-    const ridge = paints.number(shade(tiles.picture(`roof-${look.roof}-light`).get(0, 0), 1.3));
+    const roofPart = (part: RoofPart) =>
+      texture(`roof ${look.roof} ${part}`, () => roofTexture(look.roof, part));
+    const ridge = paints.number(ridgeColour(look.roof));
     const isFlat = look.roof === 'flat' || slopes.light.length === 0 || slopes.dark.length === 0;
     const isLightAt = (x: number, y: number) => isFlat || slopeAt(slopes, x, y) >= 0;
     const changesNear = (x: number, y: number, isLight: boolean, reach: number) =>
@@ -351,41 +406,23 @@ export function drawHouses(plan: CityPlan, tiles: Tileset): Houses {
       known.set(key, slope);
       return slope;
     };
-    const [lightRoof, darkRoof] = [roofTexture('light'), roofTexture('dark')];
+    const [lightRoof, darkRoof] = [roofPart('light'), roofPart('dark')];
     const paintRoof = (x: number, y: number): number => {
-      const at = (y % TILE) * TILE + (x % TILE);
-      if (isFlat) return lightRoof[at] ?? 0;
+      const pixel = (y % TILE) * TILE + (x % TILE);
+      if (isFlat) return lightRoof[pixel] ?? 0;
       const around = slopeAround(x, y);
       const slope = Math.abs(around) > SURE ? around : slopeAt(slopes, x, y);
       const isLight = slope >= 0;
       const isNearRidge = Math.abs(slope) < 2 * RIDGE + 1;
       if (isLight) {
-        return isNearRidge && changesNear(x, y, true, RIDGE) ? ridge : (lightRoof[at] ?? 0);
+        return isNearRidge && changesNear(x, y, true, RIDGE) ? ridge : (lightRoof[pixel] ?? 0);
       }
-      return isNearRidge && changesNear(x, y, false, 1) ? line : (darkRoof[at] ?? 0);
-    };
-    /** Pixels to the nearest place outside this house, or more than `TRIM`. */
-    const toEdge = (x: number, y: number): number => {
-      for (let step = 1; step <= TRIM; step += 1) {
-        if (
-          isOther(x + step, y) ||
-          isOther(x - step, y) ||
-          isOther(x, y + step) ||
-          isOther(x, y - step)
-        ) {
-          return step;
-        }
-      }
-      return TRIM + 1;
-    };
-    const isOther = (x: number, y: number): boolean => {
-      const other = ownerAt(x, y);
-      return other !== undefined && other !== owner;
+      return isNearRidge && changesNear(x, y, false, 1) ? line : (darkRoof[pixel] ?? 0);
     };
     const facesGround = (x: number, foot: number) =>
       // A gap of a few pixels between two houses is not a street.
       ownerAt(x, foot + 1) === 0 &&
-      [4, 7, 11].every((step) => (ownerAt(x, foot + step) ?? 0) === 0);
+      [4, 7, 11].every((step) => (ownerAt(x, foot + step * DETAIL) ?? 0) === 0);
 
     for (let x = left; x <= right; x += 1) {
       let foot = -1;
@@ -401,12 +438,12 @@ export function drawHouses(plan: CityPlan, tiles: Tileset): Houses {
           hasWall = facesGround(x, foot);
           front = hasWall ? frontAt(x + 0.5, foot) : undefined;
         }
-        const edge = toEdge(x, y);
+        const edge = edges[at(x, y)] ?? 0;
         const isWall = hasWall && foot - y < wall;
         let paint = isWall ? paintWall(x, foot - y, front) : paintRoof(x, y);
         if (edge === 1) paint = line;
-        else if (!isWall && edge <= TRIM) paint = trim;
-        board[y * width + x] = paint;
+        else if (!isWall && edge > 0) paint = trim;
+        board[at(x, y)] = paint;
       }
     }
 
@@ -419,65 +456,96 @@ export function drawHouses(plan: CityPlan, tiles: Tileset): Houses {
     const fits = corners.every(
       ([dx, dy]) =>
         ownerAt(hatchLeft + dx, hatchTop + dy) === owner &&
-        plain.has(board[(hatchTop + dy) * width + hatchLeft + dx]),
+        plain.has(board[at(hatchLeft + dx, hatchTop + dy)]),
     );
     const slopesAt = new Set(corners.map(([dx, dy]) => isLightAt(hatchLeft + dx, hatchTop + dy)));
     if (!fits || slopesAt.size > 1) return;
-    for (let y = 2; y < 15; y += 1) {
-      for (let x = 3; x < 13; x += 1) {
-        const paint = roofTexture('hatch')[y * TILE + x] ?? 0;
-        board[(hatchTop + y) * width + hatchLeft + x] = paint;
+    for (let y = 2 * DETAIL; y < 14 * DETAIL; y += 1) {
+      for (let x = 3 * DETAIL; x < 13 * DETAIL; x += 1) {
+        const paint = roofPart('hatch')[y * TILE + x] ?? 0;
+        board[at(hatchLeft + x, hatchTop + y)] = paint;
       }
     }
   };
   list.forEach((building, index) => {
-    if (!tiles.painted.has(building.id)) paintHouse(building, index + 1);
+    if (!painted.some((one) => one.building === building.id)) paintHouse(building, index + 1);
   });
+  for (const { building, left, top, image } of painted) {
+    if (!buildings.has(building)) continue;
+    const [fromX, fromY] = [(left - region.left) * TILE, (top - region.top) * TILE];
+    for (let y = 0; y < image.height; y += 1) {
+      for (let x = 0; x < image.width; x += 1) {
+        const from = (y * image.width + x) * 4;
+        const [r = 0, g = 0, b = 0, a = 0] = image.pixels.subarray(from, from + 4);
+        const place = at(fromX + x, fromY + y);
+        // Neighbours lie over it where the two meet.
+        if (a && !board[place]) board[place] = paints.number([r, g, b]);
+      }
+    }
+  }
 
   return cut(board, paints, region);
 }
 
-/** Cuts the board into tiles and puts the different ones into one picture. */
+/** Cuts the board into tiles, and puts the different ones of every piece into one picture. */
 function cut(
-  board: Uint8Array,
+  board: Uint16Array,
   { colours }: Paints,
   { width, height }: CityPlan['region'],
 ): Houses {
   const places = new Map<number, HouseTile>();
-  const numbers = new Map<string, number>();
-  const different: Buffer[] = [];
+  const pictures = new Map<string, number>();
+  const different: Uint16Array[] = [];
+  /** What is in each piece: the number that every picture has there. */
+  const inPieces = new Map<string, Map<number, number>>();
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
-      const tile = Buffer.alloc(TILE * TILE);
-      for (let row = 0; row < TILE; row += 1) {
-        const from = ((y * TILE + row) * width + x) * TILE;
-        tile.set(board.subarray(from, from + TILE), row * TILE);
+      // Column by column, like the board.
+      const tile = new Uint16Array(TILE * TILE);
+      for (let column = 0; column < TILE; column += 1) {
+        const from = ((x * TILE + column) * height + y) * TILE;
+        tile.set(board.subarray(from, from + TILE), column * TILE);
       }
       let covered = 0;
       for (const paint of tile) if (paint > 0) covered += 1;
       if (covered === 0) continue;
-      const key = tile.toString('latin1');
-      const number = numbers.get(key) ?? different.length;
-      if (number === different.length) different.push(tile);
-      numbers.set(key, number);
+      const key = Buffer.from(tile.buffer).toString('latin1');
+      const picture = pictures.get(key) ?? different.length;
+      if (picture === different.length) different.push(tile);
+      pictures.set(key, picture);
+      const name = pieceName(pieceAt({ x, y }));
+      const piece = inPieces.get(name) ?? new Map<number, number>();
+      inPieces.set(name, piece);
+      const number = piece.get(picture) ?? piece.size;
+      piece.set(picture, number);
       const share = covered / tile.length;
-      places.set(y * width + x, { number, open: share < 1, share });
+      places.set(y * width + x, { number, picture, open: share < 1, share });
     }
   }
-  const rows = Math.ceil(different.length / HOUSE_COLUMNS);
-  const image = new Pixels(HOUSE_COLUMNS * TILE, Math.max(1, rows) * TILE);
-  different.forEach((tile, number) => {
-    const left = (number % HOUSE_COLUMNS) * TILE;
-    const top = Math.floor(number / HOUSE_COLUMNS) * TILE;
-    tile.forEach((paint, at) => {
-      if (paint === 0) return;
-      const pixel = ((top + Math.floor(at / TILE)) * image.width + left + (at % TILE)) * 4;
-      const [r, g, b] = colours[paint] ?? [0, 0, 0];
-      image.data[pixel] = r;
-      image.data[pixel + 1] = g;
-      image.data[pixel + 2] = b;
+  const paint = (image: Pixels, left: number, top: number, picture: number): Pixels => {
+    const tile = different[picture] ?? [];
+    for (let at = 0; at < tile.length; at += 1) {
+      const colour = colours[tile[at] ?? 0];
+      if (!colour || tile[at] === 0) continue;
+      const pixel = ((top + (at % TILE)) * image.width + left + Math.floor(at / TILE)) * 4;
+      image.data[pixel] = colour[0];
+      image.data[pixel + 1] = colour[1];
+      image.data[pixel + 2] = colour[2];
       image.data[pixel + 3] = 255;
-    });
+    }
+    return image;
+  };
+  const pieces = [...inPieces].map(([name, tiles]) => {
+    const columns = Math.min(tiles.size, PIECE);
+    const image = new Pixels(columns * TILE, Math.ceil(tiles.size / PIECE) * TILE);
+    for (const [picture, number] of tiles) {
+      paint(image, (number % PIECE) * TILE, Math.floor(number / PIECE) * TILE, picture);
+    }
+    return [name, image] as const;
   });
-  return { image, at: (x, y) => (x < 0 || x >= width ? undefined : places.get(y * width + x)) };
+  return {
+    pieces: new Map(pieces),
+    picture: (number) => paint(new Pixels(TILE, TILE), 0, 0, number),
+    at: (x, y) => (x < 0 || x >= width ? undefined : places.get(y * width + x)),
+  };
 }

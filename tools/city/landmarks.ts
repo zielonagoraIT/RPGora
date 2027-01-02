@@ -1,6 +1,6 @@
 import { busStops } from '../../src/content/bus.ts';
 import type { Position, Prop } from '../../src/core/city-map.ts';
-import type { Roof, Wall } from './tileset.ts';
+import type { Roof, Wall } from './house-textures.ts';
 import { TOWN_HALL, TOWN_HALL_OUTLINE } from './town-hall.ts';
 
 export interface Look {
