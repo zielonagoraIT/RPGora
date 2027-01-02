@@ -14,6 +14,8 @@ export interface Building {
   readonly minY: number;
   readonly maxX: number;
   readonly maxY: number;
+  /** The real outline in metres from the region corner, with any courtyards. */
+  readonly rings: readonly (readonly Position[])[];
 }
 
 export interface Spot extends Position {
@@ -24,9 +26,13 @@ export interface Spot extends Position {
 export interface CityPlan {
   readonly region: Region;
   readonly terrain: Terrain[][];
+  /** True where cars drive, apart from lanes to yards. */
+  readonly roadAt: readonly (readonly boolean[])[];
   /** The OpenStreetMap id of the building on each tile, or 0. */
   readonly buildingAt: number[][];
   readonly buildings: ReadonlyMap<number, Building>;
+  /** The middle of every way through a building, in metres from the region corner. */
+  readonly passages: readonly (readonly Position[])[];
   readonly spots: readonly Spot[];
 }
 
@@ -56,6 +62,7 @@ const STREET_ORDER = Object.keys({
   pedestrian: 0,
   steps: 0,
 });
+const ROADS = new Set(['residential', 'tertiary', 'secondary', 'living_street']);
 const GREENERY = new Set(['grass', 'park', 'garden', 'scrub', 'wood', 'village_green', 'meadow']);
 const SETT = new Set(['sett', 'cobblestone', 'unhewn_cobblestone']);
 const SMALLEST_BUILDING = 6;
@@ -117,10 +124,16 @@ function nearest(x: number, y: number, test: (x: number, y: number) => boolean) 
   return best;
 }
 
-export function planCity(elements: readonly OsmElement[], region: Region): CityPlan {
+/** Asphalt without traffic inside `walkingArea` is paved, so that nothing there looks like a street. */
+export function planCity(
+  elements: readonly OsmElement[],
+  region: Region,
+  walkingArea?: readonly (readonly boolean[])[],
+): CityPlan {
   const { left, top, width, height } = region;
   const terrain = Array.from({ length: height }, () => new Array<Terrain>(width).fill('yard'));
   const buildingAt = Array.from({ length: height }, () => new Array<number>(width).fill(0));
+  const roadAt = Array.from({ length: height }, () => new Array<boolean>(width).fill(false));
   const inside = (visit: Visit): Visit => {
     return (x, y) => {
       if (x >= left && y >= top && x < left + width && y < top + height) visit(x - left, y - top);
@@ -131,6 +144,18 @@ export function planCity(elements: readonly OsmElement[], region: Region): CityP
       const row = terrain[y];
       if (row) row[x] = kind;
     });
+
+  const paintStreet = (tags: OsmElement['tags']): Visit => {
+    const isRoad = ROADS.has(tags.highway ?? '');
+    const surface = streetTerrain(tags);
+    return inside((x, y) => {
+      const [ground, line] = [terrain[y], roadAt[y]];
+      if (!ground || !line) return;
+      const isPaved = !isRoad && surface === 'asphalt' && walkingArea?.[y]?.[x];
+      ground[x] = isPaved ? 'slabs' : surface;
+      line[x] = isRoad;
+    });
+  };
 
   const shapes = elements
     .filter(({ type }) => type !== 'node')
@@ -156,14 +181,14 @@ export function planCity(elements: readonly OsmElement[], region: Region): CityP
   }
   for (const shape of shapes) {
     if (shape.tags.highway && isArea(shape)) {
-      fillPolygon(shape.rings, paint(streetTerrain(shape.tags)));
+      fillPolygon(shape.rings, paintStreet(shape.tags));
     }
   }
   for (const kind of STREET_ORDER) {
     for (const shape of shapes) {
       if (shape.tags.highway !== kind || isArea(shape) || shape.tags.tunnel) continue;
       const lineWidth = Number(shape.tags.width) || (STREET_WIDTHS[kind] ?? 3);
-      for (const line of shape.rings) strokeLine(line, lineWidth, paint(streetTerrain(shape.tags)));
+      for (const line of shape.rings) strokeLine(line, lineWidth, paintStreet(shape.tags));
     }
   }
   // Where a corrected building leaves a strip that OpenStreetMap covers, the paving goes on.
@@ -179,7 +204,10 @@ export function planCity(elements: readonly OsmElement[], region: Region): CityP
     if (tags.natural === 'water' || tags.amenity === 'fountain') fillPolygon(rings, paint('water'));
   }
 
+  const fromCorner = (line: readonly Position[]) =>
+    line.map(({ x, y }) => ({ x: x - left, y: y - top }));
   const buildings = new Map<number, Building>();
+  const passages: Position[][] = [];
   for (const { id, tags, rings } of shapes) {
     // A roof on posts covers a bus stop or a stall, and one can walk under it.
     if (!tags.building || tags.building === 'roof') continue;
@@ -203,12 +231,14 @@ export function planCity(elements: readonly OsmElement[], region: Region): CityP
       minY: Math.min(...ys),
       maxX: Math.max(...xs),
       maxY: Math.max(...ys),
+      rings: rings.map(fromCorner),
     });
   }
   // Passages through buildings: the ground floor is open, so the walker gets a gap in the wall.
   for (const { tags, rings } of shapes) {
     if (!tags.highway || !tags.tunnel) continue;
     for (const line of rings) {
+      passages.push(fromCorner(line));
       strokeLine(
         line,
         3,
@@ -239,5 +269,5 @@ export function planCity(elements: readonly OsmElement[], region: Region): CityP
       }
     })(Math.floor(x), Math.floor(y));
   }
-  return { region, terrain, buildingAt, buildings, spots };
+  return { region, terrain, roadAt, buildingAt, buildings, passages, spots };
 }

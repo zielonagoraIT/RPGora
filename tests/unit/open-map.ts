@@ -13,6 +13,7 @@ export function drawMap(rows: readonly string[]): CityMap {
     ground: layer(0),
     buildings: layer(-1),
     edges: layer(-1),
+    houses: layer(-1),
     blocked: rows.map((row) => encodeRow(Array.from(row, (sign) => (sign === '#' ? 1 : 0)))),
     props: [],
   });

@@ -2,21 +2,30 @@ import { decodeCity, type CityFile } from '../../src/core/city-map.ts';
 import { marketView } from '../../src/core/market.ts';
 import { Pixels } from './pixels.ts';
 import type { SpriteSheet } from './sprites.ts';
-import { TILE, TILE_COLUMNS } from './tileset.ts';
+import { TILE, tileOf } from './tileset.ts';
 
 /** The market square for the home page, which does not load a whole district. */
-export function drawMarket(file: CityFile, tiles: Pixels, { image, frames }: SpriteSheet): Pixels {
+export function drawMarket(
+  file: CityFile,
+  tiles: Pixels,
+  houses: Pixels,
+  { image, frames }: SpriteSheet,
+): Pixels {
   const { left, top, width, height } = marketView;
   const { layers, props, left: cityLeft, top: cityTop } = decodeCity(file);
   const picture = new Pixels(width * TILE, height * TILE);
 
-  for (const rows of [layers.ground, layers.buildings, layers.edges]) {
+  for (const [rows, source] of [
+    [layers.ground, tiles],
+    [layers.houses, houses],
+    [layers.buildings, tiles],
+    [layers.edges, tiles],
+  ] as const) {
     for (let y = 0; y < height; y += 1) {
       for (let x = 0; x < width; x += 1) {
         const tile = rows[y + top - cityTop]?.[x + left - cityLeft] ?? -1;
         if (tile < 0) continue;
-        const [column, row] = [tile % TILE_COLUMNS, Math.floor(tile / TILE_COLUMNS)];
-        picture.draw(tiles.crop(column * TILE, row * TILE, TILE, TILE), x * TILE, y * TILE);
+        picture.draw(tileOf(source, tile), x * TILE, y * TILE);
       }
     }
   }

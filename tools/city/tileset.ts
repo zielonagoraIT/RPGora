@@ -34,7 +34,7 @@ export type WallPart =
   | 'shop-top'
   | 'shop-base';
 export type RoofPart = 'light' | 'dark' | 'ridge-h' | 'ridge-v' | 'hatch';
-export type EdgeStyle = 'roof' | 'wall' | 'eave' | 'kerb' | 'grass' | 'shore';
+export type EdgeStyle = 'roof' | 'wall' | 'eave' | 'kerb' | 'grass' | 'shore' | 'fence';
 
 /** Sides of a tile that carry a line. Add them up to get a mask. */
 export const SIDE = { north: 1, east: 2, south: 4, west: 8 } as const;
@@ -176,6 +176,28 @@ export function roofTile(sheet: Pixels, roof: Roof, part: RoofPart): Pixels {
   return tile;
 }
 
+/** A street railing. Seen from the front it is taller than from the side. */
+function fence(tile: Pixels, mask: number): void {
+  const [post, rail, light] = [hex('#2f4f4a'), hex('#4b766c'), hex('#8fb5a6')];
+  for (const [side, x] of [
+    [SIDE.west, 0],
+    [SIDE.east, TILE - 3],
+  ] as const) {
+    if (mask & side) tile.rect(x, 0, 3, TILE, post).rect(x + 1, 0, 1, TILE, light);
+  }
+  for (const [side, y] of [
+    [SIDE.north, 0],
+    [SIDE.south, TILE - 9],
+  ] as const) {
+    if (!(mask & side)) continue;
+    tile
+      .rect(0, y + 2, TILE, 2, rail)
+      .rect(0, y + 2, TILE, 1, light)
+      .rect(0, y + 6, TILE, 1, rail);
+    for (const x of [1, 9]) tile.rect(x, y, 2, 9, post).rect(x, y, 2, 1, light);
+  }
+}
+
 function edgeTile(style: EdgeStyle, mask: number): Pixels {
   const tile = blank();
   const line = (thickness: number, colour: Colour, inset = 0) => {
@@ -209,6 +231,9 @@ function edgeTile(style: EdgeStyle, mask: number): Pixels {
     case 'shore':
       line(3, hex('#b5b0c8'));
       line(1, hex('#6f7596'), 3);
+      break;
+    case 'fence':
+      fence(tile, mask);
       break;
   }
   return tile;
@@ -327,12 +352,23 @@ function cutPicture(
   }
 }
 
+/** One tile out of a picture with many, by its number. */
+export function tileOf(picture: Pixels, number: number): Pixels {
+  const columns = picture.width / TILE;
+  const [column, row] = [number % columns, Math.floor(number / columns)];
+  return picture.crop(column * TILE, row * TILE, TILE, TILE);
+}
+
 export interface Tileset {
   readonly image: Pixels;
   /** The number of a tile, by name. An unknown name is a mistake in the builder, so it throws. */
   readonly number: (name: string) => number;
   /** What a painted building shows at a place given in metres from the anchor. */
   readonly pictureAt: (x: number, y: number) => PictureTile | undefined;
+  /** The OpenStreetMap ids of painted buildings. */
+  readonly painted: ReadonlySet<number>;
+  /** The drawing of a tile, by name. */
+  readonly picture: (name: string) => Pixels;
 }
 
 export function drawTileset(sheet: Pixels, painted: readonly CityPicture[]): Tileset {
@@ -344,14 +380,16 @@ export function drawTileset(sheet: Pixels, painted: readonly CityPicture[]): Til
     for (const part of ROOF_PARTS) tiles.set(`roof-${roof}-${part}`, roofTile(sheet, roof, part));
   };
   for (const roof of Object.keys(ROOFS) as Roof[]) if (roof !== 'glass') addRoof(roof);
-  for (const style of EDGE_STYLES) {
+  const addEdge = (style: EdgeStyle): void => {
     for (let mask = 0; mask < 16; mask += 1) {
       tiles.set(`edge-${style}-${String(mask)}`, edgeTile(style, mask));
     }
-  }
+  };
+  for (const style of EDGE_STYLES) addEdge(style);
   // New tiles go to the end, so the numbers in finished maps stay the same.
   tiles.set('vines', vinesTile(sheet));
   addRoof('glass');
+  addEdge('fence');
   const pictures = new Map<string, PictureTile>();
   for (const picture of painted) cutPicture(picture, tiles, pictures);
   const image = new Pixels(TILE_COLUMNS * TILE, Math.ceil(tiles.size / TILE_COLUMNS) * TILE);
@@ -364,6 +402,12 @@ export function drawTileset(sheet: Pixels, painted: readonly CityPicture[]): Til
   return {
     image,
     pictureAt: (x, y) => pictures.get(`${String(x)},${String(y)}`),
+    painted: new Set(painted.map(({ building }) => building)),
+    picture: (name) => {
+      const tile = tiles.get(name);
+      if (!tile) throw new Error(`There is no tile called ${name}`);
+      return tile;
+    },
     number: (name) => {
       const number = numbers.get(name);
       if (number === undefined) throw new Error(`There is no tile called ${name}`);
