@@ -19,13 +19,13 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - Levels 8 and 9, with the last two upgrades of skills.
 - The first cellar to explore, below a hatch by the promenade, with the fifth quest, "Stukanie pod brukiem": levers that open and close coloured gates, two different sets of them for the two levels, rats, and a hidden room behind a cracked wall. A yo-yo and a horseshoe to win. What has been opened stays open, and the collections show the pieces of the plan and the secrets still to find.
 - Fourteen little scenes on the market square and the promenade: a dog and a cleaning robot to catch, a busker with riddles, a lost backpack, an ice cream seller, a tourist, a girl with chalk and a man with suspicious messages. They come up near the way the hero is going, each gives points once, and after all of them they start again.
-- The third quest, "Gołębie kontra precle", by the Bacchus monument: three flocks of pigeons to chase away from a pretzel stall, their chief who coos for help, and two puzzles on two levels. It ends with what really keeps pigeons away. A whistle to win.
+- The third quest, "Gołębie kontra precle", on the promenade: three flocks of pigeons to chase away from a pretzel stall, their chief who coos for help, and two puzzles on two levels. It ends with what really keeps pigeons away. A whistle to win.
 - The fourth quest, "Fontanna bez wody", on the square by the philharmonic: three valves to check, two puzzles on two levels, and a giant cork that flies over the square. The fountain runs from then on. A cork amulet to win.
 - A map of the city with everything there is to do: both quests, chess and the chests. Choosing one decides where the arrow leads. It opens with the minimap or the M key.
 - A minimap with an arrow on its edge, a small arrow beside the hero, and a larger one above the place to go to.
 - Both quests can be played in any order, also at the same time.
 - Wine Hill, the second district: vineyards to walk through, the palm house with its old cottage, a gardener, food, opponents and a seventh postcard.
-- A bus between six stops, all that OpenStreetMap has in the two districts: five in the old town and one on Wine Hill. When a goal is in the other district, the arrow leads to the stop.
+- A bus between three stops, all that OpenStreetMap has within the reach of the hero: two in the old town and one on Wine Hill. When a goal is in the other district, the arrow leads to the stop.
 - A skateboard, quicker than running, with a button and the H key. The hero always wears a helmet on it.
 - Levels 6 and 7. Each lets the player make one learned skill better: logic helps twice in a puzzle, history has one more question for everyone, messages give up at once and leave new advice, and fruit and vegetables give back half as much life again.
 - Five points for the first win over each kind of opponents. Later wins give nothing, and players who have finished a quest get the points for its fights.
@@ -64,6 +64,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 - Screens on a phone held upright follow the guidelines of iOS and Android: buttons across the screen and close to the thumb, conversations and puzzles at the bottom edge, the backpack and the map on the whole screen, and larger things to touch.
 - One button on the title screen, "Wczytaj z pliku", opens both a saved game and an adventure. The game tells them apart. An unfinished adventure has its own button to go back to it.
+- The old town is smaller: the pedestrian zone with its landmarks. Railings close every street with cars, so no mission needs crossing one, and the map fades what lies behind them. Pan Bruno with his flocks, Pani Róża and Pan Leon have moved close to the market square. A game saved on a closed street goes on from the market square with everything kept.
 - The page for schools is much shorter: what the class gets, two phones with different clues, three steps and ready quests, with pictures taken from the game by `npm run site:pictures`.
 - The town hall looks like the real one: straight cream walls with three round windows under a low triangle, flower boxes and creepers, a red tiled roof, and a slender tower with an open helmet. The clock still shows three.
 - The news on the home page are three short sentences about the biggest things to play. Small improvements stay in this file.

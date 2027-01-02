@@ -47,9 +47,9 @@ export const LANDMARK_PROPS: readonly Prop[] = [
   // The way to the levers; `leverHatch` in src/content/lever-cellar.ts has the same position.
   { kind: 'cellar-hatch', x: 51, y: -10 },
   // The way to the keys; `keyHatch` in src/content/key-cellar.ts has the same position.
-  { kind: 'cellar-hatch', x: -44, y: 70 },
+  { kind: 'cellar-hatch', x: -29, y: 50 },
   // The way to the dark cellar; `darkHatch` in src/content/dark-cellar.ts has the same position.
-  { kind: 'cellar-hatch', x: 95, y: 22 },
+  { kind: 'cellar-hatch', x: 20, y: 43 },
   // The way to the barrels; `barrelHatch` in src/content/barrel-cellar.ts has the same position.
   { kind: 'cellar-hatch', x: -5, y: 102 },
   // The way to the treasury; `treasureHatch` in src/content/treasury.ts has the same position.
@@ -64,7 +64,7 @@ export const LANDMARK_PROPS: readonly Prop[] = [
   { kind: 'gable', x: -98, y: -157 },
   { kind: 'gable', x: -92, y: -160 },
   // One tile south of Pan Bruno in src/content/pigeon-quest.ts.
-  { kind: 'pretzel-stall', x: 110, y: -172 },
+  { kind: 'pretzel-stall', x: 11, y: -94 },
   // The valves and the wheel of the fountain; `fountainPlaces` in src/content/fountain-quest.ts has the same positions.
   { kind: 'valve-red', x: -101, y: -148 },
   { kind: 'valve-blue', x: -70, y: -161 },
