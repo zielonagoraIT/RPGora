@@ -3,7 +3,7 @@ import { statsTexts, statTexts } from '../content/stats';
 import type { HeroLook } from '../core/hero';
 import type { HatId } from '../core/gear';
 import type { HeroLevel } from '../core/progress';
-import { skillColours, skillIcons } from '../core/skill-art';
+import { skillIcons } from '../core/skill-art';
 import { SKILL_IDS, type SkillId } from '../core/skills';
 import { canRaise, HIGHEST_STAT, STAT_IDS, type StatId, type Stats } from '../core/stats';
 import { button, element } from './dom';
@@ -94,7 +94,7 @@ export function heroTab(options: HeroTabOptions): {
     const choice = trait(
       id,
       'skill',
-      createPicture(skillIcons[id], skillColours),
+      createPicture(skillIcons[id]),
       element('span', { text: name }),
     );
     choice.classList.toggle('missing', !learned);

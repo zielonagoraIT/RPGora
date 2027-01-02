@@ -144,11 +144,12 @@ try {
   await startGame(fight);
   await goTo(fight, 'rpgora.save', pigeon.x + 4, pigeon.y);
   await hideTask(fight);
-  // Slowed down to catch the bubble in the air. It can still be missed: look at the picture, and
-  // run this again when there is no bubble.
-  await fight.clock.pauseAt((await fight.evaluate(() => Date.now())) + 500);
+  await fight.locator('#game[data-player]').waitFor();
+  // Time stands still from here, and goes on just enough for the bubble to fly halfway. It can
+  // still be missed: look at the picture, and run this again when there is no bubble.
+  await fight.clock.pauseAt((await fight.evaluate(() => Date.now())) + 300);
   await fight.keyboard.down('Space');
-  await fight.clock.runFor(50);
+  await fight.clock.runFor(20);
   await fight.screenshot({ path: `${OUT}/bubbles.png` });
 } finally {
   await browser.close();

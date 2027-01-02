@@ -4,16 +4,16 @@ import { advanceRunaway, letLoose, RUNAWAY_STEP_MS, type Runaway } from '../core
 import {
   moodArt,
   runawayArt,
-  streetColours,
   thingArt,
   type Mood,
   type RunawayKind,
   type StreetThing,
 } from '../core/street-art';
 import { HERO_HEIGHT } from '../core/hero-sprite';
+import { SKETCH_SCALE } from '../core/sketch';
 import { TILE_SIZE } from '../core/viewport';
 import { seenAt } from '../core/walker';
-import { addDrawing } from './fight-textures';
+import { addSketch } from './fight-textures';
 import { drawPerson, type Person } from './person-sprite';
 
 /** One scene on the street, at its spot. */
@@ -102,7 +102,10 @@ export class StreetLayer {
         continue;
       }
       const state = letLoose(city.map, sight);
-      const picture = city.scene.add.image(0, 0, runawayTexture(kind, 0)).setOrigin(0.5, 1);
+      const picture = city.scene.add
+        .image(0, 0, runawayTexture(kind, 0))
+        .setOrigin(0.5, 1)
+        .setScale(SKETCH_SCALE);
       place(picture, sight, state);
       this.shown.set(sight.id, { sight, pictures, runaway: { state, picture } });
     }
@@ -121,6 +124,7 @@ function drawSight(scene: Phaser.Scene, sight: StreetSight): Phaser.GameObjects.
       scene.add
         .image(look ? x + TILE_SIZE : x, y, `street-${thing}`)
         .setOrigin(0.5, 1)
+        .setScale(SKETCH_SCALE)
         // Drawn on the ground, so everybody walks over it.
         .setDepth(thing === 'chalk' ? y - TILE_SIZE : y),
     );
@@ -128,6 +132,7 @@ function drawSight(scene: Phaser.Scene, sight: StreetSight): Phaser.GameObjects.
   const sign = scene.add
     .image(x, y - (look ? HERO_HEIGHT : 1) * TILE_SIZE - 1, `mood-${mood}`)
     .setOrigin(0.5, 1)
+    .setScale(SKETCH_SCALE)
     .setDepth(y + TILE_SIZE);
   scene.tweens.add({ targets: sign, y: sign.y - 3, duration: 450, yoyo: true, repeat: -1 });
   return [...pictures, sign];
@@ -154,14 +159,14 @@ function place(
 
 function drawTextures(scene: Phaser.Scene): void {
   for (const [kind, frames] of Object.entries(runawayArt)) {
-    frames.forEach((drawing, frame) => {
-      addDrawing(scene, runawayTexture(kind as RunawayKind, frame), drawing, streetColours);
+    frames.forEach((picture, frame) => {
+      addSketch(scene, runawayTexture(kind as RunawayKind, frame), picture);
     });
   }
-  for (const [thing, drawing] of Object.entries(thingArt)) {
-    addDrawing(scene, `street-${thing}`, drawing, streetColours);
+  for (const [thing, picture] of Object.entries(thingArt)) {
+    addSketch(scene, `street-${thing}`, picture);
   }
-  for (const [mood, drawing] of Object.entries(moodArt)) {
-    addDrawing(scene, `mood-${mood}`, drawing, streetColours);
+  for (const [mood, picture] of Object.entries(moodArt)) {
+    addSketch(scene, `mood-${mood}`, picture);
   }
 }

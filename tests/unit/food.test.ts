@@ -13,8 +13,6 @@ import {
 } from '../../src/core/combat';
 import { exactDistance, type Position } from '../../src/core/city-map';
 import { FOOD_KINDS, GRAPES_LIMIT, type FoodKind, type FoodResult } from '../../src/core/food';
-import { foodArt } from '../../src/core/food-art';
-import { fighterColours } from '../../src/core/fighter-art';
 import { openMap } from './open-map';
 
 const field = openMap(60, 20);
@@ -156,12 +154,7 @@ describe('grapes', () => {
 });
 
 describe('every kind of food', () => {
-  it.each(FOOD_KINDS)('%s has a tidy drawing and a message', (kind) => {
-    const drawing = foodArt[kind];
-    for (const row of drawing) {
-      expect(row).toHaveLength(drawing[0]?.length ?? 0);
-      for (const sign of row) expect(sign === '.' || sign in fighterColours, sign).toBe(true);
-    }
+  it.each(FOOD_KINDS)('%s has a message', (kind) => {
     expect(foodMessage({ type: 'food', kind, result: 'taken' })).not.toBe('');
   });
 });

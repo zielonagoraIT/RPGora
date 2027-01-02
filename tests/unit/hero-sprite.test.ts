@@ -9,7 +9,6 @@ import {
   HERO_STEPS,
   swatches,
 } from '../../src/core/hero-sprite';
-import { skateboardColours, skateboardPicture } from '../../src/core/skateboard-art';
 import { HAT_IDS } from '../../src/core/gear';
 import { FACINGS } from '../../src/core/movement';
 import { TILE_SIZE } from '../../src/core/viewport';
@@ -86,13 +85,6 @@ describe('the skateboard', () => {
       drawHero(defaultLook, 'down', 0, { hat, skateboard: true }).join();
     expect(ride('paper-crown')).toBe(ride());
     expect(ride('helmet')).toBe(ride());
-  });
-
-  it('is a tidy drawing on its button', () => {
-    for (const row of skateboardPicture) {
-      expect(row).toHaveLength(16);
-      for (const sign of row) expect(sign === '.' || sign in skateboardColours, sign).toBe(true);
-    }
   });
 });
 

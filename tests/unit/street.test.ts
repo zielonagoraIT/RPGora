@@ -17,7 +17,6 @@ import {
   type Street,
   type StreetWalk,
 } from '../../src/core/street';
-import { moodArt, runawayArt, streetColours, thingArt } from '../../src/core/street-art';
 import { drawMap, openMap } from './open-map';
 import { mapOf, reachableIn, tileKey } from './reachable';
 
@@ -191,18 +190,5 @@ describe('the texts and drawings of the scenes', () => {
     expect(right.length).toBeGreaterThan(0);
     if (puzzle.kind === 'one') expect(right).toHaveLength(1);
     expect(isRightAnswer(puzzle, [...puzzle.options.keys()])).toBe(false);
-  });
-
-  it('are drawn with known colours in even rows', () => {
-    const drawings = [thingArt, moodArt].flatMap((art) => Object.entries(art));
-    const running = Object.entries(runawayArt).flatMap(([id, frames]) =>
-      frames.map((frame) => [id, frame] as const),
-    );
-    for (const [name, drawing] of [...drawings, ...running]) {
-      for (const row of drawing) {
-        expect(row, name).toHaveLength(drawing[0]?.length ?? 0);
-        for (const sign of row) expect(sign === '.' || sign in streetColours, sign).toBe(true);
-      }
-    }
   });
 });
