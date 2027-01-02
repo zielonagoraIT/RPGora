@@ -1,5 +1,5 @@
 import { skateboardTexts } from '../content/skateboard';
-import { skateboardColours, skateboardPicture } from '../core/skateboard-art';
+import { skateboardPicture } from '../core/skateboard-art';
 import { createPicture } from './drawing-picture';
 import { button } from './dom';
 
@@ -12,7 +12,7 @@ export function createSkateboardButton(onToggle: (riding: boolean) => void): HTM
     onToggle(riding);
   };
   const ride = button('', toggle, 'skateboard-button');
-  ride.append(createPicture(skateboardPicture, skateboardColours));
+  ride.append(createPicture(skateboardPicture));
   ride.title = `${skateboardTexts.button} (${skateboardTexts.key})`;
   ride.setAttribute('aria-label', skateboardTexts.button);
   ride.setAttribute('aria-pressed', 'false');

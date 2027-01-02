@@ -1,6 +1,4 @@
 import { gearTexts, howToGet, itemTexts } from '../content/items';
-import type { Drawing } from '../core/drawing';
-import { fighterColours, toyIcons } from '../core/fighter-art';
 import {
   AMULET_IDS,
   HAT_IDS,
@@ -11,8 +9,10 @@ import {
   type ItemId,
   type TrinketId,
 } from '../core/gear';
-import { amuletIcons, gearColours, hatIcons, trinketIcons } from '../core/gear-art';
+import { amuletIcons, hatIcons, trinketIcons } from '../core/gear-art';
 import type { HeroLook } from '../core/hero';
+import type { Sketch } from '../core/sketch';
+import { toyIcons } from '../core/toy-art';
 import { TOY_IDS, type ToyId } from '../core/toys';
 import { element } from './dom';
 import { createPicture } from './drawing-picture';
@@ -37,7 +37,7 @@ type Slot = keyof typeof gearTexts.slots;
 interface Thing {
   readonly id: ItemId;
   readonly slot: Slot;
-  readonly art: Drawing;
+  readonly art: Sketch;
   readonly use: (choices: GearChoices) => void;
 }
 
@@ -68,8 +68,7 @@ const things: readonly Thing[] = [
   })),
 ];
 
-const pictureOf = ({ slot, art }: Thing): HTMLCanvasElement =>
-  createPicture(art, slot === 'toy' ? fighterColours : gearColours);
+const pictureOf = ({ art }: Thing): HTMLCanvasElement => createPicture(art);
 
 export interface BackpackOptions {
   readonly look: HeroLook;

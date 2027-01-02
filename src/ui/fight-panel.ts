@@ -1,7 +1,7 @@
 import { fightTexts, toyTexts } from '../content/combat';
 import { foodTexts } from '../content/food';
-import { fighterColours, toyIcons } from '../core/fighter-art';
 import { foodArt } from '../core/food-art';
+import { toyIcons } from '../core/toy-art';
 import type { ToyId } from '../core/toys';
 import { button, element } from './dom';
 import { createPicture } from './drawing-picture';
@@ -56,7 +56,7 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
   const bunches = element('span');
   const lure = button('', () => undefined, 'lure');
   lure.append(
-    createPicture(foodArt.grapes, fighterColours),
+    createPicture(foodArt.grapes),
     bunches,
     element('kbd', { text: foodTexts.grapesKey }),
   );
@@ -89,7 +89,7 @@ export function showFightPanel(root: HTMLElement, options: FightPanelOptions): F
   return {
     hold(toy) {
       throwing.replaceChildren(
-        createPicture(toyIcons[toy], fighterColours),
+        createPicture(toyIcons[toy]),
         element('small', { text: fightTexts.throwKey }),
       );
       throwing.setAttribute('aria-label', fightTexts.throwToy(toyTexts[toy].name));

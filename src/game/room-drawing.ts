@@ -8,8 +8,9 @@ import {
   wallColours,
   type Walls,
 } from '../core/room-art';
+import { SKETCH_SCALE } from '../core/sketch';
 import { TILE_SIZE } from '../core/viewport';
-import { addDrawing } from './fight-textures';
+import { addDrawing, addSketch } from './fight-textures';
 
 const FLOOR_DEPTH = Number.MIN_SAFE_INTEGER;
 
@@ -33,10 +34,13 @@ export function drawRoom(
       const images = [base];
       const thing = standingArt[tile];
       if (thing) {
-        addDrawing(scene, standingTexture(tile), thing.drawing, thing.colours);
+        const isSketch = 'draw' in thing;
+        if (isSketch) addSketch(scene, standingTexture(tile), thing);
+        else addDrawing(scene, standingTexture(tile), thing, roomColours);
         // The hero walks through an open gate or door, in front of its frame.
         const depth = tile.startsWith('open-') && tile !== 'open-chest' ? bottom - 1 : bottom;
-        images.push(scene.add.image(left, bottom, standingTexture(tile)).setDepth(depth));
+        const image = scene.add.image(left, bottom, standingTexture(tile)).setDepth(depth);
+        images.push(isSketch ? image.setScale(SKETCH_SCALE) : image);
       }
       return images.map((image) => image.setOrigin(0, 1));
     }),

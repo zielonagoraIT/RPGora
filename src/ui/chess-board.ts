@@ -13,7 +13,7 @@ import {
 } from '../core/chess';
 import { chessArt, chessColours } from '../core/chess-art';
 import { button, element } from './dom';
-import { createPicture } from './drawing-picture';
+import { drawingPicture } from './drawing-picture';
 
 export interface BoardView {
   readonly position: ChessPosition;
@@ -187,5 +187,5 @@ export function createChessBoard({ onMove, onPick }: BoardOptions): ChessBoard {
 }
 
 function drawPiece({ side, kind }: Piece): HTMLCanvasElement {
-  return createPicture(chessArt[kind], chessColours[side]);
+  return drawingPicture(chessArt[kind], chessColours[side]);
 }

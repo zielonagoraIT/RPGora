@@ -1,6 +1,7 @@
 import type { Drawing } from './drawing';
-import { chestArt, findColours } from './find-art';
+import { chestArt } from './find-art';
 import { GATE_COLOURS, KEY_COLOURS, type RoomTile } from './room';
+import type { Sketch } from './sketch';
 
 /** The inside of the tower, drawn for this project like the opponents. */
 export const roomColours: Readonly<Record<string, string>> = {
@@ -471,38 +472,34 @@ export const roomArt: Partial<Record<RoomTile, Drawing>> = {
 };
 export const floorArt = floor;
 
-interface Standing {
-  readonly drawing: Drawing;
-  readonly colours: Readonly<Record<string, string>>;
-}
-
-const standing = (drawing: Drawing, colours = roomColours): Standing => ({ drawing, colours });
-
-/** Drawn separately from the floor, so the hero can pass behind them. */
-export const standingArt: Partial<Record<RoomTile, Standing>> = {
-  barrel: standing(barrel),
-  lever: standing(lever),
-  'pulled-lever': standing(mirrored(lever)),
-  note: standing(note),
-  plan: standing(plan),
-  chest: standing(chestArt.closed, findColours),
-  'open-chest': standing(chestArt.open, findColours),
-  'loose-barrel': standing(hooped('4')),
-  'placed-barrel': standing(hooped('2')),
-  merchant: standing(merchant),
-  lamp: standing(lampStand),
-  'lit-lamp': standing(flame),
-  'open-door': standing(doorFrame),
+/**
+ * Drawn separately from the floor, so the hero can pass behind them. Text uses `roomColours`, and
+ * what also stands in the city is a sketch.
+ */
+export const standingArt: Partial<Record<RoomTile, Drawing | Sketch>> = {
+  barrel,
+  lever,
+  'pulled-lever': mirrored(lever),
+  note,
+  plan,
+  chest: chestArt.closed,
+  'open-chest': chestArt.open,
+  'loose-barrel': hooped('4'),
+  'placed-barrel': hooped('2'),
+  merchant,
+  lamp: lampStand,
+  'lit-lamp': flame,
+  'open-door': doorFrame,
   ...Object.fromEntries(
     KEY_COLOURS.flatMap((colour, index) => [
-      [`${colour}-door`, standing(withBadge(lockedDoor, badges[colour], 5))],
-      [`${colour}-key`, standing(key.map((row) => row.replaceAll('x', String(index + 1))))],
+      [`${colour}-door`, withBadge(lockedDoor, badges[colour], 5)],
+      [`${colour}-key`, key.map((row) => row.replaceAll('x', String(index + 1)))],
     ]),
   ),
   ...Object.fromEntries(
     GATE_COLOURS.flatMap((colour) => [
-      [`${colour}-gate`, standing(withBadge(bars, badges[colour], 3))],
-      [`open-${colour}-gate`, standing(withBadge(raisedBars, badges[colour].slice(1, 7), 0))],
+      [`${colour}-gate`, withBadge(bars, badges[colour], 3)],
+      [`open-${colour}-gate`, withBadge(raisedBars, badges[colour].slice(1, 7), 0)],
     ]),
   ),
 };

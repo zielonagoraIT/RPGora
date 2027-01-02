@@ -2,19 +2,21 @@ import { expect, it } from 'vitest';
 import { roomArt, roomColours, standingArt, wallColours } from '../../src/core/room-art';
 import { GATE_COLOURS, readRoom } from '../../src/core/room';
 
-const whole = Object.entries(roomArt).map(
-  ([name, drawing]) => [name, { drawing, colours: roomColours }] as const,
+const whole = Object.entries(roomArt).map(([name, drawing]) => [name, drawing] as const);
+/** Things that also stand in the city are sketches, see `sketch.test.ts`. */
+const standing = Object.entries(standingArt).flatMap(([name, art]) =>
+  'draw' in art ? [] : [[name, art] as const],
 );
 
-it.each(whole)('%s fills a tile', (_, { drawing }) => {
+it.each(whole)('%s fills a tile', (_, drawing) => {
   expect([drawing.length, ...drawing.map((row) => row.length)]).toEqual(Array(17).fill(16));
 });
 
-it.each([...whole, ...Object.entries(standingArt)])('%s is as wide as a tile', (_, art) => {
-  expect(art.drawing.length).toBeLessThanOrEqual(16);
-  for (const row of art.drawing) {
+it.each([...whole, ...standing])('%s is as wide as a tile', (_, drawing) => {
+  expect(drawing.length).toBeLessThanOrEqual(16);
+  for (const row of drawing) {
     expect(row).toHaveLength(16);
-    for (const sign of row) expect(sign === '.' || Object.hasOwn(art.colours, sign)).toBe(true);
+    for (const sign of row) expect(sign === '.' || Object.hasOwn(roomColours, sign)).toBe(true);
   }
 });
 
@@ -32,7 +34,10 @@ it('changes only colours that walls have', () => {
 
 it('gives every gate a badge of another shape, not only of another colour', () => {
   const shapes = GATE_COLOURS.map((colour) =>
-    standingArt[`${colour}-gate`]?.drawing.join('\n').replace(/[12345]/g, '*'),
+    standing
+      .find(([name]) => name === `${colour}-gate`)?.[1]
+      .join('\n')
+      .replace(/[12345]/g, '*'),
   );
   expect(new Set(shapes).size).toBe(GATE_COLOURS.length);
 });

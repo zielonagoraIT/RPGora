@@ -11,7 +11,6 @@ import { postcards } from '../../src/content/postcards';
 import { marketSquare } from '../../src/content/shortcuts';
 import { distance } from '../../src/core/places';
 import { addFound, CARD_IDS, FIGURE_IDS, parseFound, splitFound } from '../../src/core/finds';
-import { chestArt, cardArt, figureArt, findColours } from '../../src/core/find-art';
 import { isRightAnswer, LEVELS } from '../../src/core/puzzle';
 import { reachable, tileKey } from './reachable';
 
@@ -80,16 +79,6 @@ describe('figures and chests in the city', () => {
     expect(figures.map(({ id }) => id).sort()).toEqual([...FIGURE_IDS].sort());
     const cards = chests.flatMap(({ holds }) => ('cards' in holds ? holds.cards : []));
     expect([...cards].sort()).toEqual([...CARD_IDS].sort());
-  });
-
-  it('have tidy drawings', () => {
-    const drawings = [chestArt, cardArt, figureArt].flatMap((art) => Object.entries(art));
-    for (const [name, drawing] of drawings) {
-      for (const row of drawing) {
-        expect(row, name).toHaveLength(16);
-        for (const sign of row) expect(sign === '.' || sign in findColours, name + sign).toBe(true);
-      }
-    }
   });
 });
 

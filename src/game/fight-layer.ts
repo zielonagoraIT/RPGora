@@ -19,6 +19,7 @@ import {
 } from '../core/combat';
 import { canLure, FULL_ENERGY } from '../core/food';
 import type { Facing } from '../core/movement';
+import { SKETCH_SCALE } from '../core/sketch';
 import type { ToyId } from '../core/toys';
 import { TILE_SIZE } from '../core/viewport';
 import {
@@ -89,7 +90,10 @@ export class FightLayer {
     this.listeners = listeners;
     createFightTextures(scene);
     this.bars = scene.add.graphics().setDepth(ABOVE_EVERYTHING);
-    this.lure = scene.add.image(0, 0, foodTexture('grapes')).setOrigin(0.5, 1);
+    this.lure = scene.add
+      .image(0, 0, foodTexture('grapes'))
+      .setOrigin(0.5, 1)
+      .setScale(SKETCH_SCALE);
     this.listen();
     this.draw();
     this.tell();
@@ -174,8 +178,8 @@ export class FightLayer {
       if (!sprite) return;
       this.scene.tweens.add({
         targets: sprite,
-        scaleX: 1.3,
-        scaleY: 0.75,
+        scaleX: 1.3 * SKETCH_SCALE,
+        scaleY: 0.75 * SKETCH_SCALE,
         duration: 70,
         yoyo: true,
       });
@@ -195,7 +199,7 @@ export class FightLayer {
     this.sprites.delete(id);
     if (kind === 'spam') sprite.setTexture(PAPER_PLANE);
     this.scene.tweens.killTweensOf(sprite);
-    sprite.setScale(1).setDepth(ABOVE_EVERYTHING).setFlipX(false);
+    sprite.setScale(SKETCH_SCALE).setDepth(ABOVE_EVERYTHING).setFlipX(false);
     this.scene.tweens.add({
       targets: sprite,
       x: sprite.x - TILE_SIZE * 7,
@@ -223,6 +227,7 @@ export class FightLayer {
       this.food[index] ??= this.scene.add
         .image(x, y - 2, foodTexture(food.kind))
         .setOrigin(0.5, 1)
+        .setScale(SKETCH_SCALE)
         .setDepth(y - 1);
       this.food[index].setVisible(food.backIn === 0);
     });
@@ -237,7 +242,9 @@ export class FightLayer {
     const { x, y } = centreOf(opponentPosition(opponent));
     const moving = walker.stepTime !== undefined;
     const frame = moving ? Math.floor(this.scene.time.now / FRAME_TIME) % 2 : 0;
-    const sprite = this.sprites.get(id) ?? this.scene.add.image(x, y, fighterTexture(opponent, 0));
+    const sprite =
+      this.sprites.get(id) ??
+      this.scene.add.image(x, y, fighterTexture(opponent, 0)).setScale(SKETCH_SCALE);
     this.sprites.set(id, sprite);
     sprite
       .setTexture(fighterTexture(opponent, frame))
@@ -246,7 +253,8 @@ export class FightLayer {
       .setDepth(y)
       // Drawn facing left.
       .setFlipX(walker.place.facing === 'right');
-    if (alert) this.drawBar(x, y - sprite.height - 4, life / opponentKinds[kind].life);
+    if (alert)
+      this.drawBar(x, y - sprite.height * SKETCH_SCALE - 4, life / opponentKinds[kind].life);
   }
 
   private drawBar(x: number, y: number, part: number): void {
@@ -259,7 +267,9 @@ export class FightLayer {
   private drawShots(): void {
     this.fight.shots.forEach((shot, index) => {
       const { x, y } = centreOf(shot);
-      this.shots[index] ??= this.scene.add.image(0, 0, shotTexture(shot.kind));
+      this.shots[index] ??= this.scene.add
+        .image(0, 0, shotTexture(shot.kind))
+        .setScale(SKETCH_SCALE);
       this.shots[index]
         .setTexture(shotTexture(shot.kind))
         .setRotation(this.turnOf(shot))

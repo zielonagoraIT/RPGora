@@ -1,7 +1,7 @@
 import { findTexts, type Figure, type SportsCard } from '../content/finds';
 import { postcardTexts, type Postcard } from '../content/postcards';
 import { undergroundTexts } from '../content/underground';
-import { cardArt, chestArt, figureArt, findColours } from '../core/find-art';
+import { cardArt, chestArt, figureArt } from '../core/find-art';
 import { element } from './dom';
 import { createPicture } from './drawing-picture';
 import { cell, type Info } from './game-window';
@@ -136,7 +136,7 @@ function rowsOf(state: CollectionsState): readonly Row[] {
         key: `figure-${figure.id}`,
         name: figure.name,
         text: found ? figure.description : findTexts.search(way),
-        picture: () => createPicture(figureArt[figure.id], findColours),
+        picture: () => createPicture(figureArt[figure.id]),
         found,
       })),
     },
@@ -146,7 +146,7 @@ function rowsOf(state: CollectionsState): readonly Row[] {
         key: `card-${card.id}`,
         name: found ? `${card.name}, ${card.sport}` : card.sport,
         text: found ? `${card.power} ${card.fact}` : findTexts.cardMissing,
-        picture: () => createPicture(cardArt[card.id], findColours),
+        picture: () => createPicture(cardArt[card.id]),
         found,
       })),
     },
@@ -157,7 +157,7 @@ function rowsOf(state: CollectionsState): readonly Row[] {
         name,
         // There is nothing to guess about a chest: it says what is inside.
         text: `${open ? findTexts.chestOpen : findTexts.search(way)} ${inside}`,
-        picture: () => createPicture(chestArt[open ? 'open' : 'closed'], findColours),
+        picture: () => createPicture(chestArt[open ? 'open' : 'closed']),
         found: open,
       })),
     },

@@ -48,7 +48,7 @@ Fights inside buildings use the same rules. A `RoomPlan` in `src/content` holds 
 
 A kind of opponent is a row of numbers in `opponentKinds`. Optional rules make it special: `likesGrapes`, `greedy` (hits count double while it eats), `callsHelp` and `masks`.
 
-The hero throws toys. `src/core/toys.ts` holds the numbers that make each one play differently, and `src/content/combat.ts` holds their names. To add a toy, add its id and numbers there, a drawing in `src/core/fighter-art.ts`, its texts, and the way to win it in `src/content/items.ts`. The scenes know only which toy is in the hero's hand. The round button shows that toy, and the backpack changes it. The save keeps the last choice.
+The hero throws toys. `src/core/toys.ts` holds the numbers that make each one play differently, and `src/content/combat.ts` holds their names. To add a toy, add its id and numbers there, its drawings in `src/core/toy-art.ts`, its texts, and the way to win it in `src/content/items.ts`. The scenes know only which toy is in the hero's hand. The round button shows that toy, and the backpack changes it. The save keeps the last choice.
 
 Life is counted in points: a rested hero has 100, and an ordinary hit or bump takes 20, on both sides. Players on the easy level see only a bar, and the hard level adds the numbers, so texts about life never name points.
 

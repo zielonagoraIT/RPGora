@@ -1,8 +1,7 @@
 import { siteTexts } from '../content/site-texts';
 import type { Position } from '../core/city-map';
 import { DETAIL } from '../core/brush';
-import { paintDrawing, type Drawing } from '../core/drawing';
-import { bubble, fighterArt, fighterColours } from '../core/fighter-art';
+import { fighterArt } from '../core/fighter-art';
 import type { HeroLook } from '../core/hero';
 import { drawHero, HERO_FRAME_SIZE, HERO_HEIGHT, HERO_SCALE } from '../core/hero-sprite';
 import {
@@ -15,6 +14,8 @@ import {
   type Yard,
 } from '../core/market';
 import type { Facing } from '../core/movement';
+import { paintSketch, SKETCH_SCALE, type Sketch } from '../core/sketch';
+import { shotArt } from '../core/toy-art';
 import { TILE_SIZE } from '../core/viewport';
 
 const GOLD = '#d9a441';
@@ -61,8 +62,8 @@ export function runMarket(canvas: HTMLCanvasElement, look: HeroLook): void {
     left: heroSprite(look, 'left'),
     right: heroSprite(look, 'right'),
   };
-  const pigeonFrames = fighterArt.pigeon[0]?.map((frame) => sprite(frame, fighterColours)) ?? [];
-  const bubbleSprite = sprite(bubble, fighterColours);
+  const pigeonFrames = fighterArt.pigeon[0]?.map(sprite) ?? [];
+  const bubbleSprite = sprite(shotArt.bubbles);
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const narrow = window.matchMedia(`(max-width: ${String(NARROW)}px)`);
@@ -143,7 +144,7 @@ export function runMarket(canvas: HTMLCanvasElement, look: HeroLook): void {
             : 0;
           const image = pigeonFrames[frame];
           const toRight = pigeon.leaving || pigeon.goal.x > pigeon.x;
-          if (image) put(image, pigeon, { flipped: toRight });
+          if (image) put(image, pigeon, { flipped: toRight, scale: SKETCH_SCALE });
         },
       })),
     ].sort((a, b) => a.y - b.y);
@@ -163,7 +164,8 @@ export function runMarket(canvas: HTMLCanvasElement, look: HeroLook): void {
         context.fillRect(tip.x - row - 1, top - row, 2 * row + 2, 1);
       }
     }
-    for (const { x, y } of market.bubbles) put(bubbleSprite, { x: x + 0.2, y: y - 0.2 });
+    for (const { x, y } of market.bubbles)
+      put(bubbleSprite, { x: x + 0.2, y: y - 0.2 }, { scale: SKETCH_SCALE });
   };
 
   const throwTo = (target: Position): void => {
@@ -237,8 +239,9 @@ function heroSprite(look: HeroLook, facing: Facing): HTMLCanvasElement {
   return toCanvas(new ImageData(drawHero(look, facing, 0, { shadow: true }), HERO_FRAME_SIZE));
 }
 
-function sprite(drawing: Drawing, colours: Readonly<Record<string, string>>): HTMLCanvasElement {
-  return toCanvas(new ImageData(paintDrawing(drawing, colours), drawing[0]?.length ?? 1));
+function sprite(sketch: Sketch): HTMLCanvasElement {
+  const { pixels, width } = paintSketch(sketch);
+  return toCanvas(new ImageData(pixels, width));
 }
 
 function toCanvas(image: ImageData): HTMLCanvasElement {

@@ -2,12 +2,12 @@ import Phaser from 'phaser';
 import { neighbour, quicker, steadyPace } from '../core/movement';
 import { addBoss, continueAfterPuzzle, isBoss } from '../core/boss';
 import { createFight, masksOf, type Opponent } from '../core/combat';
-import { chameleon, fighterColours } from '../core/fighter-art';
+import { chameleon } from '../core/fighter-art';
 import type { HatId } from '../core/gear';
 import { findTile, readRoom, type Room, type RoomPlan } from '../core/room';
 import { showRoom } from './camera';
 import { FightLayer, type FightOptions } from './fight-layer';
-import { addDrawing, fighterTexture } from './fight-textures';
+import { addSketch, fighterTexture } from './fight-textures';
 import { isGamePaused } from './pause';
 import { dressPlayer } from './player-sprite';
 import { drawRoom } from './room-drawing';
@@ -75,7 +75,7 @@ export class RoomScene extends Phaser.Scene {
     const { plan } = this.options;
     this.room = readRoom(plan.rows);
     const { room } = this;
-    addDrawing(this, CHAMELEON, chameleon, fighterColours);
+    addSketch(this, CHAMELEON, chameleon);
     drawRoom(this, room);
     const place = { ...neighbour(entranceOf(room), 'up'), facing: 'up' } as const;
     this.hero = new WalkingHero(this, room, {
