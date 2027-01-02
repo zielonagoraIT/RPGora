@@ -27,8 +27,8 @@ export const locksmith: Resident = {
   name: 'Pan Leon, ślusarz',
   shortName: 'Pan Leon',
   action: 'Porozmawiaj z panem Leonem',
-  x: -48,
-  y: 70,
+  x: -33,
+  y: 50,
   look: {
     skin: 'cocoa',
     hairStyle: 'short',
@@ -44,8 +44,8 @@ export const keyHatch: QuestPlace = {
   name: 'Klapa z trzema zamkami',
   shortName: 'Klapa z trzema zamkami',
   action: 'Zejdź do piwnicy z kluczami',
-  x: -44,
-  y: 70,
+  x: -29,
+  y: 50,
 };
 
 export const keyPlaces: readonly QuestPlace[] = [locksmith, keyHatch];

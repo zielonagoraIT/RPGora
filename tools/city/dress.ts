@@ -62,8 +62,15 @@ export interface Layers {
   readonly edges: string[];
 }
 
-/** Turns the plan into tiles: which picture lies on each square metre. */
-export function dressCity(plan: CityPlan, tiles: Tileset): Layers {
+/**
+ * Turns the plan into tiles: which picture lies on each square metre. A low fence stands where
+ * closed ground meets the part that is open to the hero.
+ */
+export function dressCity(
+  plan: CityPlan,
+  tiles: Tileset,
+  closed: readonly (readonly boolean[])[] = [],
+): Layers {
   const { region, terrain, buildingAt } = plan;
   const height = terrain.length;
   const width = terrain[0]?.length ?? 0;
@@ -93,6 +100,10 @@ export function dressCity(plan: CityPlan, tiles: Tileset): Layers {
       flowers: 'grass',
       water: 'shore',
     };
+    if (closed[y]?.[x]) {
+      const fence = sides((nx, ny) => closed[ny]?.[nx] === false && !idAt(nx, ny), x, y);
+      if (fence) return edge('fence', fence);
+    }
     const style = kind && bordered[kind];
     if (!style) return -1;
     return edge(

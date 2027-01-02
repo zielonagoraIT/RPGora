@@ -4,8 +4,11 @@ import { oldTown } from '../../src/content/districts';
 import { decodeCity, type CityFile, type Position } from '../../src/core/city-map';
 import { buildCity, formatMap } from '../../tools/city/build';
 import { storeys } from '../../tools/city/dress';
+import type { OsmElement } from '../../tools/city/osm';
 import { Pixels } from '../../tools/city/pixels';
 import { fillPolygon, strokeLine } from '../../tools/city/raster';
+import { closeMap, insideOf } from '../../tools/city/walking-area';
+import { planCity } from '../../tools/city/plan';
 import { reachableIn, tileKey } from './reachable';
 
 const tilesOf = (draw: (visit: (x: number, y: number) => void) => void): string[] => {
@@ -51,7 +54,7 @@ describe('drawing shapes on tiles', () => {
 });
 
 describe('storeys of a building', () => {
-  // The market square is about 130 tiles right of and 410 tiles below the corner of the map.
+  // The market square is about 130 tiles right of and 382 tiles below the corner of the map.
   const at = (levels: number, x: number, y: number) => ({
     id: 1,
     levels,
@@ -62,12 +65,36 @@ describe('storeys of a building', () => {
   });
 
   it('are at most three in the centre', () => {
-    expect(storeys(at(5, 150, 410), oldTown)).toBe(3);
-    expect(storeys(at(1, 150, 410), oldTown)).toBe(1);
+    expect(storeys(at(5, 150, 382), oldTown)).toBe(3);
+    expect(storeys(at(1, 150, 382), oldTown)).toBe(1);
   });
 
   it('follow OpenStreetMap elsewhere', () => {
     expect(storeys(at(5, 330, 40), oldTown)).toBe(5);
+  });
+});
+
+describe('the walking area', () => {
+  const region = { left: 10, top: 20, width: 8, height: 3 };
+  const outline = [
+    { x: 10, y: 20 },
+    { x: 17, y: 20 },
+    { x: 17, y: 23 },
+    { x: 10, y: 23 },
+    { x: 10, y: 20 },
+  ];
+
+  it('ends at the outline and at every road', () => {
+    const plan = planCity([], region);
+    const roadAt = plan.roadAt.map((row) => row.map((_, x) => x === 4));
+    const blocked = plan.roadAt.map((row) => row.map(() => 0));
+    const closed = closeMap({ ...plan, roadAt }, blocked, insideOf(outline, region), {
+      x: 11,
+      y: 21,
+    });
+    // Behind the road everything is closed, also what lies inside the outline.
+    expect(blocked).toEqual(Array.from({ length: 3 }, () => [0, 0, 0, 0, 1, 1, 1, 1]));
+    expect(closed[1]).toEqual([false, false, false, false, true, true, true, true]);
   });
 });
 
@@ -120,8 +147,8 @@ describe('the city in the repository', () => {
         'church square': { x: -70, y: -120 },
         cathedral: { x: 130, y: -54 },
         theatre: { x: 105, y: -207 },
+        'northern promenade': { x: 150, y: -300 },
         philharmonic: { x: -80, y: -150 },
-        museum: { x: 205, y: -365 },
       },
     },
     {
@@ -137,5 +164,20 @@ describe('the city in the repository', () => {
     for (const [name, place] of Object.entries<Position>(places)) {
       expect(reached, name).toContain(tileKey(place));
     }
+  });
+
+  it('keeps the hero of the old town away from cars, and every open tile within reach', () => {
+    const city = decodeCity(built.maps['old-town']);
+    const { elements } = JSON.parse(readFileSync('data/osm/old-town.json', 'utf8')) as {
+      elements: OsmElement[];
+    };
+    const { roadAt } = planCity(elements, oldTown);
+    const reached = reachableIn(city);
+    // A save made on closed ground then starts on the market square instead of behind a fence.
+    const open = city.blocked.flatMap((row, y) =>
+      row.flatMap((value, x) => (value === 0 ? [{ x, y }] : [])),
+    );
+    expect(open).toHaveLength(reached.size);
+    expect(open.filter(({ x, y }) => roadAt[y]?.[x])).toEqual([]);
   });
 });

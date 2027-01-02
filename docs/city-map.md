@@ -11,23 +11,25 @@ flowchart LR
 
 `npm run city:build` does everything after the download in under two seconds. Commit its output: the deployed game needs only `public/city`.
 
-| File           | Decides                                                             |
-| -------------- | ------------------------------------------------------------------- |
-| `osm.ts`       | The fixed anchor, degrees to metres                                 |
-| `plan.ts`      | Which street, building, tree or bench is on each square metre       |
-| `landmarks.ts` | The look of buildings people know, and the towers above their roofs |
-| `dress.ts`     | Which tile shows it: roof, wall, window, door, shop, kerb           |
-| `tileset.ts`   | How each tile is drawn                                              |
-| `postcards.ts` | The pictures on the postcards, made from the same sprites           |
-| `overview.ts`  | The small picture of each district for the map and the minimap      |
-| `sprites.ts`   | How things taller than one tile are drawn                           |
-| `market.ts`    | The picture of the market square on the home page                   |
+| File              | Decides                                                             |
+| ----------------- | ------------------------------------------------------------------- |
+| `osm.ts`          | The fixed anchor, degrees to metres                                 |
+| `plan.ts`         | Which street, building, tree or bench is on each square metre       |
+| `landmarks.ts`    | The look of buildings people know, and the towers above their roofs |
+| `walking-area.ts` | Which part of a district is open to the hero                        |
+| `dress.ts`        | Which tile shows it: roof, wall, window, door, shop, kerb           |
+| `tileset.ts`      | How each tile is drawn                                              |
+| `postcards.ts`    | The pictures on the postcards, made from the same sprites           |
+| `overview.ts`     | The small picture of each district for the map and the minimap      |
+| `sprites.ts`      | How things taller than one tile are drawn                           |
+| `market.ts`       | The picture of the market square on the home page                   |
 
 ## Common changes
 
 - **A street or building is wrong.** Correct it in [OpenStreetMap](https://www.openstreetmap.org), then run `city:fetch` and `city:build`.
+- **More or less of the old town should be open.** Move the outline in `walking-area.ts`, see [ADR 0012](adr/0012-pedestrian-old-town.md). Keep the region in `src/content/districts.ts` a few metres larger.
 - **A building should look like the real one.** Add its OpenStreetMap id to `LANDMARK_LOOKS`.
-- **A new district.** Add its region and start to `src/content/districts.ts`, run `npm run city:fetch -- its-id`, and add its map to `buildCity`. Give it all its real stops in `src/content/bus.ts`; a test compares them with OpenStreetMap. Regions must not overlap. Never move `ANCHOR`. The reasons are in [ADR 0007](adr/0007-districts.md).
+- **A new district.** Add its region and start to `src/content/districts.ts`, run `npm run city:fetch -- its-id`, and add its map to `buildCity`. Give it all its real stops within reach in `src/content/bus.ts`; a test compares them with OpenStreetMap. Regions must not overlap. Never move `ANCHOR`. The reasons are in [ADR 0007](adr/0007-districts.md).
 - **A new postcard.** Add it to `src/content/postcards.ts` and draw it under the same id in `postcards.ts`, with its fact in [facts](facts.md).
 
 ## Landmarks and their photographs

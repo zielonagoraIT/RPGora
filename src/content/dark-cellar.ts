@@ -31,8 +31,8 @@ export const batExpert: Resident = {
   name: 'Pani Róża, badaczka nietoperzy',
   shortName: 'Pani Róża',
   action: 'Porozmawiaj z panią Różą',
-  x: 92,
-  y: 22,
+  x: 17,
+  y: 43,
   look: {
     skin: 'honey',
     hairStyle: 'bob',
@@ -48,8 +48,8 @@ export const darkHatch: QuestPlace = {
   name: 'Klapa bez światła',
   shortName: 'Klapa bez światła',
   action: 'Zejdź do ciemnej piwnicy',
-  x: 95,
-  y: 22,
+  x: 20,
+  y: 43,
 };
 
 export const darkPlaces: readonly QuestPlace[] = [batExpert, darkHatch];

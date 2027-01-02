@@ -8,17 +8,17 @@ import type { ToyId } from '../core/toys';
 export const cityOpponents: readonly OpponentPost[] = [
   // South of the market square, on the way to the tower
   { kind: 'pigeon', x: -6, y: 45 },
-  { kind: 'pigeon', x: 21, y: 43 },
   { kind: 'spam', x: 44, y: 48 },
   { kind: 'pigeon', x: 60, y: 59 },
   { kind: 'spam', x: -10, y: 71 },
+  { kind: 'pigeon', x: -75, y: 47 },
   // Rats go in packs, away from the usual ways
-  { kind: 'rat', x: -24, y: 38 },
-  { kind: 'rat', x: -26, y: 39 },
-  { kind: 'rat', x: -24, y: 41 },
-  { kind: 'rat', x: 81, y: 60 },
-  { kind: 'rat', x: 82, y: 62 },
-  { kind: 'rat', x: 80, y: 63 },
+  { kind: 'rat', x: -45, y: 78 },
+  { kind: 'rat', x: -47, y: 80 },
+  { kind: 'rat', x: -44, y: 81 },
+  { kind: 'rat', x: -20, y: -78 },
+  { kind: 'rat', x: -18, y: -79 },
+  { kind: 'rat', x: -19, y: -81 },
   { kind: 'rat', x: -28, y: -30 },
   { kind: 'rat', x: -30, y: -31 },
   { kind: 'rat', x: -28, y: -33 },
@@ -26,7 +26,7 @@ export const cityOpponents: readonly OpponentPost[] = [
   { kind: 'pigeon', x: -17, y: -4 },
   { kind: 'pigeon', x: 20, y: -14 },
   { kind: 'spam', x: 19, y: -45 },
-  { kind: 'pigeon', x: 66, y: 3 },
+  { kind: 'pigeon', x: 92, y: -185 },
   // Wine Hill
   { kind: 'rat', x: 515, y: 128 },
   { kind: 'rat', x: 513, y: 130 },

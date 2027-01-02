@@ -108,6 +108,10 @@ export interface News {
 /** The newest first. Add a line in the same pull request as anything players will notice. */
 export const news: readonly News[] = [
   {
+    date: '2027-01-02',
+    text: 'Mniej chodzenia: mapa deptaka jest mniejsza, misje są bliżej rynku i nie trzeba przechodzić przez ulicę.',
+  },
+  {
     date: '2027-01-01',
     text: 'Nauczyciel albo rodzic może ułożyć własną przygodę. Zagrasz w nią solo albo w parze.',
   },

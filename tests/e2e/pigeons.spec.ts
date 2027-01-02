@@ -43,7 +43,7 @@ test('the baker counts with the hero and sends for the flocks', async ({ page })
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Dalej' }).click();
   await expect(task(page)).toContainText('Przegoń trzy stadka');
-  await expect(task(page)).toContainText('Stadko przy pomniku');
+  await expect(task(page)).toContainText('Stadko na deptaku');
 });
 
 test('the last flock flies away, then the chief, and the crumbs are swept', async ({ page }) => {
